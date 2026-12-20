@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Restaurante Axé Bahia · Rodízio de pizza e massa na Mariquita, Salvador</title>
+<meta name="claude:search" content="Site de demonstração de um restaurante de rodízio de pizza e massa em Salvador. Mostra valor, o que está incluso, cardápio de exemplo e um formulário que monta a mensagem de reserva para o WhatsApp. Visual quente em laranja, vermelho e verde, landing page de uma página.">
 <meta name="description" content="Rodízio de pizza e massa no Restaurante Axé Bahia, na Mariquita, em Salvador. Veja o valor, o que está incluso e reserve sua mesa pelo WhatsApp.">
 <meta property="og:title" content="Restaurante Axé Bahia · Rodízio de pizza e massa">
 <meta property="og:description" content="Valor, o que está incluso e reserva direto pelo WhatsApp.">
@@ -273,6 +274,7 @@
         </label>
         <button class="btn" type="submit">Enviar pelo WhatsApp</button>
         <p class="hint" id="msg-erro" role="alert"></p>
+        <a class="btn" id="link-wa" href="#" target="_blank" rel="noopener" hidden>Abrir WhatsApp com a mensagem pronta</a>
         <p class="hint">Sua reserva só é confirmada quando o restaurante responder.</p>
       </form>
     </div>
@@ -310,7 +312,10 @@
     const texto =
       `Olá! Gostaria de reservar uma mesa para o rodízio de pizza e massa.\n` +
       `Nome: ${nome}\nData: ${d}/${m}/${a}\nHorário: ${hora}\nPessoas: ${pessoas}`;
-    window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(texto)}`, "_blank", "noopener");
+    const link = document.getElementById("link-wa");
+    link.href = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(texto)}`;
+    link.hidden = false;
+    erro.textContent = "Pronto! Toque no botão abaixo para enviar no WhatsApp.";
   });
 </script>
 </body>

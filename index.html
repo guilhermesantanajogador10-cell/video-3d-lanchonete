@@ -35,6 +35,7 @@
   .skip{position:absolute;left:-999px}
   .skip:focus{left:12px;top:12px;background:#fff;padding:8px 12px;z-index:99;border-radius:8px}
 
+  .demo-bar{background:var(--sun);color:var(--ink);text-align:center;font-size:.82rem;font-weight:700;padding:8px 12px}
   /* header */
   header.top{position:sticky;top:0;z-index:20;background:rgba(255,248,238,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
   .top .wrap{display:flex;align-items:center;justify-content:space-between;padding:12px 0;gap:12px}
@@ -145,6 +146,7 @@
 </head>
 <body>
 <a class="skip" href="#conteudo">Ir para o conteúdo</a>
+<div class="demo-bar">Site de demonstração criado pela Guila Web para o Restaurante Axé Bahia · valores, textos e imagens são ilustrativos</div>
 
 <header class="top">
   <div class="wrap">
@@ -173,7 +175,7 @@
       </div>
       <aside class="price-card" aria-label="Resumo do rodízio">
         <small>Rodízio de pizza e massa</small>
-        <div class="price">R$ <span data-edit="preco">00,00</span></div>
+        <div class="price">R$ <span data-edit="preco">XX,XX</span></div>
         <small>por pessoa</small>
         <ul>
           <li>Pizzas salgadas e doces</li>
@@ -193,8 +195,8 @@
         <article class="card">
           <h3>Valor</h3>
           <ul>
-            <li>Adulto: R$ <span data-edit="preco-adulto">00,00</span></li>
-            <li>Criança: R$ <span data-edit="preco-crianca">00,00</span> <span class="tag">confirmar faixa de idade</span></li>
+            <li>Adulto: R$ <span data-edit="preco-adulto">XX,XX</span></li>
+            <li>Criança: R$ <span data-edit="preco-crianca">XX,XX</span> <span class="tag">faixa de idade a definir</span></li>
             <li>Dias e horários: <span data-edit="dias">a confirmar</span></li>
           </ul>
         </article>

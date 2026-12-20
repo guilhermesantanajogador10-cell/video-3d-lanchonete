@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>iStore Salvador | iPhones novos, seminovos e assistência técnica</title>
+<meta name="description" content="Compre seu iPhone com segurança em Salvador ou conserte o seu com garantia. Parcelamento, troca do seu aparelho e atendimento rápido no WhatsApp.">
+<style>
+  :root{
+    --bg:#0b0b0f; --card:#14141b; --line:#23232e; --text:#f4f4f7; --muted:#a3a3b2;
+    --accent:#2f7bff; --accent2:#7c5cff; --wa:#25d366;
+    --r:20px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.55;-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:1100px;margin:0 auto;padding:0 20px}
+  /* header */
+  header{position:sticky;top:0;z-index:50;background:rgba(11,11,15,.8);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+  .nav{display:flex;align-items:center;justify-content:space-between;height:64px}
+  .logo{font-weight:800;font-size:1.15rem;letter-spacing:-.02em}
+  .logo span{background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  nav ul{display:flex;gap:26px;list-style:none;font-size:.92rem;color:var(--muted)}
+  nav a:hover{color:var(--text)}
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:13px 22px;border-radius:999px;font-weight:700;font-size:.95rem;border:1px solid transparent;transition:.2s;cursor:pointer}
+  .btn-wa{background:var(--wa);color:#04210f}
+  .btn-wa:hover{transform:translateY(-2px);box-shadow:0 10px 30px -8px rgba(37,211,102,.55)}
+  .btn-ghost{border-color:var(--line);color:var(--text)}
+  .btn-ghost:hover{border-color:var(--accent)}
+  /* hero */
+  .hero{position:relative;overflow:hidden;padding:84px 0 72px}
+  .hero::before{content:"";position:absolute;inset:-20% -10% auto auto;width:640px;height:640px;background:radial-gradient(circle,rgba(124,92,255,.35),transparent 65%);filter:blur(20px);z-index:0}
+  .hero .wrap{position:relative;z-index:1;display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center}
+  .tag{display:inline-block;padding:6px 14px;border:1px solid var(--line);border-radius:999px;font-size:.8rem;color:var(--muted);margin-bottom:20px}
+  h1{font-size:clamp(2.2rem,5.4vw,3.8rem);line-height:1.05;letter-spacing:-.035em;font-weight:800}
+  h1 em{font-style:normal;background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero p.lead{margin:20px 0 30px;color:var(--muted);font-size:1.1rem;max-width:520px}
+  .cta{display:flex;gap:12px;flex-wrap:wrap}
+  .proof{display:flex;gap:28px;margin-top:38px;flex-wrap:wrap}
+  .proof b{display:block;font-size:1.4rem}
+  .proof small{color:var(--muted)}
+  /* phone mock */
+  .phone{justify-self:center;width:260px;aspect-ratio:9/19;border-radius:46px;padding:10px;background:linear-gradient(145deg,#3a3a48,#15151c);box-shadow:0 40px 80px -20px rgba(47,123,255,.4),inset 0 0 0 2px #4a4a5a;transform:rotate(4deg);animation:float 6s ease-in-out infinite}
+  .phone .screen{height:100%;border-radius:36px;background:linear-gradient(160deg,#2f7bff 0%,#7c5cff 55%,#ff5ca8 100%);position:relative;overflow:hidden}
+  .phone .screen::after{content:"";position:absolute;top:10px;left:50%;transform:translateX(-50%);width:84px;height:24px;border-radius:99px;background:#000}
+  .phone .time{position:absolute;top:70px;width:100%;text-align:center;font-size:3.2rem;font-weight:700;letter-spacing:-.03em}
+  @keyframes float{0%,100%{transform:rotate(4deg) translateY(0)}50%{transform:rotate(4deg) translateY(-12px)}}
+  /* sections */
+  section{padding:72px 0}
+  .sec-head{max-width:620px;margin-bottom:40px}
+  .sec-head h2{font-size:clamp(1.7rem,3.6vw,2.4rem);letter-spacing:-.025em;line-height:1.15}
+  .sec-head p{color:var(--muted);margin-top:12px}
+  .grid{display:grid;gap:18px}
+  .g3{grid-template-columns:repeat(3,1fr)}
+  .g4{grid-template-columns:repeat(4,1fr)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:26px;transition:.25s}
+  .card:hover{border-color:var(--accent);transform:translateY(-4px)}
+  .ico{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:1.4rem;background:linear-gradient(135deg,rgba(47,123,255,.2),rgba(124,92,255,.2));margin-bottom:16px}
+  .card h3{font-size:1.08rem;margin-bottom:6px}
+  .card p{color:var(--muted);font-size:.93rem}
+  /* models */
+  .model .name{font-weight:700;font-size:1.1rem}
+  .model .cond{color:var(--muted);font-size:.85rem;margin:4px 0 14px}
+  .model .price{font-weight:800;font-size:1.05rem;margin-bottom:16px}
+  .model .btn{width:100%;justify-content:center;padding:11px}
+  /* repair */
+  .repair{background:linear-gradient(180deg,transparent,rgba(47,123,255,.07),transparent)}
+  .list{list-style:none;display:grid;gap:12px;margin-top:18px}
+  .list li{display:flex;gap:12px;color:var(--muted)}
+  .list li::before{content:"✓";color:var(--accent);font-weight:800}
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
+  .box{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:30px}
+  .box h3{margin-bottom:14px}
+  .row{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line);font-size:.95rem}
+  .row:last-child{border:0}
+  .row span:last-child{color:var(--muted)}
+  /* trade */
+  .trade{text-align:center;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:28px;padding:56px 24px}
+  .trade h2{font-size:clamp(1.6rem,3.6vw,2.3rem);letter-spacing:-.02em}
+  .trade p{max-width:520px;margin:12px auto 26px;opacity:.92}
+  .trade .btn{background:#fff;color:#111}
+  /* faq */
+  details{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 22px;margin-bottom:12px}
+  summary{cursor:pointer;font-weight:600;list-style:none;display:flex;justify-content:space-between}
+  summary::after{content:"+";color:var(--accent);font-size:1.3rem;line-height:1}
+  details[open] summary::after{content:"–"}
+  details p{color:var(--muted);margin-top:12px;font-size:.95rem}
+  /* contact */
+  .contact .box{display:grid;grid-template-columns:1fr 1fr;gap:30px}
+  .info p{color:var(--muted);margin:6px 0}
+  .info b{color:var(--text)}
+  .map{border-radius:16px;min-height:220px;background:repeating-linear-gradient(45deg,#14141b,#14141b 12px,#191922 12px,#191922 24px);display:grid;place-items:center;color:var(--muted);font-size:.9rem;border:1px dashed var(--line);text-align:center;padding:20px}
+  footer{border-top:1px solid var(--line);padding:30px 0;color:var(--muted);font-size:.85rem;text-align:center}
+  /* floating wa */
+  .fab{position:fixed;right:18px;bottom:18px;z-index:60;width:58px;height:58px;border-radius:50%;background:var(--wa);display:grid;place-items:center;font-size:1.7rem;box-shadow:0 10px 30px rgba(37,211,102,.5);animation:pulse 2.4s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(37,211,102,.55)}70%{box-shadow:0 0 0 18px rgba(37,211,102,0)}100%{box-shadow:0 0 0 0 rgba(37,211,102,0)}}
+  @media(max-width:860px){
+    nav ul{display:none}
+    .hero .wrap,.split,.contact .box{grid-template-columns:1fr}
+    .phone{width:200px;order:-1}
+    .g3,.g4{grid-template-columns:1fr 1fr}
+  }
+  @media(max-width:520px){.g3,.g4{grid-template-columns:1fr}.hero{padding-top:48px}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a href="#" class="logo"><span>iStore</span> Salvador</a>
+    <nav><ul>
+      <li><a href="#iphones">iPhones</a></li>
+      <li><a href="#conserto">Conserto</a></li>
+      <li><a href="#troca">Troca</a></li>
+      <li><a href="#faq">Dúvidas</a></li>
+      <li><a href="#contato">Contato</a></li>
+    </ul></nav>
+    <a class="btn btn-wa" data-wa="Olá! Vim pelo site e quero saber mais." href="#">WhatsApp</a>
+  </div>
+</header>
+
+<main>
+<!-- HERO -->
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <span class="tag">📍 Salvador · Bahia</span>
+      <h1>Seu iPhone novo, <em>sem dor de cabeça.</em></h1>
+      <p class="lead">Compre com segurança, parcele como quiser e use seu aparelho antigo na troca. Quebrou? A gente conserta com garantia.</p>
+      <div class="cta">
+        <a class="btn btn-wa" data-wa="Olá! Quero ver os iPhones disponíveis e as condições de parcelamento." href="#">💬 Ver valores no WhatsApp</a>
+        <a class="btn btn-ghost" href="#conserto">Preciso de conserto</a>
+      </div>
+      <div class="proof">
+        <div><b>Garantia</b><small>em todos os aparelhos</small></div>
+        <div><b>Até 12x</b><small>no cartão</small></div>
+        <div><b>Resposta rápida</b><small>no WhatsApp</small></div>
+      </div>
+    </div>
+    <div class="phone" aria-hidden="true"><div class="screen"><div class="time">9:41</div></div></div>
+  </div>
+</section>
+
+<!-- DIFERENCIAIS -->
+<section>
+  <div class="wrap">
+    <div class="grid g4">
+      <div class="card"><div class="ico">🛡️</div><h3>Compra segura</h3><p>Aparelhos testados, com nota fiscal e garantia.</p></div>
+      <div class="card"><div class="ico">💳</div><h3>Parcelamento</h3><p>Cartão em até 12x ou Pix com condição especial.</p></div>
+      <div class="card"><div class="ico">🔄</div><h3>Aceitamos seu iPhone</h3><p>Avaliação justa para abater no novo.</p></div>
+      <div class="card"><div class="ico">🔧</div><h3>Assistência própria</h3><p>Conserto na loja, sem enviar para fora.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- IPHONES -->
+<section id="iphones">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>iPhones disponíveis</h2>
+      <p>Novos e seminovos revisados. O estoque muda todo dia — chame no WhatsApp e confirme o modelo e o valor na hora.</p>
+    </div>
+    <div class="grid g4" id="models"></div>
+  </div>
+</section>
+
+<!-- CONSERTO -->
+<section id="conserto" class="repair">
+  <div class="wrap split">
+    <div>
+      <div class="sec-head" style="margin-bottom:0">
+        <h2>Conserto de iPhone com garantia</h2>
+        <p>Diagnóstico claro, orçamento antes de começar e prazo combinado. Sem surpresa no final.</p>
+      </div>
+      <ul class="list">
+        <li>Troca de tela e bateria</li>
+        <li>Conector de carga, câmera e alto-falante</li>
+        <li>Aparelho molhado ou que não liga</li>
+        <li>Peças com garantia e serviço feito na loja</li>
+      </ul>
+      <div class="cta" style="margin-top:28px">
+        <a class="btn btn-wa" data-wa="Olá! Meu iPhone precisa de conserto. Pode me passar um orçamento?" href="#">🔧 Pedir orçamento</a>
+      </div>
+    </div>
+    <div class="box">
+      <h3>Serviços mais procurados</h3>
+      <div class="row"><span>Troca de tela</span><span>Orçamento no WhatsApp</span></div>
+      <div class="row"><span>Troca de bateria</span><span>Orçamento no WhatsApp</span></div>
+      <div class="row"><span>Conector de carga</span><span>Orçamento no WhatsApp</span></div>
+      <div class="row"><span>Câmera / Face ID</span><span>Orçamento no WhatsApp</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- TROCA -->
+<section id="troca">
+  <div class="wrap">
+    <div class="trade">
+      <h2>Tem um iPhone antigo? Ele vale dinheiro.</h2>
+      <p>Mande o modelo e o estado do seu aparelho e receba a avaliação para dar de entrada no novo.</p>
+      <a class="btn" data-wa="Olá! Quero avaliar meu iPhone para dar na troca." href="#">Avaliar meu iPhone</a>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq">
+  <div class="wrap" style="max-width:760px">
+    <div class="sec-head"><h2>Dúvidas frequentes</h2></div>
+    <details><summary>Os aparelhos têm garantia?</summary><p>Sim. Todos os aparelhos e serviços saem com garantia e nota fiscal. Pergunte o prazo do modelo que você quer.</p></details>
+    <details><summary>Como funciona o parcelamento?</summary><p>Parcelamos no cartão em até 12x. No Pix ou à vista há condição especial. Chame no WhatsApp para simular.</p></details>
+    <details><summary>Vocês aceitam meu iPhone na troca?</summary><p>Aceitamos. Envie o modelo, a capacidade e fotos do aparelho que passamos uma avaliação.</p></details>
+    <details><summary>Quanto tempo leva um conserto?</summary><p>Reparos comuns como tela e bateria costumam ser feitos no mesmo dia. Casos mais complexos recebem prazo após o diagnóstico.</p></details>
+  </div>
+</section>
+
+<!-- CONTATO -->
+<section id="contato" class="contact">
+  <div class="wrap">
+    <div class="box">
+      <div class="info">
+        <div class="sec-head" style="margin-bottom:14px"><h2>Fale com a gente</h2></div>
+        <p><b>WhatsApp:</b> <span data-phone>(71) 9XXXX-XXXX</span></p>
+        <p><b>Endereço:</b> Rua Exemplo, 123 — Salvador/BA</p>
+        <p><b>Horário:</b> Seg a Sáb, 9h às 19h</p>
+        <div class="cta" style="margin-top:20px">
+          <a class="btn btn-wa" data-wa="Olá! Vim pelo site." href="#">💬 Chamar agora</a>
+        </div>
+      </div>
+      <div class="map">📍 Mapa da loja<br>(Google Maps entra aqui)</div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap">© <span id="y"></span> iStore Salvador · Site demonstrativo criado pela Guila Web</div></footer>
+
+<a class="fab" data-wa="Olá! Vim pelo site." href="#" aria-label="WhatsApp">💬</a>
+
+<script>
+  // ====== EDITE AQUI ======
+  const CONFIG = {
+    whatsapp: "5571900000000",           // número da loja: 55 + DDD + número
+    models: [
+      {name:"iPhone 15 Pro",  cond:"Novo · Lacrado",        price:"Consulte o valor"},
+      {name:"iPhone 14",      cond:"Seminovo · Revisado",   price:"Consulte o valor"},
+      {name:"iPhone 13",      cond:"Seminovo · Revisado",   price:"Consulte o valor"},
+      {name:"iPhone 12",      cond:"Seminovo · Revisado",   price:"Consulte o valor"},
+    ]
+  };
+  // ========================
+  const wa = (msg) => `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(msg)}`;
+  document.querySelectorAll("[data-wa]").forEach(a=>{a.href=wa(a.dataset.wa);a.target="_blank";a.rel="noopener"});
+  document.getElementById("models").innerHTML = CONFIG.models.map(m=>`
+    <div class="card model">
+      <div class="name">${m.name}</div>
+      <div class="cond">${m.cond}</div>
+      <div class="price">${m.price}</div>
+      <a class="btn btn-wa" target="_blank" rel="noopener" href="${wa(`Olá! Tenho interesse no ${m.name}. Qual o valor e as condições?`)}">Quero este</a>
+    </div>`).join("");
+  document.getElementById("y").textContent = new Date().getFullYear();
+</script>
+</body>
+</html>

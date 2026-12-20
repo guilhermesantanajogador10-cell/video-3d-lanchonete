@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Restaurante Axé Bahia · Rodízio de pizza e massa na Mariquita, Salvador</title>
+<meta name="description" content="Rodízio de pizza e massa no Restaurante Axé Bahia, na Mariquita, em Salvador. Veja o valor, o que está incluso e reserve sua mesa pelo WhatsApp.">
+<meta property="og:title" content="Restaurante Axé Bahia · Rodízio de pizza e massa">
+<meta property="og:description" content="Valor, o que está incluso e reserva direto pelo WhatsApp.">
+<meta property="og:type" content="website">
+<style>
+  :root{
+    --bg:#fff8ee;
+    --ink:#2a1a12;
+    --muted:#6e5a4c;
+    --brand:#c8381a;
+    --brand-dark:#9c2510;
+    --sun:#f2a516;
+    --leaf:#1f5a3d;
+    --card:#ffffff;
+    --line:#ecd9c0;
+    --radius:18px;
+    --shadow:0 10px 30px rgba(120,60,20,.12);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:"Trebuchet MS","Segoe UI",system-ui,-apple-system,sans-serif;
+    background:var(--bg);color:var(--ink);line-height:1.55;font-size:17px;
+  }
+  h1,h2,h3{font-family:Georgia,"Times New Roman",serif;line-height:1.15;letter-spacing:-.01em}
+  a{color:inherit}
+  .wrap{width:min(1080px,92%);margin-inline:auto}
+  .skip{position:absolute;left:-999px}
+  .skip:focus{left:12px;top:12px;background:#fff;padding:8px 12px;z-index:99;border-radius:8px}
+
+  /* header */
+  header.top{position:sticky;top:0;z-index:20;background:rgba(255,248,238,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  .top .wrap{display:flex;align-items:center;justify-content:space-between;padding:12px 0;gap:12px}
+  .logo{font-family:Georgia,serif;font-weight:700;font-size:1.15rem;text-decoration:none;display:flex;align-items:center;gap:10px}
+  .logo i{width:34px;height:34px;border-radius:50%;background:var(--ink);color:var(--sun);display:grid;place-items:center;font-style:normal;font-size:.95rem}
+  nav.menu{display:flex;gap:22px;font-size:.95rem}
+  nav.menu a{text-decoration:none;color:var(--muted)}
+  nav.menu a:hover{color:var(--brand)}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    background:var(--brand);color:#fff;text-decoration:none;font-weight:700;
+    padding:13px 22px;border-radius:999px;border:0;cursor:pointer;font:inherit;font-weight:700;
+    box-shadow:0 6px 16px rgba(200,56,26,.3);transition:transform .15s,background .15s;
+  }
+  .btn:hover{background:var(--brand-dark);transform:translateY(-1px)}
+  .btn.ghost{background:transparent;color:var(--ink);box-shadow:none;border:2px solid var(--ink)}
+  .btn.ghost:hover{background:var(--ink);color:#fff}
+  .btn.sm{padding:9px 16px;font-size:.92rem}
+  :focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+
+  /* hero */
+  .hero{
+    background:
+      radial-gradient(circle at 85% 15%,rgba(242,165,22,.35),transparent 45%),
+      linear-gradient(160deg,#2a1a12 0%,#5a2412 55%,#c8381a 130%);
+    color:#fff;padding:76px 0 90px;position:relative;overflow:hidden;
+  }
+  .hero .wrap{display:grid;grid-template-columns:1.25fr .75fr;gap:40px;align-items:center}
+  .eyebrow{display:inline-block;background:rgba(255,255,255,.14);padding:6px 14px;border-radius:999px;font-size:.85rem;letter-spacing:.04em;margin-bottom:18px}
+  .hero h1{font-size:clamp(2.2rem,5.4vw,3.8rem);margin-bottom:18px}
+  .hero h1 em{color:var(--sun);font-style:normal}
+  .hero p.lead{font-size:1.15rem;max-width:34em;color:#fbe8d4;margin-bottom:28px}
+  .hero .cta{display:flex;flex-wrap:wrap;gap:12px}
+  .hero .btn.ghost{color:#fff;border-color:rgba(255,255,255,.6)}
+  .hero .btn.ghost:hover{background:#fff;color:var(--ink)}
+  .price-card{
+    background:var(--card);color:var(--ink);border-radius:var(--radius);padding:26px;box-shadow:var(--shadow);
+    transform:rotate(1.5deg);
+  }
+  .price-card small{color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-size:.75rem}
+  .price-card .price{font-family:Georgia,serif;font-size:2.6rem;color:var(--brand);margin:6px 0 2px}
+  .price-card ul{list-style:none;margin:14px 0 18px;display:grid;gap:8px;font-size:.97rem}
+  .price-card li::before{content:"✓";color:var(--leaf);font-weight:700;margin-right:8px}
+  .price-card .note{font-size:.8rem;color:var(--muted)}
+
+  section{padding:72px 0}
+  section h2{font-size:clamp(1.7rem,3.6vw,2.4rem);margin-bottom:12px}
+  .sub{color:var(--muted);max-width:40em;margin-bottom:34px}
+
+  /* answers (the question that started it all) */
+  .answers{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:22px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:26px;box-shadow:var(--shadow)}
+  .card h3{font-size:1.25rem;margin-bottom:10px}
+  .card ul{list-style:none;display:grid;gap:9px}
+  .card li{padding-left:26px;position:relative}
+  .card li::before{content:"●";position:absolute;left:0;color:var(--sun);font-size:.8rem;top:.3em}
+  .tag{display:inline-block;font-size:.72rem;font-weight:700;background:#fdebc4;color:#7a4b00;border-radius:6px;padding:2px 8px;margin-left:6px;vertical-align:middle}
+
+  /* menu */
+  .alt{background:#fff;border-block:1px solid var(--line)}
+  .menu-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+  .dish{border-radius:var(--radius);padding:24px;color:#fff;min-height:170px;display:flex;flex-direction:column;justify-content:flex-end}
+  .dish:nth-child(1){background:linear-gradient(150deg,#c8381a,#8c2210)}
+  .dish:nth-child(2){background:linear-gradient(150deg,#f2a516,#c07a00)}
+  .dish:nth-child(3){background:linear-gradient(150deg,#1f5a3d,#123a28)}
+  .dish:nth-child(4){background:linear-gradient(150deg,#5a2412,#2a1a12)}
+  .dish h3{font-size:1.3rem}
+  .dish p{font-size:.93rem;opacity:.92}
+
+  /* steps */
+  .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:22px;counter-reset:s}
+  .step{counter-increment:s;padding-top:54px;position:relative}
+  .step::before{
+    content:counter(s);position:absolute;top:0;left:0;width:42px;height:42px;border-radius:50%;
+    background:var(--ink);color:var(--sun);font-family:Georgia,serif;font-weight:700;display:grid;place-items:center;font-size:1.2rem;
+  }
+  .step h3{font-size:1.1rem;margin-bottom:6px}
+  .step p{color:var(--muted);font-size:.97rem}
+
+  /* reservation */
+  .reserve{background:var(--ink);color:#fff}
+  .reserve .sub{color:#e6cdb6}
+  .reserve .grid{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start}
+  form{background:#fff;color:var(--ink);padding:26px;border-radius:var(--radius);display:grid;gap:14px}
+  label{font-size:.88rem;font-weight:700;display:grid;gap:5px}
+  input,select{font:inherit;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fffdf9;width:100%}
+  input:focus,select:focus{border-color:var(--brand);outline:none}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .hint{font-size:.8rem;color:var(--muted)}
+  .info p{margin-bottom:14px;color:#f3dfca}
+  .info strong{color:var(--sun)}
+
+  footer{padding:30px 0;font-size:.88rem;color:var(--muted);text-align:center}
+  .float-wa{
+    position:fixed;right:18px;bottom:18px;z-index:30;background:#25d366;color:#fff;text-decoration:none;
+    font-weight:700;padding:14px 20px;border-radius:999px;box-shadow:0 8px 22px rgba(0,0,0,.25);
+  }
+
+  @media (max-width:820px){
+    nav.menu{display:none}
+    .hero .wrap,.reserve .grid{grid-template-columns:1fr}
+    .price-card{transform:none}
+    section{padding:54px 0}
+    .hero{padding:52px 0 64px}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#conteudo">Ir para o conteúdo</a>
+
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="#" aria-label="Restaurante Axé Bahia, início"><i>A</i> Axé Bahia</a>
+    <nav class="menu" aria-label="Principal">
+      <a href="#rodizio">Rodízio</a>
+      <a href="#cardapio">Cardápio</a>
+      <a href="#como-funciona">Como funciona</a>
+      <a href="#reservar">Reservar</a>
+    </nav>
+    <a class="btn sm" href="#reservar">Reservar mesa</a>
+  </div>
+</header>
+
+<main id="conteudo">
+  <section class="hero" aria-labelledby="titulo">
+    <div class="wrap">
+      <div>
+        <span class="eyebrow">Mariquita · Salvador</span>
+        <h1 id="titulo">Rodízio de <em>pizza e massa</em> com o jeito da Bahia.</h1>
+        <p class="lead">Valor e o que está incluso, tudo claro aqui. Escolha o dia, o horário e reserve a sua mesa em um minuto, direto pelo WhatsApp.</p>
+        <div class="cta">
+          <a class="btn" href="#reservar">Reservar pelo WhatsApp</a>
+          <a class="btn ghost" href="#rodizio">Ver valor e o que inclui</a>
+        </div>
+      </div>
+      <aside class="price-card" aria-label="Resumo do rodízio">
+        <small>Rodízio de pizza e massa</small>
+        <div class="price">R$ <span data-edit="preco">00,00</span></div>
+        <small>por pessoa</small>
+        <ul>
+          <li>Pizzas salgadas e doces</li>
+          <li>Massas variadas</li>
+          <li>Reserva rápida pelo WhatsApp</li>
+        </ul>
+        <p class="note">* Valores e itens de exemplo. O restaurante confirma os dados finais.</p>
+      </aside>
+    </div>
+  </section>
+
+  <section id="rodizio" aria-labelledby="t-rodizio">
+    <div class="wrap">
+      <h2 id="t-rodizio">O que o cliente quer saber antes de reservar</h2>
+      <p class="sub">Duas perguntas que mais aparecem: quanto custa e o que está incluso. Aqui as respostas ficam num lugar só, sempre atualizadas.</p>
+      <div class="answers">
+        <article class="card">
+          <h3>Valor</h3>
+          <ul>
+            <li>Adulto: R$ <span data-edit="preco-adulto">00,00</span></li>
+            <li>Criança: R$ <span data-edit="preco-crianca">00,00</span> <span class="tag">confirmar faixa de idade</span></li>
+            <li>Dias e horários: <span data-edit="dias">a confirmar</span></li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3>O que está incluso</h3>
+          <ul>
+            <li>Rodízio de pizzas (salgadas e doces)</li>
+            <li>Rodízio de massas</li>
+            <li>Bebidas: <span data-edit="bebidas">a confirmar</span></li>
+            <li>Sobremesa: <span data-edit="sobremesa">a confirmar</span></li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3>Bom saber</h3>
+          <ul>
+            <li>Reserva recomendada em fins de semana</li>
+            <li>Tolerância de atraso: <span data-edit="tolerancia">a confirmar</span></li>
+            <li>Grupos grandes: fale direto pelo WhatsApp</li>
+          </ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="cardapio" class="alt" aria-labelledby="t-cardapio">
+    <div class="wrap">
+      <h2 id="t-cardapio">Um gostinho do cardápio</h2>
+      <p class="sub">Destaques de exemplo. Trocamos pelos pratos e fotos reais do restaurante.</p>
+      <div class="menu-grid">
+        <div class="dish"><h3>Pizzas salgadas</h3><p>Sabores clássicos e da casa, saindo quentinhas do forno.</p></div>
+        <div class="dish"><h3>Massas</h3><p>Molhos variados para combinar com a sua massa favorita.</p></div>
+        <div class="dish"><h3>Pizzas doces</h3><p>Para fechar o rodízio do jeito certo.</p></div>
+        <div class="dish"><h3>Bebidas</h3><p>Sucos, refrigerantes e opções da casa.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="como-funciona" aria-labelledby="t-como">
+    <div class="wrap">
+      <h2 id="t-como">Reservar é simples</h2>
+      <p class="sub">Sem ligação e sem espera: três passos.</p>
+      <div class="steps">
+        <div class="step"><h3>Escolha</h3><p>Dia, horário e quantidade de pessoas.</p></div>
+        <div class="step"><h3>Envie</h3><p>O pedido abre no WhatsApp já preenchido.</p></div>
+        <div class="step"><h3>Confirme</h3><p>O restaurante responde e garante a sua mesa.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="reservar" class="reserve" aria-labelledby="t-reserva">
+    <div class="wrap grid">
+      <div class="info">
+        <h2 id="t-reserva">Reserve a sua mesa</h2>
+        <p class="sub">Preencha e toque em enviar. Abrimos o WhatsApp do restaurante com a mensagem pronta.</p>
+        <p><strong>Onde:</strong> <span data-edit="endereco">Mariquita, Salvador – BA (endereço completo a confirmar)</span></p>
+        <p><strong>Horário:</strong> <span data-edit="horario">a confirmar</span></p>
+        <p><strong>WhatsApp:</strong> <span data-edit="telefone">(71) 00000-0000</span></p>
+      </div>
+      <form id="form-reserva" novalidate>
+        <label>Seu nome
+          <input name="nome" required autocomplete="name" placeholder="Ex.: Maria">
+        </label>
+        <div class="row">
+          <label>Data
+            <input type="date" name="data" required>
+          </label>
+          <label>Horário
+            <select name="hora" required>
+              <option value="">Escolha</option>
+              <option>12:00</option><option>13:00</option><option>14:00</option>
+              <option>19:00</option><option>20:00</option><option>21:00</option>
+            </select>
+          </label>
+        </div>
+        <label>Pessoas
+          <input type="number" name="pessoas" min="1" max="30" value="2" required>
+        </label>
+        <button class="btn" type="submit">Enviar pelo WhatsApp</button>
+        <p class="hint" id="msg-erro" role="alert"></p>
+        <p class="hint">Sua reserva só é confirmada quando o restaurante responder.</p>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">Restaurante Axé Bahia · Mariquita, Salvador · Proposta de site por Guila Web</div>
+</footer>
+
+<a class="float-wa" id="fab" href="#reservar" aria-label="Reservar pelo WhatsApp">Reservar</a>
+
+<script>
+  // Troque pelo número real do restaurante (somente dígitos, com 55 + DDD).
+  const WHATSAPP = "5571000000000";
+
+  const form = document.getElementById("form-reserva");
+  const erro = document.getElementById("msg-erro");
+  const hoje = new Date().toISOString().split("T")[0];
+  form.data.min = hoje;
+
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const f = new FormData(form);
+    const nome = (f.get("nome") || "").toString().trim();
+    const data = f.get("data");
+    const hora = f.get("hora");
+    const pessoas = f.get("pessoas");
+    if (!nome || !data || !hora || !pessoas) {
+      erro.textContent = "Preencha nome, data, horário e número de pessoas.";
+      return;
+    }
+    erro.textContent = "";
+    const [a, m, d] = data.split("-");
+    const texto =
+      `Olá! Gostaria de reservar uma mesa para o rodízio de pizza e massa.\n` +
+      `Nome: ${nome}\nData: ${d}/${m}/${a}\nHorário: ${hora}\nPessoas: ${pessoas}`;
+    window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(texto)}`, "_blank", "noopener");
+  });
+</script>
+</body>
+</html>

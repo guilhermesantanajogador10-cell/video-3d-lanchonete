@@ -1,5 +1,5 @@
 // Reprodutor de videoaulas animadas. Três formas de som, nesta ordem:
-// 1) narração gravada (dados/voz.json + voz/<aula>.mp3), 2) voz do próprio aparelho, 3) só legendas.
+// 1) narração gravada (voz/<aula>.json + voz/<aula>.mp3), 2) voz do próprio aparelho, 3) só legendas.
 {
 const D = window.DEMOS, IC = { play: '<path d="M7 4l13 8-13 8z"/>', pause: '<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>', ant: '<path d="M6 5h3v14H6zM20 5v14L10 12z"/>', prox: '<path d="M15 5h3v14h-3zM4 5v14l10-7z"/>', cheia: '<path d="M4 9V4h5v2H6v3zM15 4h5v5h-2V6h-3zM4 15h2v3h3v2H4zM18 15h2v5h-5v-2h3z"/>' };
 const ico = window.ico = k => `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${IC[k]}</svg>`;
@@ -28,13 +28,20 @@ const V = {
 };
 // legenda longa aparece em partes de até 125 letras
 const pedacos = t => { const n = Math.ceil(t.length / 125); if (n < 2) return [t]; const r = [''], m = t.length / n; for (const w of t.split(' ')) { if (r.at(-1).length + w.length / 2 > m && r.length < n) r.push(''); r[r.length - 1] += (r.at(-1) ? ' ' : '') + w; } return r; };
-let vozes = null; const carrega = () => vozes ||= fetch('dados/voz.json').then(r => r.ok ? r.json() : {}).catch(() => ({}));
+// Tempos: só os da aula aberta (voz/<aula>.json). Se falhar, a próxima abertura tenta de novo.
+const tempos = {}; const carrega = id => tempos[id] ||= fetch(`voz/${id}.json`).then(r => { if (!r.ok) throw 0; return r.json(); }).catch(() => { delete tempos[id]; return null; });
+// Som: toca enquanto baixa. O episódio seguinte fica preparado em "pronto".
+let pronto = null; const fonte = id => { const a = new Audio(); a.preload = 'auto'; a.src = `voz/${id}.mp3`; return a; };
+const solta = a => { a.onerror = null; a.pause(); if (a.src.startsWith('blob:')) URL.revokeObjectURL(a.src); a.removeAttribute('src'); a.load(); };
+const prepara = id => { if (pronto?.id === id || navigator.connection?.saveData) return; if (pronto) solta(pronto.a); carrega(id); pronto = { id, a: fonte(id) }; };
+const abreSom = a => new Promise((ok, no) => { if (a.error) return no(a.error); if (a.readyState) return ok(a); a.addEventListener('loadedmetadata', () => ok(a), { once: true }); a.addEventListener('error', () => no(a.error), { once: true }); });
 
-window.Video = async (el, { id, cenas, inicio = 0, aoPausar, aoSalvar, aoFim }) => {
+window.Video = async (el, { id, cenas, inicio = 0, era = 0, proxima, aoPausar, aoSalvar, aoFim }) => {
   const falas = []; cenas.forEach((c, i) => c.f.forEach((t, k) => falas.push({ c: i, k, t })));
-  const reg = (await carrega())[id]; let modo = reg && reg.h === assinatura(cenas) ? 'audio' : 'speechSynthesis' in window ? 'voz' : 'mudo', t = 0;
+  const reg = await carrega(id); let modo = reg && reg.h === assinatura(cenas) ? 'audio' : 'speechSynthesis' in window ? 'voz' : 'mudo', t = 0;
   falas.forEach((f, i) => { if (modo === 'audio') [f.a, f.b] = reg.t[i]; else { f.a = t; t += Math.max(1.6, f.t.length / 14.5) + .35; f.b = t; } });
-  const fim = falas[falas.length - 1].b, caps = []; falas.forEach((f, i) => { const n = cenas[f.c].cap; if (n && caps[caps.length - 1]?.n !== n) caps.push({ n, a: f.a, i }); });
+  const fim = falas[falas.length - 1].b, caps = []; if (era && Math.abs(era - fim) > 2) inicio *= fim / era; // a aula foi regravada: volta ao mesmo ponto, não ao mesmo segundo
+ falas.forEach((f, i) => { const n = cenas[f.c].cap; if (n && caps[caps.length - 1]?.n !== n) caps.push({ n, a: f.a, i }); });
   el.innerHTML = `<div class="vid" tabindex="-1"><div class="tela"><div class="cena"></div><div class="som" hidden></div><p class="legenda" aria-live="off"></p><button type="button" class="grande" aria-label="Assistir">${ico('play')}</button></div>
 <div class="barra"><input type="range" id="vd-t" min="0" max="${fim.toFixed(1)}" step="0.1" value="0" aria-label="Posição na aula"><div class="marcas">${caps.slice(1).map(c => `<i style="left:${c.a / fim * 100}%"></i>`).join('')}</div></div>
 <div class="cmd"><button type="button" data-c="ant" aria-label="Frase anterior">${ico('ant')}</button><button type="button" data-c="play" class="pp" aria-label="Reproduzir">${ico('play')}</button><button type="button" data-c="prox" aria-label="Próxima frase">${ico('prox')}</button><span class="tm"></span><button type="button" data-c="cc" aria-pressed="true" aria-label="Legendas">CC</button><button type="button" data-c="vel" aria-label="Velocidade">1×</button><button type="button" data-c="cheia" aria-label="Tela cheia">${ico('cheia')}</button></div></div>
@@ -43,7 +50,15 @@ window.Video = async (el, { id, cenas, inicio = 0, aoPausar, aoSalvar, aoFim }) 
   const avisa = () => $('.origem').textContent = modo === 'audio' ? 'Narração com voz neural gerada por computador, em português do Brasil.' : modo === 'voz' ? 'Esta aula usa a voz do seu aparelho. A narração gravada dela ainda está em produção.' : 'Seu navegador não ofereceu voz em português. A aula segue com legendas e animação.';
   avisa();
   let i = Math.max(0, falas.findIndex(f => f.b > inicio)), cn = -1, passo = null, toc = false, vel = G.get('cfg.vel', 1), cc = G.get('cfg.cc', true), aud = null, seq = 0, ini = 0, base = 0, agora = inicio, feitas = new Set(), salvo = 0, jogou = false, dog;
-  const audio = async () => { if (aud) return aud; const r = await fetch(`voz/${id}.mp3`); if (!r.ok) throw 0; aud = new Audio(URL.createObjectURL(await r.blob())); aud.preservesPitch = true; aud.currentTime = agora; return aud; };
+  const reserva = () => { modo = 'speechSynthesis' in window ? 'voz' : 'mudo'; avisa(); fala(); };
+  // Se o servidor não deixar pular para o meio do arquivo, baixa inteiro, como era antes.
+  const corte = new AbortController(), inteiro = async () => { const r = await fetch(`voz/${id}.mp3`, { signal: corte.signal }); if (!r.ok) throw 0; return abreSom(new Audio(URL.createObjectURL(await r.blob()))); };
+  // Internet lenta no meio da aula: avisa em vez de só parar
+  let lento; const chegou = () => { clearTimeout(lento); $('.som').hidden = true; }, demora = () => { clearTimeout(lento); lento = setTimeout(() => { if (toc) { $('.som').textContent = 'Carregando a narração...'; $('.som').hidden = false; } }, 700); };
+  let abrindo = null, espera = null; const audio = () => abrindo ||= (async () => { let a = espera = pronto?.id === id ? pronto.a : fonte(id); if (pronto?.id === id) pronto = null;
+    try { await abreSom(a); if (!a.seekable.length || a.seekable.end(a.seekable.length - 1) < fim - 3) throw 0; } catch { solta(a); espera = null; a = await inteiro(); }
+    espera = null; if (corte.signal.aborted) { solta(a); throw 0; }
+    a.preservesPitch = true; a.onwaiting = demora; a.onplaying = chegou; a.currentTime = agora; a.onerror = () => { if (aud !== a) return; aud = abrindo = null; if (toc) reserva(); }; return aud = a; })().catch(e => { abrindo = null; throw e; });
   const mostra = () => { const f = falas[i], s = cenas[f.c]; if (f.c !== cn) { cn = f.c; const n = document.createElement('div'); n.className = 'quadroV'; cena.replaceChildren(n); passo = V[s.v](n, s) || null; el.querySelectorAll('.caps button').forEach(b => b.setAttribute('aria-current', caps.findLast(c => c.i <= i)?.i === +b.dataset.i)); }
     const p = Math.min(1, Math.max(0, (agora - f.a) / (f.b - f.a - .25))); passo?.(f.k, p); const pc = pedacos(f.t), k = Math.min(pc.length - 1, Math.floor(p * pc.length)); if (leg.dataset.i !== i + '.' + k) { leg.dataset.i = i + '.' + k; leg.textContent = pc[k]; } leg.hidden = !cc || (s.v === 'fala'); if (document.activeElement !== bar || toc) bar.value = agora; bar.style.setProperty('--p', agora / fim * 100 + '%'); bar.setAttribute('aria-valuetext', mmss(agora) + ' de ' + mmss(fim)); tm.textContent = mmss(agora) + ' / ' + mmss(fim); };
   const bot = () => { const b = $('[data-c=play]'); b.innerHTML = ico(toc ? 'pause' : 'play'); b.setAttribute('aria-label', toc ? 'Pausar' : 'Reproduzir'); $('.grande').hidden = toc || jogou; vid.classList.toggle('tocando', toc); };
@@ -52,16 +67,18 @@ window.Video = async (el, { id, cenas, inicio = 0, aoPausar, aoSalvar, aoFim }) 
   const mudo = () => { cala(); modo = 'mudo'; avisa(); fala(); };
   const passa = () => { const s = cenas[falas[i].c], ult = falas[i + 1]?.c !== falas[i].c; if (ult && s.v === 'pausa' && !feitas.has(falas[i].c)) { feitas.add(falas[i].c); para(); abre(s); return false; } if (i + 1 >= falas.length) { para(); agora = fim; mostra(); aoFim?.(); return false; } i++; if (modo !== 'audio') { agora = falas[i].a; fala(); } return true; };
   const abre = s => { px.innerHTML = '<div class="px-c"></div><button type="button" class="bt" data-c="seguir">Continuar a aula</button>'; aoPausar?.(px.querySelector('.px-c'), s.a); px.scrollIntoView({ block: 'nearest', behavior: quieto() ? 'auto' : 'smooth' }); };
-  const roda = () => { if (!el.isConnected) { para(); if (aud) { aud.pause(); URL.revokeObjectURL(aud.src); } return; } if (!toc) return; if (modo === 'audio') { agora = aud.currentTime; if (agora >= falas[i].b - .02 || aud.ended) { if (!passa()) return; } else if (agora < falas[i].a - .3) i = Math.max(0, falas.findIndex(f => f.b > agora)); } else { agora = Math.min(falas[i].b - .05, base + (performance.now() - ini) / 1000 * vel); if (modo === 'mudo' && agora >= falas[i].b - .06 && !passa()) return; }
-    mostra(); if (Math.abs(agora - salvo) > 8) { salvo = agora; aoSalvar?.(agora, fim); } requestAnimationFrame(roda); };
-  const toca = async () => { if (toc) return; jogou = true; if (agora >= fim - .2) { i = 0; agora = 0; if (aud) aud.currentTime = 0; } px.innerHTML = ''; toc = true; bot(); if (modo === 'audio') { try { const som = $('.som'); if (!aud) { som.hidden = false; som.textContent = 'Carregando a narração...'; } const a = await audio(); som.hidden = true; if (!toc) return; a.playbackRate = vel; await a.play(); } catch { $('.som').hidden = true; if (!toc) return; modo = 'speechSynthesis' in window ? 'voz' : 'mudo'; avisa(); fala(); } } else fala(); requestAnimationFrame(roda); };
-  const para = () => { if (!toc) return; toc = false; if (aud) aud.pause(); cala(); bot(); aoSalvar?.(agora, fim); };
+  const roda = () => { if (!el.isConnected) { para(); larga(); return; } if (!toc) return; if (proxima && fim - agora < 45) { prepara(proxima); proxima = null; } if (modo === 'audio') { agora = aud.currentTime; if (agora >= falas[i].b - .02 || aud.ended) { if (!passa()) return; } else if (agora < falas[i].a - .3) i = Math.max(0, falas.findIndex(f => f.b > agora)); } else { agora = Math.min(falas[i].b - .05, base + (performance.now() - ini) / 1000 * vel); if (modo === 'mudo' && agora >= falas[i].b - .06 && !passa()) return; }
+    mostra(); if (Math.abs(agora - salvo) > 8) { salvo = agora; aoSalvar?.(agora, fim); } gira(); };
+  let qd = 0; const gira = () => { cancelAnimationFrame(qd); qd = requestAnimationFrame(roda); };
+  const toca = async () => { if (toc) return; jogou = true; if (agora >= fim - .2) { i = 0; agora = 0; if (aud) aud.currentTime = 0; } px.innerHTML = ''; toc = true; bot(); if (modo === 'audio') { try { const som = $('.som'); if (!aud) { som.hidden = false; som.textContent = 'Carregando a narração...'; } const a = await audio(); if (!toc) { som.hidden = true; return; } a.playbackRate = vel; await a.play(); som.hidden = true; } catch (e) { $('.som').hidden = true; if (!toc || e?.name === 'AbortError') return; if (modo === 'audio') reserva(); } } else fala(); gira(); };
+  const para = () => { if (!toc) return; toc = false; if (aud) aud.pause(); chegou(); cala(); bot(); aoSalvar?.(agora, fim); };
+  const larga = () => { corte.abort(); if (aud || espera) solta(aud || espera); aud = abrindo = espera = null; };
   const vai = n => { i = cl(n, 0, falas.length - 1); agora = falas[i].a; if (aud) aud.currentTime = agora + .01; cn = cenas[falas[i].c] && cn === falas[i].c ? cn : -1; px.innerHTML = ''; if (toc && modo !== 'audio') fala(); mostra(); };
   el.onclick = e => { const b = e.target.closest('button'); if (b?.classList.contains('grande') || (!b && e.target.closest('.tela'))) return toc ? para() : toca(); if (!b) return; if (b.dataset.i && b.closest('.caps')) { vai(+b.dataset.i); toca(); vid.scrollIntoView({ block: 'nearest' }); return; } const c = b.dataset.c; if (c === 'play') toc ? para() : toca(); else if (c === 'ant') vai(agora - falas[i].a > 2 ? i : i - 1); else if (c === 'prox') vai(i + 1); else if (c === 'seguir') { if (i + 1 < falas.length) vai(i + 1); vid.scrollIntoView({ block: 'nearest' }); toca(); } else if (c === 'cc') { cc = !cc; G.set('cfg.cc', cc); b.setAttribute('aria-pressed', cc); mostra(); } else if (c === 'vel') { const l = [.75, 1, 1.25, 1.5, 2]; vel = l[(l.indexOf(vel) + 1) % 5]; G.set('cfg.vel', vel); b.textContent = String(vel).replace('.', ',') + '×'; if (aud) aud.playbackRate = vel; if (toc && modo !== 'audio') fala(); } else if (c === 'cheia') { if (document.fullscreenElement) document.exitFullscreen(); else if (vid.requestFullscreen) vid.requestFullscreen().catch(() => vid.classList.toggle('cheia')); else vid.classList.toggle('cheia'); } };
   bar.oninput = () => { const v = +bar.value; i = Math.max(0, falas.findIndex(f => f.b > v)); if (modo === 'audio') { agora = v; if (aud) aud.currentTime = v; } else { agora = falas[i].a; if (toc) fala(); } cn = -1; mostra(); };
   vid.onkeydown = e => { if (e.target.matches('input,textarea')) return; if (e.key === 'ArrowRight') vai(i + 1); else if (e.key === 'ArrowLeft') vai(i - 1); else if (e.key === 'Escape') vid.classList.remove('cheia'); };
   $('[data-c=vel]').textContent = String(vel).replace('.', ',') + '×'; $('[data-c=cc]').setAttribute('aria-pressed', cc); agora = falas[i].a; mostra(); bot();
   const oculto = () => { if (!el.isConnected) return document.removeEventListener('visibilitychange', oculto); if (document.hidden && modo !== 'audio') para(); }; document.addEventListener('visibilitychange', oculto);
-  return { toca, para, vai, modo: () => modo, falas, fim };
+  return { toca, para, larga, vai, modo: () => modo, falas, fim };
 };
 }

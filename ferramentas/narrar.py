@@ -114,7 +114,7 @@ def junta(aulas):
     for f in sorted(VOZ.glob("*.json")):
         d = json.loads(f.read_text())
         if v.get(f.stem) == d["h"] and f.with_suffix(".mp3").exists():
-            r[f.stem] = d
+            r[f.stem] = d["t"][-1][1]  # só a duração; os tempos ficam em voz/<aula>.json
     (RAIZ / "academy/dados/voz.json").write_text("{\n" + ",\n".join(f'"{k}":' + json.dumps(d, separators=(",", ":")) for k, d in r.items()) + "\n}\n")
     return len(r)
 

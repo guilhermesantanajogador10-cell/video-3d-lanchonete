@@ -1,7 +1,7 @@
 // Gera docs/REGISTRO.md com números reais. Uso: node ferramentas/registro.js
 const fs = require('fs'), r = f => JSON.parse(fs.readFileSync(__dirname + '/../academy/dados/' + f)), I = r('indice.json'), V = r('voz.json');
 global.window = {}; (0, eval)(fs.readFileSync(__dirname + '/../academy/js/escola.js', 'utf8'));
-const seg = a => V[a.id] ? V[a.id].t.at(-1)[1] : 0, linhas = [];
+const seg = a => V[a.id]?.t ? V[a.id].t.at(-1)[1] : V[a.id] || 0, linhas = [];
 for (let s = 1; s < 14; s++) { const l = I.filter(a => a.s === s), g = l.filter(a => V[a.id]); linhas.push(`| ${s} | ${window.TEMPS[s].t} | ${l.length} | ${l.filter(a => a.n).length} | ${g.length} | ${Math.round(g.reduce((n, a) => n + seg(a), 0) / 60)} min |`); }
 const g = I.filter(a => V[a.id]).length, tot = Math.round(I.reduce((n, a) => n + seg(a), 0) / 60);
 fs.writeFileSync(__dirname + '/../docs/REGISTRO.md', `# Registro das etapas

@@ -8,8 +8,9 @@ Atualizado por `node ferramentas/registro.js`.
 | 2. Estrutura das 13 temporadas | Concluída | Módulos, episódios, avaliação e estudo de caso em todas |
 | 3. Identidade visual e capas | Concluída | 13 capas animadas próprias e rua da página inicial |
 | 4. Sistema de videoaulas | Concluída | Tocar, pausar, buscar, velocidade, legenda, tela cheia, capítulos, pausa para exercício, retomada |
-| 5. Narração gravada | Concluída | 178 de 178 episódios, 550 minutos.  |
+| 5. Narração gravada | Concluída | 178 de 178 episódios, 553 minutos.  |
 | 6. Direção especial, cena a cena | Em desenvolvimento | 13 de 178 episódios (o primeiro de cada temporada). Nos outros a cena é montada a partir do roteiro |
+| 6b. Animações próprias nas cenas que eram só texto | Em desenvolvimento | 14 de 178 episódios (Temporada 1). Os outros mostram a frase animada |
 | 7. Laboratórios e simuladores | Concluída | 13 laboratórios e 41 demonstrações interativas |
 | 8. Avaliação, recuperação e revisão | Concluída | Mínimo de 70%, outra explicação ao errar, revisão em 3, 7 e 21 dias |
 | 9. Área do aluno | Concluída | Progresso, anotações, favoritos, busca, biblioteca, projetos, portfólio, conquistas |
@@ -19,7 +20,7 @@ Atualizado por `node ferramentas/registro.js`.
 
 | Nº | Temporada | Episódios | Novos | Narrados | Duração |
 |---|---|---|---|---|---|
-| 1 | Fundamentos digitais | 14 | 2 | 14 | 57 min |
+| 1 | Fundamentos digitais | 14 | 2 | 14 | 60 min |
 | 2 | Design gráfico | 10 | 2 | 10 | 27 min |
 | 3 | Logos e identidade visual | 19 | 2 | 19 | 49 min |
 | 4 | Fotografia e edição de imagens | 6 | 5 | 6 | 15 min |

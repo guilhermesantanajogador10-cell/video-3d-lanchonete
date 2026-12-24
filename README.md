@@ -37,6 +37,15 @@ voz/bin/python ferramentas/narrar.py falas.json MODELO 4
 
 Só os episódios com texto alterado são gerados de novo. A pronúncia de termos técnicos fica no dicionário `DIZ` de `narrar.py`.
 
+## Desenhos animados das aulas
+
+Na Temporada 1, as cenas que eram só texto têm um desenho que se move junto com a frase. São SVGs escritos no próprio código, sem biblioteca.
+
+- `academy/js/pecas.js`: as peças (celular, pasta, loja, pessoa, balão) e o motor. O desenho é calculado a partir da frase e do ponto dela em que o áudio está, então pular para qualquer lugar mostra o estado certo. Com as animações desligadas, aparece o estado final.
+- `academy/js/anima1.js`: o que acontece em cada cena de cada aula da Temporada 1. Para outra temporada, crie `animaN.js` e some o número em `COM_ANIMA`, no `video.js`.
+
+Cada aula guarda em `h` o código do texto para o qual foi desenhada. Se o texto mudar, a aula volta a mostrar só a frase animada, sem erro. `node ferramentas/registro.js` avisa quando isso acontece: confira os desenhos e atualize o código.
+
 ## Privacidade
 
 O repositório é público. Os cursos originais e `ferramentas/privado.json` têm dados pessoais e não entram aqui. O progresso do aluno fica no aparelho ou, dentro do Claude, na conta de quem usa.

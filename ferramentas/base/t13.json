@@ -1,0 +1,327 @@
+[
+{
+"id": "v11-1",
+"m": "Portfólio",
+"demo": "avaliador",
+"t": "Portfólio com projeto conceito rotulado",
+"org": "Curso v2, aula 11.1",
+"p": {
+"obj": "<p>Montar um portfólio que vende sua capacidade sem fingir\nque projeto de treino é cliente real.</p>",
+"porque": "<p>Cliente pergunta: \"já fez para quem?\" Se você inventa,\numa hora descobrem e sua reputação no bairro acaba.\nSe você mostra projeto conceito bem feito e rotulado,\nvocê prova habilidade e honestidade ao mesmo tempo.</p>\n<p>Você ainda está construindo a Guila Web. Portfólio conceito\nbem apresentado vale mais que portfólio mentiroso.</p>",
+"explica": "<p>Portfólio é a vitrine do que você sabe fazer.\nCada peça precisa responder 3 perguntas em segundos:</p>\n<ol>\n<li>O que é isso? (site, logo, vídeo)</li>\n<li>Para que tipo de negócio serve?</li>\n<li>Como eu peço o meu? (WhatsApp)</li>\n</ol>\n<p>Projeto conceito entra com selo visível:\n<strong>\"Projeto conceito — criado para demonstração\"</strong>.\nNão esconda em letra miúda. Selo claro é sinal de profissional,\nnão de fraqueza.</p>\n<p>O que entra no seu portfólio hoje:</p>\n<ul>\n<li>Barbearia Corte Certo (conceito): logo, site, Reel, copy.</li>\n<li>Outros projetos conceito que você criar por nicho:\n  lanchonete, hamburgueria, açougue, clínica, loja.\n  Um por nicho que você quer atender em Salvador.</li>\n<li>Vídeos do YouTube da Guila Web que mostram seu estilo.</li>\n<li>Quando vier cliente real e autorizar: peça real,\n  com nome real, só com autorização dele.</li>\n</ul>\n<p>O que nunca entra: logo de empresa que você não fez,\nprint de site alheio, depoimento inventado, número de resultado\nque você não mediu.</p>",
+"passos": "<ol>\n<li>Crie uma pasta no celular: <strong>\"Portfólio Guila Web\"</strong>.</li>\n<li>Dentro, uma subpasta por projeto. Comece:\n   <code>01-barbearia-corte-certo-conceito</code>.</li>\n<li>Salve nela: logo final, prints do site conceito,\n   vídeo/Reel, textos principais, paleta de cores.</li>\n<li>Nomeie arquivo de forma clara:\n   <code>logo-corte-certo-conceito.png</code>,\n   <code>site-corte-certo-conceito-inicio.png</code>.\n   Nome claro ajuda na hora de enviar para cliente.</li>\n<li>Monte 1 página simples de portfólio (pode ser página única\n   no celular, documento ou apresentação): capa Guila Web,\n   projeto-fio, serviços, convite para WhatsApp [seu WhatsApp].</li>\n<li>Confira cada peça: tem selo de conceito onde precisa?\n   Dá para entender em 5 segundos? Botão de contato aparece?</li>\n</ol>\n<p>Se o Instagram estiver indisponível, seu portfólio\nvive no YouTube, no WhatsApp (catálogo/status, se usar)\ne no arquivo que você envia direto para o interessado.\nNão dependa de um canal só.</p>",
+"exemplo": "<p>Apresentação curta do projeto-fio, pronta para enviar:</p>\n<pre><code>Barbearia Corte Certo — projeto conceito\nCriei logo, site com agendamento pelo WhatsApp e vídeo curto\npara mostrar como uma barbearia de bairro pode organizar\nos horários sem depender só de mensagem solta.\nQuer uma demonstração para o seu negócio?\nChama no WhatsApp: [seu WhatsApp]\n</code></pre>\n<p>Repare: não diz \"meu cliente\", não promete resultado,\nmostra capacidade e convida. Isso é portfólio honesto vendendo.</p>",
+"erro": "<p><strong>Esconder que é conceito para parecer maior.</strong>\nAlém de desonesto, é frágil: basta o cliente perguntar\n\"onde fica essa barbearia?\" para tudo desmoronar.\nRotule com orgulho: \"projeto conceito\" mostra iniciativa.</p>\n<p>Outro erro: portfólio com 30 peças bagunçadas.\nMelhor 3 projetos bem apresentados que 30 prints soltos.\nCliente de bairro decide rápido, no celular, entre um atendimento e outro.</p>",
+"pratica": "<ul>\n<li>Pasta \"Portfólio Guila Web\" criada e organizada.</li>\n<li>Projeto-fio salvo com arquivos nomeados e selo de conceito.</li>\n<li>Página/documento de portfólio versão 1 pronto para enviar.</li>\n<li>Texto de apresentação do projeto-fio escrito por você.</li>\n</ul>",
+"criterio": "<p>Você mostra seu trabalho sem mentir e o cliente entende\nem segundos o que você faz e como te chamar.</p>"
+},
+"prompts": [
+"Muse, monte a estrutura da página de portfólio da Guila Web\npara leitura no celular: capa, projeto conceito Barbearia\nCorte Certo (logo, site, vídeo), serviços e convite para\nWhatsApp [seu WhatsApp]. Não invente cliente nem depoimento.\nRotule o projeto como conceito em destaque.",
+"Claude, revise meu texto de portfólio e aponte qualquer frase\nque pareça inventar cliente, resultado ou experiência que\neu não tenho. Sugira versão honesta e forte. Texto: [cole]",
+"ChatGPT, gere 8 títulos curtos para seção de portfólio da\nGuila Web, tom direto de bairro em Salvador, sem promessa\nde resultado. Máximo 6 palavras cada."
+],
+"quiz": [
+{
+"q": "Projeto conceito no portfólio entra...",
+"o": [
+"Escondido",
+"Rotulado em destaque",
+"Como cliente real"
+],
+"c": 1,
+"p": ""
+},
+{
+"q": "Portfólio bom para celular é...",
+"o": [
+"30 peças bagunçadas",
+"Poucas peças claras com contato",
+"Só logo"
+],
+"c": 1,
+"p": ""
+},
+{
+"q": "Sem Instagram, portfólio vive...",
+"o": [
+"Em lugar nenhum",
+"YouTube, WhatsApp e arquivo direto",
+"Esperando voltar"
+],
+"c": 1,
+"p": ""
+}
+]
+},
+{
+"id": "v11-2",
+"m": "Portfólio",
+"demo": "hier",
+"t": "Antes/depois honesto e apresentação de caso",
+"org": "Curso v2, aula 11.2",
+"p": {
+"obj": "<p>Apresentar um projeto como caso completo: problema, processo,\nentrega — sem inventar resultado.</p>",
+"porque": "<p>Cliente não compra \"site bonito\". Compra solução para um problema:\nagenda bagunçada, cliente que não acha informação, pedido perdido\nno WhatsApp. Caso bem contado mostra que você entende o problema dele.</p>",
+"explica": "<p>Apresentação de caso tem 5 partes:</p>\n<pre><code>1. CONTEXTO: que negócio é, qual o problema típico\n2. OBJETIVO: o que a peça precisava resolver\n3. PROCESSO: briefing, conceito, escolhas que você fez\n4. ENTREGA: logo, site, vídeo, textos — o que foi criado\n5. CONVITE: como o próximo negócio pede a demonstração dele\n</code></pre>\n<p>Antes/depois honesto: você pode mostrar, por exemplo,\n\"antes: agendamento só por mensagem solta, sem horário organizado\"\nx \"depois (conceito): página com botão de agendar pelo WhatsApp\".\nIsso é comparação de <strong>estrutura</strong>, não de resultado de vendas.\nNão escreva \"aumentou 40% os clientes\" se ninguém mediu isso.</p>\n<p>Diferença que você precisa dominar:</p>\n<ul>\n<li>Fato: \"criei site conceito com botão de WhatsApp.\"</li>\n<li>Invenção: \"a barbearia dobrou os agendamentos.\"</li>\n<li>Promessa proibida: \"garanto que você vai vender mais.\"</li>\n</ul>\n<p>Você pode falar de benefício provável com honestidade:\n\"organiza o agendamento e facilita para o cliente chamar\".\nBenefício claro, sem número inventado, sem garantia falsa.</p>",
+"passos": "<ol>\n<li>Abra nota <strong>\"Caso Corte Certo (conceito)\"</strong>.</li>\n<li>Escreva as 5 partes, máximo 3 linhas cada. Curto.</li>\n<li>Escolha 2 imagens fortes: logo e tela inicial do site conceito.\n   Se tiver vídeo, deixe o link do YouTube junto.</li>\n<li>Monte a apresentação em formato que abre bem no celular:\n   documento simples, apresentação de slides no celular\n   ou página única. Teste abrindo como se fosse o cliente.</li>\n<li>Leia em voz alta cronometrando: apresentação boa cabe\n   em 60 a 90 segundos de leitura ou conversa.</li>\n<li>Termine sempre com convite e WhatsApp da Guila Web.</li>\n</ol>",
+"exemplo": "<pre><code>CASO — Barbearia Corte Certo (projeto conceito)\n\nContexto: barbearia de bairro que agenda só por mensagem\nsolta no WhatsApp e perde horário no meio da conversa.\nObjetivo: organizar o agendamento e mostrar serviços\nde forma clara no celular.\nProcesso: briefing de treino, conceito de logo simples\ne legível, site curto com botão de agendar, Reel com\ngancho direto para dono de barbearia.\nEntrega: logo, site conceito, roteiro e vídeo curto, copy.\nConvite: quer ver como ficaria no seu negócio?\nDemonstração pelo WhatsApp [seu WhatsApp].\n</code></pre>\n<p>Nenhuma linha inventa cliente ou resultado.\nMesmo assim, vende. Porque mostra raciocínio profissional.</p>",
+"erro": "<p>Contar só a parte bonita: \"fiz uma logo linda\".\nCliente quer saber: resolve meu problema? Quanto tempo leva?\nO que eu recebo? Caso completo responde sem ele precisar perguntar.</p>\n<p>Outro erro: antes/depois usando foto de negócio real\nsem autorização, como se fosse seu trabalho. Nunca.\nAntes/depois só do que você criou ou do que o cliente autorizar.</p>",
+"pratica": "<ul>\n<li>Caso do projeto-fio escrito nas 5 partes.</li>\n<li>2 imagens escolhidas + link de vídeo, se tiver.</li>\n<li>Apresentação testada no celular, leitura em até 90 segundos.</li>\n<li>Convite final com WhatsApp conferido número por número.</li>\n</ul>",
+"criterio": "<p>Você apresenta projeto em 90 segundos, com problema e solução,\nsem precisar inventar um único número.</p>"
+},
+"prompts": [
+"Muse, transforme estas anotações no caso Barbearia Corte Certo\n(projeto conceito) em 5 partes: contexto, objetivo, processo,\nentrega, convite. Curto para celular. Sem inventar resultado.\nAnotações: [cole]",
+"Claude, critique este caso: onde está fraco, onde promete demais,\nonde falta informação que dono de barbearia perguntaria? [cole]",
+"ChatGPT, gere 6 perguntas que um dono de barbearia faria ao ver\neste portfólio, para eu preparar respostas honestas. [cole o caso]"
+],
+"quiz": [
+{
+"q": "Antes/depois honesto compara...",
+"o": [
+"Vendas inventadas",
+"Estrutura antes e depois",
+"Concorrente"
+],
+"c": 1,
+"p": ""
+},
+{
+"q": "\"Garanto dobrar suas vendas\" é...",
+"o": [
+"Copy forte",
+"Promessa proibida",
+"Obrigatório"
+],
+"c": 1,
+"p": ""
+},
+{
+"q": "Caso completo termina com...",
+"o": [
+"Elogio a você mesmo",
+"Convite claro",
+"Preço escondido"
+],
+"c": 1,
+"p": ""
+}
+]
+},
+{
+"id": "h11-1",
+"m": "Portfólio",
+"demo": "fluxo-projeto",
+"t": "Monte o caso completo",
+"org": "Curso HTML, aula 11.1",
+"p": {
+"explica": "<p>Portfólio profissional não é galeria de imagens. É a história de uma decisão. Monte uma página com oito blocos:</p>\n<ol>\n<li><strong>Aviso:</strong> projeto conceito, dados ilustrativos.</li>\n<li><strong>O desafio,</strong> em duas frases.</li>\n<li><strong>O que descobri:</strong> padrão dos concorrentes e o espaço vazio.</li>\n<li><strong>A ideia,</strong> em uma frase.</li>\n<li><strong>Logo:</strong> rascunhos, construção, versão final, teste pequeno.</li>\n<li><strong>Site:</strong> vídeo curto da tela no celular e link.</li>\n<li><strong>Vídeo:</strong> o Reel e um quadro do roteiro.</li>\n<li><strong>O que aprendi e o que faria diferente.</strong></li>\n</ol>\n<p>O bloco 8 é o que mais impressiona outro profissional: mostra que você pensa sobre o próprio trabalho.</p>",
+"pratica": "<h3>Pratique (3 h)</h3><p>Monte a página no site da Guila Web.</p>",
+"criterio": "<p>Pronto quando: alguém que nunca te viu entender o projeto inteiro em dois minutos.</p>"
+},
+"prompts": [],
+"quiz": [
+{
+"q": "Qual parte do caso mostra maturidade profissional?",
+"o": [
+"A lista de programas usados",
+"O que aprendi e o que faria diferente",
+"A quantidade de imagens do resultado"
+],
+"c": 1,
+"p": "Quem analisa o próprio trabalho evolui, e quem contrata percebe isso."
+},
+{
+"q": "O que diferencia estudo de caso de galeria?",
+"o": [
+"Mais imagens",
+"Mostrar o problema, a decisão e o motivo",
+"Efeitos de transição"
+],
+"c": 1,
+"p": "Quem contrata quer saber como você pensa."
+}
+]
+},
+{
+"id": "h11-2",
+"m": "Portfólio",
+"demo": "avaliador",
+"t": "Avalie com nota",
+"org": "Curso HTML, aula 11.2",
+"p": {
+"explica": "<p>Dê de 0 a 3 em cada linha. <strong>0</strong> não fiz, <strong>1</strong> fiz com ajuda e tem falhas, <strong>2</strong> funciona, <strong>3</strong> eu cobraria por isso.</p>\n<p>Peça para o profissional que criticou o curso dar as notas também. <strong>Compare as duas.</strong> Onde a diferença for grande, está o seu próximo estudo. Pergunte assim: \"Qual destes pontos você não aceitaria de alguém que trabalha com você, e o que faltou?\"</p>",
+"pratica": "<h3>Pratique (40 min)</h3><p>Faça a sua avaliação e consiga uma de fora.</p>",
+"criterio": "<p>Pronto quando: você tiver os dois pontos mais fracos e refizer as aulas deles.</p>"
+},
+"prompts": [],
+"quiz": [
+{
+"q": "Sua nota foi 27 e a do profissional foi 15. O que fazer?",
+"o": [
+"Ficar com a sua",
+"Comparar linha por linha e estudar onde a diferença é maior",
+"Tirar a média"
+],
+"c": 1,
+"p": "A diferença entre as duas notas é o seu próximo estudo."
+}
+]
+},
+{
+"id": "v12-1",
+"m": "Plano de execução",
+"demo": "revisao",
+"t": "Abertura: como executar 60 dias sem desistir",
+"org": "Curso v2, aula 12.1",
+"p": {
+"obj": "<p>Montar sua rotina realista de estudo e produção no celular,\nencaixada na escola, antes de começar o Dia 1.</p>",
+"porque": "<p>A maioria desiste não por falta de talento, mas por plano\nimpossível: 4 horas por dia, sem descanso, sem revisão.\nVocê é estudante e só tem celular. Seu plano precisa caber\nna sua vida, ou ele não dura uma semana.</p>",
+"explica": "<p>Três princípios governam os 60 dias:</p>\n<p><strong>1. Pouco todo dia vence muito uma vez.</strong>\n40 minutos focados por dia, por 60 dias, constroem o projeto\ninteiro. Uma madrugada virada constrói cansaço e erro.</p>\n<p><strong>2. Entregável visível mantém motivação.</strong>\nTodo dia termina com algo salvo: texto, print, arquivo, nota.\nVocê vê a pasta crescer. Isso segura você nos dias difíceis.</p>\n<p><strong>3. Revisão é parte do aprendizado, não perda de tempo.</strong>\nQuiz curto toda semana fixa o conteúdo. Quem só avança\nsem revisar esquece metade e precisa refazer.</p>\n<p>Seu horário ideal: escolha 1 janela fixa por dia que não\nbrigue com escola nem sono. Exemplos para adaptar:\ndepois da escola e do lanche, ou no começo da noite,\nterminando pelo menos 1 hora antes de dormir.\nHorário fixo dispensa força de vontade: vira hábito.</p>",
+"passos": "<ol>\n<li>Crie a pasta <strong>\"Guila Web — 60 Dias\"</strong> no celular.</li>\n<li>Dentro, crie subpastas: <code>01-logo</code>, <code>02-site</code>, <code>03-copy</code>,\n   <code>04-video</code>, <code>05-marketing</code>, <code>06-venda</code>, <code>07-portfolio</code>,\n   <code>08-modelos</code>, <code>09-prompts</code>.</li>\n<li>Crie a nota <strong>\"Meu progresso 60 dias\"</strong> com lista Dia 1 a 60\n   para marcar ✓ ao terminar cada dia.</li>\n<li>Defina e anote: meu horário de estudo é [horário],\n   meu dia leve fixo é [dia da semana].</li>\n<li>Avise em casa seu horário. Família que sabe, respeita mais.</li>\n<li>Deixe o celular em modo não perturbe durante o estudo,\n   se possível. 40 minutos sem interrupção rendem o dobro.</li>\n</ol>",
+"exemplo": "<p>Semana típica sua, adaptável:\nsegunda a sexta, estudo curto depois da escola;\nsábado, bloco maior de produção do projeto-fio;\ndomingo, descanso ou revisão leve de 15 minutos.</p>\n<p>Nos 60 dias, a Barbearia Corte Certo nasce do zero:\nprimeiro briefing e logo, depois site e copy, depois vídeo,\ndepois marketing e anúncio de treino, depois venda simulada\ne preço, por fim portfólio e entrega. Igual a um cliente real,\nsó que rotulado como conceito do começo ao fim.</p>",
+"erro": "<p><strong>Querer adiantar 10 dias num fim de semana.</strong>\nVocê até produz, mas não aprende, erra por cansaço\ne na semana seguinte não quer nem olhar o celular.\nPlano é maratona curta, não corrida de 100 metros.</p>\n<p>Outro erro: estudar só assistindo/lendo, sem entregar nada.\nLeitura sem exercício é entretenimento. Cada dia deste plano\ntermina com entregável salvo justamente para evitar isso.</p>",
+"pratica": "<ul>\n<li>Pasta \"Guila Web — 60 Dias\" criada com subpastas.</li>\n<li>Nota de progresso Dia 1–60 criada.</li>\n<li>Horário fixo e dia leve definidos e anotados.</li>\n<li>Compromisso escrito em 2 linhas: por que você quer\n      terminar os 60 dias. Leia quando bater preguiça.</li>\n</ul>",
+"criterio": "<p>Sua pasta, horário e nota de progresso estão prontos\ne você sabe que constância pequena vence empolgação gigante.</p>\n\n<h3>O PLANO — VISÃO GERAL DAS 8 SEMANAS + FECHAMENTO</h3>\n<div class=\"rola\"><table>\n<thead>\n<tr>\n<th>Semana</th>\n<th>Dias</th>\n<th>Foco</th>\n<th>Marco ao final</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>1</td>\n<td>1–7</td>\n<td>Base, briefing e logo</td>\n<td>Conceito de logo escolhido</td>\n</tr>\n<tr>\n<td>2</td>\n<td>8–14</td>\n<td>Logo final e estrutura do site</td>\n<td><strong>Marco semana 2</strong></td>\n</tr>\n<tr>\n<td>3</td>\n<td>15–21</td>\n<td>Site conceito e copy</td>\n<td>Site montado, copy aprovada</td>\n</tr>\n<tr>\n<td>4</td>\n<td>22–28</td>\n<td>Vídeo/Reel e legenda</td>\n<td><strong>Marco semana 4</strong></td>\n</tr>\n<tr>\n<td>5</td>\n<td>29–35</td>\n<td>Marketing e conteúdo</td>\n<td>Calendário de conteúdo pronto</td>\n</tr>\n<tr>\n<td>6</td>\n<td>36–42</td>\n<td>Anúncio de treino e venda simulada</td>\n<td><strong>Marco semana 6</strong></td>\n</tr>\n<tr>\n<td>7</td>\n<td>43–49</td>\n<td>Preço, proposta e portfólio</td>\n<td>Portfólio versão completa</td>\n</tr>\n<tr>\n<td>8</td>\n<td>50–56</td>\n<td>Entrega, suporte e revisão geral</td>\n<td><strong>Marco semana 8</strong></td>\n</tr>\n<tr>\n<td>Fechamento</td>\n<td>57–60</td>\n<td>Checklist final e próximo ciclo</td>\n<td>Profissional pronto p/ Dia 61</td>\n</tr>\n</tbody>\n</table></div>\n<p>Como ler cada dia abaixo:\n<strong>Aula</strong> = o que estudar | <strong>Exercício</strong> = o que praticar |\n<strong>Entregável</strong> = o que salvar na pasta do projeto-fio.\nTempo entre parênteses é estimativa realista no celular.</p>\n\n<h3>SEMANA 1 — BASE, BRIEFING E LOGO (Dias 1–7)</h3>\n<p><strong>Dia 1 (40 min) — Começo organizado</strong>\nAula: Módulo 10, Aula 10.1 (fluxo das 3 IAs).\nExercício: criar nota \"Fluxo 3 IAs\" e pasta dos 60 dias.\nEntregável: nota salva + horário de estudo definido.</p>\n<p><strong>Dia 2 (40 min) — Prompt com molde</strong>\nAula: Módulo 10, Aula 10.2 (anatomia do prompt).\nExercício: criar nota \"Molde de prompt\" com os 6 blocos.\nEntregável: 1 prompt fraco reescrito na versão forte.</p>\n<p><strong>Dia 3 (45 min) — Briefing do projeto-fio</strong>\nAula: Módulo 10, Aula 10.3, parte briefing.\nExercício: responder as 12 perguntas pela Barbearia Corte Certo.\nEntregável: \"Briefing Corte Certo (conceito)\" salvo.</p>\n<p><strong>Dia 4 (45 min) — Direção de logo</strong>\nAula: Módulo 10, Aula 10.3, parte logo.\nExercício: gerar 3 conceitos, escolher 1 e anotar o porquê.\nEntregável: conceito escolhido salvo em <code>01-logo</code>.</p>\n<p><strong>Dia 5 (50 min) — Primeira versão da logo</strong>\nAula: revisão do conceito escolhido e regras de leitura.\nExercício: montar a logo no celular, testar pequena e de longe.\nEntregável: logo v1 salva, com print em tamanho de perfil.</p>\n<p><strong>Dia 6 (30 min, leve) — Ajuste e cores</strong>\nAula: paleta de cores do conceito, o que evitar.\nExercício: testar versão fundo claro e fundo escuro.\nEntregável: logo v2 + paleta anotada com códigos/nomes.</p>\n<p><strong>Dia 7 (descanso, 10 min) — Revisão leve</strong>\nAula: reler anotações da semana, sem conteúdo novo.\nExercício: quiz rápido com o Muse: \"quiz da semana 1\".\nEntregável: nota do que aprendeu em 5 linhas. Descansar.</p>\n<h3>SEMANA 2 — LOGO FINAL E ESTRUTURA DO SITE (Dias 8–14)</h3>\n<p><strong>Dia 8 (45 min) — Logo final</strong>\nAula: fechamento de logo, versões necessárias.\nExercício: gerar versão principal, escura e perfil.\nEntregável: 3 arquivos nomeados em <code>01-logo</code>.</p>\n<p><strong>Dia 9 (40 min) — Estrutura do site</strong>\nAula: Módulo 10, Aula 10.3, parte estrutura.\nExercício: rodar prompt de estrutura e cortar o que sobra.\nEntregável: mapa de seções aprovado em <code>02-site</code>.</p>\n<p><strong>Dia 10 (45 min) — Textos-base do site</strong>\nAula: Módulo 10, Aula 10.4, parte copy.\nExercício: copy do topo da página, 3 opções, escolher 1.\nEntregável: título, subtítulo e botão salvos.</p>\n<p><strong>Dia 11 (45 min) — Copy de serviços</strong>\nAula: copy curta que vende sem exagero.\nExercício: escrever serviços do conceito sem inventar preço.\nEntregável: seção de serviços pronta em <code>03-copy</code>.</p>\n<p><strong>Dia 12 (40 min) — Copy de agendamento</strong>\nAula: convite claro para WhatsApp.\nExercício: seção \"Agende seu horário\" + perguntas frequentes.\nEntregável: copy de agendamento e FAQ salvas.</p>\n<p><strong>Dia 13 (30 min, leve) — Conferência anti-invenção</strong>\nAula: Módulo 10, Aula 10.5, checklist.\nExercício: passar logo e textos pelo checklist, item por item.\nEntregável: checklist marcado, correções feitas.</p>\n<p><strong>Dia 14 (40 min) — MARCO SEMANA 2</strong>\nAula: revisão geral das semanas 1–2.\nExercício: quiz com o Muse dos módulos estudados até aqui.\nEntregável: <strong>Marco 2:</strong> logo final + estrutura + copy-base\nsalvos e conferidos. Anotar 3 acertos e 1 ponto a melhorar.</p>\n<h3>SEMANA 3 — SITE CONCEITO MONTADO (Dias 15–21)</h3>\n<p><strong>Dia 15 (50 min) — Montagem do site, parte 1</strong>\nAula: montar topo e serviços seguindo o mapa do Dia 9.\nExercício: montar no celular, conferir leitura rápida.\nEntregável: print da primeira metade do site conceito.</p>\n<p><strong>Dia 16 (50 min) — Montagem do site, parte 2</strong>\nAula: agendamento, sobre e chamada final.\nExercício: botão de WhatsApp visível e testado.\nEntregável: print do site completo, selo \"projeto conceito\".</p>\n<p><strong>Dia 17 (40 min) — Teste como cliente</strong>\nAula: olhar o site com olho de quem quer agendar.\nExercício: cronometrar: em 5 segundos entende o que fazer?\nEntregável: lista de 3 ajustes e ajustes aplicados.</p>\n<p><strong>Dia 18 (45 min) — Copy final do site</strong>\nAula: revisão de copy com Claude como revisor crítico.\nExercício: cortar exagero, encurtar frase longa.\nEntregável: copy final aprovada em <code>03-copy</code>.</p>\n<p><strong>Dia 19 (40 min) — Página de portfólio, rascunho</strong>\nAula: Módulo 11, Aula 11.1.\nExercício: montar rascunho com logo e site do projeto-fio.\nEntregável: portfólio v1 salvo em <code>07-portfolio</code>.</p>\n<p><strong>Dia 20 (30 min, leve) — Organização de arquivos</strong>\nAula: nomes claros e cópia de segurança.\nExercício: renomear arquivos, enviar cópia para seu e-mail.\nEntregável: pastas limpas, backup feito.</p>\n<p><strong>Dia 21 (descanso, 15 min) — Revisão e quiz</strong>\nAula: sem conteúdo novo.\nExercício: \"quiz da semana 3\" com o Muse, uma pergunta por vez.\nEntregável: nota de progresso atualizada. Descansar.</p>\n<h3>SEMANA 4 — VÍDEO, REEL E LEGENDA (Dias 22–28)</h3>\n<p><strong>Dia 22 (45 min) — Roteiro do Reel</strong>\nAula: Módulo 10, Aula 10.4, parte roteiro.\nExercício: roteiro 30–60s, gancho nos 3 primeiros segundos.\nEntregável: roteiro cena a cena em <code>04-video</code>.</p>\n<p><strong>Dia 23 (45 min) — Ganchos e revisão</strong>\nAula: gerar variações de gancho e revisar com outra IA.\nExercício: escolher gancho final, cortar cena repetida.\nEntregável: roteiro final aprovado por você.</p>\n<p><strong>Dia 24 (60 min) — Produção do vídeo</strong>\nAula: suas regras de vídeo: narração sem pausa, câmera perto.\nExercício: montar/gravar o vídeo do projeto-fio no celular.\nEntregável: vídeo v1 salvo.</p>\n<p><strong>Dia 25 (45 min) — Ajuste do vídeo</strong>\nAula: conferir legenda legível e fechamento com logo Guila Web.\nExercício: corrigir pausa morta, texto deformado, áudio baixo.\nEntregável: vídeo final + frase \"Solicite uma demonstração\npelo WhatsApp\" no fechamento.</p>\n<p><strong>Dia 26 (40 min) — Legenda e publicação de treino</strong>\nAula: Módulo 10, Aula 10.4, parte legenda.\nExercício: escolher legenda, preparar post para o YouTube ativo.\nEntregável: legenda pronta salva; publicar só se você aprovar,\nrotulando projeto conceito na descrição.</p>\n<p><strong>Dia 27 (30 min, leve) — Bastidor honesto</strong>\nAula: Módulo 11, Aula 11.6, prova social sem inventar.\nExercício: escrever 1 texto de bastidor do processo.\nEntregável: texto salvo para conteúdo futuro.</p>\n<p><strong>Dia 28 (40 min) — MARCO SEMANA 4</strong>\nAula: revisão das semanas 3–4.\nExercício: quiz com o Muse + conferir site e vídeo juntos.\nEntregável: <strong>Marco 4:</strong> site conceito + vídeo + legenda\nprontos. Anotar o que você mostraria hoje para um cliente.</p>\n\n<h3>SEMANA 5 — MARKETING E CONTEÚDO (Dias 29–35)</h3>\n<p><strong>Dia 29 (45 min) — Para quem você vende</strong>\nAula: nichos de Salvador: barbearia, lanchonete, hamburgueria,\naçougue, clínica, loja de bairro.\nExercício: listar 3 nichos prioritários e o problema de cada um.\nEntregável: lista salva em <code>05-marketing</code>.</p>\n<p><strong>Dia 30 (45 min) — Mensagem central da Guila Web</strong>\nAula: promessa honesta, sem garantia de resultado.\nExercício: escrever sua frase central em 3 versões, escolher 1.\nEntregável: frase central aprovada, sem exagero.</p>\n<p><strong>Dia 31 (45 min) — Calendário de conteúdo</strong>\nAula: ritmo realista com escola: 3–4 posts por semana no máximo.\nExercício: montar calendário de 2 semanas usando o projeto-fio.\nEntregável: calendário salvo, com tema e formato por dia.</p>\n<p><strong>Dia 32 (50 min) — Conteúdo 1: dor do dono</strong>\nAula: gancho que faz dono de barbearia parar de rolar a tela.\nExercício: roteiro curto novo ou reaproveitar o do Dia 22.\nEntregável: roteiro + legenda prontos.</p>\n<p><strong>Dia 33 (50 min) — Conteúdo 2: demonstração</strong>\nAula: mostrar facilidade de agendar, não só beleza.\nExercício: gravar/montar demonstração do site conceito.\nEntregável: vídeo curto de demonstração salvo.</p>\n<p><strong>Dia 34 (30 min, leve) — Legendas da semana</strong>\nAula: legenda curta com convite para WhatsApp.\nExercício: escrever legendas dos conteúdos 1 e 2.\nEntregável: legendas conferidas no checklist anti-invenção.</p>\n<p><strong>Dia 35 (descanso, 15 min) — Revisão e quiz</strong>\nAula: sem conteúdo novo.\nExercício: \"quiz da semana 5\" com o Muse.\nEntregável: progresso marcado, semana seguinte planejada.</p>\n<h3>SEMANA 6 — ANÚNCIO DE TREINO E VENDA SIMULADA (Dias 36–42)</h3>\n<p><strong>Dia 36 (45 min) — O que é anúncio, sem gastar dinheiro</strong>\nAula: anúncio pago é ferramenta, não mágica. Primeiro orgânico.\nExercício: estudar estrutura de anúncio: gancho, dor, solução, convite.\nEntregável: anotação da estrutura em <code>05-marketing</code>.\nNenhum gasto real neste plano sem responsável e orçamento definido.</p>\n<p><strong>Dia 37 (50 min) — Anúncio de treino do projeto-fio</strong>\nAula: escrever anúncio usando a Barbearia Corte Certo (conceito).\nExercício: texto do anúncio + roteiro de vídeo de anúncio 30s.\nEntregável: anúncio de treino completo, rotulado como treino.</p>\n<p><strong>Dia 38 (40 min) — Revisão do anúncio</strong>\nAula: cortar promessa que você não pode cumprir.\nExercício: revisão crítica com Claude + checklist.\nEntregável: versão final honesta do anúncio de treino.</p>\n<p><strong>Dia 39 (45 min) — Venda: primeiro contato</strong>\nAula: conexão primeiro: elogio específico + pergunta fácil,\nsem pitch de site/preço na primeira mensagem.\nExercício: escrever 3 primeiras mensagens de treino por nicho.\nEntregável: mensagens salvas em <code>06-venda</code>.</p>\n<p><strong>Dia 40 (50 min) — Venda simulada completa</strong>\nAula: conversa simulada do oi até a proposta, com objeções.\nExercício: simular com o Muse fazendo papel de dono de barbearia.\nEntregável: resumo da simulação: onde travou, o que melhorar.</p>\n<p><strong>Dia 41 (40 min) — Objeções treinadas</strong>\nAula: Módulo 10, Aula 10.5, Prompt 8.\nExercício: responder \"tá caro\", \"vou pensar\", \"Instagram resolve\".\nEntregável: 3 respostas escolhidas e ajustadas por você.</p>\n<p><strong>Dia 42 (40 min) — MARCO SEMANA 6</strong>\nAula: revisão das semanas 5–6.\nExercício: quiz com o Muse + reler anúncio e venda simulada.\nEntregável: <strong>Marco 6:</strong> marketing, anúncio de treino e venda\nsimulada prontos. Anotar sua maior dificuldade de venda.</p>\n<h3>SEMANA 7 — PREÇO, PROPOSTA E PORTFÓLIO (Dias 43–49)</h3>\n<p><strong>Dia 43 (50 min) — Preço com cálculo, não chute</strong>\nAula: custo do seu tempo, ferramentas, margem e meta.\nExercício: montar cálculo de preço de treino do projeto-fio\ncom responsável adulto, marcando valores como treino.\nEntregável: planilha/nota de cálculo salva em <code>06-venda</code>.\nPreço real futuro sai desse cálculo, nunca de chute da IA.</p>\n<p><strong>Dia 44 (45 min) — Pacotes claros</strong>\nAula: montar pacotes site, logo, vídeo e combos, com escopo.\nExercício: escrever o que entra e o que não entra em cada pacote.\nEntregável: pacotes escritos, preços em [ ] até você fechar cálculo.</p>\n<p><strong>Dia 45 (45 min) — Proposta do projeto-fio</strong>\nAula: Módulo 10, Aula 10.5, Prompt 7.\nExercício: proposta de treino completa, conferida no checklist.\nEntregável: proposta salva em <code>08-modelos</code>, marcada como treino.</p>\n<p><strong>Dia 46 (45 min) — Contrato e recibo</strong>\nAula: Módulo 11, Aula 11.3.\nExercício: preencher modelos com dados de treino do projeto-fio.\nEntregável: contrato e recibo de treino salvos.</p>\n<p><strong>Dia 47 (50 min) — Portfólio completo</strong>\nAula: Módulo 11, Aulas 11.1 e 11.2.\nExercício: juntar logo, site, vídeo, caso nas 5 partes.\nEntregável: portfólio Guila Web versão completa.</p>\n<p><strong>Dia 48 (30 min, leve) — Teste do portfólio</strong>\nAula: olhar como cliente de bairro no celular.\nExercício: enviar para você mesmo, abrir, cronometrar leitura.\nEntregável: 3 ajustes anotados e aplicados.</p>\n<p><strong>Dia 49 (descanso, 15 min) — Revisão e quiz</strong>\nAula: sem conteúdo novo.\nExercício: \"quiz da semana 7\" com o Muse.\nEntregável: progresso marcado. Descansar de verdade.</p>\n<h3>SEMANA 8 — ENTREGA, SUPORTE E REVISÃO GERAL (Dias 50–56)</h3>\n<p><strong>Dia 50 (45 min) — Escopo, prazo e revisões</strong>\nAula: Módulo 11, Aula 11.4.\nExercício: fechar escopo padrão, revisões e horário de atendimento.\nEntregável: regras escritas em <code>08-modelos</code>.</p>\n<p><strong>Dia 51 (45 min) — Entrega simulada</strong>\nAula: Módulo 11, Aula 11.5.\nExercício: montar pacote de entrega do projeto-fio e testar arquivos.\nEntregável: pacote completo + resumo de entrega de treino.</p>\n<p><strong>Dia 52 (40 min) — Suporte e manutenção</strong>\nAula: Módulo 11, Aula 11.6.\nExercício: escrever oferta de manutenção com limites claros.\nEntregável: oferta salva, valor em [ ] para definir com responsável.</p>\n<p><strong>Dia 53 (40 min) — Comunicação profissional</strong>\nAula: respostas modelo e cobrança educada.\nExercício: revisar suas 5 respostas modelo com situação realista.\nEntregável: respostas finais salvas.</p>\n<p><strong>Dia 54 (45 min) — Pasta de prompts final</strong>\nAula: Módulo 10, Aula 10.6.\nExercício: conferir 9 prompts + checklist, testar o que faltar.\nEntregável: biblioteca completa com cópia de segurança.</p>\n<p><strong>Dia 55 (30 min, leve) — Privacidade e segurança</strong>\nAula: o que nunca compartilhar, senhas e códigos.\nExercício: revisar contas, ativar verificação em duas etapas\nonde der, com responsável. Não compartilhar código com ninguém.\nEntregável: lista de contas protegidas anotada (sem senhas).</p>\n<p><strong>Dia 56 (50 min) — MARCO SEMANA 8</strong>\nAula: revisão geral dos 56 dias.\nExercício: quiz geral com o Muse + abrir todas as pastas.\nEntregável: <strong>Marco 8:</strong> projeto-fio completo de ponta a ponta.\nAnotar: pronto para mostrar, o que ainda falta.</p>\n\n<h3>FECHAMENTO — DIAS 57 A 60</h3>\n<p><strong>Dia 57 (45 min) — Segundo projeto conceito, planejamento</strong>\nAula: repetir o processo em outro nicho fixa o aprendizado.\nExercício: escolher nicho (lanchonete, açougue, clínica ou loja)\ne fazer o briefing de treino dele.\nEntregável: briefing do segundo conceito salvo.</p>\n<p><strong>Dia 58 (50 min) — Apresentação completa do projeto-fio</strong>\nAula: apresentar caso em 90 segundos, como para cliente real.\nExercício: treinar apresentação gravando áudio no celular.\nEntregável: áudio salvo + ajustes de fala anotados.</p>\n<p><strong>Dia 59 (40 min) — Checklist final, parte 1</strong>\nAula: Aula 12.2 abaixo, checklist de profissional.\nExercício: marcar cada item com honestidade, sem se enganar.\nEntregável: lista do que falta, com prazo para cada item.</p>\n<p><strong>Dia 60 (60 min) — Dia da formatura do plano</strong>\nAula: Aula 12.2 completa e plano do Dia 61 em diante.\nExercício: montar pacote final Guila Web e celebrar a entrega.\nEntregável: <strong>projeto-fio completo + portfólio + modelos +\npasta de prompts</strong>, tudo organizado e com backup.\nVocê terminou o ciclo. Agora começa o próximo, maior.</p>\n\n<h3>TABELA RESUMO DIA 1–60 (para marcar no celular)</h3>\n<p>Copie esta tabela para sua nota de progresso e marque ✓ por dia.</p>\n<div class=\"rola\"><table>\n<thead>\n<tr>\n<th>Dia</th>\n<th>Tema</th>\n<th>Dia</th>\n<th>Tema</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>1</td>\n<td>Fluxo 3 IAs</td>\n<td>31</td>\n<td>Calendário de conteúdo</td>\n</tr>\n<tr>\n<td>2</td>\n<td>Molde de prompt</td>\n<td>32</td>\n<td>Conteúdo: dor do dono</td>\n</tr>\n<tr>\n<td>3</td>\n<td>Briefing projeto-fio</td>\n<td>33</td>\n<td>Conteúdo: demonstração</td>\n</tr>\n<tr>\n<td>4</td>\n<td>Direção de logo</td>\n<td>34</td>\n<td>Legendas (leve)</td>\n</tr>\n<tr>\n<td>5</td>\n<td>Logo v1</td>\n<td>35</td>\n<td>Descanso + quiz</td>\n</tr>\n<tr>\n<td>6</td>\n<td>Logo v2 e cores (leve)</td>\n<td>36</td>\n<td>Estrutura de anúncio</td>\n</tr>\n<tr>\n<td>7</td>\n<td>Descanso + quiz</td>\n<td>37</td>\n<td>Anúncio de treino</td>\n</tr>\n<tr>\n<td>8</td>\n<td>Logo final</td>\n<td>38</td>\n<td>Revisão do anúncio</td>\n</tr>\n<tr>\n<td>9</td>\n<td>Estrutura do site</td>\n<td>39</td>\n<td>Primeiro contato</td>\n</tr>\n<tr>\n<td>10</td>\n<td>Copy do topo</td>\n<td>40</td>\n<td>Venda simulada</td>\n</tr>\n<tr>\n<td>11</td>\n<td>Copy de serviços</td>\n<td>41</td>\n<td>Objeções</td>\n</tr>\n<tr>\n<td>12</td>\n<td>Copy de agendamento</td>\n<td>42</td>\n<td><strong>Marco semana 6</strong></td>\n</tr>\n<tr>\n<td>13</td>\n<td>Anti-invenção (leve)</td>\n<td>43</td>\n<td>Preço com cálculo</td>\n</tr>\n<tr>\n<td>14</td>\n<td><strong>Marco semana 2</strong></td>\n<td>44</td>\n<td>Pacotes claros</td>\n</tr>\n<tr>\n<td>15</td>\n<td>Site parte 1</td>\n<td>45</td>\n<td>Proposta de treino</td>\n</tr>\n<tr>\n<td>16</td>\n<td>Site parte 2</td>\n<td>46</td>\n<td>Contrato e recibo</td>\n</tr>\n<tr>\n<td>17</td>\n<td>Teste como cliente</td>\n<td>47</td>\n<td>Portfólio completo</td>\n</tr>\n<tr>\n<td>18</td>\n<td>Copy final</td>\n<td>48</td>\n<td>Teste do portfólio (leve)</td>\n</tr>\n<tr>\n<td>19</td>\n<td>Portfólio rascunho</td>\n<td>49</td>\n<td>Descanso + quiz</td>\n</tr>\n<tr>\n<td>20</td>\n<td>Organização (leve)</td>\n<td>50</td>\n<td>Escopo e revisões</td>\n</tr>\n<tr>\n<td>21</td>\n<td>Descanso + quiz</td>\n<td>51</td>\n<td>Entrega simulada</td>\n</tr>\n<tr>\n<td>22</td>\n<td>Roteiro do Reel</td>\n<td>52</td>\n<td>Suporte e manutenção</td>\n</tr>\n<tr>\n<td>23</td>\n<td>Ganchos e revisão</td>\n<td>53</td>\n<td>Comunicação</td>\n</tr>\n<tr>\n<td>24</td>\n<td>Produção do vídeo</td>\n<td>54</td>\n<td>Pasta de prompts final</td>\n</tr>\n<tr>\n<td>25</td>\n<td>Ajuste do vídeo</td>\n<td>55</td>\n<td>Privacidade (leve)</td>\n</tr>\n<tr>\n<td>26</td>\n<td>Legenda e publicação</td>\n<td>56</td>\n<td><strong>Marco semana 8</strong></td>\n</tr>\n<tr>\n<td>27</td>\n<td>Bastidor honesto (leve)</td>\n<td>57</td>\n<td>Segundo conceito</td>\n</tr>\n<tr>\n<td>28</td>\n<td><strong>Marco semana 4</strong></td>\n<td>58</td>\n<td>Apresentação 90s</td>\n</tr>\n<tr>\n<td>29</td>\n<td>Nichos de Salvador</td>\n<td>59</td>\n<td>Checklist final</td>\n</tr>\n<tr>\n<td>30</td>\n<td>Mensagem central</td>\n<td>60</td>\n<td>Formatura do plano</td>\n</tr>\n</tbody>\n</table></div>"
+},
+"prompts": [
+"Muse, vou começar o plano de 60 dias da Guila Web, só celular,\ncom escola. Meu horário de estudo é [horário]. Todo dia que eu\nchegar, me diga a tarefa do dia em passos curtos e me cobre\no entregável antes de avançar. Projeto-fio: Barbearia Corte\nCerto, projeto conceito. Nunca invente cliente nem resultado.",
+"Claude, critique minha rotina de estudo de 60 dias e aponte\nonde estou me sobrecarregando para um estudante só com celular:\n[cole sua rotina]",
+"ChatGPT, gere 8 frases curtas e diretas de motivação para\nestudante de Salvador construindo negócio de sites, logos e\nvídeos pelo celular. Sem promessa de dinheiro fácil."
+],
+"quiz": [
+{
+"q": "Dia de prova na escola, o plano vira...",
+"o": [
+"Dobro no dia seguinte",
+"Dia leve, sem culpa",
+"Abandono"
+],
+"c": 1,
+"p": ""
+},
+{
+"q": "Todo dia termina com...",
+"o": [
+"Só leitura",
+"Entregável salvo",
+"Madrugada virada"
+],
+"c": 1,
+"p": ""
+},
+{
+"q": "Atrasou um dia, você...",
+"o": [
+"Recomeça do Dia 1",
+"Continua do próximo dia do plano",
+"Desiste"
+],
+"c": 1,
+"p": ""
+}
+]
+},
+{
+"id": "h11-3",
+"m": "Plano de execução",
+"demo": "revisao",
+"t": "Trinta dias, uma hora e meia por dia",
+"org": "Curso HTML, aula 11.3",
+"p": {
+"explica": "<p>Escola vem primeiro. Em semana de prova, pare e continue depois. O plano espera.</p>\n<div class=\"rola\"><table>\n<thead>\n<tr>\n<th>Dias</th>\n<th>Foco</th>\n<th>O que fica pronto</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>1 a 3</td>\n<td>Módulos 1 e 2</td>\n<td>Briefing, pesquisa, uma peça refeita</td>\n</tr>\n<tr>\n<td>4 a 9</td>\n<td>Módulo 3</td>\n<td>Logo em vetor, manual, pacote</td>\n</tr>\n<tr>\n<td>10 a 14</td>\n<td>Módulos 4 e 5</td>\n<td>Site no ar, testado</td>\n</tr>\n<tr>\n<td>15 a 19</td>\n<td>Módulo 6</td>\n<td>Reel pronto e versão limpa</td>\n</tr>\n<tr>\n<td>20 a 22</td>\n<td>Módulo 7</td>\n<td>Perfil arrumado, três posts</td>\n</tr>\n<tr>\n<td>23 a 24</td>\n<td>Módulos 8 e 10</td>\n<td>Conta de anúncio, preços, combinado</td>\n</tr>\n<tr>\n<td>25</td>\n<td>Descanso</td>\n<td>Nada, de propósito</td>\n</tr>\n<tr>\n<td>26 a 27</td>\n<td>Módulo 11</td>\n<td>Página do caso</td>\n</tr>\n<tr>\n<td>28 a 30</td>\n<td>Módulo 9</td>\n<td>Dez mensagens enviadas</td>\n</tr>\n</tbody>\n</table></div>\n<p><strong>Cada sessão tem três partes:</strong> 20 minutos de aula, 60 de prática, 10 para salvar na pasta e anotar a dúvida.</p>\n<p><strong>Travou por mais de 20 minutos?</strong> Escreva: o que eu queria, o que fiz, o que aconteceu. Mande isso à IA com o print. Só escrever já resolve boa parte das vezes.</p>",
+"pratica": "<h3>Pratique (10 min)</h3><p>Coloque os três primeiros dias na sua agenda, com horário.</p>",
+"criterio": "<p>Pronto quando: o primeiro bloco for amanhã.</p>"
+},
+"prompts": [],
+"quiz": [
+{
+"q": "Chegou a semana de prova na escola. O que acontece com o plano?",
+"o": [
+"Você dobra as horas",
+"Ele pausa e continua depois",
+"Você recomeça do zero"
+],
+"c": 1,
+"p": "O plano espera. Escola vem primeiro."
+}
+],
+"nota": "Este plano de 30 dias é a versão intensiva. O plano de 60 dias da aula anterior é o recomendado para quem estuda e trabalha."
+},
+{
+"id": "v12-2",
+"m": "Plano de execução",
+"demo": "avaliador",
+"t": "Fechamento: checklist de profissional e Dia 61",
+"org": "Curso v2, aula 12.2",
+"p": {
+"obj": "<p>Conferir, item por item, se você está pronto para atender\ncliente real com organização — e saber exatamente o próximo passo.</p>",
+"porque": "<p>Terminar o curso sem conferir é como entregar site sem testar\no botão. O checklist final mostra, sem ilusão, o que está pronto\ne o que ainda precisa de trabalho. Isso é postura profissional.</p>",
+"explica": "<p>Profissional não é quem sabe tudo. É quem tem processo:\nbriefing, criação, conferência, proposta, contrato, entrega,\nsuporte — e honestidade em cada etapa.</p>\n<p>Você construiu esse processo inteiro num projeto conceito.\nAgora o mesmo processo serve para cliente real de Salvador,\ncom responsável adulto junto nas partes de assinatura\ne pagamento, e escola sempre respeitada.</p>\n<h3>Checklist final de profissional — marque com honestidade</h3>\n<p><strong>Identidade e canais</strong></p>\n<ul>\n<li>Guila Web com nome, logo e apresentação curta prontos.</li>\n<li>WhatsApp [seu WhatsApp] conferido em todo material.</li>\n<li>YouTube ativo com vídeos que mostram seu estilo.</li>\n<li>Instagram @guilaweb: situação conhecida, sem atalho\n      nem conta para fugir de suspensão; recurso pelo caminho oficial.</li>\n<li>Contas protegidas, verificação em duas etapas onde der.</li>\n<li>Nenhuma senha ou código compartilhado com IA ou terceiros.</li>\n</ul>\n<p><strong>Projeto-fio completo</strong></p>\n<ul>\n<li>Briefing da Barbearia Corte Certo salvo.</li>\n<li>Logo final em versões principal, escura e perfil.</li>\n<li>Site conceito montado, botão de WhatsApp testado.</li>\n<li>Copy final sem exagero, sem preço/depoimento inventado.</li>\n<li>Reel com gancho, narração sem pausa e fechamento Guila Web.</li>\n<li>Legenda pronta com convite para demonstração.</li>\n<li>Selo \"projeto conceito\" visível em tudo que é conceito.</li>\n</ul>\n<p><strong>Marketing e venda</strong></p>\n<ul>\n<li>Nichos prioritários de Salvador definidos.</li>\n<li>Mensagem central honesta escrita.</li>\n<li>Calendário de conteúdo realista com escola.</li>\n<li>Anúncio de treino escrito e revisado, sem gasto impulsivo.</li>\n<li>Primeira mensagem de conexão pronta por nicho.</li>\n<li>Venda simulada feita, objeções treinadas.</li>\n<li>Preço calculado com custo e tempo, não chutado.</li>\n<li>Pacotes com escopo claro escritos.</li>\n</ul>\n<p><strong>Proposta, contrato e entrega</strong></p>\n<ul>\n<li>Modelo de proposta pronto, campos [ ] claros.</li>\n<li>Modelo de contrato simples entendido linha por linha.</li>\n<li>Modelo de recibo pronto.</li>\n<li>Escopo, prazo, revisões e horário de atendimento definidos.</li>\n<li>Checklist de entrega pronto e testado no projeto-fio.</li>\n<li>Regra firme: domínio e contas no nome do cliente.</li>\n<li>Suporte com prazo e manutenção com limite escritos.</li>\n<li>Responsável adulto alinhado para assinatura e recebimento.</li>\n</ul>\n<p><strong>IA e processo</strong></p>\n<ul>\n<li>Fluxo das 3 IAs definido: gerar, escolher, revisar, conferir.</li>\n<li>Pasta de prompts completa, testada e com backup.</li>\n<li>Checklist anti-invenção usado antes de todo envio.</li>\n<li>Nenhum cliente, depoimento ou resultado inventado em lugar nenhum.</li>\n<li>Arquivos organizados por pasta, nomes claros, backup feito.</li>\n</ul>\n<p>Se marcou quase tudo: você está pronto para o próximo ciclo.\nSe faltou item: ele vira tarefa da primeira semana do Dia 61.\nSem vergonha. Checklist serve para mostrar, não para julgar.</p>\n<h3>Como pedir quiz de qualquer módulo ao Muse</h3>\n<p>Você estuda melhor com quiz, uma pergunta por vez. Use assim:</p>\n<pre><code>Muse, quiz do módulo [número]\n</code></pre>\n<p>Exemplos: \"quiz do módulo 10\", \"quiz do módulo 11\",\n\"quiz do módulo 12\", \"quiz da semana 4\".</p>\n<p>Combinado do quiz:</p>\n<ol>\n<li>Muse faz <strong>uma pergunta por vez</strong> e espera sua resposta.</li>\n<li>Você responde curto, do seu jeito, sem medo de errar.</li>\n<li>Muse corrige na hora, explica em 2–3 linhas e dá um truque\n   para lembrar.</li>\n<li>No final, Muse mostra seu placar e o que revisar.</li>\n<li>Errou muito num tema? Releia aquela aula e peça quiz de novo\n   no dia seguinte. Repetição espaçada fixa de verdade.</li>\n</ol>\n<p>Você também pode pedir quiz misto antes de atender cliente:</p>\n<pre><code>Muse, quiz misto de venda e entrega, 10 perguntas, uma por vez\n</code></pre>",
+"passos": "<p><strong>Semana do Dia 61–67: fechar pendências e segundo conceito</strong></p>\n<ol>\n<li>Termine os itens faltantes do checklist, um por dia.</li>\n<li>Complete o segundo projeto conceito iniciado no Dia 57\n   (logo simples + página ou vídeo curto). Dois nichos no portfólio.</li>\n<li>Revise portfólio com os dois conceitos rotulados.</li>\n</ol>\n<p><strong>Ciclo seguinte (repita a cada 30 dias):</strong></p>\n<ol>\n<li><strong>Produzir:</strong> 1 projeto conceito novo ou melhoria grande\n   num existente, por mês, sem abandonar a escola.</li>\n<li><strong>Publicar:</strong> conteúdo constante no YouTube e, quando voltar,\n   no Instagram, sempre com convite para WhatsApp.</li>\n<li><strong>Prospectar com método:</strong> lista de negócios de bairro,\n   verificação antes de abordar, primeira mensagem de conexão,\n   registro de quem respondeu e follow-up com limite.\n   Nada de spam, nada de promessa inventada.</li>\n<li><strong>Vender com processo:</strong> proposta, contrato, pagamento por etapa,\n   entrega organizada, depoimento só real e autorizado.</li>\n<li><strong>Estudar:</strong> 1 tema por semana, quiz de revisão, cursos gratuitos\n   de apoio, por exemplo no Sebrae:\n   <a href=\"https://sebrae.com.br/empreendedores/guiaparaomei/ja-sou-mei/plano-de-crescimento-para-mei/cursos-e-capacitacao-para-mei\">https://sebrae.com.br/empreendedores/guiaparaomei/ja-sou-mei/plano-de-crescimento-para-mei/cursos-e-capacitacao-para-mei</a></li>\n<li><strong>Revisar preço:</strong> a cada cliente ou a cada mês, confira\n   se o preço paga seu tempo. Preço sobe com experiência e prova real.</li>\n</ol>\n<p><strong>Regras que continuam valendo para sempre:</strong></p>\n<ul>\n<li>Escola e sono primeiro. Negócio que destrói estudo não é vitória.</li>\n<li>Nunca inventar cliente, depoimento, resultado ou urgência.</li>\n<li>Domínio e contas sempre no nome do cliente.</li>\n<li>Senha e código nunca compartilhados.</li>\n<li>Combinado importante sempre por escrito.</li>\n</ul>",
+"exemplo": "<p>Dia 61, cenário realista: você abre o portfólio no celular,\nmostra a Barbearia Corte Certo rotulada como conceito para\num dono de barbearia do bairro e diz: \"criei esse projeto\npara demonstrar como organizo agendamento pelo WhatsApp.\nQuer que eu monte uma demonstração com a cara do seu negócio?\"\nSem mentira, sem pressão, com processo pronto atrás.\nÉ assim que o primeiro cliente real nasce.</p>",
+"erro": "<p><strong>Terminar os 60 dias e parar.</strong> Habilidade sem prática enferruja,\ncanal sem conteúdo esfria, portfólio sem projeto novo envelhece.\nO plano de 60 dias é a largada organizada, não a linha de chegada.</p>\n<p>Outro erro: depois do curso, voltar a prometer o que não pode\npara fechar cliente rápido. Um cliente enganado fala mal\npara o bairro inteiro. Um cliente bem atendido indica três.</p>",
+"pratica": "<ul>\n<li>Checklist final marcado com honestidade.</li>\n<li>Pendências listadas com prazo na semana do Dia 61.</li>\n<li>Segundo projeto conceito planejado ou iniciado.</li>\n<li>Quiz geral pedido ao Muse e respondido.</li>\n<li>Carta curta para você mesmo: onde quer a Guila Web\n      em 6 meses, com escola respeitada. Guarde e releia no mês 3.</li>\n</ul>",
+"criterio": "<p>Você olha o checklist, sabe o que está pronto e o que falta,\ne tem plano para os próximos 30 dias sem abandonar a escola.\nIsso é profissional em construção — do jeito certo.</p>\n\n<h3>Fechamento do Módulo 12 e do Super Curso v2</h3>\n<p>Você começou com celular, escola e vontade.\nTermina com processo completo: IA como equipe, portfólio honesto,\nproposta, contrato, entrega, marketing, venda simulada,\npreço calculado e plano de 60 dias executável.</p>\n<p>A Barbearia Corte Certo cumpriu o papel dela: provar,\nsem inventar nada, que você sabe fazer.\nAgora o próximo projeto pode ser real — com responsável junto,\ncombinado por escrito e a mesma honestidade.</p>\n<p>Fonte de apoio para continuar estudando:\nSebrae — cursos e capacitação para MEI:\n<a href=\"https://sebrae.com.br/empreendedores/guiaparaomei/ja-sou-mei/plano-de-crescimento-para-mei/cursos-e-capacitacao-para-mei\">https://sebrae.com.br/empreendedores/guiaparaomei/ja-sou-mei/plano-de-crescimento-para-mei/cursos-e-capacitacao-para-mei</a></p>\n<blockquote>\n<p>Guila Web: direto, parceiro, sem enrolação.\nMostra o trabalho, combina claro, entrega organizado.\nO bairro reconhece quem trabalha assim. Bora para o Dia 61.</p>\n</blockquote>"
+},
+"prompts": [
+"Muse, terminei o plano de 60 dias. Faça quiz geral dos módulos\n10, 11 e 12, uma pergunta por vez, e no final me diga o que\nrevisar primeiro. Depois monte comigo o plano dos próximos\n30 dias, realista com escola, só celular.",
+"Claude, revise meu checklist final e aponte o item mais fraco\npara atender cliente real em Salvador. Seja direto: [cole]",
+"ChatGPT, gere 10 ideias de conteúdo para Guila Web usando\nprojetos conceito de comércio de bairro, sem inventar cliente\nnem resultado, com convite para WhatsApp."
+],
+"quiz": [
+{
+"q": "Do Dia 61 em diante, o ritmo é...",
+"o": [
+"Parar",
+"Ciclos de 30 dias: produzir, publicar, prospectar, estudar",
+"Só esperar cliente"
+],
+"c": 1,
+"p": ""
+},
+{
+"q": "Para pedir quiz, você escreve...",
+"o": [
+"\"quiz do módulo X\"",
+"Nada, Muse adivinha",
+"Só no papel"
+],
+"c": 0,
+"p": ""
+},
+{
+"q": "Primeiro cliente real se conquista com...",
+"o": [
+"Depoimento inventado",
+"Conceito rotulado + processo pronto",
+"Preço zero para sempre"
+],
+"c": 1,
+"p": ""
+}
+]
+},
+{
+"id": "h11-4",
+"m": "Plano de execução",
+"demo": "fluxo-ia",
+"t": "Continue aprendendo na fonte",
+"org": "Curso HTML, aula 11.4",
+"p": {
+"explica": "<p>Cursos gratuitos e documentação oficial para cada parte do seu trabalho:</p>\n<div class=\"rola\"><table>\n<thead>\n<tr>\n<th>Área</th>\n<th>Onde</th>\n<th>Para quê</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Código</td>\n<td><a href=\"https://github.com/gustavoguanabara/html-css\">Curso em Vídeo, HTML5 e CSS3</a></td>\n<td>Base completa em português</td>\n</tr>\n<tr>\n<td>Código</td>\n<td><a href=\"https://developer.mozilla.org/en-US/docs/Learn_web_development\">MDN, aprender desenvolvimento web</a></td>\n<td>Tirar dúvida de qualquer comando (inglês)</td>\n</tr>\n<tr>\n<td>Vetor</td>\n<td><a href=\"https://inkscape.org/doc/tutorials/tracing/tutorial-tracing.html\">Tutoriais do Inkscape</a></td>\n<td>Traço e curvas</td>\n</tr>\n<tr>\n<td>Design</td>\n<td><a href=\"https://www.canva.com/pt_br/design-school/courses\">Canva Design School</a></td>\n<td>Composição e marca</td>\n</tr>\n<tr>\n<td>Vídeo</td>\n<td><a href=\"https://www.capcut.com/pt-br/resource/l-cut-and-j-cut-in-films\">Corte em J e L, por CapCut</a></td>\n<td>Exemplos no próprio aplicativo</td>\n</tr>\n<tr>\n<td>Anúncio</td>\n<td><a href=\"https://www.facebook.com/business/learn\">Meta Blueprint</a> e <a href=\"https://skillshop.withgoogle.com/intl/pt-BR_ALL/googleads\">Skillshop</a></td>\n<td>Treinamento oficial</td>\n</tr>\n<tr>\n<td>Vendas</td>\n<td><a href=\"https://sebraepr.com.br/videos/como-conseguir-mais-clientes-passo-a-passo-de-prospeccao-para-iniciantes/\">Prospecção para iniciantes, Sebrae/PR</a></td>\n<td>Vídeo curto</td>\n</tr>\n</tbody>\n</table></div>\n<p><strong>O exercício que mais acelera:</strong> escolha um trabalho excelente por semana e <strong>reconstrua</strong> para estudo, medindo espaços, contando cortes, anotando fontes. Não publique a cópia. Guarde o que você entendeu.</p>"
+},
+"prompts": [],
+"quiz": [
+{
+"q": "Por que estudar na fonte oficial?",
+"o": [
+"Porque é mais curta",
+"Porque regra e botão mudam, e a fonte é atualizada primeiro",
+"Porque dá certificado"
+],
+"c": 1,
+"p": "Curso envelhece. Saber conferir na fonte não."
+}
+]
+}
+]

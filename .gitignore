@@ -1,0 +1,5 @@
+__pycache__/
+ferramentas/privado.json
+falas.json
+*.onnx
+*.bin

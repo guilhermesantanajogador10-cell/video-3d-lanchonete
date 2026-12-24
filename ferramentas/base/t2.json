@@ -1,0 +1,289 @@
+[
+{
+"id": "v2-1",
+"m": "Fundamentos visuais",
+"demo": "hier",
+"t": "Princípios de design: hierarquia, contraste, espaço e alinhamento",
+"org": "Curso v2, aula 2.1",
+"p": {
+"obj": "<p>Dominar os 4 princípios que fazem qualquer peça parecer profissional — mesmo feita no celular, mesmo com ferramenta gratuita.</p>",
+"porque": "<p>Ferramenta não faz design bom sozinha. Canva na mão de quem não conhece princípio gera peça bagunçada com efeito bonito. Com os 4 princípios, você olha qualquer logo/post e sabe exatamente o que corrigir — inclusive o seu.</p>",
+"explica": "<p><strong>1. Hierarquia — o que o olho vê primeiro</strong>\nHierarquia é a ordem de importância visual. Numa logo ou post, uma coisa deve chamar atenção primeiro (o nome), depois o complemento (o serviço), depois o detalhe (slogan, bairro). Você cria hierarquia com tamanho, peso (grossura da fonte) e cor.\nTeste rápido: afaste o celular e aperte os olhos. Se você lê primeiro o que é mais importante, a hierarquia funciona. Se tudo grita igual, nada é ouvido.</p>\n<p><strong>2. Contraste — diferença que separa</strong>\nContraste é a diferença entre elementos: claro x escuro, grande x pequeno, grosso x fino. Sem contraste, texto some no fundo e logo vira mancha. Regra prática: texto claro pede fundo escuro; texto escuro pede fundo claro. Cor parecida com cor parecida (vermelho sobre laranja, cinza sobre cinza) quase sempre falha na leitura, principalmente na tela pequena e no sol da rua em Salvador.</p>\n<p><strong>3. Espaço (respiro) — vazio também é design</strong>\nEspaço em branco (que pode ser de qualquer cor) é a área vazia ao redor dos elementos. Peça apertada, com tudo colado na borda, passa sensação de bagunça e amadorismo. Peça com respiro passa calma e confiança — exatamente o que uma barbearia quer transmitir. Na dúvida, tire elemento e aumente o respiro, não o contrário.</p>\n<p><strong>4. Alinhamento — tudo conversando na mesma linha</strong>\nAlinhamento é organizar elementos por linhas invisíveis: tudo alinhado à esquerda, ou tudo centralizado, com margens iguais. Elemento \"quase alinhado\" (um pouquinho fora) é o que mais entrega amadorismo, porque o olho percebe sem saber explicar. No Canva, use as guias que aparecem ao arrastar e a função de alinhar/centralizar — não confie só no olho.</p>\n<p><strong>Como os 4 trabalham juntos numa logo</strong>\nNome grande e forte (hierarquia), cor que separa do fundo (contraste), respiro ao redor do símbolo (espaço), nome e slogan alinhados no mesmo eixo (alinhamento). Quando uma logo parece \"profissional\" e você não sabe por quê, quase sempre são esses 4 funcionando.</p>",
+"passos": "<ol>\n<li>Abra o Instagram ou Google e procure 3 logos de barbearia (referência, não cópia). Salve os prints em <code>GuilaWeb/04-Referencias/</code>.</li>\n<li>Para cada uma, responda na nota <code>DESIGN - CORTE CERTO</code> (crie agora): o que vi primeiro? o contraste está bom? tem respiro? está alinhado?</li>\n<li>Abra o Canva e crie um design em branco (formato post quadrado).</li>\n<li>Escreva \"CORTE CERTO\" grande e \"BARBEARIA\" pequeno embaixo, centralizados.</li>\n<li>Teste: deixe tudo do mesmo tamanho (hierarquia quebrada), veja como piora. Depois volte ao nome grande.</li>\n<li>Salve esse teste como rascunho; ele vira base nas próximas aulas.</li>\n</ol>",
+"exemplo": "<p>Pense na fachada de uma lanchonete com 12 informações do mesmo tamanho: nome, lanche, preço, telefone, \"temos delivery\", foto, promoção... Da rua, você não lê nada. Agora pense numa fachada com nome enorme, uma frase curta e telefone grande: você entende em 2 segundos, mesmo de moto passando. Hierarquia e respiro são a diferença entre ser lido e ser ignorado — na fachada, no Instagram e na logo.</p>",
+"erro": "<p><strong>Erro:</strong> encher a peça de efeito, sombra, brilho e elemento para \"ficar profissional\".\n<strong>Como evitar:</strong> profissional é clareza. Antes de adicionar qualquer efeito, confira os 4 princípios. Se hierarquia, contraste, espaço e alinhamento estão certos, a peça já parece profissional sem efeito nenhum.</p>",
+"pratica": "<p><strong>Entregável:</strong> nota <code>DESIGN - CORTE CERTO</code> com análise dos 4 princípios em 3 logos de referência + rascunho no Canva com \"CORTE CERTO\" em hierarquia correta (print salvo na pasta de logo).</p>",
+"criterio": "<p>Você olha uma logo ou post e nomeia, sem hesitar, qual princípio está funcionando ou falhando — e sabe como corrigir no Canva.</p>"
+},
+"prompts": [
+"Sou [seu nome], Guila Web, Salvador-BA, só celular. Projeto conceito:\nBarbearia Corte Certo, Bairro Modelo. Nunca invente cliente, depoimento\nou preço real.\nMe faça quiz de UMA pergunta por vez sobre hierarquia, contraste, espaço e\nalinhamento, com exemplos de logo de barbearia e post de lanchonete.\nCorrija curto, com um truque para lembrar de cada princípio."
+],
+"quiz": [
+{
+"q": "Hierarquia serve para:",
+"o": [
+"Deixar tudo do mesmo tamanho",
+"Definir o que o olho vê primeiro",
+"Adicionar efeitos"
+],
+"c": 1,
+"p": ""
+},
+{
+"q": "Texto cinza claro sobre fundo branco falha por falta de:",
+"o": [
+"Alinhamento",
+"Contraste",
+"Espaço"
+],
+"c": 1,
+"p": ""
+},
+{
+"q": "Peça apertada e colada na borda passa sensação de:",
+"o": [
+"Confiança",
+"Bagunça e amadorismo",
+"Luxo"
+],
+"c": 1,
+"p": ""
+}
+]
+},
+{
+"id": "h2-1",
+"m": "Fundamentos visuais",
+"demo": "hier",
+"t": "Hierarquia: o que a pessoa vê primeiro",
+"org": "Curso HTML, aula 2.1",
+"p": {
+"explica": "<p>Hierarquia é a ordem da leitura. Se tudo grita, ninguém escuta. Antes de desenhar, escreva a ordem: <strong>1º</strong> a mensagem, <strong>2º</strong> o complemento, <strong>3º</strong> a ação.</p>\n<p>Você controla a ordem com quatro ferramentas: tamanho, peso, cor e espaço em volta. Use duas por vez. Um título com o dobro do tamanho do texto já resolve a maioria dos casos.</p>\n<p>O que mudou entre as duas versões: o título ficou quase três vezes maior que o texto, só o botão tem cor, o endereço perdeu importância e tudo foi alinhado à esquerda. <strong>Nenhuma palavra nova foi escrita.</strong></p>",
+"erro": "<p>Destacar cinco coisas: preço em vermelho, título em amarelo, telefone piscando. Escolha <strong>uma</strong> por tela.</p>",
+"pratica": "<h3>Pratique (15 min)</h3><p>Pegue seu último post. Olhe de longe, com os olhos meio fechados. O que aparece primeiro? Era para ser isso?</p>",
+"criterio": "<p>Pronto quando: outra pessoa olhar por três segundos e disser a mensagem principal.</p>"
+},
+"prompts": [],
+"quiz": [
+{
+"q": "Título, preço, endereço e botão têm o mesmo tamanho e a mesma cor. Qual é o conserto mais direto?",
+"o": [
+"Trocar a fonte",
+"Aumentar o título e deixar cor só no botão",
+"Pôr uma moldura em cada um"
+],
+"c": 1,
+"p": "Hierarquia é ordem de leitura. Duas ferramentas, tamanho e cor, já criam primeiro, segundo e terceiro."
+}
+]
+},
+{
+"id": "h2-4",
+"m": "Fundamentos visuais",
+"demo": "comp",
+"t": "Espaço e alinhamento: a diferença entre amador e caro",
+"org": "Curso HTML, aula 2.4",
+"p": {
+"explica": "<p>Duas regras resolvem quase tudo:</p>\n<p><strong>Perto quer dizer junto.</strong> O preço fica colado no serviço. O espaço <strong>entre</strong> grupos é maior que o espaço <strong>dentro</strong> do grupo, pelo menos o dobro.</p>\n<p><strong>Escolha uma linha e respeite.</strong> Se o título começa a 24 px da borda, tudo começa a 24 px da borda.</p>\n<p>Use uma escala fixa de espaços: 8, 16, 24, 40, 64 e 96 px. Dentro do cartão, 16. Entre itens, 24. Entre seções no celular, 64. Com a escala, você para de decidir no olho e o resultado fica consistente.</p>",
+"pratica": "<h3>Pratique (20 min)</h3><p>Abra um site seu no celular e tire print. Desenhe por cima uma linha vertical onde o título começa.</p>",
+"criterio": "<p>Pronto quando: você contar quantos elementos estão fora da linha e corrigir todos.</p>"
+},
+"prompts": [],
+"quiz": [
+{
+"q": "Dentro de um cartão, o espaço é 16 px. Qual espaço faz sentido entre dois cartões?",
+"o": [
+"24 px ou mais",
+"8 px, para caber mais na tela",
+"16 px, para ficar tudo igual"
+],
+"c": 0,
+"p": "O espaço entre grupos precisa ser maior que o de dentro. Senão tudo parece uma coisa só."
+}
+]
+},
+{
+"id": "v2-2",
+"m": "Cor e letra",
+"demo": "cor",
+"t": "Cor: paleta que combina com o negócio e funciona na rua",
+"org": "Curso v2, aula 2.2",
+"p": {
+"obj": "<p>Escolher uma paleta de cores com intenção (não no gosto solto), registrar os códigos e testar legibilidade em fundo claro e escuro.</p>",
+"porque": "<p>Cor é a primeira coisa que o cliente sente antes de ler qualquer palavra. Barbearia premium, lanchonete popular e clínica transmitem sensações diferentes — e a cor errada briga com o negócio. Além disso, cor consistente em logo, site, Instagram e fachada é o que faz o cliente reconhecer a marca de longe.</p>",
+"explica": "<p><strong>O que cada cor costuma comunicar (tendência, não lei)</strong></p>\n<ul>\n<li><strong>Preto:</strong> força, elegância, premium. Muito usado em barbearia.</li>\n<li><strong>Dourado/amarelo:</strong> valor, destaque, energia. Com preto, vira clássico de barbearia premium. Cuidado: dourado claro sobre branco some.</li>\n<li><strong>Vermelho:</strong> urgência, apetite, promoção. Comum em alimentação; em excesso, cansa e parece alerta.</li>\n<li><strong>Azul:</strong> confiança, limpeza, tecnologia. Forte para clínica, serviço e a própria Guila Web.</li>\n<li><strong>Verde:</strong> saúde, natureza, \"pode ir\" (WhatsApp). Bom para comida saudável e sinal de ação.</li>\n<li><strong>Branco/off-white:</strong> limpeza, respiro, fundo neutro que faz outras cores aparecerem.</li>\n</ul>\n<p>Isso é tendência cultural, não regra mágica. O que decide é: combina com o público? Contrasta bem? Funciona impresso e na tela? Você consegue repetir igual em todo lugar?</p>\n<p><strong>Paleta enxuta: 3 papéis</strong>\nNão escolha 8 cores. Escolha:</p>\n<ol>\n<li><strong>Cor principal</strong> — a cara da marca (ex.: preto).</li>\n<li><strong>Cor de destaque</strong> — onde você quer o olho (ex.: dourado).</li>\n<li><strong>Cor neutra</strong> — fundo e texto (ex.: branco e cinza escuro).</li>\n</ol>\n<p>Três papéis bem usados vencem arco-íris. Se tudo é destaque, nada se destaca (hierarquia de novo).</p>\n<p><strong>Código de cor: o nome exato da cor</strong>\nCor profissional tem código, geralmente em hexadecimal (começa com <code>#</code>, ex.: <code>#111111</code> para quase preto, <code>#C9A227</code> para um dourado — códigos de exemplo para você testar, não obrigação). Sem código, cada peça sai num tom diferente e a marca perde consistência. No Canva, ao escolher a cor, anote o código na sua nota.</p>\n<p><strong>Teste de rua e de tela</strong>\nAntes de fechar a paleta, teste:</p>\n<ul>\n<li>Logo pequena (tamanho de foto de perfil): ainda lê?</li>\n<li>Fundo claro e fundo escuro: funciona nos dois ou precisa de versão para cada um?</li>\n<li>Na luz do dia, na tela com brilho baixo: o contraste aguenta?</li>\n<li>Impresso em preto e branco (xerox da nota, carimbo): ainda se reconhece?</li>\n</ul>",
+"passos": "<ol>\n<li>Na nota <code>DESIGN - CORTE CERTO</code>, escreva 3 palavras que a Corte Certo deve transmitir. Exemplo: \"confiança, estilo, bairro\".</li>\n<li>Abra o Canva, no rascunho da Aula 2.1, e teste 2 combinações: preto + dourado + branco; e uma alternativa sua (ex.: azul escuro + branco + destaque).</li>\n<li>Para cada combinação, anote os códigos <code>#</code> das cores usadas.</li>\n<li>Exporte um print de cada versão e olhe em tamanho pequeno na galeria (afaste o celular).</li>\n<li>Escolha a paleta vencedora e registre na nota: principal, destaque, neutra, com códigos e o porquê em uma linha.</li>\n</ol>",
+"exemplo": "<p>Barbearia do Bairro Modelo que quer parecer caprichada sem parecer cara demais: preto passa estilo, dourado passa valor, branco dá respiro e leitura. A mesma paleta funciona na fachada, no Instagram e no site — o cliente reconhece a Corte Certo antes de ler o nome. Já uma lanchonete popular talvez peça vermelho/amarelo para apetite e promoção. Cor certa depende do negócio, não do seu gosto pessoal.</p>",
+"erro": "<p><strong>Erro:</strong> escolher cor só porque \"eu gosto\" e usar tom diferente em cada peça.\n<strong>Como evitar:</strong> escolha por sensação do negócio + contraste, registre o código e repita exatamente o mesmo código sempre. Consistência é o que transforma cor em marca.</p>",
+"pratica": "<p><strong>Entregável:</strong> paleta oficial da Corte Certo registrada na nota (3 papéis + códigos + justificativa) + print das 2 combinações testadas salvo na pasta de logo.</p>",
+"criterio": "<p>Você defende sua paleta em uma frase (\"preto e dourado porque...\"), tem os códigos anotados e testou leitura em tamanho pequeno e nos dois fundos.</p>"
+},
+"prompts": [
+"Sou [seu nome], Guila Web, Salvador-BA, só celular. Projeto conceito:\nBarbearia Corte Certo, Bairro Modelo. Nunca invente cliente ou preço.\nVou colar minha paleta com códigos. Avalie: combina com barbearia de bairro\nque quer confiança e estilo? O contraste funciona em fundo claro e escuro?\nSugira no máximo 1 ajuste, explicando o porquê em linguagem simples.\nDepois me faça 1 pergunta de quiz sobre cor.\n[COLE SUA PALETA AQUI]"
+],
+"quiz": [
+{
+"q": "Paleta profissional enxuta tem:",
+"o": [
+"8 cores de destaque",
+"Principal, destaque e neutra",
+"Só a cor favorita do designer"
+],
+"c": 1,
+"p": ""
+},
+{
+"q": "Código hexadecimal serve para:",
+"o": [
+"Enfeitar a nota",
+"Repetir exatamente a mesma cor em toda peça",
+"Deixar a cor mais bonita"
+],
+"c": 1,
+"p": ""
+},
+{
+"q": "Dourado claro sobre branco costuma falhar por:",
+"o": [
+"Falta de contraste",
+"Excesso de alinhamento",
+"Hierarquia"
+],
+"c": 0,
+"p": ""
+}
+]
+},
+{
+"id": "h2-2",
+"m": "Cor e letra",
+"demo": "cor",
+"t": "Cor: três papéis e um teste",
+"org": "Curso HTML, aula 2.2",
+"p": {
+"explica": "<p>Toda paleta que funciona tem três papéis:</p>\n<ul>\n<li><strong>Base</strong> (cerca de 60%): o fundo. Quase sempre neutro.</li>\n<li><strong>Apoio</strong> (cerca de 30%): textos, blocos, faixas.</li>\n<li><strong>Destaque</strong> (cerca de 10%): só o que você quer que a pessoa toque ou lembre.</li>\n</ul>\n<p>A proporção é um guia, não uma lei. O que não é opinião é o <strong>contraste</strong>: o texto precisa ser legível. A norma internacional de acessibilidade pede pelo menos <strong>4,5 para 1</strong> no texto comum e <strong>3 para 1</strong> em texto grande. Teste aqui:</p>\n<p>Repare no roxo da Guila Web sobre preto: ele é escuro demais para texto pequeno. Use o roxo como <strong>fundo de botão com letra branca</strong> ou em formas grandes, e o prateado ou branco nos textos.</p>\n<p><strong>Como montar uma paleta em 10 minutos:</strong> pegue a cor mais importante da marca, escolha um neutro claro e um escuro que combinem com ela, teste os contrastes e só depois procure uma segunda cor, se precisar.</p>",
+"pratica": "<h3>Pratique (15 min)</h3><p>Monte a paleta do ATELIÊ 27: um escuro, um claro e um destaque. Teste as três combinações no verificador.</p>",
+"criterio": "<p>Pronto quando: texto sobre fundo der 4,5 ou mais nas duas direções.</p>"
+},
+"prompts": [],
+"quiz": [
+{
+"q": "O texto cinza-claro sobre fundo branco ficou elegante, mas deu contraste 2,8. O que fazer?",
+"o": [
+"Aumentar o espaço em volta do texto",
+"Escurecer o cinza até passar de 4,5",
+"Manter, porque o visual elegante vale mais"
+],
+"c": 1,
+"p": "Texto que não se lê não cumpre a função. Muita gente vai ver no sol, com brilho baixo."
+}
+],
+"nota": "O roxo citado é o da identidade original da Guila Web. A Academy usa preto, azul e branco; o raciocínio de contraste é o mesmo."
+},
+{
+"id": "v2-3",
+"m": "Cor e letra",
+"demo": "tipo",
+"t": "Tipografia: a fonte também é a marca",
+"org": "Curso v2, aula 2.3",
+"p": {
+"obj": "<p>Escolher fontes (letras) legíveis e com personalidade certa para título e texto, sem cair na armadilha da fonte bonita que ninguém lê.</p>",
+"porque": "<p>Fonte errada derruba logo boa. Letra fina demais some na fachada; letra enfeitada demais vira desenho ilegível no celular; fonte de brincadeira numa clínica destrói confiança. Tipografia é metade da identidade — e é onde amador mais se entrega.</p>",
+"explica": "<p><strong>Tipografia, fonte, família — jargão explicado</strong></p>\n<ul>\n<li><strong>Tipografia:</strong> o estudo/uso das letras no design.</li>\n<li><strong>Fonte:</strong> o desenho específico das letras (ex.: uma fonte grossa e reta, outra fina e elegante).</li>\n<li><strong>Peso:</strong> a grossura da mesma fonte (fina, normal, negrito). Peso cria hierarquia sem trocar de fonte.</li>\n</ul>\n<p><strong>Os 3 grandes estilos que você precisa reconhecer</strong></p>\n<ol>\n<li><strong>Sem serifa (sans-serif):</strong> letras limpas, sem \"pezinhos\". Modernas, legíveis na tela. Ex.: fontes retas e simples do Canva. Ótimas para site, post e logo de negócio atual.</li>\n<li><strong>Com serifa (serif):</strong> letras com pezinhos, clássicas. Passam tradição e elegância. Podem funcionar em barbearia clássica ou escritório, com cuidado na leitura pequena.</li>\n<li><strong>Decorativa/display:</strong> fonte com personalidade forte (estilo retrô, grafite, western...). Chama atenção, mas cansa rápido e lê mal em tamanho pequeno. Use, no máximo, no nome — nunca em texto longo.</li>\n</ol>\n<p><strong>Regra de ouro: no máximo 2 fontes</strong>\nUma para título/nome, outra para texto/apoio. Três ou mais fontes na mesma peça viram bagunça visual. Muitas marcas fortes usam uma fonte só, variando peso e tamanho — e parecem mais profissionais por isso.</p>\n<p><strong>Legibilidade manda</strong>\nTeste toda fonte em 3 tamanhos: grande (fachada), médio (post) e pequeno (foto de perfil / tela do celular). Se no pequeno você precisa apertar os olhos, a fonte não serve para logo, por mais bonita que seja. Cuidado extra com: letras muito juntas, caixa alta em texto longo (CANSA E PARECE GRITO), e fonte fina sobre fundo com foto.</p>\n<p><strong>Caixa alta, espaçamento e hierarquia</strong>\nNome em caixa alta (CORTE CERTO) com leve espaçamento entre letras costuma passar força e organização em barbearia. Slogan/apoio menor, em peso normal, embaixo. É a hierarquia da Aula 2.1 aplicada à letra.</p>\n<p><strong>Licença: fonte também tem dono</strong>\nNem toda fonte gratuita pode ser usada comercialmente em logo de cliente. No Canva, use fontes da própria biblioteca e, ao entregar para cliente real, prefira fontes claramente liberadas para uso comercial. Na dúvida, troque a fonte — não entregue logo com risco jurídico para o dono. Para o projeto conceito, o risco é menor, mas o hábito certo começa agora.</p>",
+"passos": "<ol>\n<li>No rascunho do Canva, duplique a página do teste \"CORTE CERTO\".</li>\n<li>Teste 3 estilos de fonte para o nome: uma sem serifa grossa, uma com serifa clássica, uma decorativa.</li>\n<li>Em cada teste, deixe \"BARBEARIA\" em fonte simples e menor, centralizada.</li>\n<li>Exporte prints e compare em tamanho pequeno na galeria.</li>\n<li>Escolha a dupla oficial (título + apoio) e anote os nomes exatos das fontes na nota <code>DESIGN - CORTE CERTO</code>.</li>\n</ol>",
+"exemplo": "<p>\"CORTE CERTO\" em fonte grossa e reta, caixa alta, com \"BARBEARIA • SEU BAIRRO\" pequeno embaixo: lê de longe, funciona na foto de perfil e passa capricho. A mesma logo em fonte decorativa fina, cheia de volta, pode até parecer \"arte\" de perto — mas na tela do cliente, a 2 metros, vira borrão. Barbearia vive de ser reconhecida rápido; legibilidade é venda.</p>",
+"erro": "<p><strong>Erro:</strong> usar fonte decorativa em tudo e misturar 4 fontes na mesma peça.\n<strong>Como evitar:</strong> máximo 2 fontes, decorativa só no nome (se usar), e teste de tamanho pequeno antes de aprovar qualquer escolha.</p>",
+"pratica": "<p><strong>Entregável:</strong> dupla de fontes oficial registrada na nota (nome exato + onde usa cada uma) + print comparativo dos 3 testes salvo na pasta de logo.</p>",
+"criterio": "<p>Você nomeia suas 2 fontes, explica por que combinam com a Corte Certo e prova a leitura em tamanho pequeno.</p>"
+},
+"prompts": [
+"Sou [seu nome], Guila Web, Salvador-BA, só celular. Projeto conceito:\nBarbearia Corte Certo. Nunca invente cliente ou preço.\nVou dizer as fontes que escolhi para título e apoio. Avalie legibilidade e\ncombinação com barbearia de bairro, em linguagem simples, e aponte 1 risco\nse houver. Depois me faça quiz de UMA pergunta por vez sobre tipografia,\n3 perguntas, corrigindo curto.\n[ESCREVA SUAS FONTES AQUI]"
+],
+"quiz": [
+{
+"q": "Quantas fontes, no máximo, numa peça profissional?",
+"o": [
+"5",
+"2",
+"Quantas couberem"
+],
+"c": 1,
+"p": ""
+},
+{
+"q": "Fonte decorativa deve ser usada:",
+"o": [
+"Em texto longo",
+"No máximo no nome, com teste de leitura",
+"Em tudo para chamar atenção"
+],
+"c": 1,
+"p": ""
+},
+{
+"q": "O teste decisivo de fonte de logo é:",
+"o": [
+"Ficar bonita de perto",
+"Ler em tamanho pequeno",
+"Ser a mais diferente"
+],
+"c": 1,
+"p": ""
+}
+]
+},
+{
+"id": "h2-3",
+"m": "Cor e letra",
+"demo": "tipo",
+"t": "Letra: escolha pela função",
+"org": "Curso HTML, aula 2.3",
+"p": {
+"explica": "<p>A fonte fala antes da palavra ser lida. Uma letra de linhas finas parece delicada. Uma letra larga e pesada parece forte.</p>\n<p><strong>Processo de escolha:</strong></p>\n<ol>\n<li>Volte às três palavras do briefing.</li>\n<li>No Google Fonts, digite o <strong>nome real do cliente</strong> na prévia. Uma fonte linda pode ter um R feio.</li>\n<li>Separe cinco opções para título. Confira se tem ç, ã, é e números bonitos.</li>\n<li>Elimine até sobrar uma.</li>\n<li>Para o texto, escolha uma fonte simples e com pelo menos dois pesos.</li>\n</ol>\n<p><strong>Medidas que funcionam no celular:</strong> texto de 16 a 18 px, título de 32 a 48 px, altura de linha de 1,5 no texto e perto de 1,1 no título. Evite texto longo centralizado e nunca escreva um parágrafo inteiro em maiúsculas.</p>",
+"erro": "<p>Usar a mesma dupla de fontes para todo cliente. É isso que dá \"cara de feito por IA\".</p>",
+"pratica": "<h3>Pratique (25 min)</h3><p>Escreva \"ATELIÊ 27\" em cinco fontes, lado a lado.</p>",
+"exemplo": "<h3>ATELIÊ 27</h3><p>Palavras: calmo, preciso, artesanal. Título em fonte serifada leve, que lembra impressão antiga e ofício. Texto em fonte sem serifa neutra. Números bonitos são obrigatórios, porque o 27 aparece em tudo.</p>",
+"criterio": "<p>Pronto quando: você souber explicar em uma frase por que quatro foram eliminadas.</p>"
+},
+"prompts": [],
+"quiz": [
+{
+"q": "A fonte é linda na vitrine, mas o cliente se chama 'Conceição & Irmãos'. O que testar antes de escolher?",
+"o": [
+"O nome real, com ç, ã e &",
+"A palavra 'Exemplo'",
+"Só as letras maiúsculas"
+],
+"c": 0,
+"p": "Muita fonte não tem acento ou tem um & ruim. O teste vale com o nome de verdade."
+}
+]
+},
+{
+"id": "h2-6",
+"m": "Olhar crítico",
+"demo": "avaliador",
+"t": "Como criticar um design sem dizer \"ficou feio\"",
+"org": "Curso HTML, aula 2.6",
+"p": {
+"explica": "<p>Uma crítica profissional tem três partes: <strong>o que eu vejo, o que isso causa, o que eu mudaria.</strong></p>\n<ul>\n<li>Fraco: \"Esse topo está estranho.\"</li>\n<li>Forte: \"O título e o endereço têm o mesmo tamanho (vejo). A pessoa não sabe o que ler primeiro (causa). Eu reduziria o endereço pela metade (mudança).\"</li>\n</ul>\n<p>Essa mesma frase serve para corrigir a IA, para se corrigir e para defender o trabalho ao cliente.</p>\n<p><strong>Prompt: revisão de design</strong></p><pre>Você é um diretor de arte exigente. Vou te enviar o print de uma peça.\nContexto: [negócio], para [público], objetivo [ação que a pessoa deve fazer].\nAvalie nesta ordem: hierarquia, contraste, tipografia, espaçamento, alinhamento, imagem.\nPara cada problema, escreva: o que você vê, o que isso causa e a mudança exata, com número.\nNo máximo 6 problemas, do mais grave ao mais leve. Se algo já está bom, diga e não mexa.</pre>",
+"pratica": "<h3>Pratique (1 h) · tarefa do módulo</h3><p>Escolha uma peça antiga sua. Escreva três críticas no formato acima, refaça a peça e coloque o antes e o depois lado a lado.</p>",
+"criterio": "<p>Pronto quando: cada mudança tiver um motivo escrito. Guarde: isso já é conteúdo para um post.</p>"
+},
+"prompts": [
+"Você é um diretor de arte exigente. Vou te enviar o print de uma peça.\nContexto: [negócio], para [público], objetivo [ação que a pessoa deve fazer].\nAvalie nesta ordem: hierarquia, contraste, tipografia, espaçamento, alinhamento, imagem.\nPara cada problema, escreva: o que você vê, o que isso causa e a mudança exata, com número.\nNo máximo 6 problemas, do mais grave ao mais leve. Se algo já está bom, diga e não mexa."
+],
+"quiz": [
+{
+"q": "Qual crítica ajuda a corrigir?",
+"o": [
+"Esse topo está estranho",
+"Título e endereço têm o mesmo tamanho, a pessoa não sabe o que ler primeiro; reduza o endereço pela metade",
+"Deixa mais moderno"
+],
+"c": 1,
+"p": "Ela tem as três partes: o que vejo, o que causa e o que eu mudaria."
+}
+]
+}
+]

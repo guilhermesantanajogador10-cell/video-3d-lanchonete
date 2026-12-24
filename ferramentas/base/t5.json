@@ -1,0 +1,470 @@
+[
+{
+"id": "v4-1",
+"m": "Roteiro e retenção",
+"demo": "retencao",
+"t": "Ideia, roteiro, gancho de 3 segundos e retenção",
+"org": "Curso v2, aula 4.1",
+"p": {
+"obj": "<p>Transformar uma ideia solta em roteiro curto com gancho forte nos\nprimeiros 3 segundos, meio que segura a atenção e final com chamada\nclara para o WhatsApp.</p>",
+"porque": "<p>Dono de comércio rolando o Instagram decide em 3 segundos se para ou\npassa. Se o vídeo começa com “oi gente, hoje eu vou falar sobre...”,\nele já passou. Gancho bom faz o dono pensar “isso é comigo” — e ficar\npara ver a solução. Sem roteiro, você grava 5 minutos e não sabe cortar.</p>",
+"explica": "<h3>Uma ideia por vídeo</h3>\n<p>Vídeo curto bom resolve <strong>uma dor</strong> de <strong>um tipo de negócio</strong>:</p>\n<ul>\n<li>“Cliente quer agendar e você está com a mão na tesoura.”</li>\n<li>“Seu cliente procura no Google, não acha seu horário e vai no outro.”</li>\n<li>“Cardápio em foto borrada faz o cliente desistir do pedido.”\nSe tentar falar de site, logo, vídeo e preço no mesmo Reel, não fala de nada.</li>\n</ul>\n<h3>O gancho de 3 segundos</h3>\n<p>Gancho é a primeira frase + primeira imagem. Fórmulas que funcionam\nsem mentir:</p>\n<ol>\n<li><strong>Dor direta:</strong> “Sua barbearia perde agendamento e você nem percebe.”</li>\n<li><strong>Pergunta que dói:</strong> “Quantas mensagens você perdeu hoje com a mão ocupada?”\n   <em>(Pergunta, não número inventado. Não afirme quantidade que você não mediu.)</em></li>\n<li><strong>Cena reconhecível:</strong> celular tocando, dono atendendo cliente,\n   mensagem sem resposta. A imagem conta antes da frase.</li>\n<li><strong>Contraste:</strong> “Agenda no papel x agendamento pelo site.”</li>\n</ol>\n<p>Regras do gancho:</p>\n<ul>\n<li>Comece pela dor, não pela apresentação. Seu nome/logo vêm depois.</li>\n<li>Fale a primeira frase <strong>já na primeira imagem</strong>, sem tela preta,\n  sem logo animada longa, sem “espera aí”.</li>\n<li>Texto grande na tela repetindo o gancho ajuda quem assiste sem som.</li>\n</ul>\n<h3>Estrutura de 30 a 45 segundos</h3>\n<pre><code>0-3s    GANCHO: dor que o dono reconhece\n3-12s   PROBLEMA: cena curta mostrando a dor acontecendo\n12-30s  SOLUÇÃO: site/botão/agendamento funcionando na tela\n30-40s  PROVA VISUAL: mensagem chegando pronta no WhatsApp (conceito)\n40-45s  CHAMADA: &quot;Quer um site assim? Chama a Guila Web no WhatsApp&quot;\n</code></pre>\n<p>Adapte os tempos, mas não tire o gancho nem a chamada. Vídeo sem chamada\né entretenimento; vídeo com chamada é vitrine.</p>\n<h3>Retenção: segurar até o final</h3>\n<ul>\n<li><strong>Corte a cada 2-4 segundos:</strong> muda ângulo, zoom, tela ou cena.\n  Imagem parada com voz falando cansa.</li>\n<li><strong>Sem pausa morta:</strong> narração começa cedo em cada cena; silêncio longo\n  entre frases faz a pessoa sair.</li>\n<li><strong>Promessa e entrega:</strong> o gancho promete (“perde agendamento”),\n  o meio mostra, o final resolve. Não prometa o que o vídeo não mostra.</li>\n<li><strong>Texto na tela curto:</strong> palavra-chave grande, não parágrafo.\n  Legenda completa vai na legenda automática revisada (Aula 4.3).</li>\n<li><strong>Final que volta ao início</strong> (loop) ajuda em Reel curto: última frase\n  conecta com a primeira. Opcional, mas poderoso quando funciona natural.</li>\n</ul>\n<h3>Roteiro em 3 colunas</h3>\n<p>Antes de gravar, escreva:</p>\n<p>| Tempo | Imagem | Fala/texto |\nPreencha linha por linha. Se uma linha não tem imagem, ela não existe.\nRoteiro bom cabe numa tela de bloco de notas.</p>",
+"passos": "<ol>\n<li>Escolha 1 dor de barbearia para o vídeo da Corte Certo.</li>\n<li>Escreva 5 ganchos diferentes para a mesma dor. Leia em voz alta.</li>\n<li>Escolha o gancho que um dono entenderia sem som, só lendo a tela.</li>\n<li>Monte o roteiro em 3 colunas com tempos somando 30-45s.</li>\n<li>Leia o roteiro cronometrando no celular. Passou de 45s? Corte frase.</li>\n<li>Marque onde entra cada corte de imagem (a cada 2-4s).</li>\n<li>Escreva a chamada final com WhatsApp da Guila Web: [seu WhatsApp].</li>\n</ol>",
+"exemplo": "<p>Reel conceito da Corte Certo:</p>\n<ul>\n<li>0-3s: “O cliente chamou para agendar. Você estava cortando cabelo.”\n  <em>(celular vibrando na bancada, dono ocupado)</em></li>\n<li>3-12s: mensagem sem resposta, cliente desiste <em>(cena conceito, sem\n  fingir cliente real)</em>.</li>\n<li>12-30s: tela do site conceito, botão de agendar, mensagem pronta.</li>\n<li>30-40s: mensagem chegando organizada: serviço, dia e hora.</li>\n<li>40-45s: “Quer agendamento assim na sua barbearia? Guila Web no WhatsApp.”\nAviso na legenda do post: projeto conceito.</li>\n</ul>",
+"erro": "<p>Começar com logo animada de 5 segundos. Ninguém conhece sua logo ainda;\na dor é que para o dedo. Outro erro: roteiro que promete “dobrar suas\nvendas” sem prova. Promessa inventada quebra confiança e pode dar problema.</p>",
+"pratica": "<p><strong>Entregável:</strong> roteiro completo do Reel da Corte Certo em 3 colunas,\n30-45s, com 5 opções de gancho escritas e a escolhida marcada,\nchamada final com WhatsApp da Guila Web.</p>",
+"criterio": "<p>Você lê seu roteiro em voz alta, cronometra 30-45s, e qualquer dono de\nbarbearia entenderia a dor nos 3 primeiros segundos — sem nenhuma\npromessa inventada.</p>"
+},
+"prompts": [
+"Sou [seu nome], da Guila Web, Salvador-BA, faço sites e vídeos para\ncomércio de bairro só pelo celular. Crie 5 ganchos de 3 segundos e um\nroteiro de Reel de 30-45s para a Barbearia Corte Certo [fictícia, Bairro Modelo, sempre projeto conceito], mostrando agendamento pelo site\ncom mensagem pronta no WhatsApp. Estrutura: gancho, problema, solução,\nmensagem chegando, chamada para a Guila Web no WhatsApp [seu WhatsApp].\nNão invente depoimento, número de clientes, resultado nem preço.\nRoteiro em tabela: tempo, imagem, fala."
+],
+"quiz": [
+{
+"q": "O que precisa acontecer nos primeiros 3 segundos?",
+"r": "O dono reconhece a dor e para de rolar."
+},
+{
+"q": "Por que cortar a imagem a cada 2-4 segundos?",
+"r": "Para segurar atenção e evitar imagem parada cansativa."
+},
+{
+"q": "O que um vídeo sem chamada final vira?",
+"r": "Entretenimento, não vitrine que gera orçamento."
+}
+],
+"nota": "Os dois cursos divergiam aqui. Este diz para cortar a cada 2 a 4 segundos; o outro mostra que ritmo é variação. Use 2 a 4 segundos como ponto de partida e deixe o plano mais importante respirar."
+},
+{
+"id": "h6-1",
+"m": "Roteiro e retenção",
+"demo": "retencao",
+"t": "O que segura alguém no vídeo",
+"org": "Curso HTML, aula 6.1",
+"p": {
+"explica": "<p>Edição é decidir <strong>o que a pessoa sente e entende a cada segundo</strong>. Efeito não segura ninguém. Curiosidade segura.</p>\n<p>Todo vídeo curto tem quatro partes:</p>\n<div class=\"rola\"><table>\n<thead>\n<tr>\n<th>Parte</th>\n<th>Tempo num vídeo de 20 s</th>\n<th>Função</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Gancho</td>\n<td>0 a 3 s</td>\n<td>Abrir uma pergunta na cabeça da pessoa</td>\n</tr>\n<tr>\n<td>Contexto</td>\n<td>3 a 7 s</td>\n<td>Dizer do que se trata</td>\n</tr>\n<tr>\n<td>Entrega</td>\n<td>7 a 17 s</td>\n<td>Mostrar o que foi prometido</td>\n</tr>\n<tr>\n<td>Chamada</td>\n<td>17 a 20 s</td>\n<td>Uma ação só</td>\n</tr>\n</tbody>\n</table></div>\n<p>O chefe do Instagram, Adam Mosseri, apontou em janeiro de 2025 <a href=\"https://www.socialpilot.co/blog/instagram-reels-algorithm\">três sinais que mais pesam</a>: <strong>tempo assistido, curtidas por alcance e envios por alcance</strong>. Envio é quando alguém manda para um amigo, e pesa mais para alcançar quem não te segue. Então, antes de gravar, pergunte: <strong>quem mandaria isso para quem?</strong></p>\n<p><strong>Seis ganchos que funcionam para negócio local:</strong></p>\n<ol>\n<li><strong>Pergunta do cliente:</strong> \"Dá para cortar o cabelo sem esperar?\"</li>\n<li><strong>Resultado primeiro:</strong> mostra o final e depois como chegou lá.</li>\n<li><strong>Erro:</strong> \"Todo mundo lava o cabelo errado antes do corte.\"</li>\n<li><strong>Processo hipnótico:</strong> detalhe de mão trabalhando, com som real.</li>\n<li><strong>Número:</strong> \"60 minutos, um cliente, zero fila.\"</li>\n<li><strong>Contraste:</strong> antes e depois no mesmo enquadramento.</li>\n</ol>",
+"pratica": "<h3>Pratique (30 min)</h3><p>Assista a cinco Reels do nicho. Anote o segundo exato em que você quis sair e o motivo.</p>",
+"criterio": "<p>Pronto quando: você tiver cinco motivos. Eles são a sua lista do que não fazer.</p>"
+},
+"prompts": [],
+"quiz": [
+{
+"q": "Qual gancho abre uma pergunta na cabeça da pessoa?",
+"o": [
+"Oi pessoal, tudo bem?",
+"Essa cadeira está vazia de propósito",
+"Conheça nossa barbearia"
+],
+"c": 1,
+"p": "Ela quer saber por quê. Curiosidade segura mais do que efeito."
+}
+]
+},
+{
+"id": "h6-2",
+"m": "Roteiro e retenção",
+"demo": "video",
+"t": "Roteiro em tabela",
+"org": "Curso HTML, aula 6.2",
+"p": {
+"explica": "<p>Roteiro bom tem duas colunas: o que se <strong>vê</strong> e o que se <strong>ouve ou lê</strong>. Se as duas dizem a mesma coisa, uma está sobrando.</p>\n<p>Repare: o gancho abre uma dúvida (vazia por quê?) e a resposta é <strong>a diferença da marca</strong> que saiu do briefing.</p>\n<p><strong>Conta da fala:</strong> em ritmo tranquilo, uma pessoa fala perto de 2,5 palavras por segundo. Em 20 segundos cabem até 50 palavras. Deixe 25 a 35, porque silêncio também comunica.</p>\n<p><strong>Prompt: roteiro de Reel</strong></p><pre>Atue como roteirista de vídeos curtos. Marca: [nome]. Palavras: [calmo, preciso, artesanal].\nPergunta real do cliente final: [ex.: demora quanto?]\nCrie 3 roteiros de 20 segundos em tabela: tempo, imagem, som ou texto.\nUse só cenas que dá para gravar com celular neste lugar: [descreva].\nGancho sem \"oi, pessoal\". Até 35 palavras faladas. Uma chamada no fim.\nNão invente resultado, número ou depoimento. Diga quem mandaria o vídeo para quem.</pre>",
+"pratica": "<h3>Pratique (30 min)</h3><p>Escreva o seu roteiro para outra pergunta do briefing.</p>",
+"exemplo": "<h3>Roteiro completo: \"Zero fila\", 20 segundos</h3><div class=\"scroll\"><table class=\"stack\">\n<thead>\n<tr>\n<th>Tempo</th>\n<th>Imagem</th>\n<th>Som e texto na tela</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>0–2 s</td>\n<td>Cadeira vazia, luz da janela</td>\n<td>Texto: \"Essa cadeira está vazia de propósito\"</td>\n</tr>\n<tr>\n<td>2–4 s</td>\n<td>Mão alinhando tesouras</td>\n<td>Som real do metal</td>\n</tr>\n<tr>\n<td>4–7 s</td>\n<td>Cliente entra, porta abre</td>\n<td>Voz: \"Aqui não existe fila. É um cliente por hora.\"</td>\n</tr>\n<tr>\n<td>7–10 s</td>\n<td>Detalhe da tesoura cortando</td>\n<td>Som real do corte</td>\n</tr>\n<tr>\n<td>10–13 s</td>\n<td>Máquina na nuca, bem perto</td>\n<td>Voz: \"Dá tempo de conversar, cortar e acertar cada detalhe.\"</td>\n</tr>\n<tr>\n<td>13–17 s</td>\n<td>Cliente se olha no espelho</td>\n<td>Silêncio por meio segundo, depois a música sobe</td>\n</tr>\n<tr>\n<td>17–20 s</td>\n<td>Logo 27 sobre fundo tinta</td>\n<td>Texto: \"Marque no link da bio\"</td>\n</tr>\n</tbody>\n</table></div>",
+"criterio": "<p>Pronto quando: você ler cronometrando e couber em 20 segundos com folga.</p>"
+},
+"prompts": [
+"Atue como roteirista de vídeos curtos. Marca: [nome]. Palavras: [calmo, preciso, artesanal].\nPergunta real do cliente final: [ex.: demora quanto?]\nCrie 3 roteiros de 20 segundos em tabela: tempo, imagem, som ou texto.\nUse só cenas que dá para gravar com celular neste lugar: [descreva].\nGancho sem \"oi, pessoal\". Até 35 palavras faladas. Uma chamada no fim.\nNão invente resultado, número ou depoimento. Diga quem mandaria o vídeo para quem."
+],
+"quiz": [
+{
+"q": "A imagem mostra a tesoura cortando e a voz diz 'a tesoura está cortando'. O que fazer?",
+"o": [
+"Manter, reforça a ideia",
+"Trocar a voz por uma informação que a imagem não dá",
+"Repetir também no texto da tela"
+],
+"c": 1,
+"p": "Se imagem e som dizem a mesma coisa, um deles está sobrando."
+}
+]
+},
+{
+"id": "v4-2",
+"m": "Gravação e corte",
+"demo": "luz",
+"t": "Gravação no celular: luz, áudio e enquadramento",
+"org": "Curso v2, aula 4.2",
+"p": {
+"obj": "<p>Gravar takes limpos com o celular Android: imagem clara, áudio entendível\ne enquadramento vertical certo para Reels/Shorts, sem equipamento caro.</p>",
+"porque": "<p>Edição não salva gravação escura, tremida e com eco. Dono de negócio\njulga seu profissionalismo pelo vídeo que você mostra: se o seu vídeo\nparece amador, ele acha que o site também vai ser. Gravação boa é\n80% cuidado simples, não câmera cara.</p>",
+"explica": "<h3>Formato e configurações</h3>\n<ul>\n<li>Grave <strong>vertical (9:16)</strong> para Reels/Shorts. Vídeo horizontal cortado\n  depois perde qualidade e enquadramento.</li>\n<li>Limpe a lente com pano macio. Lente engordurada = imagem “embaçada”.</li>\n<li>Trave foco e exposição se o app permitir (toque longo na tela em muitos\n  Android). Assim a imagem não fica clareando/escurecendo sozinha.</li>\n<li>Grave cada cena <strong>separada e curta</strong> (5-10s), na ordem do roteiro.\n  Take gigante é difícil de cortar no celular.</li>\n<li>Grave 2 vezes cada cena importante. Escolher entre 2 takes é luxo barato.</li>\n</ul>\n<h3>Luz: sua maior aliada grátis</h3>\n<ul>\n<li><strong>Luz na frente do rosto/objeto</strong>, nunca atrás. Janela atrás de você\n  vira silhueta escura.</li>\n<li>De dia: fique de frente para uma janela ou porta aberta, sem sol\n  direto batendo no olho.</li>\n<li>À noite: uma lâmpada forte na frente, um pouco acima da altura dos\n  olhos. Evite luz só no teto, que faz sombra feia no rosto.</li>\n<li>Confira na tela: dá para ver olho, boca e o objeto da cena?\n  Se você aperta o olho para enxergar, o espectador também.</li>\n</ul>\n<h3>Áudio: metade do vídeo</h3>\n<ul>\n<li>Grave em lugar <strong>silencioso</strong>: desligue TV, ventilador perto do celular,\n  feche a janela se a rua estiver barulhenta.</li>\n<li>Celular <strong>perto de quem fala</strong> (um palmo a um braço). Longe = voz fraca\n  e eco da sala.</li>\n<li>Fale um pouco mais alto e devagar que o normal, sem gritar.</li>\n<li>Ouça o take com fone logo depois de gravar. Barulho que você não\n  percebeu na hora aparece no fone.</li>\n<li>Se for narrar depois (voz sobre imagem), grave a narração no lugar\n  mais silencioso da casa, celular perto da boca, frase por frase.\n  Narração frase por frase facilita cortar pausa morta na edição.</li>\n</ul>\n<h3>Enquadramento: câmera perto, protagonista grande</h3>\n<p>Sua regra vale para gravação real e para o pack 3D: <strong>câmera perto,\nprotagonista grande na tela</strong>. Pessoa pequena no fundo da rua não segura\natenção no celular.</p>\n<ul>\n<li>Rosto/objeto ocupando boa parte da tela, com respiro em cima da cabeça.</li>\n<li>Olhos mais ou menos no terço de cima da tela.</li>\n<li>Fundo simples: parede, bancada, fachada. Fundo bagunçado rouba atenção.</li>\n<li>Celular firme: apoie em mesa, livro, garrafa, ou segure com as duas\n  mãos e cotovelos no corpo. Tremida passa amadorismo.</li>\n<li>Movimento só com intenção: aproximar devagar do celular na bancada,\n  acompanhar a mão apertando o botão. Andar sem propósito cansa.</li>\n<li>Deixe <strong>margem nas bordas</strong> para legenda e botões do Instagram/TikTok\n  não tamparem o importante (área segura, Aula 4.3).</li>\n</ul>\n<h3>Gravar a tela do site</h3>\n<p>Para mostrar agendamento, você vai gravar a tela do celular navegando\nno site conceito:</p>\n<ul>\n<li>Ative gravação de tela do Android, abra o site, toque no botão,\n  mostre a mensagem pronta — devagar, para dar tempo de ler.</li>\n<li>Desative notificações antes (modo não perturbe). Notificação pessoal\n  aparecendo no vídeo é vazamento e distração.</li>\n<li>Esconda dados pessoais: nada de conversa real, número de cliente,\n  foto pessoal na galeria aparecendo.</li>\n<li>Grave a tela 2 vezes: uma lenta para leitura, uma normal.</li>\n</ul>",
+"passos": "<ol>\n<li>Escolha o canto com melhor luz da casa e teste 10s de vídeo falando.</li>\n<li>Ouça com fone e olhe a imagem. Ajuste luz/distância até ficar claro.</li>\n<li>Limpe a lente, ative não perturbe, confira espaço livre no celular.</li>\n<li>Grave cena por cena do roteiro, 2 takes de cada, vertical.</li>\n<li>Grave a tela do site conceito navegando até a mensagem pronta.</li>\n<li>Grave a narração frase por frase, se for usar voz sobre imagem.</li>\n<li>Renomeie/organize os arquivos numa pasta “Corte Certo - Reel conceito”.</li>\n<li>Faça cópia dos takes bons (nuvem ou pasta separada) antes de editar.</li>\n</ol>",
+"exemplo": "<p>Você grava: celular vibrando na mesa (perto, luz da janela), sua mão\nocupada simulando trabalho <em>(sem fingir ser barbeiro de verdade)</em>,\ntela do site conceito abrindo, botão de agendar, mensagem pronta no\nWhatsApp. Narração curta por cima. Tudo conceito, marcado como conceito\nna legenda do post.</p>",
+"erro": "<p>Gravar contra a luz e ficar escuro, ou longe demais com eco e rosto\npequeno. Outro erro: gravar tudo num take só de 3 minutos e sofrer\npara achar os cortes no CapCut. Cena curta separada é seu melhor amigo.</p>",
+"pratica": "<p><strong>Entregável:</strong> pasta com os takes do Reel da Corte Certo gravados\n(cenas do roteiro, 2 takes das principais, gravação de tela do site,\nnarração se houver) + anotação de qual take você escolheu de cada cena\ne por quê, em 1 linha.</p>",
+"criterio": "<p>Você assiste aos takes com fone e entende cada palavra, vê cada cena\nclara e perto, e tem material organizado para editar sem caçar arquivo.</p>"
+},
+"prompts": [
+"Sou [seu nome], da Guila Web, Salvador-BA, gravo só com celular Android.\nMonte um checklist de gravação para um Reel vertical de 30-45s mostrando\nagendamento pelo site de uma barbearia [projeto conceito], incluindo luz,\náudio, enquadramento com câmera perto, gravação de tela sem vazar dados\npessoais e organização dos takes. Linguagem simples, passo a passo para\nfazer em casa sem equipamento caro. Não invente equipamento que eu não tenho."
+],
+"quiz": [
+{
+"q": "Onde a luz deve ficar em relação ao rosto?",
+"r": "Na frente do rosto/objeto, nunca atrás."
+},
+{
+"q": "Por que gravar cena curta separada em vez de um take gigante?",
+"r": "Facilita cortar e escolher o melhor take no celular."
+},
+{
+"q": "O que ativar antes de gravar a tela do site?",
+"r": "Modo não perturbe e esconder dados pessoais/notificações."
+}
+]
+},
+{
+"id": "h6-3",
+"m": "Gravação e corte",
+"demo": "luz",
+"t": "Gravar pensando na edição",
+"org": "Curso HTML, aula 6.3",
+"p": {
+"explica": "<p>Quem edita salva pouco do que foi mal gravado. Configure uma vez:</p>\n<ul>\n<li>Vertical, <strong>1080p a 30 quadros por segundo</strong>. Use 60 só na cena que vai virar câmera lenta.</li>\n<li>Trave foco e exposição tocando e segurando.</li>\n<li>Celular apoiado. Tripé barato ou pilha de livros já resolve.</li>\n<li>Modo avião, para não tocar no meio.</li>\n</ul>\n<p><strong>Lista de planos.</strong> Para cada ação, grave três distâncias: <strong>aberto</strong> (onde), <strong>médio</strong> (quem), <strong>detalhe</strong> (como). Com três planos você consegue cortar. Com um só, fica preso.</p>\n<p><strong>A regra dos 10 segundos:</strong> comece a gravar, conte três, deixe a ação acontecer, conte três e pare. Essas sobras são o que permite um corte suave.</p>\n<p><strong>Som:</strong> celular a um palmo da boca, ou microfone de lapela. Grave 20 segundos do som do lugar vazio (chama-se room tone). Ele tampa buracos na edição.</p>\n<p><strong>Autorização:</strong> quem aparece precisa concordar, de preferência por escrito. Se for criança ou adolescente, quem autoriza é o responsável.</p>\n<p><strong>Lista para levar no dia</strong></p><pre>Bateria e memória livres | Lente limpa | Tripé | Microfone testado\n[ ] Fachada: aberto e detalhe        [ ] Ambiente vazio, 10 s\n[ ] Dono trabalhando: 3 distâncias   [ ] Mãos em detalhe: 3 ações\n[ ] Cliente reagindo, autorizado     [ ] Produto ou resultado pronto\n[ ] Fala gravada 3 vezes             [ ] Som do ambiente, 20 s\n[ ] As 8 fotos do site (aula 2.5)</pre>",
+"pratica": "<h3>Pratique (1 h)</h3><p>Grave o roteiro \"Zero fila\" adaptado ao que você tem: pode ser um café sendo passado em casa.</p>",
+"criterio": "<p>Pronto quando: cada cena tiver pelo menos duas distâncias.</p>"
+},
+"prompts": [],
+"quiz": [
+{
+"q": "Por que gravar a mesma ação em aberto, médio e detalhe?",
+"o": [
+"Para gastar a bateria",
+"Para ter como cortar sem que pareça erro",
+"Porque o aplicativo exige"
+],
+"c": 1,
+"p": "Com um plano só, qualquer corte dá um pulo na imagem."
+}
+]
+},
+{
+"id": "v4-3",
+"m": "Gravação e corte",
+"demo": "video",
+"t": "CapCut mobile: cortes, legenda automática, área segura e capa",
+"org": "Curso v2, aula 4.3",
+"p": {
+"obj": "<p>Editar o Reel no CapCut pelo celular: cortar pausa morta, gerar legenda\nautomática e <strong>revisar palavra por palavra</strong>, respeitar a área segura\ndas redes e fazer uma capa que faz parar o dedo.</p>",
+"porque": "<p>Muita gente assiste sem som. Sem legenda, sua mensagem some. Legenda\nautomática sem revisão troca nome, número e palavra importante — e\npassa amadorismo. Corte bem feito mantém retenção; pausa morta mata\no vídeo mesmo com gancho bom.</p>\n<blockquote>\n<p><strong>Aviso honesto:</strong> recursos do CapCut mudam com frequência e parte\nvirou paga. Confira no seu app o que está disponível na sua conta;\nisso <strong>não foi verificado para a sua conta</strong>. Se um recurso estiver\npago, use o caminho gratuito equivalente (legenda manual curta, por\nexemplo) em vez de pagar sem planejar.</p>\n</blockquote>",
+"explica": "<h3>Montagem básica no CapCut mobile</h3>\n<ol>\n<li>Novo projeto, importe os takes na ordem do roteiro.</li>\n<li>Formato vertical 9:16.</li>\n<li>Corte o começo e o fim de cada take: tire o “respiro”, o olhar para\n   o lado, o silêncio antes da frase. A fala começa quase junto com a cena.</li>\n<li>Junte as cenas sem buraco preto entre elas.</li>\n<li>Ajuste zoom/enquadramento de cada cena: protagonista grande, sem\n   cortar cabeça nem legenda futura.</li>\n<li>Coloque narração/áudio principal e confira o volume com fone.</li>\n<li>Só depois: legenda, texto de gancho, SFX/música (Aula 4.4), capa.</li>\n</ol>\n<p>Ordem importa: <strong>corte primeiro, enfeite depois</strong>. Enfeitar vídeo com\npausa morta é pintar parede rachada.</p>\n<h3>Legenda automática e revisão</h3>\n<p>Guias verificados para o passo a passo atualizado:</p>\n<ul>\n<li>Canaltech: <a href=\"https://canaltech.com.br/apps/como-colocar-legenda-no-capcut-guia-pratico/\">https://canaltech.com.br/apps/como-colocar-legenda-no-capcut-guia-pratico/</a></li>\n<li>CapCut (oficial): <a href=\"https://www.capcut.com/pt-br/resource/add-subtitles-to-video\">https://www.capcut.com/pt-br/resource/add-subtitles-to-video</a></li>\n</ul>\n<p>Fluxo geral (confira os nomes no seu app, eles mudam):</p>\n<ol>\n<li>Com o vídeo montado, procure a função de legendas automáticas\n   (geralmente em Texto → Legendas automáticas).</li>\n<li>Escolha o idioma português e gere.</li>\n<li><strong>Revise cada legenda:</strong> nome do negócio, “WhatsApp”, bairro,\n   número de telefone, palavras que a IA ouve errado.</li>\n<li>Quebre legenda longa em pedaços curtos, sincronizados com a fala.</li>\n<li>Estilo legível: fonte simples, tamanho grande, contraste forte\n   (texto branco com contorno/fundo escuro, por exemplo).\n   Suas regras: nada de legenda amarela, nada de texto deformado.\n   Palavra-chave pode ganhar cor da identidade, sem virar carnaval.</li>\n<li>Assista ao vídeo inteiro <strong>sem som</strong>, só lendo a legenda.\n   Entendeu tudo? Então a legenda presta.</li>\n</ol>\n<h3>Área segura</h3>\n<p>Instagram, TikTok e Shorts colocam botões e textos por cima do vídeo:\ncurtir/comentar à direita, legenda do post embaixo, nome em cima.\n<strong>Área segura</strong> é o meio da tela onde nada tampa seu conteúdo.</p>\n<ul>\n<li>Não coloque legenda colada no rodapé: ela some atrás da legenda do post.</li>\n<li>Não coloque texto importante colado na direita: os botões tampam.</li>\n<li>Gancho em texto grande: parte de cima/meio, sem encostar nas bordas.</li>\n<li>Antes de exportar, imagine os botões por cima e confira se o botão\n  de WhatsApp da tela gravada e a legenda continuam visíveis.</li>\n</ul>\n<h3>Capa do vídeo</h3>\n<p>Capa é a foto que aparece no perfil/grade. Capa boa:</p>\n<ul>\n<li>Uma imagem forte: rosto/protagonista perto ou tela do site com botão.</li>\n<li>Texto curto e grande: 3 a 5 palavras. Ex. conceito:\n  “Perdendo agendamento?” ou “Agendamento pelo site”.</li>\n<li>Contraste alto, legível em tamanho pequeno.</li>\n<li>Sem poluição: um assunto só.\nFaça a capa no próprio CapCut (quadro do vídeo + texto) ou num editor\nde imagem no celular, no mesmo formato vertical.</li>\n</ul>\n<h3>Exportação</h3>\n<ul>\n<li>Exporte na maior qualidade que o celular aguentar sem travar,\n  vertical, e guarde o arquivo original editado + o projeto.</li>\n<li>Assista ao arquivo exportado inteiro antes de publicar.\n  Erro de legenda e corte aparece na exportação, não só na prévia.</li>\n</ul>",
+"passos": "<ol>\n<li>Crie o projeto no CapCut, formato 9:16, importe os takes escolhidos.</li>\n<li>Corte pausa morta de cada cena; junte sem buraco.</li>\n<li>Ajuste enquadramento/zoom cena a cena.</li>\n<li>Gere a legenda automática em português.</li>\n<li>Revise palavra por palavra, quebre trechos longos, ajuste estilo.</li>\n<li>Coloque o texto do gancho na área segura.</li>\n<li>Faça a capa com texto de 3 a 5 palavras.</li>\n<li>Exporte, assista sem som e com som, anote correções e reexporte se precisar.</li>\n</ol>",
+"exemplo": "<p>Reel da Corte Certo editado: gancho em texto grande no topo seguro,\ncortes a cada 2-4s, legenda branca legível revisada (“Bairro Modelo”,\n“WhatsApp” e “Guila Web” conferidos), capa “Perdendo agendamento?”\ncom a tela do site conceito. Nenhuma legenda amarela, nenhum texto\ntampado pelos botões.</p>",
+"erro": "<p>Publicar legenda automática sem revisar e sair “barbearia corte certo”\nvirando outra palavra, ou número de WhatsApp errado na tela. Outro erro:\nlegenda colada embaixo, escondida atrás da legenda do Instagram.</p>",
+"pratica": "<p><strong>Entregável:</strong> Reel da Corte Certo editado e exportado, com legenda\nrevisada, gancho na área segura e capa pronta + print do vídeo pausado\nmostrando legenda legível sem tampa dos botões imaginados.</p>",
+"criterio": "<p>Você assiste ao Reel exportado sem som e entende tudo pela legenda,\ncom som e não há pausa morta, e a capa se lê em tamanho pequeno.</p>"
+},
+"prompts": [
+"Sou [seu nome], da Guila Web, Salvador-BA, edito no CapCut mobile.\nMe passe um checklist de edição de Reel vertical: cortes sem pausa morta,\nlegenda automática em português com revisão, área segura do Instagram e\nShorts, capa com texto curto e exportação. Avise onde recursos do CapCut\npodem ter mudado ou virado pagos e sugira alternativa gratuita. Não\ninvente botão que não existe; diga para eu conferir o nome no meu app."
+],
+"quiz": [
+{
+"q": "Qual a ordem certa: enfeitar ou cortar primeiro?",
+"r": "Cortar primeiro, enfeite depois."
+},
+{
+"q": "Por que revisar legenda automática palavra por palavra?",
+"r": "A IA erra nome, bairro e número; quem assina é você."
+},
+{
+"q": "Onde a legenda não deve ficar?",
+"r": "Colada no rodapé/direita, onde botões e legenda do post tampam."
+}
+]
+},
+{
+"id": "h6-4",
+"m": "Gravação e corte",
+"demo": "video",
+"t": "Corte em três passadas",
+"org": "Curso HTML, aula 6.4",
+"p": {
+"explica": "<p>Amador começa pelo efeito. Editor começa pela história e faz três passadas:</p>\n<p><strong>Passada 1, montagem.</strong> Crie o projeto no CapCut em 9:16. Importe tudo. Coloque as cenas na ordem do roteiro. Não corte fino ainda. Assista inteiro.</p>\n<p><strong>Passada 2, corte grosso.</strong> Para cada cena: ache onde a <strong>ação começa</strong> e corte ali com Dividir. Ache onde ela <strong>deixa de dar informação</strong> e corte. Tire respiros, \"é...\" e repetições da fala. Assista sem parar e anote onde ficou chato.</p>\n<p><strong>Passada 3, corte fino.</strong> Agora ajuste quadro a quadro. Três regras:</p>\n<ol>\n<li><strong>Corte no movimento.</strong> Saia de uma cena enquanto a mão se move e entre na próxima com ela ainda se movendo. O olho segue o gesto e não vê o corte.</li>\n<li><strong>Mude de verdade.</strong> Entre duas cenas, mude a distância ou o ângulo. Dois planos quase iguais parecem erro.</li>\n<li><strong>Tire até doer.</strong> Remova uma cena. Se o vídeo continua fazendo sentido, ela não precisava estar lá.</li>\n</ol>\n<p>Veja a linha do tempo do \"Zero fila\". Toque em cada bloco:</p>",
+"erro": "<p>Cortar tudo no mesmo ritmo, a cada segundo, do começo ao fim. Ritmo é <strong>variação</strong>: cortes rápidos criam energia, um plano longo dá importância. No ATELIÊ 27, o plano do espelho dura quatro segundos porque é o momento que importa.</p>",
+"pratica": "<h3>Pratique (1 h 30)</h3><p>Edite o seu vídeo nas três passadas, sem música e sem efeito.</p>",
+"criterio": "<p>Pronto quando: ele funcionar assim, cru. Se não funciona sem música, a música só vai esconder o problema.</p>"
+},
+"prompts": [],
+"quiz": [
+{
+"q": "O vídeo só fica bom com música. O que isso indica?",
+"o": [
+"Falta colocar mais transições",
+"O corte e a história ainda estão fracos",
+"A música escolhida é perfeita"
+],
+"c": 1,
+"p": "Um vídeo bem cortado funciona cru. A música melhora, não salva."
+}
+]
+},
+{
+"id": "h6-5",
+"m": "Gravação e corte",
+"demo": "jl",
+"t": "Cortes em J e em L",
+"org": "Curso HTML, aula 6.5",
+"p": {
+"explica": "<p>Esta técnica separa vídeo de celular de vídeo editado. O <strong>som e a imagem não precisam trocar juntos.</strong></p>\n<ul>\n<li><strong>Corte em J:</strong> o som da próxima cena entra <strong>antes</strong> da imagem. Você ouve a tesoura e só depois a vê. Cria expectativa.</li>\n<li><strong>Corte em L:</strong> o som da cena atual <strong>continua</strong> sobre a imagem seguinte. O barbeiro segue falando enquanto você vê as mãos dele. Dá para mostrar em vez de deixar a pessoa olhando um rosto.</li>\n</ul>\n<p><strong>No CapCut:</strong> toque no clipe, use Extrair áudio (ou Separar áudio), e arraste a ponta do áudio para começar meio segundo antes ou terminar um segundo depois.</p>",
+"pratica": "<h3>Pratique (30 min)</h3><p>Coloque um corte em J na entrada da tesoura e um em L na fala.</p>",
+"criterio": "<p>Pronto quando: você fechar os olhos, ouvir o vídeo e o som passar sem buraco.</p>"
+},
+"prompts": [],
+"quiz": [
+{
+"q": "O que é um corte em L?",
+"o": [
+"O som da cena atual continua sobre a próxima imagem",
+"A imagem troca duas vezes no mesmo som",
+"O som da próxima cena entra antes da imagem"
+],
+"c": 0,
+"p": "No J, o som chega antes. No L, o som fica depois."
+}
+]
+},
+{
+"id": "h6-6",
+"m": "Texto, som e acabamento",
+"demo": "safe",
+"t": "Texto na tela e zona segura",
+"org": "Curso HTML, aula 6.6",
+"p": {
+"explica": "<p>O Instagram cobre partes do vídeo com nome, legenda e botões. Texto ali some. Para anúncio em 1080 × 1920, a recomendação da Meta equivale a deixar livres cerca de <a href=\"https://www.lilachbullock.com/instagram-reels-safe-zone/\">270 px em cima, 672 px embaixo e 65 px de cada lado</a>. O Instagram não publica medida para Reel comum, então use essa como a opção mais segura.</p>\n<p><strong>Regras da legenda:</strong></p>\n<ul>\n<li>Uma ideia por vez, com até duas linhas e cerca de 30 letras em cada.</li>\n<li>Fonte e cores <strong>do manual da marca</strong>. Nada de estilo pronto que todo mundo usa.</li>\n<li>Fique na tela tempo suficiente para ler duas vezes em voz baixa.</li>\n<li>Se gerar legenda automática, revise palavra por palavra: nome de bairro e gíria sempre saem errados.</li>\n<li>Destaque uma palavra por frase, no máximo.</li>\n</ul>\n<p><strong>Capa:</strong> na grade do perfil, ela aparece em <strong>3:4</strong> e perde cerca de 240 px em cima e 240 px embaixo. Deixe o título no meio.</p>",
+"pratica": "<h3>Pratique (40 min)</h3><p>Crie um modelo de legenda com as cores do ATELIÊ 27 e salve para reusar.</p>",
+"criterio": "<p>Pronto quando: o texto ficar inteiro na área segura e legível com brilho baixo.</p>"
+},
+"prompts": [],
+"quiz": [
+{
+"q": "Onde colocar o texto principal de um Reel?",
+"o": [
+"No rodapé, perto da legenda",
+"No meio, longe das bordas cobertas",
+"Encostado no topo"
+],
+"c": 1,
+"p": "Nome, legenda e botões do aplicativo cobrem parte de cima e de baixo."
+}
+]
+},
+{
+"id": "v4-4",
+"m": "Texto, som e acabamento",
+"demo": "jl",
+"t": "SFX e música sem problema de direitos",
+"org": "Curso v2, aula 4.4",
+"p": {
+"obj": "<p>Usar efeitos sonoros (SFX) e música para dar ritmo ao vídeo sem tomar\nbloqueio, sem abafar a narração e sem usar áudio que você não tem\ndireito de usar comercialmente.</p>",
+"porque": "<p>Som segura retenção: um clique no botão, uma notificação, uma batida\nna troca de cena fazem o cérebro prestar atenção. Mas música famosa\nbaixada de qualquer lugar pode derrubar o vídeo, silenciar o áudio ou\nimpedir uso comercial. Vídeo de cliente derrubado por música é prejuízo\ne vergonha profissional.</p>",
+"explica": "<h3>SFX: efeito sonoro com propósito</h3>\n<p>SFX bom marca um momento:</p>\n<ul>\n<li><strong>Clique/toque</strong> quando o dedo aperta “Agendar”.</li>\n<li><strong>Notificação</strong> quando a mensagem chega no WhatsApp.</li>\n<li><strong>Whoosh</strong> curto numa troca rápida de cena.</li>\n<li><strong>Batida/pop</strong> quando o texto do gancho aparece.</li>\n</ul>\n<p>Regras:</p>\n<ul>\n<li>Um SFX por momento importante. Efeito em tudo vira barulho.</li>\n<li>Volume abaixo da voz. SFX é tempero, narração é comida.</li>\n<li>Efeito combina com a imagem: som de notificação só quando a\n  notificação aparece.</li>\n<li>Biblioteca de sons do próprio editor/plataforma costuma ser o caminho\n  mais seguro. Confira a licença de uso comercial quando for vídeo de cliente.</li>\n</ul>\n<h3>Música: onde pegar sem dor de cabeça</h3>\n<p>Caminhos mais seguros, em ordem prática:</p>\n<ol>\n<li><strong>Biblioteca da própria plataforma</strong> (Instagram/TikTok/YouTube):\n   músicas oferecidas para uso nos vídeos daquela plataforma.\n   Atenção: o que vale numa plataforma pode não valer em outra,\n   e uso comercial pode ter limite. Leia o aviso na hora de escolher.</li>\n<li><strong>Biblioteca de áudio do YouTube</strong> para vídeos do YouTube/Shorts,\n   seguindo as condições de cada faixa.</li>\n<li><strong>Músicas livres de direitos</strong> de biblioteca confiável, guardando\n   a prova da licença (print/link da página da faixa).</li>\n<li><strong>Sem música, só narração + SFX:</strong> funciona muito bem para vídeo\n   demonstrando site. Silêncio bem cortado também tem ritmo.</li>\n</ol>\n<p>Caminhos perigosos:</p>\n<ul>\n<li>Baixar música famosa e subir como se fosse sua.</li>\n<li>Achar que “dar crédito na legenda” resolve direito autoral. Não resolve.</li>\n<li>Usar música de outro vídeo porque “todo mundo usa”. Todo mundo pode\n  tomar bloqueio junto.</li>\n</ul>\n<h3>Volume e mistura</h3>\n<ul>\n<li>Narração é a rainha: música bem abaixo da voz, SFX abaixo da voz.</li>\n<li>Teste com fone e sem fone, no alto-falante do celular.\n  Se você precisa esforçar para entender a fala, abaixe a música.</li>\n<li>Começo do vídeo: som entra junto com o gancho, sem 2 segundos de\n  música sozinha antes da fala. Pausa morta também é sonora.</li>\n<li>Final: música/SFX fecham junto com a chamada, sem corte seco estranho.</li>\n</ul>\n<h3>Guardar prova</h3>\n<p>Para vídeo de cliente, guarde na pasta do projeto:\nnome da faixa/SFX, de onde veio, data e print da licença ou da tela\nda biblioteca. Se um dia questionarem, você mostra a origem.\nIsso é postura profissional e protege o cliente.</p>",
+"passos": "<ol>\n<li>Liste 3 momentos do Reel que merecem SFX (botão, notificação, gancho).</li>\n<li>Escolha SFX da biblioteca do editor/plataforma, um por momento.</li>\n<li>Coloque cada SFX exatamente no frame da ação.</li>\n<li>Escolha música da biblioteca da plataforma ou decida ir sem música.</li>\n<li>Abaixe a música até a narração ficar totalmente clara.</li>\n<li>Ouça com fone e no alto-falante. Ajuste.</li>\n<li>Salve na pasta do projeto a origem de cada áudio usado.</li>\n</ol>",
+"exemplo": "<p>No Reel conceito da Corte Certo: pop curto no texto do gancho, clique\nno botão “Agendar”, notificação quando a mensagem pronta chega,\nmúsica leve de biblioteca abaixo da narração — ou nenhuma música,\nsó voz e SFX. Na pasta do projeto, anotado de onde veio cada som.</p>",
+"erro": "<p>Música alta competindo com a narração e SFX em toda troca de cena.\nOutro erro grave: usar música famosa baixada e o vídeo do cliente ser\nsilenciado depois de publicado. Retrabalho e confiança perdida.</p>",
+"pratica": "<p><strong>Entregável:</strong> Reel com SFX nos momentos certos e música segura\n(ou decisão registrada de ir sem música) + nota na pasta do projeto\ncom origem/licença de cada áudio.</p>",
+"criterio": "<p>Seu vídeo tem ritmo sonoro, cada palavra da narração se entende no\nalto-falante do celular e você sabe dizer de onde veio cada áudio.</p>"
+},
+"prompts": [
+"Sou [seu nome], da Guila Web, Salvador-BA, edito vídeo comercial para\ncomércio de bairro no celular. Me explique, em linguagem simples, como\nescolher música e SFX sem problema de direitos para Reels e Shorts,\ndiferença entre biblioteca da plataforma e música baixada, e como\nguardar prova de licença. Sugira 3 SFX para um vídeo de agendamento\npelo site [projeto conceito]. Não invente licença nem garanta que uma\nfaixa específica é livre sem eu conferir."
+],
+"quiz": [
+{
+"q": "Dar crédito na legenda resolve uso de música famosa?",
+"r": "Não."
+},
+{
+"q": "Qual som manda no volume: música ou narração?",
+"r": "Narração; música e SFX ficam abaixo."
+},
+{
+"q": "O que guardar na pasta do projeto sobre o áudio?",
+"r": "Origem, nome da faixa/SFX, data e prova da licença/biblioteca."
+}
+]
+},
+{
+"id": "h6-7",
+"m": "Texto, som e acabamento",
+"demo": "jl",
+"t": "Som, música e o que é permitido",
+"org": "Curso HTML, aula 6.7",
+"p": {
+"explica": "<p><strong>Mixagem simples:</strong> a voz manda. Coloque a voz primeiro, num volume confortável. Suba a música até começar a atrapalhar e <strong>desça bastante</strong>. Efeitos reais (tesoura, porta) ficam entre os dois. Use fade curto na entrada e na saída da música. Confira no alto-falante do celular <strong>e</strong> no fone.</p>\n<p><strong>Música em vídeo de negócio é onde muita gente erra:</strong></p>\n<div class=\"rola\"><table>\n<thead>\n<tr>\n<th>Fonte</th>\n<th>Serve para vídeo de cliente?</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Músicas famosas do Instagram</td>\n<td>Não: são para <a href=\"https://help.instagram.com/402084904469945\">uso pessoal e não comercial</a></td>\n</tr>\n<tr>\n<td><strong>Meta Sound Collection</strong></td>\n<td>Sim, com <a href=\"https://help.instagram.com/402084904469945\">mais de 14 mil sons liberados até para anúncio</a>, dentro de Instagram e Facebook</td>\n</tr>\n<tr>\n<td>Sons comuns do CapCut</td>\n<td>Não: a <a href=\"https://www.capcut.com/clause/material-license-agreement\">licença</a> proíbe uso comercial</td>\n</tr>\n<tr>\n<td>\"Sons comerciais\" do CapCut</td>\n<td>Só no próprio CapCut e no TikTok, <strong>não no Instagram</strong></td>\n</tr>\n<tr>\n<td>Música com licença comercial comprada</td>\n<td>Sim, conforme o contrato; guarde o comprovante</td>\n</tr>\n<tr>\n<td>Som real gravado por você</td>\n<td>Sim, e costuma ser o que mais combina</td>\n</tr>\n</tbody>\n</table></div>\n<p>O mesmo cuidado vale para modelos, figurinhas e efeitos: só os marcados para uso comercial.</p>\n<p><strong>Jeito seguro:</strong> exporte uma versão <strong>sem música</strong>. Na hora de postar pela conta do cliente, adicione o som pela biblioteca liberada para a conta dele. Entregue também essa versão limpa.</p>",
+"pratica": "<h3>Pratique (30 min)</h3><p>Refaça o áudio do seu vídeo só com voz e som real. Depois compare com música.</p>",
+"criterio": "<p>Pronto quando: você souber dizer de onde veio cada som e se pode usar.</p>"
+},
+"prompts": [],
+"quiz": [
+{
+"q": "Você fez um Reel para uma lanchonete com um \"som comercial\" do CapCut e vai postar no Instagram. Pode?",
+"o": [
+"Sim, porque está escrito comercial",
+"Sim, se usar menos de 15 segundos",
+"Não, essa licença vale para CapCut e TikTok"
+],
+"c": 2,
+"p": "Cada licença vale para as plataformas que ela cita. No Instagram, use a Meta Sound Collection. Não existe regra de \"15 segundos\"."
+}
+]
+},
+{
+"id": "h6-8",
+"m": "Texto, som e acabamento",
+"demo": "retoque",
+"t": "Cor, acabamento e exportação",
+"org": "Curso HTML, aula 6.8",
+"p": {
+"explica": "<p><strong>Cor em dois passos.</strong> Primeiro <strong>corrija</strong>: iguale as cenas em claridade e temperatura, usando a pele como referência. Depois <strong>estilize</strong>: um ajuste leve, igual em todas, que lembre a marca. No ATELIÊ 27, sombras um pouco quentes e pouca saturação. Filtro pronto com 100% de força entrega amadorismo.</p>\n<p><strong>Movimento com motivo:</strong> zoom lento de 100% para 106% numa fala importante funciona. Tremida, giro e brilho a cada corte cansam.</p>\n<p><strong>Vinheta final:</strong> o logo entra em até um segundo, usando a linha cortada do manual. Dois segundos no total.</p>\n<p><strong>Exporte:</strong> 1080 × 1920, 30 quadros, H.264, MP4. Desative o clipe final com a marca do aplicativo. Assista <strong>ao arquivo exportado</strong>, inteiro, antes de enviar.</p>",
+"pratica": "<h3>Pratique (40 min)</h3><p>Finalize o \"Zero fila\", com capa.</p>",
+"criterio": "<p>Pronto quando: você assistir três vezes seguidas sem querer mudar nada grave.</p>"
+},
+"prompts": [],
+"quiz": [
+{
+"q": "Qual é a ordem no tratamento de cor?",
+"o": [
+"Primeiro o filtro, depois corrigir",
+"Primeiro igualar as cenas, depois dar estilo",
+"Só filtro em 100%"
+],
+"c": 1,
+"p": "Estilo sobre cenas desiguais só destaca a diferença entre elas."
+}
+]
+},
+{
+"id": "v4-5",
+"m": "Publicação e cliente",
+"demo": "retencao",
+"t": "Publicação em Reels e Shorts que gera orçamento",
+"org": "Curso v2, aula 4.5",
+"p": {
+"obj": "<p>Publicar o vídeo no Instagram Reels e no YouTube Shorts com legenda,\ncapa, título e chamada certos para transformar visualização em conversa\nno WhatsApp da Guila Web — sem prometer alcance nem resultado.</p>",
+"porque": "<p>Vídeo bom publicado de qualquer jeito vira só visualização. Legenda com\nchamada, projeto conceito marcado e WhatsApp fácil transformam o Reel\nem vitrine: dono de barbearia assiste, se reconhece e chama para orçamento.\nÉ para isso que a Guila Web publica: orçamento, não só seguidor.</p>",
+"explica": "<h3>Antes de publicar: última revisão</h3>\n<ul>\n<li>Assistiu ao arquivo exportado inteiro, com e sem som?</li>\n<li>Legenda revisada, gancho legível, capa pronta?</li>\n<li>Nenhum dado pessoal vazando na gravação de tela?</li>\n<li>Aviso de projeto conceito pronto para a legenda do post?</li>\n<li>Áudio com origem segura anotada (Aula 4.4)?</li>\n</ul>\n<h3>Legenda do post que vende sem mentir</h3>\n<p>Estrutura simples:</p>\n<pre><code>Sua barbearia perde agendamento quando você está atendendo? [gancho]\nNesse projeto conceito, o cliente agenda pelo site e a mensagem chega\npronta no WhatsApp: serviço, dia e hora. [o que o vídeo mostra]\nQuer um site assim para o seu comércio? Chama a Guila Web no WhatsApp:\n[seu WhatsApp] [chamada]\nBarbearia Corte Certo é projeto conceito da Guila Web, não é empresa real.\n[honestidade]\n</code></pre>\n<ul>\n<li>Primeira linha repete a dor (é o que aparece antes do “ver mais”).</li>\n<li>Chamada única e clara. Não peça curtir, comentar, salvar, compartilhar\n  e chamar tudo ao mesmo tempo. Prioridade: chamar no WhatsApp.</li>\n<li>Hashtag com moderação e sentido local: bairro, cidade, nicho.\n  Hashtag não salva vídeo ruim e excesso polui a legenda.</li>\n<li>Marque localização quando fizer sentido (Salvador-BA / bairro),\n  sem fingir endereço de empresa que não existe.</li>\n</ul>\n<h3>Reels x Shorts: mesmo vídeo, ajustes finos</h3>\n<ul>\n<li><strong>Reels (Instagram):</strong> capa aparece na grade do perfil; legenda e\n  chamada para WhatsApp são o centro. Confira se o link da bio leva\n  ao WhatsApp certo.</li>\n<li><strong>Shorts (YouTube):</strong> título curto com a dor/serviço; descrição com\n  chamada e WhatsApp. Atenção: link clicável na descrição pode depender\n  de verificação do canal — confira no seu canal e, se não estiver\n  clicável, deixe o número escrito de forma legível.</li>\n<li>Não suba com marca d'água de outra plataforma se puder evitar:\n  exporte o arquivo limpo e publique o mesmo arquivo nos dois lugares.</li>\n<li>Horário de postar: teste horários em que dono de comércio está no\n  celular (intervalo, fim do expediente) e anote o que funcionou para\n  você. Não existe horário mágico garantido; existe teste registrado.</li>\n</ul>\n<h3>Depois de publicar</h3>\n<ul>\n<li>Responda comentário com educação e puxe para o WhatsApp quando for\n  orçamento: “Chama no WhatsApp [seu WhatsApp] que te explico.”</li>\n<li>Não compre seguidor/visualização. Número falso não vira cliente e\n  suja sua conta.</li>\n<li>Anote: data, tema, gancho usado, visualizações e quantas conversas\n  reais vieram. É esse registro que mostra o que repetir.</li>\n<li>Um vídeo por vez, com qualidade. Ritmo sustentável ganha de postar\n  10 num dia e sumir por um mês. Escola e sono primeiro.</li>\n</ul>\n<h3>Quando NÃO publicar</h3>\n<ul>\n<li>Vídeo com cliente real sem autorização dele.</li>\n<li>Depoimento, número ou resultado que você não pode provar.</li>\n<li>Gravação com dado pessoal de alguém aparecendo.\nNa dúvida, segure, corrija e publique depois. Apagar depois de\nespalhar é muito pior.</li>\n</ul>",
+"passos": "<ol>\n<li>Abra o arquivo exportado e faça a última revisão completa.</li>\n<li>Escreva a legenda do post seguindo a estrutura acima e salve nas notas.</li>\n<li>Publique no Reels com capa escolhida e confira como ficou no perfil.</li>\n<li>Publique no Shorts com título curto e descrição com chamada.</li>\n<li>Abra os dois como visitante e toque em tudo: legenda, capa, link/número.</li>\n<li>Anote data, gancho e tema no seu controle de conteúdo.</li>\n<li>Responda os primeiros comentários puxando orçamento para o WhatsApp.</li>\n</ol>\n<blockquote>\n<p>Se alguma conta estiver indisponível/suspensa no momento, <strong>não crie\nconta reserva para fugir de suspensão</strong> e não pague ninguém prometendo\n“desbanir”. Guarde o vídeo pronto, publique onde estiver liberado e\nsiga o caminho oficial de recuperação da conta.</p>\n</blockquote>",
+"exemplo": "<p>Reel conceito da Corte Certo publicado com capa “Perdendo agendamento?”,\nlegenda com dor, explicação do conceito, aviso de projeto conceito e\nchamada para o WhatsApp da Guila Web. Mesmo arquivo no Shorts, título\ncurto com a dor. Registro anotado para comparar com o próximo vídeo.</p>",
+"erro": "<p>Publicar sem chamada e esperar cliente “adivinhar” como contratar.\nOutro erro: legenda prometendo resultado inventado (“dobre seus\nagendamentos”) para chamar atenção. Atenção com mentira cobra caro depois.</p>",
+"pratica": "<p><strong>Entregável:</strong> vídeo publicado (ou pronto e guardado, se a conta estiver\nindisponível, com o motivo anotado) + legenda salva nas notas + registro\nde data/tema/gancho no seu controle.</p>",
+"criterio": "<p>Seu vídeo está no ar (ou pronto e guardado com motivo), com capa, legenda\nhonesta de projeto conceito e caminho fácil até o seu WhatsApp.</p>"
+},
+"prompts": [
+"Sou [seu nome], da Guila Web, Salvador-BA. Escreva a legenda de um Reel\ne o título/descrição de um Short para o vídeo conceito da Barbearia Corte\nCerto [fictícia, Bairro Modelo, sempre projeto conceito] mostrando\nagendamento pelo site com mensagem pronta no WhatsApp. Chamada única:\norçamento pelo WhatsApp da Guila Web [seu WhatsApp]. Sem inventar\ndepoimento, número, resultado ou preço. Inclua o aviso de projeto conceito."
+],
+"quiz": [
+{
+"q": "Qual a chamada principal de um vídeo da Guila Web?",
+"r": "Chamar no WhatsApp para orçamento."
+},
+{
+"q": "Por que não comprar visualização/seguidor?",
+"r": "Número falso não vira cliente e suja a conta."
+},
+{
+"q": "O que anotar depois de publicar?",
+"r": "Data, tema, gancho, visualizações e conversas reais que vieram."
+}
+]
+},
+{
+"id": "v4-6",
+"m": "Publicação e cliente",
+"demo": "video",
+"t": "Vídeo demonstrando o site: mostrar, não só falar",
+"org": "Curso v2, aula 4.6",
+"p": {
+"obj": "<p>Fazer o vídeo-demonstração que mostra o site funcionando na tela —\ncliente escolhendo, mensagem chegando pronta — para o dono do comércio\nentender em segundos o que ele está comprando.</p>",
+"porque": "<p>Dono de bairro não compra “site bonito”. Ele compra cliente chamando\norganizado no WhatsApp, cardápio fácil de pedir, horário fácil de achar.\nDemonstração mostra isso acontecendo. Falar “site profissional” é abstrato;\nmostrar a mensagem chegando pronta é concreto — e concreto vende.</p>",
+"explica": "<h3>A demonstração perfeita em 4 atos</h3>\n<ol>\n<li><strong>Dor (3s):</strong> a situação sem site. Mensagem perdida, agenda no papel,\n   cliente esperando resposta.</li>\n<li><strong>Toque (5-10s):</strong> dedo tocando no botão do site, tela abrindo,\n   serviço escolhido. Câmera perto da tela, movimento devagar.</li>\n<li><strong>Resultado (5-10s):</strong> mensagem pronta chegando no WhatsApp com\n   serviço, dia e hora. Zoom nessa mensagem: é a prova visual.</li>\n<li><strong>Chamada (3-5s):</strong> “Quer isso no seu comércio? Guila Web no WhatsApp.”</li>\n</ol>\n<p>Cada ato com narração curta ou texto grande. Sem pausa morta entre eles.</p>\n<h3>Gravar a tela do jeito certo</h3>\n<ul>\n<li>Limpe a tela antes: feche abas, esconda notificações, não perturbe ligado.</li>\n<li>Aumente o brilho para a gravação ficar legível.</li>\n<li>Toque devagar e espere a tela carregar. Toque rápido demais e o\n  espectador não entende o que aconteceu.</li>\n<li>Se precisar, grave a tela em duas partes: escolhendo o serviço e\n  a mensagem chegando. Na edição, junte com corte limpo.</li>\n<li>Zoom na edição nos momentos-chave: botão de agendar e mensagem pronta.\n  Tela inteira pequena no Reel não se lê; zoom resolve.</li>\n<li>Confira dados: número de teste/conceito, nenhuma conversa real,\n  nenhum nome de cliente real aparecendo.</li>\n</ul>\n<h3>Narração de demonstração</h3>\n<p>Frases curtas, uma por ato:</p>\n<ul>\n<li>“O cliente chamou. Você estava atendendo.”</li>\n<li>“No site, ele escolhe o serviço e o horário.”</li>\n<li>“A mensagem chega pronta no seu WhatsApp.”</li>\n<li>“Quer um site assim? Chama a Guila Web.”\nGrave frase por frase (Aula 4.2) e encaixe cada uma na imagem certa.\nNarração começa junto com a cena, sem silêncio antes.</li>\n</ul>\n<h3>Demonstração para outros nichos (mesma lógica)</h3>\n<ul>\n<li><strong>Lanchonete:</strong> cliente monta o pedido no cardápio do site, mensagem\n  chega com itens. Mostre o pedido chegando, não só o cardápio bonito.</li>\n<li><strong>Açougue/loja:</strong> cliente vê produto e chama no WhatsApp com o item\n  já escrito.</li>\n<li><strong>Clínica:</strong> paciente escolhe dia/horário e a solicitação chega pronta\n  para confirmar. Sem prometer confirmação automática se não houver.\nA lógica é sempre: dor → toque → mensagem pronta → chamada.</li>\n</ul>\n<h3>Honestidade na demonstração</h3>\n<ul>\n<li>Projeto conceito marcado como conceito, na tela ou na legenda.</li>\n<li>Não simule “cliente real” com nome e foto inventados como se fosse\n  depoimento. Cena demonstrativa é demonstração, não prova social falsa.</li>\n<li>Não mostre número de vendas/agendamentos inventado na tela.</li>\n<li>Se a função ainda não existe para aquele cliente, mostre como\n  “exemplo de como pode ficar”, não como se já estivesse no ar para ele.</li>\n</ul>",
+"passos": "<ol>\n<li>Escreva os 4 atos do vídeo da Corte Certo com a frase de cada um.</li>\n<li>Prepare o celular: não perturbe, brilho alto, site conceito aberto.</li>\n<li>Grave a tela escolhendo serviço e tocando em agendar, devagar.</li>\n<li>Grave a mensagem pronta chegando (número de teste/conceito).</li>\n<li>Grave a narração frase por frase em lugar silencioso.</li>\n<li>Monte no CapCut: dor, toque com zoom, resultado com zoom, chamada.</li>\n<li>Legenda automática revisada, SFX de clique/notificação, capa.</li>\n<li>Exporte e assista sem som: dá para entender só vendo?</li>\n</ol>",
+"exemplo": "<p>Vídeo conceito: celular vibrando sem resposta na barbearia fictícia,\ncorte para a tela do site da Corte Certo, dedo no “Agendar pelo\nWhatsApp”, mensagem pronta com serviço/dia/hora, chamada para a\nGuila Web. Legenda do post avisa: projeto conceito.</p>",
+"erro": "<p>Mostrar só a página inicial bonita rolando para cima e para baixo,\nsem ninguém apertando nada. Bonito não vende; funcionando vende.\nOutro erro: gravação de tela rápida demais, com notificação pessoal\naparecendo e texto impossível de ler.</p>",
+"pratica": "<p><strong>Entregável:</strong> vídeo-demonstração da Corte Certo nos 4 atos, exportado,\ncom zoom no botão e na mensagem, narração ou texto por ato e aviso de\nprojeto conceito. Este vídeo pode ser o próprio entregável final do\nmódulo, se estiver no padrão da Aula 4.3.</p>",
+"criterio": "<p>Quem assiste sem som entende: tinha um problema, apertou no site,\na mensagem chegou pronta, e sabe como chamar a Guila Web.</p>"
+},
+"prompts": [
+"Sou [seu nome], da Guila Web, Salvador-BA. Monte o roteiro de um vídeo-\ndemonstração de 30s em 4 atos (dor, toque no site, mensagem pronta no\nWhatsApp, chamada) para a Barbearia Corte Certo [projeto conceito, Bairro Modelo]. Para cada ato: imagem/gravação de tela, frase de narração\ncurta e texto grande na tela. Chamada final para a Guila Web no WhatsApp\n[seu WhatsApp]. Não invente cliente, depoimento, número ou resultado."
+],
+"quiz": [
+{
+"q": "Quais são os 4 atos da demonstração?",
+"r": "Dor, toque, resultado, chamada."
+},
+{
+"q": "Por que dar zoom no botão e na mensagem?",
+"r": "Tela inteira pequena não se lê no Reel; zoom mostra a prova."
+},
+{
+"q": "Cena demonstrativa pode ser apresentada como depoimento real?",
+"r": "Nunca; demonstração é demonstração, marcada como conceito quando for o caso."
+}
+]
+},
+{
+"id": "v4-7",
+"m": "Publicação e cliente",
+"demo": "anim",
+"t": "Pack 3D do Muse, câmera perto do protagonista e comercial de 60s",
+"org": "Curso v2, aula 4.7",
+"p": {
+"obj": "<p>Dirigir vídeos com o pack 3D que o Muse opera para você — protagonista\ngrande, câmera perto seguindo a ação — e montar o comercial de 60\nsegundos da Guila Web com retenção nos 3 primeiros segundos e chamada\nfinal clara.</p>",
+"porque": "<p>Você já viu a diferença: câmera longe, personagem pequeno andando sem\npropósito, vira vídeo chato que ninguém termina. Câmera perto do\nprotagonista, cada cena mostrando a narração, segura o dono de comércio\naté a chamada. Você é o diretor: quem define cena, frase e corte é você,\nmesmo que a renderização aconteça no Muse.</p>",
+"explica": "<h3>Como o pack 3D entra no seu trabalho</h3>\n<ul>\n<li>Você traz a ideia/roteiro; o Muse produz com o kit 3D instalado\n  do lado dele, porque você está no celular e não tem como rodar o pack.</li>\n<li>O estilo é animação 3D estilizada (low-poly), não filme realista.\n  Diga isso com honestidade quando apresentar: é animação demonstrativa.</li>\n<li>Vídeo pode sair em resolução menor e ampliada, um pouco menos nítida\n  que o máximo do pack. Se um dia precisar de render nativo em alta\n  qualidade, isso é decisão separada, com seu ok.</li>\n<li>Nada é publicado sem sua aprovação quando você pedir para segurar.\n  Você assiste, pede ajuste, aprova, aí publica.</li>\n</ul>\n<h3>Direção: câmera perto, protagonista manda</h3>\n<p>Suas regras, virando checklist de direção:</p>\n<ol>\n<li><strong>Um protagonista</strong> claro por vídeo. Ele é grande na tela.</li>\n<li><strong>Câmera perto e seguindo:</strong> entra na rua com ele, sai da rua com ele,\n   chega no comércio com ele. Nada de câmera distante vendo bonequinho.</li>\n<li><strong>Cada cena mostra a narração.</strong> Se a frase fala “cliente desistiu”,\n   a cena mostra o cliente indo embora, não o protagonista andando à toa.</li>\n<li><strong>Sem andar sem propósito, sem cenário repetido sem parar.</strong>\n   Cada cena avança a história.</li>\n<li><strong>Personagem adulto, sem cara de brinquedo</strong> quando o público é dono\n   de comércio.</li>\n<li><strong>Close nos momentos-chave:</strong> celular na mão, botão do site,\n   mensagem chegando, rosto de alívio do dono.</li>\n<li><strong>Legenda legível:</strong> branca, com palavra-chave em cor da identidade\n   se ajudar, nunca amarela, nunca texto deformado/ilegível em tela\n   de celular dentro da animação.</li>\n<li><strong>Narração desde cedo, sem pausa morta</strong>, com SFX combinando com a ação.</li>\n</ol>\n<h3>Comercial de 60 segundos: estrutura</h3>\n<pre><code>0-3s    RETENÇÃO: dono se reconhece na dor (gancho visual + frase)\n3-15s   DOR AMPLIADA: cliente procurando, não achando, indo ao concorrente\n15-35s  VIRADA: site no ar, cliente achando, botão de WhatsApp, pedido/agendamento\n35-50s  FACILIDADE: demonstrar comprar/agendar fácil, não só site bonito\n50-60s  FECHAMENTO: logo Guila Web + &quot;Solicite uma demonstração pelo WhatsApp&quot;\n</code></pre>\n<ul>\n<li>Demonstração de facilidade ganha de beleza: mostrar o cliente\n  conseguindo pedir/agendar em poucos toques.</li>\n<li>Identidade visual consistente: cores da Guila Web, logo no fechamento.</li>\n<li>Nenhum depoimento, número de vendas ou resultado inventado.\n  A história é demonstrativa e deve ser tratada como conceito.</li>\n</ul>\n<h3>Como pedir o vídeo ao Muse (briefing de diretor)</h3>\n<p>Um bom pedido tem:</p>\n<ul>\n<li>Tema e nicho: “barbearia de bairro, agenda no papel x site com WhatsApp”.</li>\n<li>Duração: 60s comercial ou história mais longa, você decide.</li>\n<li>Roteiro ou frases principais, cena a cena, se você já tiver.</li>\n<li>Regras: câmera perto, protagonista, legenda branca, sem pausa,\n  chamada final com logo e WhatsApp.</li>\n<li>O que NÃO fazer: cenário repetido, andar sem propósito, número inventado.</li>\n<li>“Não publique antes da minha aprovação”, quando for o caso.</li>\n</ul>\n<p>Depois de receber: assista inteiro, anote ajustes por tempo\n(“aos 12s a câmera afastou”), peça a correção e só aprove quando\nestiver no padrão. Diretor bom dá feedback específico, não só “não gostei”.</p>\n<h3>Juntando site + vídeo (seu pacote)</h3>\n<p>Agora você tem a sequência completa da Corte Certo:\nlogo/identidade (Módulo 2) → site conceito (Módulo 3) → Reel mostrando\no agendamento (Módulo 4). É assim que você apresenta para um dono real:\n“Olha como ficaria a identidade, o site e o vídeo do seu comércio”\n— sempre dizendo o que é conceito e o que seria feito com os dados dele.</p>",
+"passos": "<ol>\n<li>Escreva o briefing do comercial de 60s da Corte Certo/Guila Web\n   usando a estrutura acima.</li>\n<li>Liste as cenas com a frase de narração de cada uma.</li>\n<li>Confira o checklist de direção: protagonista, câmera perto,\n   cada cena mostra a frase, legenda branca, sem número inventado.</li>\n<li>Envie o briefing ao Muse e peça a produção, segurando a publicação.</li>\n<li>Assista ao resultado inteiro e anote ajustes por segundo.</li>\n<li>Peça correções específicas e assista de novo.</li>\n<li>Aprovado por você, publique no canal liberado com legenda honesta\n   de projeto conceito e chamada para WhatsApp.</li>\n<li>Guarde roteiro, briefing e arquivo final na pasta do projeto.</li>\n</ol>",
+"exemplo": "<p>Comercial conceito de 60s: barbeiro fictício perdendo agendamento com\na mão ocupada (0-3s, câmera perto), cliente indo embora, virada com\no site da Corte Certo no celular do cliente, agendamento em poucos\ntoques, mensagem pronta chegando, fechamento com logo Guila Web e\n“Solicite uma demonstração pelo WhatsApp”. Tudo demonstrativo,\nsem cliente real nem número inventado.</p>",
+"erro": "<p>Aceitar câmera longe com personagem pequeno porque “a história está\ncerta”. História certa com imagem distante não segura ninguém no celular.\nOutro erro: pedir vídeo sem roteiro nem regra e depois reclamar do\nresultado genérico. Diretor que não dirige recebe o que vier.</p>",
+"pratica": "<p><strong>Entregável:</strong> Reel conceito da Barbearia Corte Certo mostrando o\nagendamento pelo site, no padrão completo:</p>\n<ol>\n<li>Gancho de 3s com dor reconhecível.</li>\n<li>Demonstração nos 4 atos (dor, toque, mensagem pronta, chamada).</li>\n<li>Legenda automática revisada, área segura respeitada, capa pronta.</li>\n<li>SFX/música com origem segura anotada.</li>\n<li>Publicado em Reels/Shorts ou pronto e guardado com motivo anotado.</li>\n<li>Legenda do post com aviso de projeto conceito e chamada para o\n   WhatsApp da Guila Web [seu WhatsApp].</li>\n<li>Briefing do comercial 3D de 60s escrito, pronto para enviar ao Muse.</li>\n</ol>",
+"criterio": "<p>Você dirige o vídeo antes dele existir: roteiro, câmera, legenda e\nchamada definidos por você — e tem o Reel conceito da Corte Certo\npronto para mostrar o agendamento funcionando.</p>"
+},
+"prompts": [
+"Sou [seu nome], da Guila Web, Salvador-BA, diretor dos meus vídeos e\ntrabalho só pelo celular. Monte o roteiro cena a cena de um comercial\n3D de 60s [projeto conceito] de uma barbearia de bairro que perdia\nagendamento e passou a receber mensagem pronta pelo site. Regras:\nretenção nos 3 primeiros segundos, um protagonista adulto grande na\ntela, câmera perto seguindo ele entrando e saindo de ruas, cada cena\nmostrando a narração, sem andar sem propósito, sem cenário repetido,\nlegenda branca legível (nunca amarela), sem depoimento ou número\ninventado, fechamento com logo Guila Web e \"Solicite uma demonstração\npelo WhatsApp\". Tabela: tempo, cena/câmera, narração, texto na tela.\nNão publique nada; é só o roteiro para eu aprovar."
+],
+"quiz": [
+{
+"q": "Qual a regra de câmera que você definiu para o pack 3D?",
+"r": "Câmera perto, seguindo um protagonista grande, entrando e saindo de ruas."
+},
+{
+"q": "O que o fechamento do comercial de 60s precisa ter?",
+"r": "Logo Guila Web + “Solicite uma demonstração pelo WhatsApp”."
+},
+{
+"q": "Como diretor, como você pede correção?",
+"r": "Ajuste específico por tempo/cena, depois de assistir inteiro, aprovando antes de publicar."
+}
+]
+},
+{
+"id": "h6-9",
+"m": "Publicação e cliente",
+"demo": "fluxo-agencia",
+"t": "Trabalhar com cliente de vídeo",
+"org": "Curso HTML, aula 6.9",
+"p": {
+"explica": "<p><strong>Antes:</strong> combine por escrito quantos vídeos, duração, quem grava, quantas rodadas de ajuste e quem aprova.</p>\n<p><strong>Durante:</strong> mande a versão 1 com pedido claro: \"Anota o tempo e o que mudar. Exemplo: 0:07, trocar a cena.\" Junte tudo numa lista só, corrija de uma vez e mande a versão 2.</p>\n<p><strong>Entrega:</strong> arquivo final, versão sem música, capa, legenda do post e licenças.</p>\n<p><strong>Organize a produção em lote:</strong> uma visita de duas horas rende gravação para quatro a oito vídeos. Grave tudo, depois edite tudo. É isso que faz o pacote mensal dar lucro.</p>\n<p><strong>Meça e aprenda.</strong> Depois de sete dias, olhe no Instagram:</p>\n<div class=\"rola\"><table>\n<thead>\n<tr>\n<th>Sintoma</th>\n<th>Causa provável</th>\n<th>Teste seguinte</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Queda grande nos 3 primeiros segundos</td>\n<td>Gancho fraco</td>\n<td>Mesmo vídeo, começo novo</td>\n</tr>\n<tr>\n<td>Queda no meio</td>\n<td>Repetição ou explicação longa</td>\n<td>Corte 20%</td>\n</tr>\n<tr>\n<td>Assistem até o fim, ninguém age</td>\n<td>Chamada confusa</td>\n<td>Uma ação só</td>\n</tr>\n<tr>\n<td>Muita curtida, pouco envio</td>\n<td>Bonito, mas não útil</td>\n<td>Responda uma pergunta real</td>\n</tr>\n</tbody>\n</table></div>",
+"pratica": "<p>Coloque na pasta 04: roteiro, projeto, vídeo final, versão limpa, capa e uma nota com a origem dos sons.</p>",
+"criterio": "<p>Pronto quando: outra pessoa conseguir continuar o projeto só com a pasta.</p>"
+},
+"prompts": [],
+"quiz": [
+{
+"q": "Muita gente assiste até o fim e ninguém age. Onde mexer primeiro?",
+"o": [
+"No gancho",
+"Na chamada, com uma ação só",
+"Na música"
+],
+"c": 1,
+"p": "Se assistem até o fim, o gancho funcionou. O problema está no pedido."
+}
+]
+}
+]

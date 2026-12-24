@@ -1,0 +1,575 @@
+[
+{
+"id": "v9-1",
+"m": "Preço",
+"demo": "preco",
+"t": "Seus custos e o valor da sua hora",
+"org": "Curso v2, aula 9.1",
+"p": {
+"obj": "<p>Listar tudo que a Guila Web gasta para existir e descobrir quanto vale 1 hora do seu trabalho, a partir da sua meta e das suas horas reais.</p>",
+"porque": "<p>Quem não sabe o custo cobra no sentimento: num dia cobra pouco e se arrepende, no outro cobra alto e trava. Com custo e hora calculados, cada pacote do projeto-fio ganha preço com motivo, e você sabe explicar o valor sem inventar.</p>",
+"explica": "<p><strong>Custo fixo</strong> é o que você gasta todo mês, vendendo ou não:</p>\n<ul>\n<li>internet e dados do celular usados no trabalho;</li>\n<li>aplicativos e ferramentas pagas, se você tiver alguma;</li>\n<li>transporte para visitar comércio, quando houver;</li>\n<li>parte da conta de luz e do celular, se fizer sentido separar;</li>\n<li>domínio e hospedagem, quando você pagar por cliente ou pela Guila Web.</li>\n</ul>\n<p><strong>Custo variável</strong> é o que nasce em cada projeto:</p>\n<ul>\n<li>domínio ou hospedagem daquele cliente, se você pagar;</li>\n<li>banco de imagem, fonte ou ferramenta daquele job;</li>\n<li>impressão, deslocamento ou qualquer gasto só daquele trabalho.</li>\n</ul>\n<p><strong>Sua hora</strong> sai de duas perguntas honestas:</p>\n<ol>\n<li>Quanto você quer que sobre no mês, como meta sua? [R$ X]</li>\n<li>Quantas horas reais você tem para a Guila Web no mês, sem prejudicar escola, sono e família? [N] horas.</li>\n</ol>\n<p>Fórmula da hora:</p>\n<pre><code>Valor da hora = (meta mensal + custos fixos do mês) / horas reais do mês\n</code></pre>\n<p>Atenção: nem toda hora vira projeto pago. Parte vai para prospecção, estudo, conversa e ajuste. Por isso, na conta de treino, seja conservador nas horas vendáveis.</p>",
+"passos": "<ol>\n<li>Abra bloco de notas ou planilha chamada \"Custos Guila Web\".</li>\n<li>Liste custos fixos reais, um por linha, com valor do mês.</li>\n<li>Se não souber um valor, escreva \"confirmar\", não chute.</li>\n<li>Some os custos fixos: total [R$ X]/mês.</li>\n<li>Escreva sua meta mensal de sobra: [R$ X]. É sua, ninguém decide por você.</li>\n<li>Conte suas horas reais por semana para a Guila Web.</li>\n<li>Multiplique por 4 para estimar o mês, marcando que é estimativa.</li>\n<li>Desconte o tempo de prospecção e estudo: horas vendáveis [N].</li>\n<li>Aplique a fórmula da hora na calculadora do celular.</li>\n<li>Guarde o resultado como \"minha hora de referência: [R$ X]\".</li>\n<li>Revise a conta quando custo, meta ou rotina mudarem.</li>\n<li>Não mostre essa conta interna para cliente. Ela é sua bússola.</li>\n</ol>",
+"exemplo": "<p>Conta de treino com a Corte Certo. Todos os números abaixo são <strong>ILUSTRATIVO</strong>, só para aprender a conta. Não são seus custos, sua meta nem seu preço:</p>\n<pre><code>ILUSTRATIVO — treino de conta, não é preço real\nMeta mensal de sobra: R$ 600 (ILUSTRATIVO)\nCustos fixos do mês: R$ 100 (ILUSTRATIVO)\nHoras vendáveis no mês: 50 horas (ILUSTRATIVO)\nValor da hora = (600 + 100) / 50 = R$ 14/hora (ILUSTRATIVO)\n</code></pre>\n<p>Leitura da conta ilustrativa: se um pacote leva 10 horas de trabalho (ILUSTRATIVO), só o seu tempo nele vale 10 x R$ 14 = R$ 140 (ILUSTRATIVO), antes de custo variável e reserva. Preço abaixo disso, nessa conta de treino, não pagaria nem seu tempo.</p>\n<p>Sua conta de verdade, para preencher:</p>\n<pre><code>Minha meta mensal: [R$ X]\nMeus custos fixos: [R$ X]/mês\nMinhas horas vendáveis: [N] horas/mês\nMinha hora de referência: [R$ X]/hora\nData da conta: [__/__/____]\n</code></pre>",
+"erro": "<ul>\n<li>Esquecer custo porque \"é só o celular\": internet e tempo também custam.</li>\n<li>Contar hora que você não tem, atropelando escola e sono.</li>\n<li>Copiar a hora ou o preço de outro profissional da internet.</li>\n<li>Tratar número ILUSTRATIVO de treino como preço para cliente.</li>\n<li>Calcular uma vez e nunca revisar quando a rotina muda.</li>\n</ul>",
+"pratica": "<p>Entregue sua folha de custos e hora:</p>\n<ul>\n<li>lista de custos fixos reais ou marcados \"confirmar\";</li>\n<li>total de custos fixos [R$ X]/mês;</li>\n<li>sua meta mensal [R$ X] e suas horas vendáveis [N];</li>\n<li>sua hora de referência calculada, com a conta mostrada;</li>\n<li>1 frase sobre como vai proteger escola e sono nessa rotina.</li>\n</ul>",
+"criterio": "<ul>\n<li>Você sabe quanto a Guila Web gasta para existir por mês.</li>\n<li>Sua hora tem conta mostrada, não sentimento.</li>\n<li>Você protege escola e sono ao contar suas horas.</li>\n</ul>"
+},
+"prompts": [
+"Sou [seu nome], da Guila Web em Salvador-BA, estudante, só celular.\nMe ajude a organizar meus custos fixos e variáveis e a calcular\no valor da minha hora com esta fórmula: (meta mensal + custos\nfixos) / horas vendáveis. Vou te passar meus números reais.\nNão invente custo, meta nem preço de mercado. Se faltar número,\npergunte. Mostre a conta passo a passo, em português simples.\nMeus dados: [cole aqui]"
+],
+"quiz": [
+{
+"q": "Internet do celular usada no trabalho é custo fixo ou variável?",
+"r": "Fixo: existe todo mês, vendendo ou não."
+},
+{
+"q": "De onde sai o valor da sua hora?",
+"r": "Da sua meta, dos seus custos fixos e das suas horas reais."
+},
+{
+"q": "Número ILUSTRATIVO pode virar preço para cliente?",
+"r": "Não. É só treino de conta até você preencher os seus números."
+}
+]
+},
+{
+"id": "h10-1",
+"m": "Preço",
+"demo": "preco",
+"t": "Calcule o seu preço",
+"org": "Curso HTML, aula 10.1",
+"p": {
+"explica": "<p>Preço vem de quatro números: suas horas, o valor da sua hora, os custos e a margem. Preencha:</p>\n<p><strong>Valor da hora:</strong> quanto você quer ganhar no mês dividido pelas horas que consegue <strong>vender</strong>, não pelas horas acordado. Conversa, proposta e estudo não são pagos, então conte só metade do tempo livre.</p>\n<p><strong>Horas que todo iniciante esquece:</strong> reunião, espera por material, ajustes, publicação, suporte da primeira semana.</p>\n<p><strong>Cronometre os três primeiros projetos.</strong> O número real vai assustar, e é ele que ensina.</p>",
+"pratica": "<h3>Pratique (30 min)</h3><p>Calcule logo, site e um Reel com as suas horas do ATELIÊ 27.</p>",
+"criterio": "<p>Pronto quando: você tiver usado o tempo que realmente levou, não o que gostaria de levar.</p>"
+},
+"prompts": [],
+"quiz": [
+{
+"q": "Você tem 40 horas livres por mês. Quantas dá para vender, segundo a aula?",
+"o": [
+"As 40",
+"Perto da metade",
+"Mais de 40, trabalhando à noite"
+],
+"c": 1,
+"p": "Conversa, proposta e estudo não são pagos. Contar tudo faz a hora sair barata demais."
+}
+]
+},
+{
+"id": "v9-2",
+"m": "Preço",
+"demo": "preco",
+"t": "A fórmula do preço, sem chute",
+"org": "Curso v2, aula 9.2",
+"p": {
+"obj": "<p>Montar o preço de qualquer pacote da Guila Web com uma fórmula única: tempo, custos do projeto e reserva, conferida antes de virar proposta.</p>",
+"porque": "<p>Fórmula única acaba com o preço diferente para cada cliente pelo mesmo trabalho. Você responde orçamento rápido, com segurança, e sabe exatamente onde pode mexer quando o cliente pede desconto: no escopo, não no seu prejuízo.</p>",
+"explica": "<p>A fórmula da Guila Web:</p>\n<pre><code>Preço do pacote = (horas do pacote x valor da sua hora)\n                + custos variáveis do projeto\n                + reserva do negócio\n</code></pre>\n<p>Cada parte tem um trabalho:</p>\n<ul>\n<li><strong>Horas x sua hora:</strong> paga seu tempo de criação, ajuste e entrega.</li>\n<li><strong>Custos variáveis:</strong> devolve o que você gastou naquele projeto.</li>\n<li><strong>Reserva:</strong> guarda para imprevisto, ferramenta, mês fraco e crescimento. Reserva não é lucro para gastar na hora.</li>\n</ul>\n<p>Como estimar horas sem se enganar:</p>\n<ul>\n<li>quebre o pacote em tarefas: conversa, criação, ajuste, entrega;</li>\n<li>conte também o tempo de WhatsApp com o cliente;</li>\n<li>inclua as rodadas de ajuste combinadas na proposta;</li>\n<li>depois do projeto, anote as horas reais e corrija a estimativa.</li>\n</ul>\n<p>Imposto, taxa de pagamento e nota: quando existirem no seu caso, entram na conta com orientação confirmada, como você verá na Aula 9.6. Não invente percentual.</p>",
+"passos": "<ol>\n<li>Escolha o pacote: Essencial, Completo ou Premium.</li>\n<li>Liste as tarefas dele, uma por linha.</li>\n<li>Estime as horas de cada tarefa, com honestidade.</li>\n<li>Some as horas do pacote: [N] horas.</li>\n<li>Multiplique pela sua hora de referência da Aula 9.1.</li>\n<li>Liste os custos variáveis daquele projeto: [R$ X].</li>\n<li>Defina a reserva como valor ou parte do preço: [R$ X].</li>\n<li>Some tudo: preço calculado [R$ X].</li>\n<li>Confira: o preço paga tempo, custo e reserva?</li>\n<li>Se não paga, ajuste escopo ou preço. Não se quebre em silêncio.</li>\n<li>Arredonde para um valor limpo de apresentar, sem perder a conta.</li>\n<li>Salve a conta junto da tabela de pacotes, com data.</li>\n</ol>",
+"exemplo": "<p>Treino com o pacote Completo da Corte Certo, projeto conceito. Todos os números são <strong>ILUSTRATIVO</strong>:</p>\n<pre><code>ILUSTRATIVO — treino de fórmula, não é preço real\nTarefas do Completo conceito: site + logo + Reel + textos\nHoras estimadas: 12 horas (ILUSTRATIVO)\nSua hora de treino: R$ 14/hora (ILUSTRATIVO, da Aula 9.1)\nTempo: 12 x 14 = R$ 168 (ILUSTRATIVO)\nCustos variáveis do projeto: R$ 32 (ILUSTRATIVO)\nReserva do negócio: R$ 50 (ILUSTRATIVO)\nPreço calculado: 168 + 32 + 50 = R$ 250 (ILUSTRATIVO)\n</code></pre>\n<p>O que esse treino ensina: o preço ilustrativo nasceu de horas, custo e reserva. Se o cliente pedisse desconto nesse exemplo, você saberia que tirar R$ 50 (ILUSTRATIVO) comeria exatamente a reserva. Desconto sem mexer no escopo sai de algum lugar. A Aula 9.4 mostra como lidar.</p>\n<p>Sua conta de verdade, para cada pacote:</p>\n<pre><code>Pacote: [nome]\nHoras estimadas: [N] x minha hora [R$ X] = [R$ X]\nCustos variáveis: [R$ X]\nReserva: [R$ X]\nPreço calculado: [R$ X]\nPreço de apresentação: [R$ X]\n</code></pre>",
+"erro": "<ul>\n<li>Estimar só a criação e esquecer conversa, ajuste e entrega.</li>\n<li>Esquecer custo variável e pagar domínio do bolso.</li>\n<li>Cortar a reserva para \"fechar logo\" e quebrar no mês fraco.</li>\n<li>Usar percentual de imposto ou taxa inventado de vídeo.</li>\n<li>Mudar a fórmula a cada cliente, sem registrar o motivo.</li>\n</ul>",
+"pratica": "<p>Calcule os 3 pacotes com a fórmula:</p>\n<ul>\n<li>tarefas e horas estimadas de Essencial, Completo e Premium;</li>\n<li>conta completa de cada um, com sua hora real da Aula 9.1;</li>\n<li>preço calculado e preço de apresentação como [R$ X] até validar;</li>\n<li>1 parágrafo: onde o desconto machucaria em cada pacote.</li>\n</ul>",
+"criterio": "<ul>\n<li>Todo pacote seu nasce da mesma fórmula conferida.</li>\n<li>Você sabe de onde sai cada real do preço.</li>\n<li>Desconto deixou de ser chute e virou decisão com conta.</li>\n</ul>"
+},
+"prompts": [
+"Sou [seu nome], da Guila Web em Salvador-BA, só celular.\nConfira minha conta de preço com esta fórmula: horas do pacote\nvezes valor da minha hora, mais custos variáveis, mais reserva.\nAponte tarefa esquecida, hora subestimada e custo faltando.\nNão invente preço de mercado nem percentual de imposto.\nMinha conta: [cole aqui]"
+],
+"quiz": [
+{
+"q": "Quais são as 3 partes da fórmula do preço?",
+"r": "Tempo pago, custos variáveis do projeto e reserva."
+},
+{
+"q": "Reserva é dinheiro para gastar na hora?",
+"r": "Não. É proteção para imprevisto, mês fraco e crescimento."
+},
+{
+"q": "Tempo de WhatsApp com cliente conta nas horas?",
+"r": "Conta. Conversa, ajuste e entrega também são trabalho."
+}
+],
+"nota": "Os R$ 250 desta aula servem só para treinar a fórmula. O próprio curso cita faixas de mercado bem maiores para logo, site e Reel. Faça a sua conta no laboratório antes de falar um valor."
+},
+{
+"id": "h10-2",
+"m": "Preço",
+"demo": "preco",
+"t": "O que o mercado cobra",
+"org": "Curso HTML, aula 10.2",
+"p": {
+"explica": "<p>Use como referência, nunca como desculpa para copiar. São faixas de guias publicados em 2026:</p>\n<div class=\"rola\"><table>\n<thead>\n<tr>\n<th>Serviço</th>\n<th>Faixa citada</th>\n<th>Fonte</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Logo simples</td>\n<td>R$ 300 a R$ 800</td>\n<td><a href=\"https://www.freelasemcrise.com.br/quanto-cobrar/criar-logo\">FreelaSemCrise</a></td>\n</tr>\n<tr>\n<td>Logo com identidade básica</td>\n<td>R$ 1.200 a R$ 2.500</td>\n<td><a href=\"https://www.freelasemcrise.com.br/quanto-cobrar/criar-logo\">FreelaSemCrise</a></td>\n</tr>\n<tr>\n<td>Landing page</td>\n<td>R$ 500 a R$ 3.000</td>\n<td><a href=\"https://www.infinitepay.io/blog/quanto-custa-criar-um-site\">InfinitePay</a></td>\n</tr>\n<tr>\n<td>Edição de um Reel, material pronto</td>\n<td>R$ 300 a R$ 700</td>\n<td><a href=\"https://www.freelasemcrise.com.br/quanto-cobrar/producao-reels\">FreelaSemCrise</a></td>\n</tr>\n<tr>\n<td>8 Reels por mês, só edição</td>\n<td>R$ 1.500 a R$ 3.500</td>\n<td><a href=\"https://www.freelasemcrise.com.br/quanto-cobrar/producao-reels\">FreelaSemCrise</a></td>\n</tr>\n</tbody>\n</table></div>\n<p>Seu primeiro preço pode ficar perto do começo da faixa ou abaixo dela. Tudo bem, desde que seja <strong>uma decisão com prazo</strong>: \"nos três primeiros projetos cobro assim, em troca de autorização para mostrar o caso e de um depoimento sincero, se gostarem\". Depois sobe.</p>",
+"erro": "<p>Trabalhar de graça para \"ganhar portfólio\". Faça projeto conceito seu, em que você decide tudo. Trabalho de graça para os outros vira ajuste sem fim.</p>",
+"pratica": "<h3>Pratique (15 min)</h3><p>Compare seu cálculo com a tabela.</p>",
+"criterio": "<p>Pronto quando: você souber explicar por que está abaixo, dentro ou acima.</p>"
+},
+"prompts": [],
+"quiz": [
+{
+"q": "Seu cálculo deu acima da faixa de mercado. O que fazer primeiro?",
+"o": [
+"Copiar o menor preço",
+"Entender o motivo: horas a mais, escopo maior ou estimativa errada",
+"Desistir de vender"
+],
+"c": 1,
+"p": "A faixa serve para questionar a sua conta, não para substituir."
+}
+],
+"nota": "Faixas consultadas em dezembro de 2026 em guias de terceiros. São referência, não tabela oficial."
+},
+{
+"id": "v9-3",
+"m": "Preço",
+"demo": "preco",
+"t": "Pacotes Essencial, Completo e Premium",
+"org": "Curso v2, aula 9.3",
+"p": {
+"obj": "<p>Transformar a fórmula em 3 pacotes claros para o cliente escolher no Sim ou Sim, cada um com escopo fechado e preço [R$ X] até sua tabela ser validada.</p>",
+"porque": "<p>Pacote claro vende melhor que serviço solto confuso. O cliente compara opções, entende o que entra em cada uma e escolhe pelo momento do caixa, sem você precisar inventar preço novo a cada conversa.</p>",
+"explica": "<p>Três pacotes, do básico ao mais completo. O do meio costuma ser o que você apresenta como caminho principal, porque resolve a dor inteira sem exagero.</p>\n<p><strong>Essencial — começar organizado:</strong></p>\n<ul>\n<li>site simples com serviços, preços e botão de WhatsApp;</li>\n<li>textos a partir das informações do cliente;</li>\n<li>1 rodada de ajuste combinada;</li>\n<li>entrega com conferência do botão de WhatsApp.</li>\n</ul>\n<p><strong>Completo — o pacote do projeto-fio:</strong></p>\n<ul>\n<li>tudo do Essencial;</li>\n<li>logo adaptada com nome e cores da empresa;</li>\n<li>1 Reel curto de apresentação;</li>\n<li>copy dos textos principais revisada;</li>\n<li>[N] rodadas de ajuste combinadas.</li>\n</ul>\n<p><strong>Premium — presença reforçada:</strong></p>\n<ul>\n<li>tudo do Completo;</li>\n<li>peças extras combinadas por escrito, por exemplo mais Reels ou página adicional;</li>\n<li>prioridade de agenda combinada, sem prometer prazo impossível;</li>\n<li>[N] rodadas de ajuste combinadas.</li>\n</ul>\n<p>Regras dos pacotes:</p>\n<ul>\n<li>escopo fechado: o que não está escrito, não está incluído;</li>\n<li>prazo por pacote, contado do sinal e do material;</li>\n<li>preço de cada um sai da fórmula da Aula 9.2;</li>\n<li>manutenção mensal é item separado, Aula 9.4;</li>\n<li>nenhum pacote promete venda, cliente ou seguidor.</li>\n</ul>",
+"passos": "<ol>\n<li>Abra a conta dos 3 pacotes feita na Aula 9.2.</li>\n<li>Escreva o escopo de cada pacote em tópicos curtos.</li>\n<li>Escreva o que não inclui, em linguagem simples.</li>\n<li>Coloque prazo de cada pacote em dias úteis.</li>\n<li>Coloque preço como [R$ X] até validar sua hora e custos.</li>\n<li>Confira se o Completo resolve a dor típica inteira.</li>\n<li>Confira se o Essencial continua digno, sem ser isca falsa.</li>\n<li>Confira se o Premium cabe na sua rotina de estudante.</li>\n<li>Monte a tabela preenchível do fim deste módulo.</li>\n<li>Salve a tabela no celular e na sua planilha de controle.</li>\n<li>Use os pacotes no Sim ou Sim do Módulo 8.</li>\n<li>Revise escopo e preço depois de cada projeto entregue.</li>\n</ol>",
+"exemplo": "<p>Apresentação dos pacotes usando a Corte Certo como conceito:</p>\n<pre><code>Na Barbearia Corte Certo, projeto conceito, o pacote Completo\né o que você está vendo: site com WhatsApp, logo e Reel.\nO Essencial seria só o site organizado. O Premium juntaria\npeças extras combinadas. Qual dos caminhos faz mais sentido\npara o momento da sua barbearia?\n</code></pre>\n<p>Tabela de treino. Valores são <strong>[R$ X]</strong> de propósito:</p>\n<pre><code>Essencial: site + WhatsApp + textos | prazo [N] dias úteis | [R$ X]\nCompleto: Essencial + logo + 1 Reel | prazo [N] dias úteis | [R$ X]\nPremium: Completo + extras escritos | prazo [N] dias úteis | [R$ X]\nManutenção mensal opcional: [R$ X]/mês\n</code></pre>\n<p>Se quiser treinar a leitura da tabela com número, use só o exemplo ILUSTRATIVO da Aula 9.2 e marque ILUSTRATIVO em toda linha. Número de treino nunca vai para proposta real.</p>",
+"erro": "<ul>\n<li>Pacote com escopo aberto: \"faço tudo que precisar\".</li>\n<li>Essencial tão fraco que ninguém deveria comprar.</li>\n<li>Premium prometendo mais do que sua rotina aguenta.</li>\n<li>Preço diferente do calculado, só para parecer redondo.</li>\n<li>Incluir manutenção de graça sem perceber o custo mensal.</li>\n</ul>",
+"pratica": "<p>Feche a primeira versão dos seus pacotes:</p>\n<ul>\n<li>escopo e não-inclui dos 3 pacotes, em tópicos curtos;</li>\n<li>prazo de cada um e condição de início;</li>\n<li>preço [R$ X] com a conta da fórmula guardada atrás;</li>\n<li>frase de apresentação de cada pacote, em 1 linha;</li>\n<li>qual pacote você recomenda primeiro e por quê.</li>\n</ul>",
+"criterio": "<ul>\n<li>Cliente escolhe entre 3 caminhos claros no Sim ou Sim.</li>\n<li>Cada pacote tem escopo, prazo e preço com conta atrás.</li>\n<li>Nenhum pacote promete resultado que você não controla.</li>\n</ul>"
+},
+"prompts": [
+"Sou [seu nome], da Guila Web em Salvador-BA, estudante, só celular.\nRevise meus 3 pacotes, Essencial, Completo e Premium, de site,\nlogo e vídeo para comércio de bairro. Confira se o escopo está\nfechado, se o do meio resolve a dor principal, se algum pacote\npromete resultado ou estoura minha rotina. Não invente preço.\nMeus pacotes: [cole aqui]"
+],
+"quiz": [
+{
+"q": "Por que o pacote do meio é o caminho principal?",
+"r": "Porque resolve a dor inteira sem exagero nem falta."
+},
+{
+"q": "O que não está escrito no escopo está incluído?",
+"r": "Não. Escopo fechado protege cliente e Guila Web."
+},
+{
+"q": "Manutenção mensal entra dentro do preço do pacote?",
+"r": "Não. É item separado, com valor mensal próprio."
+}
+]
+},
+{
+"id": "h10-3",
+"m": "Preço",
+"demo": "preco",
+"t": "Pacotes que fazem sentido juntos",
+"org": "Curso HTML, aula 10.3",
+"p": {
+"explica": "<p>Seu diferencial é o conjunto. Mostre isso no pacote:</p>\n<div class=\"rola\"><table>\n<thead>\n<tr>\n<th></th>\n<th>Presença</th>\n<th>Marca + Site</th>\n<th>Marca viva</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Para quem</td>\n<td>Já tem logo bom</td>\n<td>Precisa parecer profissional</td>\n<td>Quer movimento todo mês</td>\n</tr>\n<tr>\n<td>Site de uma página</td>\n<td>Sim</td>\n<td>Sim</td>\n<td>Sim</td>\n</tr>\n<tr>\n<td>Perfil no Google arrumado</td>\n<td>Sim</td>\n<td>Sim</td>\n<td>Sim</td>\n</tr>\n<tr>\n<td>Logo e manual de 3 páginas</td>\n<td>—</td>\n<td>Sim</td>\n<td>Sim</td>\n</tr>\n<tr>\n<td>Vídeo de lançamento</td>\n<td>—</td>\n<td>1</td>\n<td>1</td>\n</tr>\n<tr>\n<td>Reels mensais</td>\n<td>—</td>\n<td>—</td>\n<td>4 por mês</td>\n</tr>\n<tr>\n<td>Rodadas de ajuste</td>\n<td>1</td>\n<td>2</td>\n<td>2, e 1 por vídeo</td>\n</tr>\n</tbody>\n</table></div>\n<p><strong>Marca + Site</strong> é o que você mais oferece, porque é onde o trabalho conjunto aparece. Coloque os seus valores com a calculadora da aula 10.1.</p>\n<p><strong>Plano mensal de cuidado:</strong> hospedagem acompanhada, troca de preço e foto, backup e resposta em horário combinado. Escreva também o que <strong>não</strong> entra: site novo, logo novo, campanha.</p>",
+"pratica": "<h3>Pratique (30 min)</h3><p>Preencha os três preços e escreva em uma frase para quem é cada pacote.</p>",
+"criterio": "<p>Pronto quando: a soma das partes separadas for maior que o pacote.</p>"
+},
+"prompts": [],
+"quiz": [
+{
+"q": "O que mais ajuda o cliente a comparar pacotes?",
+"o": [
+"Nomes criativos",
+"Para quem é cada um e o que entra",
+"Dez opções diferentes"
+],
+"c": 1,
+"p": "Ele escolhe pela situação dele. Muitas opções travam a decisão."
+}
+]
+},
+{
+"id": "v9-4",
+"m": "Acordos",
+"demo": "caixa",
+"t": "Sinal de 50%, manutenção e desconto sem se quebrar",
+"org": "Curso v2, aula 9.4",
+"p": {
+"obj": "<p>Proteger seu trabalho com sinal de 50%, criar renda recorrente com manutenção mensal e responder pedido de desconto mexendo no escopo, não no seu prejuízo.</p>",
+"porque": "<p>Trabalhar sem sinal é financiar o cliente com seu tempo de estudante. Manutenção mensal transforma projeto único em sobra previsível. E desconto dado no desespero ensina o bairro inteiro que seu preço era mentira.</p>",
+"explica": "<p><strong>Sinal de 50%:</strong> metade para começar, metade na entrega aprovada. O sinal reserva sua agenda, cobre custos iniciais e mostra compromisso dos dois lados. Sem sinal e sem material, o prazo nem começa a contar.</p>\n<p><strong>Manutenção recorrente:</strong> valor mensal [R$ X]/mês por cuidados combinados, por exemplo:</p>\n<ul>\n<li>pequenas atualizações de texto, preço e horário;</li>\n<li>conferência de links e botão de WhatsApp;</li>\n<li>suporte em horário combinado;</li>\n<li>relatório simples do que foi feito no mês.</li>\n</ul>\n<p>Manutenção não é \"tudo ilimitado\". Escopo mensal fechado, com limite claro de pedidos e horário de atendimento respeitando a escola.</p>\n<p><strong>Desconto sem se quebrar:</strong> desconto troca por algo.</p>\n<ul>\n<li>menor escopo: sai logo ou Reel, fica o Essencial;</li>\n<li>maior compromisso: manutenção combinada por período escrito;</li>\n<li>pagamento mais simples: condições combinadas e registradas;</li>\n<li>nunca: mesmo escopo, mesmo prazo, preço menor só por pressão.</li>\n</ul>",
+"passos": "<ol>\n<li>Na proposta, escreva total [R$ X], sinal de 50% [R$ X] e restante [R$ X].</li>\n<li>Confirme a forma de pagamento combinada, com responsável quando envolver sua conta.</li>\n<li>Só comece depois de sinal confirmado e material recebido.</li>\n<li>Anote sinal no controle de entradas, com data e cliente.</li>\n<li>Na entrega aprovada, cobre o restante com mensagem curta.</li>\n<li>Ofereça manutenção como item separado, com escopo mensal.</li>\n<li>Escreva o que a manutenção inclui e o limite de pedidos.</li>\n<li>Se pedirem desconto, pergunte o motivo antes de mexer.</li>\n<li>Ofereça troca: escopo menor ou condição combinada.</li>\n<li>Registre qualquer condição nova por escrito no WhatsApp.</li>\n<li>Nunca apague a reserva inteira para fechar na hora.</li>\n<li>Revise manutenção e desconto depois de cada projeto.</li>\n</ol>",
+"exemplo": "<p>Proposta da simulação Corte Certo, valores [R$ X]:</p>\n<pre><code>Investimento do Completo: [R$ X]\nSinal para começar: 50% = [R$ X]\nRestante na entrega aprovada: [R$ X]\nManutenção mensal opcional: [R$ X]/mês\n(inclui pequenas atualizações e conferência do WhatsApp,\nem horário combinado; não inclui peças novas ilimitadas)\n</code></pre>\n<p>Resposta copiável para pedido de desconto:</p>\n<pre><code>Entendo que o momento pesa. Em vez de baixar o preço do mesmo\npacote, a gente pode começar pelo Essencial, que resolve a\nparte do agendamento, e completar com logo e Reel depois.\nAssim você não paga pelo que não vai usar agora e eu consigo\nentregar com qualidade. Quer que eu monte essa versão?\n</code></pre>\n<p>Resposta quando o desconto não cabe:</p>\n<pre><code>Nesse valor eu não consigo entregar com a qualidade que\nprometi na proposta. Prefiro ser honesto com você do que\naceitar e entregar mal. A proposta fica valendo até [data]\ne, se o momento melhorar, a gente retoma.\n</code></pre>",
+"erro": "<ul>\n<li>Começar sem sinal \"para mostrar boa vontade\".</li>\n<li>Manutenção vendida como suporte ilimitado a qualquer hora.</li>\n<li>Desconto no mesmo escopo, só porque o cliente insistiu.</li>\n<li>Prometer condição nova só falada, sem registrar.</li>\n<li>Gastar o sinal como se já fosse lucro do projeto inteiro.</li>\n</ul>",
+"pratica": "<p>Prepare suas regras de pagamento:</p>\n<ul>\n<li>modelo de proposta com sinal de 50% e restante;</li>\n<li>escopo de manutenção mensal com limites e horário;</li>\n<li>valor de manutenção como [R$ X]/mês, com conta atrás;</li>\n<li>2 respostas de desconto: troca de escopo e não honesto;</li>\n<li>regra escrita de quando o prazo começa a contar.</li>\n</ul>",
+"criterio": "<ul>\n<li>Nenhum projeto começa sem sinal e material.</li>\n<li>Manutenção vira renda recorrente com limite claro.</li>\n<li>Desconto mexe no escopo, nunca no seu prejuízo silencioso.</li>\n</ul>"
+},
+"prompts": [
+"Sou [seu nome], da Guila Web em Salvador-BA, estudante, só celular.\nEscreva mensagens curtas de WhatsApp para: pedir sinal de 50%\ncom educação, oferecer manutenção mensal com escopo fechado e\nresponder pedido de desconto oferecendo escopo menor em vez de\nbaixar preço. Sem pressão, sem promessa de resultado, valores\ncomo [R$ X]."
+],
+"quiz": [
+{
+"q": "Quando o prazo do projeto começa a contar?",
+"r": "Depois do sinal confirmado e do material recebido."
+},
+{
+"q": "Manutenção mensal é suporte ilimitado?",
+"r": "Não. Tem escopo, limite e horário combinados."
+},
+{
+"q": "Desconto bom troca preço por quê?",
+"r": "Por escopo menor ou condição combinada e registrada."
+}
+]
+},
+{
+"id": "h10-4",
+"m": "Acordos",
+"demo": "fluxo-agencia",
+"t": "O combinado por escrito",
+"org": "Curso HTML, aula 10.4",
+"p": {
+"explica": "<p>Pode começar simples: um texto no WhatsApp com um \"de acordo\" já registra o que foi acertado. O importante é não faltar item.</p>\n<p><strong>Combinado de serviço</strong></p><pre>COMBINADO ENTRE GUILA WEB E [CLIENTE] — [data]\n1. O que entra: [lista item por item, com quantidade]\n2. O que não entra: [ex.: domínio, hospedagem, fotos, textos novos depois da aprovação]\n3. O que o cliente envia: [fotos, preços, textos] até [data]\n4. Prazo: [X] dias úteis contados do recebimento de todo o material\n5. Ajustes: [2] rodadas. Cada pedido fora disso é orçado antes de fazer\n6. Valor: R$ [ ], sendo 50% para começar e 50% na entrega aprovada\n7. Aprovação: por escrito, por [nome de quem decide]\n8. Se o cliente parar: o sinal cobre o que já foi feito\n9. Direitos: arquivos finais liberados após o pagamento total.\n   Ideias não aprovadas continuam da Guila Web\n10. Músicas e fontes: só com licença para uso comercial\n11. Imagem: o cliente obtém autorização de quem aparecer nas fotos e vídeos\n12. Portfólio: [ ] autorizo  [ ] não autorizo mostrar o projeto\n13. Domínio e contas: no nome do cliente\nDe acordo: [nome completo e CPF ou CNPJ]</pre>\n<p>É um modelo para aprender, não orientação jurídica. Em valor alto, consulte um advogado. <strong>Se você tem menos de 18 anos, um adulto responsável assina e recebe junto.</strong></p>",
+"pratica": "<h3>Pratique (30 min)</h3><p>Preencha para o ATELIÊ 27 como se fosse cliente.</p>",
+"criterio": "<p>Pronto quando: uma pessoa de fora ler e saber exatamente o que vai receber.</p>"
+},
+"prompts": [],
+"quiz": [
+{
+"q": "O cliente pede a terceira rodada de ajustes; o combinado previa duas. O que fazer?",
+"o": [
+"Fazer sem falar nada, para não perder o cliente",
+"Recusar e encerrar o projeto",
+"Informar o valor da rodada extra e fazer depois do aceite"
+],
+"c": 2,
+"p": "O combinado existe para isso. Avisar antes é justo com os dois."
+}
+]
+},
+{
+"id": "v11-3",
+"m": "Acordos",
+"demo": "fluxo-agencia",
+"t": "Contrato e recibo simples (modelo com campos)",
+"org": "Curso v2, aula 11.3",
+"p": {
+"obj": "<p>Formalizar cada trabalho com documento simples e claro,\nantes de começar, sem juridiquês e sem medo.</p>",
+"porque": "<p>Acordo só de boca vira discussão: \"achei que incluía isso\",\n\"o prazo era outro\", \"já paguei\". Papel simples, assinado\nou confirmado por escrito, protege você e o cliente.</p>\n<p>Atenção importante: se você for menor de idade.\nPara trabalho pago de verdade, envolva um responsável adulto\nna assinatura e no recebimento, conforme a orientação da sua família.\nEste modelo é organização de trabalho, não substitui orientação\njurídica nem contábil. Para formalizar negócio e impostos no futuro,\nbusque orientação oficial, por exemplo no Sebrae:\n<a href=\"https://sebrae.com.br/empreendedores/guiaparaomei/ja-sou-mei/plano-de-crescimento-para-mei/cursos-e-capacitacao-para-mei\">https://sebrae.com.br/empreendedores/guiaparaomei/ja-sou-mei/plano-de-crescimento-para-mei/cursos-e-capacitacao-para-mei</a></p>",
+"explica": "<p>Contrato simples responde, em linguagem clara:</p>\n<ul>\n<li>quem são as partes;</li>\n<li>o que será entregue (escopo);</li>\n<li>o que não está incluso;</li>\n<li>prazo e o que pode atrasar o prazo;</li>\n<li>preço, forma de pagamento e quando paga;</li>\n<li>quantas revisões estão inclusas;</li>\n<li>como é a entrega e o suporte depois;</li>\n<li>o que acontece se um lado desistir no meio.</li>\n</ul>\n<p>Recibo é a prova de pagamento: quem pagou, quanto, quando,\nreferente a quê, quem recebeu. Guarde cópia de tudo.</p>\n<h3>Modelo de contrato simples — copie e preencha os [ ]</h3>\n<pre><code>CONTRATO SIMPLES DE PRESTAÇÃO DE SERVIÇO — GUILA WEB\n\nCONTRATANTE (cliente):\nNome: [nome completo]\nNegócio: [nome do negócio]\nWhatsApp: [número]\nE-mail: [e-mail, se tiver]\n\nCONTRATADO:\nGuila Web — [nome do responsável]\nResponsável adulto que acompanha/assina, quando aplicável:\n[nome do responsável]\nWhatsApp: [seu WhatsApp]\nCidade: Salvador-BA\n\n1. SERVIÇO CONTRATADO\n[ ] Site  [ ] Logo  [ ] Vídeo  [ ] Outro: [descrever]\nDetalhe da entrega: [listar item por item]\n\n2. O QUE NÃO ESTÁ INCLUSO\n[ex.: fotos profissionais, texto que o cliente não enviou,\nanúncio pago, manutenção mensal — listar o que não entra]\n\n3. PRAZO\nInício: [data]  Entrega prevista: [data]\nO prazo conta a partir do recebimento de todo o material\ndo cliente (textos, fotos, informações) e do pagamento\ncombinado na cláusula 4.\nAtraso no envio do material pelo cliente prorroga a entrega.\n\n4. PREÇO E PAGAMENTO\nValor total: R$ [valor]\nForma: [Pix/transferência/outro combinado]\nCondições: [ex.: 50% no início e 50% na entrega,\nou o que for combinado por escrito]\nChave/dados de pagamento serão confirmados em canal oficial\nantes de qualquer transferência. Confira nome do recebedor.\n\n5. REVISÕES\nEstão inclusas [número] rodadas de revisão dentro do escopo.\nRevisão é ajuste do que foi combinado.\nPedido novo fora do escopo será orçado à parte, com aprovação\ndo cliente antes de executar.\n\n6. ENTREGA\nArquivos entregues: [listar formatos]\nAcessos entregues: [listar]\nDomínio e contas do cliente ficam em nome do cliente.\n\n7. SUPORTE APÓS A ENTREGA\nSuporte incluso por [número] dias para dúvida sobre o uso\ndo que foi entregue. Alteração nova segue a cláusula 5.\nManutenção mensal, se contratada: R$ [valor]/mês,\ninclui [listar], não inclui [listar].\n\n8. CANCELAMENTO\nSe o cliente cancelar após o início, será devido o valor\nproporcional ao trabalho já realizado: [combinar regra clara].\nSe o contratado não puder concluir, devolverá o valor\nreferente à parte não entregue: [combinar regra clara].\n\n9. AUTORIZAÇÃO DE PORTFÓLIO\n[ ] Cliente autoriza divulgar o trabalho no portfólio Guila Web.\n[ ] Cliente não autoriza. Respeitar sem discutir.\n\nLocal e data: Salvador-BA, [data]\n\nAssinatura contratante: ______________________\nAssinatura contratado/responsável: ______________________\n</code></pre>\n<h3>Modelo de recibo simples</h3>\n<pre><code>RECIBO — GUILA WEB\nRecebi de [nome do cliente/negócio] o valor de R$ [valor],\nreferente a [serviço e etapa: ex. entrada do site / entrega da logo],\nem [data], via [forma de pagamento].\nSaldo restante, se houver: R$ [valor], vencimento [data].\nSalvador-BA, [data].\nAssinatura: ______________________\n</code></pre>",
+"passos": "<ol>\n<li>Salve os dois modelos em nota/documento: <strong>\"Modelos Guila Web\"</strong>.</li>\n<li>Preencha uma versão de treino para a Barbearia Corte Certo,\n   marcada no topo: <strong>\"TREINO — projeto conceito, sem valor real\"</strong>.</li>\n<li>Leia cada cláusula e marque o que você não entendeu.\n   Peça explicação simples à IA, mas não apague cláusula\n   só porque não entendeu. Entenda primeiro.</li>\n<li>Mostre o modelo para seu responsável adulto e combine\n   como vocês vão lidar com assinatura e recebimento.</li>\n<li>Com cliente real: envie o contrato preenchido antes de começar,\n   aguarde confirmação por escrito e só então inicie.</li>\n</ol>",
+"exemplo": "<p>Treino: site conceito + logo da Barbearia Corte Certo,\nprazo de treino de 7 dias, 2 revisões, entrega de arquivos\ne apresentação. Preço de treino preenchido só para praticar\no preenchimento, nunca apresentado como preço real de cliente.</p>\n<p>O exercício é dominar o documento. Preço real você define\ncom sua planilha de custos e seu responsável, não no chute.</p>",
+"erro": "<p>Começar o trabalho \"na confiança\" e discutir preço no final.\nQuem combina antes, trabalha tranquilo. Quem deixa para depois,\nnegocia cansado e aceita qualquer valor.</p>\n<p>Outro erro: copiar contrato gigante da internet que você não entende.\nDocumento bom é o que você consegue explicar linha por linha\npara o cliente, no celular, sem gaguejar.</p>",
+"pratica": "<ul>\n<li>Modelos de contrato e recibo salvos no celular.</li>\n<li>Versão de treino do projeto-fio preenchida e marcada como treino.</li>\n<li>Conversa com responsável adulto sobre assinatura/recebimento\n      registrada em anotação sua (data e combinado).</li>\n<li>Lista do que você ainda não entendeu, para revisar.</li>\n</ul>",
+"criterio": "<p>Você explica cada cláusula com suas palavras e nenhum trabalho\ncomeça sem escopo, prazo e preço por escrito.</p>"
+},
+"prompts": [
+"Muse, explique cada cláusula deste contrato simples em linguagem\nde bairro, uma por vez, e me pergunte se entendi antes de seguir.\nNão altere o modelo sem me mostrar o que mudou. [cole o modelo]",
+"Claude, revise este modelo de contrato simples e aponte cláusula\nconfusa, buraco que gera discussão e palavra difícil demais.\nNão invente lei nem artigo. Só clareza. [cole]",
+"ChatGPT, gere 8 situações de discussão comum entre cliente e\nprestador de site/logo/vídeo, para eu conferir se meu contrato\ncobre cada uma. Situações genéricas, sem dado real."
+],
+"quiz": [
+{
+"q": "Contrato se assina/confirma...",
+"o": [
+"Depois da entrega",
+"Antes de começar",
+"Nunca"
+],
+"c": 1,
+"p": ""
+},
+{
+"q": "Sendo menor, trabalho pago envolve...",
+"o": [
+"Esconder da família",
+"Responsável adulto junto",
+"Só o cliente"
+],
+"c": 1,
+"p": ""
+},
+{
+"q": "Recibo serve para...",
+"o": [
+"Decorar",
+"Provar pagamento",
+"Substituir contrato sempre"
+],
+"c": 1,
+"p": ""
+}
+]
+},
+{
+"id": "v11-4",
+"m": "Acordos",
+"demo": "fluxo-agencia",
+"t": "Prazos, revisões e escopo: combinar antes",
+"org": "Curso v2, aula 11.4",
+"p": {
+"obj": "<p>Proteger seu tempo de escola e descanso combinando limite claro:\no que entra, quantas revisões, qual prazo realista no celular.</p>",
+"porque": "<p>Cliente sem limite pede ajuste infinito. Você, com escola,\nvira refém de mensagem à meia-noite. Escopo e revisão combinados\nnão são grosseria: são profissionalismo que o cliente respeita.</p>",
+"explica": "<p><strong>Escopo</strong> é a lista exata do que você entrega.\nExemplo site: página inicial, serviços, sobre, contato/WhatsApp,\naté [número] seções. Fora do escopo: loja completa, sistema de\nagendamento pago, fotos profissionais — salvo se combinado e cobrado.</p>\n<p><strong>Revisão</strong> é ajuste dentro do escopo: trocar cor, corrigir texto,\nmudar ordem de seção. <strong>Pedido novo</strong> é outra coisa: página nova,\nlogo nova do zero, vídeo novo. Pedido novo = novo orçamento.</p>\n<p><strong>Prazo realista</strong> considera sua vida real: escola, estudo,\ndescanso, só celular. Prometer 2 dias e entregar em 10 destrói\nconfiança. Prometer 7 e entregar em 6 constrói reputação.</p>\n<p>Regra prática de prazo:</p>\n<pre><code>Estime o tempo de trabalho puro.\nSome margem para escola e imprevisto.\nSome espera do material do cliente.\nAnuncie o prazo com folga. Entregue antes se der.\n</code></pre>",
+"passos": "<ol>\n<li>Para cada serviço, escreva seu escopo padrão em nota:\n   site padrão inclui [ ], logo padrão inclui [ ], vídeo inclui [ ].</li>\n<li>Defina revisões padrão: ex. 2 rodadas por entrega.\n   Escreva o que conta como rodada: cliente junta todos os ajustes\n   numa mensagem só, você aplica de uma vez.</li>\n<li>Defina seu horário de atendimento no WhatsApp e escreva\n   na proposta: ex. seg a sex, [horário], resposta em até [tempo].\n   Fora disso, você responde no próximo horário. Escola primeiro.</li>\n<li>Monte sua tabela de prazos padrão por serviço, já com folga.</li>\n<li>No projeto-fio, simule: cliente pede 3ª revisão e página nova.\n   Escreva sua resposta educada orçando à parte.</li>\n</ol>",
+"exemplo": "<p>Mensagem modelo para pedido fora do escopo:</p>\n<pre><code>Boa! Isso aí já é uma página nova, fora do que combinamos\nno contrato. Consigo fazer sim: fica R$ [valor] e mais\n[ ] dias no prazo. Quer que eu inclua? Aí te mando\na confirmação por escrito antes de começar.\n</code></pre>\n<p>Educado, claro, sem briga, sem trabalhar de graça.\nRepare: valor e prazo você preenche com seu cálculo,\nnunca com chute da IA.</p>",
+"erro": "<p>Dizer \"sim\" para tudo com medo de perder o cliente.\nResultado: trabalho infinito, preço fechado, você exausto\ne atrasando a escola. Cliente bom respeita limite claro.\nQuem só quer explorar, ia dar problema de qualquer jeito.</p>\n<p>Outro erro: revisão pingada, um ajuste por mensagem, o dia todo.\nEnsine o cliente: \"junta tudo numa lista que eu aplico de uma vez\".\nVocê ganha tempo e ele ganha entrega mais rápida.</p>",
+"pratica": "<ul>\n<li>Escopo padrão de site, logo e vídeo escrito.</li>\n<li>Regra de revisões e horário de atendimento definidos.</li>\n<li>Tabela de prazos padrão com folga, pensando na escola.</li>\n<li>Resposta modelo para pedido fora do escopo salva.</li>\n</ul>",
+"criterio": "<p>Você diz \"isso entra, isso é à parte\" sem medo e sem grosseria,\ne seu prazo cabe na sua vida de estudante.</p>"
+},
+"prompts": [
+"Muse, me ajude a escrever o escopo padrão de site, logo e vídeo\nda Guila Web para comércio de bairro, leitura no celular.\nInclua o que entra, o que não entra e revisões inclusas.\nNão defina preço por mim. Deixe [valor] para eu preencher.",
+"Claude, critique meu escopo e ache buraco que cliente pode usar\npara pedir trabalho infinito de graça: [cole]",
+"ChatGPT, gere 6 pedidos fora de escopo que cliente de barbearia\npoderia fazer, para eu treinar resposta educada orçando à parte."
+],
+"quiz": [
+{
+"q": "Página nova depois do contrato é...",
+"o": [
+"Revisão",
+"Pedido novo, orçar à parte",
+"Obrigação sua"
+],
+"c": 1,
+"p": ""
+},
+{
+"q": "Prazo profissional é...",
+"o": [
+"O menor possível",
+"Realista, com folga",
+"Sem data"
+],
+"c": 1,
+"p": ""
+},
+{
+"q": "Revisão organizada é...",
+"o": [
+"Um ajuste por mensagem",
+"Lista única aplicada de uma vez",
+"Infinita"
+],
+"c": 1,
+"p": ""
+}
+]
+},
+{
+"id": "v9-5",
+"m": "Dinheiro e formalização",
+"demo": "caixa",
+"t": "Controle, sobra mensal e cobrança sem constrangimento",
+"org": "Curso v2, aula 9.5",
+"p": {
+"obj": "<p>Controlar entradas, saídas e reserva numa planilha simples de celular, enxergar a sobra do mês e cobrar atraso com educação e firmeza.</p>",
+"porque": "<p>Sem controle, você não sabe se a Guila Web dá sobra ou só movimento. Com controle simples, cada sinal, restante, manutenção e custo aparece, e a meta da Aula 9.1 deixa de ser sonho e vira número acompanhado.</p>",
+"explica": "<p>Três movimentos para anotar, sempre com data:</p>\n<ul>\n<li><strong>Entrada:</strong> sinal, restante, manutenção, qualquer valor recebido.</li>\n<li><strong>Saída:</strong> custo fixo, custo de projeto, ferramenta, transporte.</li>\n<li><strong>Reserva:</strong> parte separada da entrada, que não é gasto do mês.</li>\n</ul>\n<p>Modelo da sobra mensal:</p>\n<pre><code>Sobra do mês = entradas do mês\n             - saídas do mês\n             - reserva separada no mês\n</code></pre>\n<p>Sobra não é tudo que entrou. Quem gasta a entrada inteira descobre o custo depois, no susto. Separe a reserva no dia que o dinheiro entra, nem que seja anotando numa coluna própria.</p>\n<p>Cobrança de atraso segue o mesmo tom da venda: educada, curta e com o combinado lembrado. Atraso se resolve com clareza, não com ameaça nem vergonha no bairro.</p>",
+"passos": "<ol>\n<li>Crie planilha ou nota \"Controle Guila Web\" no celular.</li>\n<li>Colunas: data, cliente, descrição, entrada, saída, reserva.</li>\n<li>Anote cada entrada no dia em que ela cair.</li>\n<li>Separe a reserva da entrada na mesma hora, na coluna dela.</li>\n<li>Anote cada saída com o motivo, sem esconder gasto pequeno.</li>\n<li>Toda semana, some entradas, saídas e reserva.</li>\n<li>No fim do mês, calcule a sobra com a fórmula acima.</li>\n<li>Compare a sobra com sua meta mensal [R$ X].</li>\n<li>Se a sobra ficou abaixo, ache o motivo: preço, hora ou custo.</li>\n<li>Ajuste a tabela de pacotes com o aprendizado, com data.</li>\n<li>Para cobrança, confira o combinado na proposta antes de falar.</li>\n<li>Envie mensagem curta, educada e com próximo passo claro.</li>\n</ol>",
+"exemplo": "<p>Controle de treino da simulação Corte Certo. Valores <strong>ILUSTRATIVO</strong>, só para ver o formato:</p>\n<pre><code>ILUSTRATIVO — formato de controle, não é dinheiro real\nData | Cliente | Descrição | Entrada | Saída | Reserva\n[__/__] | Corte Certo (conceito) | Sinal 50% | R$ 125 | — | R$ 25\n[__/__] | Corte Certo (conceito) | Custo do projeto | — | R$ 32 | —\n[__/__] | Corte Certo (conceito) | Restante | R$ 125 | — | R$ 25\nSobra do treino = 250 - 32 - 50 = R$ 168 (ILUSTRATIVO)\n</code></pre>\n<p>Repare: a sobra ilustrativa bate com o tempo pago da conta da Aula 9.2. Controle bom amarra a fórmula do preço com o dinheiro real do mês.</p>\n<p>Mensagem copiável de cobrança educada:</p>\n<pre><code>Oi, tudo bem? Passando só para lembrar do restante do pacote,\n[R$ X], que combinamos para a entrega aprovada no dia [data].\nConsegue me confirmar quando cai? Qualquer dificuldade, me\nfala aqui que a gente combina um novo dia por escrito.\nObrigado!\n</code></pre>\n<p>Mensagem quando o atraso continua:</p>\n<pre><code>Oi, tudo bem? O restante de [R$ X] ainda está em aberto desde\n[data]. Para eu organizar minha agenda, preciso de uma data\ncerta de pagamento ou de um novo combinado registrado aqui.\nMe confirma hoje, por favor?\n</code></pre>\n<p>Sem ameaça, sem expor o cliente, sem inventar multa que não estava na proposta. Condição de atraso só vale se foi combinada antes, por escrito.</p>",
+"erro": "<ul>\n<li>Anotar só entrada e esquecer saída pequena.</li>\n<li>Gastar a reserva achando que é sobra.</li>\n<li>Misturar dinheiro da Guila Web com gasto pessoal sem anotar.</li>\n<li>Cobrar com raiva, ameaça ou exposição no bairro.</li>\n<li>Inventar multa ou juros que nunca foram combinados.</li>\n<li>Fechar o mês sem comparar sobra com a meta.</li>\n</ul>",
+"pratica": "<p>Monte seu controle e rode 1 mês de treino:</p>\n<ul>\n<li>planilha com data, cliente, descrição, entrada, saída e reserva;</li>\n<li>simulação completa da Corte Certo, marcada ILUSTRATIVO;</li>\n<li>sobra do mês de treino calculada com a fórmula;</li>\n<li>comparação com uma meta de treino, marcada ILUSTRATIVO;</li>\n<li>2 mensagens de cobrança educada salvas nas rápidas.</li>\n</ul>",
+"criterio": "<ul>\n<li>Cada real que entra e sai tem data e motivo anotados.</li>\n<li>Você sabe a sobra do mês e compara com sua meta.</li>\n<li>Você cobra atraso com educação, firmeza e combinado na mão.</li>\n</ul>"
+},
+"prompts": [
+"Sou [seu nome], da Guila Web em Salvador-BA, estudante, só celular.\nMonte um modelo simples de controle financeiro para eu usar no\ncelular: entradas, saídas, reserva e sobra do mês, com fórmula\nexplicada em português simples. Depois escreva 2 mensagens\neducadas de cobrança de atraso, sem ameaça e sem multa inventada.\nNão invente valores reais para o meu negócio."
+],
+"quiz": [
+{
+"q": "Sobra do mês é tudo que entrou?",
+"r": "Não. Sobra é entrada menos saída menos reserva."
+},
+{
+"q": "Quando a reserva deve ser separada?",
+"r": "No dia em que a entrada cai, na coluna própria."
+},
+{
+"q": "Multa de atraso pode ser inventada na cobrança?",
+"r": "Não. Só vale condição combinada antes, por escrito."
+}
+]
+},
+{
+"id": "h10-6",
+"m": "Dinheiro e formalização",
+"demo": "caixa",
+"t": "Dinheiro da empresa não é seu dinheiro",
+"org": "Curso HTML, aula 10.6",
+"p": {
+"explica": "<p>Quando entrar um pagamento, divida <strong>no mesmo dia</strong>:</p>\n<div class=\"rola\"><table>\n<thead>\n<tr>\n<th>Destino</th>\n<th>Sugestão</th>\n<th>Para quê</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Seu pagamento</td>\n<td>50%</td>\n<td>Seu trabalho</td>\n</tr>\n<tr>\n<td>Reserva</td>\n<td>20%</td>\n<td>Mês fraco, imposto, imprevisto</td>\n</tr>\n<tr>\n<td>Ferramentas e estudo</td>\n<td>20%</td>\n<td>Microfone, domínio, aplicativo</td>\n</tr>\n<tr>\n<td>Divulgação</td>\n<td>10%</td>\n<td>Anúncio, cartão, visita</td>\n</tr>\n</tbody>\n</table></div>\n<p>É um ponto de partida, ajuste à sua realidade. O hábito vale mais que a porcentagem.</p>\n<p><strong>Uma planilha com cinco colunas basta:</strong> data, cliente, serviço, entrou, saiu. Preencha no dia.</p>",
+"pratica": "<p>Monte a planilha e guarde preço, pacotes e combinado na pasta 07.</p>",
+"criterio": "<p>Pronto quando: você conseguir mandar uma proposta em 20 minutos.</p>"
+},
+"prompts": [],
+"quiz": [
+{
+"q": "Entrou um pagamento hoje. Qual é o hábito certo?",
+"o": [
+"Gastar e anotar no fim do mês",
+"Dividir no mesmo dia entre você, reserva, ferramentas e divulgação",
+"Deixar tudo junto na conta"
+],
+"c": 1,
+"p": "No mesmo dia, porque dinheiro parado junto parece todo seu."
+}
+]
+},
+{
+"id": "v9-6",
+"m": "Dinheiro e formalização",
+"demo": "fluxo-agencia",
+"t": "MEI, nota e formalização: orientação com cuidado",
+"org": "Curso v2, aula 9.6",
+"p": {
+"obj": "<p>Entender o que perguntar sobre MEI, nota e formalização, sem inventar regra, e fechar o módulo com a tabela de pacotes da Guila Web preenchível.</p>",
+"porque": "<p>Formalização envolve idade, documento, conta e regra oficial que muda. Se você for menor de idade, redobre o cuidado: decisão errada aqui pode criar problema para você e sua família. O caminho certo é confirmar na fonte oficial e com responsável, não em vídeo ou palpite.</p>",
+"explica": "<p>O que você precisa saber agora é o limite do que sabe:</p>\n<ul>\n<li><strong>MEI</strong> é uma forma de formalizar negócio pequeno, com regras próprias de idade, atividade, limite e obrigações. Não decore regra de cabeça.</li>\n<li><strong>Nota</strong> é documento de venda ou serviço. Se você pode emitir, como e quando, depende da sua situação formal confirmada.</li>\n<li><strong>Conta e recebimento</strong> em seu nome também dependem de idade e de responsável. Combine tudo com seu responsável.</li>\n<li><strong>Imposto e taxa</strong> só entram no preço com percentual confirmado para o seu caso. Percentual inventado quebra a fórmula da Aula 9.2.</li>\n</ul>\n<p>Onde confirmar, nesta ordem:</p>\n<ol>\n<li><strong>gov.br</strong> — fonte oficial das regras atuais.</li>\n<li><strong>Sebrae</strong> — orientação gratuita para empreendedor, cursos e capacitação: <a href=\"https://sebrae.com.br/empreendedores/guiaparaomei/ja-sou-mei/plano-de-crescimento-para-mei/cursos-e-capacitacao-para-mei\">https://sebrae.com.br/empreendedores/guiaparaomei/ja-sou-mei/plano-de-crescimento-para-mei/cursos-e-capacitacao-para-mei</a></li>\n<li><strong>Contador</strong> — profissional para o seu caso concreto.</li>\n<li><strong>Seu responsável</strong> — presente em qualquer decisão de documento, conta ou assinatura.</li>\n</ol>\n<p>Enquanto a formalização não estiver confirmada, seja honesto com o cliente sobre o que você pode entregar e como recebe, sempre com responsável ciente. Honestidade aqui também é venda boa.</p>\n<h3>Entregável final — Tabela de pacotes da Guila Web (preenchível)</h3>\n<p>Preencha com seus números reais quando custos, hora e meta estiverem fechados. Até lá, mantenha [R$ X] e não prometa valor para cliente.</p>\n<div class=\"rola\"><table>\n<thead>\n<tr>\n<th>Item</th>\n<th>Essencial</th>\n<th>Completo</th>\n<th>Premium</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Para quem é</td>\n<td>[começar organizado]</td>\n<td>[resolver a dor inteira]</td>\n<td>[presença reforçada]</td>\n</tr>\n<tr>\n<td>Site com botão de WhatsApp</td>\n<td>Sim</td>\n<td>Sim</td>\n<td>Sim</td>\n</tr>\n<tr>\n<td>Textos a partir do cliente</td>\n<td>Sim</td>\n<td>Sim</td>\n<td>Sim</td>\n</tr>\n<tr>\n<td>Logo adaptada</td>\n<td>Não</td>\n<td>Sim</td>\n<td>Sim</td>\n</tr>\n<tr>\n<td>Reel curto</td>\n<td>Não</td>\n<td>1</td>\n<td>[N]</td>\n</tr>\n<tr>\n<td>Extras combinados por escrito</td>\n<td>Não</td>\n<td>Não</td>\n<td>[descrever]</td>\n</tr>\n<tr>\n<td>Rodadas de ajuste</td>\n<td>[N]</td>\n<td>[N]</td>\n<td>[N]</td>\n</tr>\n<tr>\n<td>Prazo em dias úteis</td>\n<td>[N]</td>\n<td>[N]</td>\n<td>[N]</td>\n</tr>\n<tr>\n<td>Horas estimadas</td>\n<td>[N] h</td>\n<td>[N] h</td>\n<td>[N] h</td>\n</tr>\n<tr>\n<td>Custos variáveis</td>\n<td>[R$ X]</td>\n<td>[R$ X]</td>\n<td>[R$ X]</td>\n</tr>\n<tr>\n<td>Reserva</td>\n<td>[R$ X]</td>\n<td>[R$ X]</td>\n<td>[R$ X]</td>\n</tr>\n<tr>\n<td><strong>Preço do pacote</strong></td>\n<td><strong>[R$ X]</strong></td>\n<td><strong>[R$ X]</strong></td>\n<td><strong>[R$ X]</strong></td>\n</tr>\n<tr>\n<td>Sinal de 50%</td>\n<td>[R$ X]</td>\n<td>[R$ X]</td>\n<td>[R$ X]</td>\n</tr>\n<tr>\n<td>Restante na entrega</td>\n<td>[R$ X]</td>\n<td>[R$ X]</td>\n<td>[R$ X]</td>\n</tr>\n<tr>\n<td>Manutenção mensal opcional</td>\n<td>[R$ X]/mês</td>\n<td>[R$ X]/mês</td>\n<td>[R$ X]/mês</td>\n</tr>\n<tr>\n<td>Não inclui</td>\n<td>[escrever]</td>\n<td>[escrever]</td>\n<td>[escrever]</td>\n</tr>\n</tbody>\n</table></div>\n<p>Dados atrás da tabela, para preencher e revisar:</p>\n<pre><code>Minha meta mensal de sobra: [R$ X]\nMeus custos fixos: [R$ X]/mês\nMinhas horas vendáveis: [N] horas/mês\nMinha hora de referência: [R$ X]/hora\nFormalização confirmada em: [data ou &quot;a confirmar&quot;]\nFonte da confirmação: [gov.br / Sebrae / contador / responsável]\nData desta tabela: [__/__/____]\nWhatsApp para orçamento: [seu WhatsApp]\nExemplo visual: Barbearia Corte Certo, projeto conceito\n</code></pre>",
+"passos": "<ol>\n<li>Liste suas dúvidas: MEI, nota, conta, imposto, idade.</li>\n<li>Pesquise cada dúvida primeiro no gov.br.</li>\n<li>Anote a resposta com a data em que você leu.</li>\n<li>Leve as dúvidas restantes ao Sebrae, pelo canal oficial.</li>\n<li>Converse com seu responsável antes de qualquer cadastro.</li>\n<li>Se precisar, peça orientação de contador com responsável junto.</li>\n<li>Não assine, não cadastre e não pague nada por impulso.</li>\n<li>Não use documento ou conta de outra pessoa sem entendimento claro e responsável ciente.</li>\n<li>Só depois de confirmar, ajuste preço e proposta ao seu caso.</li>\n<li>Guarde as orientações recebidas, com data e fonte.</li>\n<li>Revise a formalização quando sua idade ou situação mudar.</li>\n<li>Em dúvida entre vender rápido e fazer certo, faça certo.</li>\n</ol>",
+"exemplo": "<p>Perguntas copiáveis para levar ao Sebrae, ao contador e ao responsável:</p>\n<pre><code>Sou estudante, em Salvador-BA, e crio sites,\nlogos e vídeos para comércio de bairro pelo celular.\n1. Na minha idade, posso me formalizar como MEI?\n2. Se não posso agora, qual é o caminho correto até poder?\n3. Como devo receber pagamento de cliente de forma correta?\n4. Preciso emitir nota? Se sim, como funciona no meu caso?\n5. Existe imposto ou taxa que devo considerar no meu preço?\n6. O que meu responsável precisa acompanhar ou autorizar?\n</code></pre>\n<p>Resposta honesta para cliente que pergunta de nota, enquanto você confirma:</p>\n<pre><code>Boa pergunta. Estou confirmando minha formalização do jeito\ncerto, com meu responsável e orientação oficial, para não te\npassar informação errada. Te respondo com certeza antes de\nfecharmos qualquer proposta, combinado?\n</code></pre>\n<p>Isso protege você, o cliente e a Guila Web. Prometer nota sem poder emitir seria inventar, e inventar é contra a regra da casa.</p>",
+"erro": "<ul>\n<li>Decorar regra de MEI de vídeo antigo e repetir como verdade.</li>\n<li>Cadastrar-se em qualquer coisa sem responsável ciente.</li>\n<li>Prometer nota ou recibo sem confirmar se pode emitir.</li>\n<li>Colocar percentual de imposto inventado no preço.</li>\n<li>Usar conta ou documento de outra pessoa sem clareza total.</li>\n<li>Esconder do cliente uma limitação que ele perguntou direto.</li>\n</ul>",
+"pratica": "<p>Entregue o fechamento do módulo:</p>\n<ul>\n<li>lista de dúvidas de formalização, com fonte onde vai confirmar;</li>\n<li>conversa com responsável registrada em resumo simples;</li>\n<li>orientação recebida anotada com data e fonte, ou \"a confirmar\";</li>\n<li>tabela de pacotes abaixo preenchida com seus números reais\n  ou mantida em [R$ X] com o motivo escrito;</li>\n<li>conta da fórmula guardada atrás de cada preço da tabela.</li>\n</ul>",
+"criterio": "<ul>\n<li>Você sabe o que não sabe sobre formalização, e onde confirmar.</li>\n<li>Nenhuma regra inventada entra no seu preço ou na sua proposta.</li>\n<li>Responsável, gov.br, Sebrae e contador fazem parte do caminho.</li>\n</ul>"
+},
+"prompts": [
+"Sou [seu nome], da Guila Web em Salvador-BA, estudante menor de\nidade, só celular. Liste as perguntas que devo fazer no gov.br,\nno Sebrae e a um contador, junto do meu responsável, sobre MEI,\nnota, recebimento e imposto para quem cria sites, logos e vídeos.\nNão afirme regra nenhuma como certeza: me diga o que confirmar\ne onde confirmar, porque regra oficial pode mudar."
+],
+"quiz": [
+{
+"q": "Onde você confirma regra de MEI primeiro?",
+"r": "No gov.br, fonte oficial, e depois Sebrae e contador."
+},
+{
+"q": "Quem acompanha decisão de documento e conta?",
+"r": "Seu responsável, sempre ciente e presente."
+},
+{
+"q": "Cliente pediu nota e você ainda não confirmou. O que fala?",
+"r": "A verdade: está confirmando do jeito certo e responde antes de fechar."
+}
+]
+},
+{
+"id": "h10-5",
+"m": "Dinheiro e formalização",
+"demo": "fluxo-agencia",
+"t": "Formalizar: o que pode ser MEI",
+"org": "Curso HTML, aula 10.5",
+"p": {
+"explica": "<p>Cada serviço seu tem uma situação diferente:</p>\n<ul>\n<li><strong>Edição de vídeo entra.</strong> A lista oficial do governo tem <a href=\"https://www.gov.br/empresas-e-negocios/pt-br/empreendedor/quero-ser-mei/atividades-permitidas/e\">Editor(a) de vídeo independente, CNAE 5912-0/99</a>.</li>\n<li><strong>Designer e desenvolvedor de sites não aparecem</strong> na lista, por serem <a href=\"https://www.jornalcontabil.com.br/designer-pode-ser-mei/\">tratados como atividade intelectual</a>.</li>\n</ul>\n<p>Então não dá para emitir nota de site como se fosse vídeo. Quando os sites virarem rotina, o caminho costuma ser outro tipo de empresa. O Sebrae orienta de graça, e um contador confirma o seu caso. Menor de 18 anos precisa de emancipação para abrir empresa.</p>",
+"pratica": "<h3>Pratique (10 min)</h3><p>Abra a lista oficial e encontre a ocupação.</p>",
+"criterio": "<p>Pronto quando: você tiver visto com os próprios olhos, porque regra muda.</p>"
+},
+"prompts": [],
+"quiz": [
+{
+"q": "Qual serviço seu aparece na lista oficial do MEI?",
+"o": [
+"Criação de logo",
+"Edição de vídeo",
+"Criação de sites"
+],
+"c": 1,
+"p": "\"Editor(a) de vídeo independente\" está na lista. Os outros dois não."
+}
+]
+},
+{
+"id": "v11-5",
+"m": "Entrega e suporte",
+"demo": "pastas",
+"t": "Entrega: arquivos, acessos e domínio no nome do cliente",
+"org": "Curso v2, aula 11.5",
+"p": {
+"obj": "<p>Entregar tudo organizado, com o cliente dono das próprias contas,\ne você sem guardar senha de ninguém.</p>",
+"porque": "<p>Entrega bagunçada gera retrabalho e desconfiança:\narquivo perdido, senha na sua mão, domínio no seu nome.\nSe um dia vocês se desentendem, o cliente perde o site dele.\nProfissional entrega autonomia, não dependência.</p>",
+"explica": "<p><strong>Domínio</strong> é o endereço do site (ex.: nomedonegocio.com.br).\nEle deve ser registrado <strong>no nome/CPF/CNPJ do cliente</strong>\n(ou do responsável dele), com e-mail do cliente.\nVocê orienta o passo a passo no celular dele ou junto com ele.\nNunca registre domínio de cliente no seu nome \"para facilitar\".</p>\n<p>O mesmo vale para contas: hospedagem, e-mail do negócio,\nredes sociais. Conta do cliente, no nome do cliente,\ncom senha que só ele guarda. Você acessa o necessário\ndurante o trabalho, pelo caminho que ele autorizar,\ne devolve/encerra o acesso na entrega.</p>\n<p><strong>Pacote de entrega</strong> padrão Guila Web:</p>\n<pre><code>LOGO: arquivo principal + versão fundo claro/escuro +\n      versão pequena para perfil, nos formatos combinados\nSITE: endereço publicado + acessos do cliente +\n      guia rápido de uso em texto curto\nVÍDEO: arquivo final + legenda pronta para postar\nTEXTOS: copy final salva em documento\nRECIBO: comprovante do pagamento final\nRESUMO: o que foi entregue, data, suporte incluso até [data]\n</code></pre>",
+"passos": "<ol>\n<li>Crie checklist de entrega em nota: <strong>\"Checklist de entrega\"</strong>.</li>\n<li>Antes de entregar, confira cada arquivo abrindo no seu celular.\n   Arquivo que não abre para você, não abre para o cliente.</li>\n<li>Monte pasta final com nomes claros e envie por canal combinado.\n   Confirme recebimento: \"chegou tudo aí? abre a logo e o site\".</li>\n<li>Envie o resumo de entrega por escrito no WhatsApp ou e-mail:\n   o que foi entregue, acessos que são dele, suporte até quando.</li>\n<li>Peça confirmação de recebimento por escrito. Guarde print/nota.</li>\n<li>Apague de onde não precisa: senha temporária, dado sensível\n   que não deve ficar com você. Não guarde senha de cliente.</li>\n</ol>",
+"exemplo": "<p>Entrega simulada da Barbearia Corte Certo (conceito):</p>\n<pre><code>Entrega — Barbearia Corte Certo (projeto conceito, treino)\n- Logo: principal, fundo escuro e versão perfil\n- Site conceito: telas e textos finais\n- Vídeo: arquivo final + legenda pronta\n- Caso de portfólio: texto de apresentação\nSuporte de treino: dúvidas de uso por 7 dias simulados.\n</code></pre>\n<p>Você treina a entrega completa sem cliente real,\ne quando o cliente chegar, o processo já está no automático.</p>",
+"erro": "<p>Entregar só \"o link\" e sumir. Cliente não sabe onde está arquivo,\nnão tem acesso, não sabe pedir ajuste. Ele não indica você para ninguém.\nEntrega organizada é o que gera indicação no bairro.</p>\n<p>Outro erro grave: ficar com senha e domínio do cliente\ncomo \"garantia\" de pagamento. Isso é refém, não profissionalismo.\nGarantia é contrato e pagamento por etapa, combinado antes.</p>",
+"pratica": "<ul>\n<li>Checklist de entrega criado e salvo.</li>\n<li>Pacote de entrega do projeto-fio montado e testado no celular.</li>\n<li>Texto de resumo de entrega escrito (versão treino).</li>\n<li>Regra anotada: domínio e contas sempre no nome do cliente.</li>\n</ul>",
+"criterio": "<p>Cliente recebe tudo, entende tudo, é dono de tudo —\ne você não guarda senha de ninguém.</p>"
+},
+"prompts": [
+"Muse, monte meu checklist de entrega Guila Web para site, logo\ne vídeo, uso no celular, incluindo confirmação de recebimento\ne resumo por escrito. Domínio e contas no nome do cliente.",
+"Claude, revise meu resumo de entrega e aponte o que falta para\no cliente não ficar perdido depois: [cole]",
+"ChatGPT, gere 6 dúvidas que cliente faz logo após receber site\ne logo, para eu deixar respostas prontas no guia rápido."
+],
+"quiz": [
+{
+"q": "Domínio do cliente fica no nome de...",
+"o": [
+"Você",
+"Cliente",
+"Da IA"
+],
+"c": 1,
+"p": ""
+},
+{
+"q": "Senha de cliente você...",
+"o": [
+"Guarda para sempre",
+"Não guarda, entrega e encerra acesso",
+"Cola na IA"
+],
+"c": 1,
+"p": ""
+},
+{
+"q": "Entrega profissional inclui...",
+"o": [
+"Só o link",
+"Arquivos, acessos, resumo e confirmação",
+"Promessa verbal"
+],
+"c": 1,
+"p": ""
+}
+]
+},
+{
+"id": "v11-6",
+"m": "Entrega e suporte",
+"demo": "caixa",
+"t": "Suporte, manutenção, comunicação e prova social honesta",
+"org": "Curso v2, aula 11.6",
+"p": {
+"obj": "<p>Cuidar do pós-entrega sem virar suporte infinito gratuito,\ncomunicar como profissional e construir prova social real.</p>",
+"porque": "<p>O dinheiro de verdade no bairro vem de indicação e cliente que volta.\nIsso nasce do pós-entrega: resposta educada, suporte claro,\nmanutenção combinada. Mas sem limite, suporte vira trabalho\ngrátis todo dia e mata seu tempo de escola.</p>",
+"explica": "<p><strong>Suporte incluso</strong> (curto, após entrega): dúvida de uso do que\nvocê entregou, erro seu corrigido sem custo. Prazo definido\nno contrato, ex. [número] dias.</p>\n<p><strong>Manutenção mensal</strong> (serviço pago à parte): atualizações combinadas,\ntroca de texto/foto dentro do limite mensal, conferência do site.\nDefina: valor mensal [ ], o que inclui, o que não inclui,\ncomo pede (lista única), prazo de execução.</p>\n<p><strong>Comunicação profissional</strong> no WhatsApp:</p>\n<ul>\n<li>cumprimenta, chama pelo nome, vai direto ao ponto;</li>\n<li>confirma entendimento antes de executar: \"é isso mesmo?\";</li>\n<li>avisa atraso antes do prazo vencer, com nova data realista;</li>\n<li>registra combinado importante por escrito, nem que seja\n  resumo no próprio WhatsApp: \"combinado então: [resumo]\";</li>\n<li>não responde no impulso quando cliente está nervoso.\n  Lê, respira, responde curto e educado. Se precisar, pede\n  ajuda ao responsável adulto.</li>\n</ul>\n<p><strong>Prova social honesta</strong> — como construir sem inventar:</p>\n<ol>\n<li>Projeto conceito rotulado mostrando capacidade (você já tem).</li>\n<li>Processo mostrado: bastidor do seu trabalho, sem expor cliente.</li>\n<li>Depoimento real, só quando cliente real disser e autorizar\n   por escrito, com nome do negócio autorizado.</li>\n<li>Indicação: cliente satisfeito indicando vizinho de comércio.</li>\n<li>Resultado medido de verdade, com fonte: ex. cliente conta\n   que agendamentos pelo botão aumentaram e autoriza divulgar.\n   Sem medição e sem autorização, não divulga número.</li>\n</ol>\n<p>Nunca compre depoimento, nunca invente avaliação,\nnunca poste print de conversa sem autorização.</p>",
+"passos": "<ol>\n<li>Escreva sua oferta de manutenção em nota: inclui/não inclui,\n   limite mensal, valor [ ] para você definir com responsável.</li>\n<li>Salve 5 respostas modelo: dúvida comum, pedido de ajuste,\n   aviso de atraso, cobrança educada, agradecimento e pedido\n   de indicação/depoimento autorizado.</li>\n<li>Monte modelo de pedido de depoimento honesto (abaixo).</li>\n<li>Revise seu portfólio: cada prova ali é real ou conceito rotulado?\n   Corte qualquer coisa duvidosa hoje, não amanhã.</li>\n<li>Feche o entregável do módulo: portfólio + caso + modelos\n   de proposta, contrato, recibo e entrega, tudo numa pasta.</li>\n</ol>\n<p>Modelo de pedido de depoimento (só para cliente real futuro):</p>\n<pre><code>Oi, [nome]! Que bom que o [site/logo/vídeo] ficou do seu gosto.\nPosso divulgar esse trabalho no portfólio da Guila Web?\nSe puder, me manda em 1 ou 2 frases o que você achou,\nque eu posto exatamente como você escreveu, com o nome\ndo seu negócio. Se preferir não divulgar, sem problema nenhum.\n</code></pre>",
+"exemplo": "<p>Hoje, sua prova social honesta é: projeto-fio completo e rotulado,\nvídeos no YouTube mostrando seu estilo, processo organizado\ne comunicação profissional. Isso já diferencia você de quem\nsó manda preço solto no WhatsApp.</p>\n<p>Quando o primeiro cliente real de Salvador autorizar,\nele entra no portfólio como caso real, ao lado do conceito.\nUm caso real bem entregue vale mais que dez inventados.</p>",
+"erro": "<p>Prometer \"suporte para sempre incluso\" para fechar venda.\nVocê vende uma vez e trabalha para sempre. Suporte tem prazo,\nmanutenção tem preço. Combinado antes, ninguém se sente enganado.</p>\n<p>Outro erro: sumir depois de receber. Cliente que se sente abandonado\nnão indica e fala mal no bairro. Resposta curta e no prazo\nvale mais que promessa grande.</p>",
+"pratica": "<ul>\n<li>Oferta de manutenção escrita (valor em [ ] para definir).</li>\n<li>5 respostas modelo de comunicação salvas.</li>\n<li>Modelo de pedido de depoimento autorizado salvo.</li>\n<li>Portfólio revisado: só fato ou conceito rotulado.</li>\n<li><strong>Entregável final:</strong> pasta Guila Web com portfólio do\n      projeto-fio + caso + proposta + contrato + recibo +\n      checklist de entrega, pronta para reusar.</li>\n</ul>",
+"criterio": "<p>Você entrega, apoia com limite, comunica com calma\ne sua prova social é 100% real ou conceito rotulado.</p>"
+},
+"prompts": [
+"Muse, monte minhas 5 respostas modelo de WhatsApp da Guila Web:\ndúvida, ajuste, aviso de atraso, cobrança educada, agradecimento.\nTom direto e parceiro, curtas para celular, sem inventar nada.",
+"Claude, revise minha oferta de manutenção e aponte onde posso\nvirar suporte infinito gratuito. Sugira limite claro: [cole]",
+"ChatGPT, gere 6 ideias de bastidor para eu mostrar meu processo\nde trabalho sem expor nenhum cliente, só com projeto conceito."
+],
+"quiz": [
+{
+"q": "Suporte incluso deve ter...",
+"o": [
+"Prazo definido",
+"Duração para sempre",
+"Sem registro"
+],
+"c": 0,
+"p": ""
+},
+{
+"q": "Depoimento só entra no portfólio se...",
+"o": [
+"For bonito",
+"For real e autorizado",
+"Mudar o nome"
+],
+"c": 1,
+"p": ""
+},
+{
+"q": "Cliente nervoso no WhatsApp, você...",
+"o": [
+"Responde no impulso",
+"Lê, respira, responde curto e educado",
+"Some"
+],
+"c": 1,
+"p": ""
+}
+]
+}
+]

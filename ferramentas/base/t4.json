@@ -1,0 +1,27 @@
+[
+{
+"id": "h2-5",
+"m": "Captura",
+"demo": "luz",
+"t": "Foto com celular que parece profissional",
+"org": "Curso HTML, aula 2.5",
+"p": {
+"explica": "<p>Foto ruim derruba o melhor layout. E a foto é usada no site, no vídeo, no Google e no anúncio, então vale fazer uma vez direito.</p>\n<p><strong>Antes:</strong> limpe a lente com pano macio. Ligue a grade da câmera. Tire tudo que não faz parte da cena: sacola, fio, copo.</p>\n<p><strong>Luz:</strong> coloque a pessoa ou o produto <strong>ao lado</strong> de uma janela, não de costas para ela. Apague a lâmpada do teto, porque misturar luz amarela com luz do dia deixa a pele estranha.</p>\n<p><strong>Toque na tela</strong> no assunto e segure para travar foco e exposição. Se estiver claro demais, arraste para escurecer um pouco. Não use zoom digital: chegue perto.</p>\n<p><strong>As 8 fotos de todo negócio:</strong> fachada, ambiente aberto, dono ou equipe trabalhando, detalhe das mãos, produto ou resultado, detalhe de objeto, cliente sendo atendido (com autorização) e uma foto vertical com espaço vazio em cima para texto.</p>",
+"pratica": "<h3>Pratique (40 min)</h3><p>Faça as 8 fotos de um lugar real, até a cozinha de casa serve.</p>",
+"criterio": "<p>Pronto quando: pelo menos cinco puderem entrar num site sem filtro.</p>"
+},
+"prompts": [],
+"quiz": [
+{
+"q": "Onde colocar a pessoa em relação à janela para a foto ficar com volume?",
+"o": [
+"De costas para a janela",
+"Ao lado da janela",
+"Debaixo da lâmpada do teto"
+],
+"c": 1,
+"p": "A luz lateral desenha o rosto. De costas para a janela a pessoa escurece, e a lâmpada mistura outra cor de luz."
+}
+]
+}
+]

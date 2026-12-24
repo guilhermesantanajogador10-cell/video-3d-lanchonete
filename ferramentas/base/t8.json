@@ -1,0 +1,360 @@
+[
+{
+"id": "v10-1",
+"m": "Método com IA",
+"demo": "fluxo-ia",
+"t": "O fluxo das 3 IAs: quem faz o quê",
+"org": "Curso v2, aula 10.1",
+"p": {
+"obj": "<p>Saber para qual IA mandar cada tarefa, sem perder tempo\ntestando as três para tudo.</p>",
+"porque": "<p>Quem usa uma IA só para tudo fica refém dela.\nQuem usa três sem critério perde tempo copiando e colando.\nProfissional tem fluxo: cada um com uma função clara.</p>\n<p>Você já decidiu usar Muse, Claude e ChatGPT e juntar o melhor\ndos três. Este é o jeito certo de fazer isso sem virar bagunça.</p>",
+"explica": "<p>Pense numa equipe pequena de 3 pessoas:</p>\n<p><strong>1. Muse — seu parceiro de execução e memória</strong>\nÉ quem conhece seu contexto: Guila Web, seu WhatsApp,\nseu Instagram, seu YouTube, sua escola, seu projeto-fio.\nUse o Muse para:</p>\n<ul>\n<li>organizar tarefas e lembrar do que já foi feito;</li>\n<li>escrever e revisar textos longos (curso, proposta, roteiro);</li>\n<li>montar estruturas: site, portfólio, plano de 60 dias;</li>\n<li>conferir se algo combina com suas regras\n  (ex.: nunca inventar cliente, depoimento ou resultado);</li>\n<li>quiz de estudo, uma pergunta por vez;</li>\n<li>preparar textos prontos para você colar e enviar.</li>\n</ul>\n<p><strong>2. Claude — seu revisor crítico</strong>\nUse como segundo olhar. Mande o texto pronto e peça:\n\"ache erro, ache exagero, ache promessa que não posso cumprir\".\nUse o Claude para:</p>\n<ul>\n<li>revisar copy e proposta antes de enviar;</li>\n<li>criticar uma ideia e mostrar o lado fraco dela;</li>\n<li>reescrever um texto deixando mais curto e direto;</li>\n<li>comparar duas versões e dizer qual está melhor e por quê.</li>\n</ul>\n<p><strong>3. ChatGPT — seu gerador de variações e ideias rápidas</strong>\nUse para quantidade: muitas opções rápidas para você escolher.\nUse o ChatGPT para:</p>\n<ul>\n<li>gerar 10 títulos, 10 legendas, 10 ideias de Reel;</li>\n<li>brainstorm de nome, slogan, cores, estilos de logo;</li>\n<li>variações de uma frase que você já aprovou;</li>\n<li>perguntas frequentes que um cliente poderia fazer.</li>\n</ul>\n<p>Atenção: os três erram. Os três inventam às vezes.\nA função acima é organização sua, não garantia de qualidade.\nQuem garante é sua conferência (Aula 10.5).</p>\n<h3>O fluxo profissional em 4 passos</h3>\n<p>Para qualquer tarefa importante da Guila Web:</p>\n<pre><code>PASSO 1 — GERAR: peça opções (ChatGPT ou Muse)\nPASSO 2 — ESCOLHER: você escolhe 1 opção. Não a IA.\nPASSO 3 — REVISAR: mande para outra IA criticar (Claude)\nPASSO 4 — CONFERIR: você lê, corrige fato, aprova e salva\n</code></pre>\n<p>Exemplo com legenda de Reel da Barbearia Corte Certo:</p>\n<ol>\n<li>ChatGPT gera 8 legendas curtas.</li>\n<li>Você escolhe a 3ª, porque fala de agendar pelo WhatsApp.</li>\n<li>Claude revisa: tira exagero, encurta, mantém o convite.</li>\n<li>Você lê em voz alta, troca uma palavra, posta no YouTube.</li>\n</ol>\n<p>Isso leva 10 minutos no celular. Sem fluxo, leva 1 hora\ne você ainda fica inseguro.</p>",
+"passos": "<ol>\n<li>Crie uma nota no celular chamada <strong>\"Fluxo 3 IAs\"</strong>.</li>\n<li>Escreva nela as 3 funções acima, com suas palavras.</li>\n<li>Embaixo, escreva o fluxo de 4 passos.</li>\n<li>Fixe essa nota ou deixe na tela inicial, se seu celular permite.</li>\n<li>Na próxima tarefa, antes de abrir qualquer IA, leia a nota\n   e decida: gerar, revisar ou organizar?</li>\n<li>Abra só a IA daquela etapa. Termine a etapa. Depois troque.</li>\n</ol>\n<p>Dica de celular: deixe os 3 apps na mesma pasta da tela inicial,\ncom nome \"Equipe IA\". Você abre, escolhe, fecha. Sem rolagem infinita.</p>",
+"exemplo": "<p>Tarefa: roteiro de Reel de 30 segundos da Barbearia Corte Certo\n(projeto conceito) mostrando agendamento pelo WhatsApp.</p>\n<ul>\n<li>Muse: monta a estrutura cena a cena, porque já sabe suas regras\n  de vídeo: gancho nos 3 primeiros segundos, narração sem pausa,\n  câmera perto do protagonista, fechar com logo Guila Web e\n  \"Solicite uma demonstração pelo WhatsApp\".</li>\n<li>ChatGPT: gera 10 ganchos de abertura para você escolher 1.\n  Ex.: \"Sua cadeira vazia não é falta de cliente. É falta de agenda.\"</li>\n<li>Claude: revisa o roteiro e aponta: \"a cena 2 repete a cena 1\"\n  ou \"essa frase promete resultado que você não pode garantir\".</li>\n<li>Você: escolhe, corta, aprova. Grava ou monta o vídeo.</li>\n</ul>\n<p>Repare: nenhuma IA inventou cliente. A barbearia é conceito\ne está rotulada assim em tudo.</p>",
+"erro": "<p><strong>Mandar o mesmo prompt para as três e colar as três respostas\nnum texto só.</strong> Resultado: texto repetido, contraditório e longo.\nJuntar o melhor dos três é escolher, não somar tudo.</p>\n<p>Outro erro: pedir para a IA \"fazer tudo sozinha e já enviar\".\nIA não envia WhatsApp por você, não posta por você sem sua revisão,\ne não responde pelo erro. Você aperta o botão. Você confere antes.</p>",
+"pratica": "<p>Entregue isto antes de ir para a Aula 10.2:</p>\n<ul>\n<li>Nota \"Fluxo 3 IAs\" criada no celular.</li>\n<li>1 tarefa real feita no fluxo de 4 passos\n      (pode ser legenda, título ou ideia de Reel do projeto-fio).</li>\n<li>Anotado na nota: qual IA gerou, qual revisou,\n      o que você mudou com suas mãos.</li>\n</ul>\n<p>Guarde print ou texto dessa tarefa. Vai para sua pasta de prompts.</p>",
+"criterio": "<p>Você olha uma tarefa e já sabe: \"isso é gerar, isso é revisar,\nisso é organizar\" — e abre uma IA de cada vez, com função clara.</p>"
+},
+"prompts": [
+"Muse, sou [seu nome], da Guila Web, em Salvador, só uso celular.\nTarefa de hoje: [escreva a tarefa].\nProjeto-fio: Barbearia Corte Certo, projeto conceito, não é cliente real.\nMonte a estrutura em passos curtos e me diga o que eu preciso decidir.\nNão invente cliente, depoimento, preço nem resultado.",
+"Claude, revise o texto abaixo como revisor crítico.\nAche: erro de português, exagero, promessa que não posso cumprir,\nfrase longa demais para celular. Sugira versão mais curta e direta.\nNão invente fato novo. Texto: [cole aqui]",
+"ChatGPT, gere 10 opções curtas de [título/legenda/gancho] para\num Reel da Guila Web sobre a Barbearia Corte Certo (projeto conceito).\nPúblico: dono de barbearia de bairro em Salvador.\nTom: direto, parceiro, sem enrolação. Cada opção com no máximo 12 palavras.\nNão invente depoimento nem resultado."
+],
+"quiz": [
+{
+"q": "Você precisa de 10 ideias rápidas de título. Quem você chama primeiro?",
+"o": [
+"Claude revisor",
+"ChatGPT gerador",
+"Nenhum, inventa sozinho"
+],
+"c": 1,
+"p": ""
+},
+{
+"q": "No fluxo de 4 passos, quem escolhe a opção final?",
+"o": [
+"A IA que gerou",
+"A IA que revisou",
+"Você"
+],
+"c": 2,
+"p": ""
+},
+{
+"q": "Por que não colar as 3 respostas num texto só?",
+"o": [
+"Fica repetido e contraditório",
+"É proibido",
+"Gasta bateria"
+],
+"c": 0,
+"p": ""
+}
+]
+},
+{
+"id": "v10-2",
+"m": "Método com IA",
+"demo": "prompt",
+"t": "Anatomia de um prompt que funciona",
+"org": "Curso v2, aula 10.2",
+"p": {
+"obj": "<p>Montar qualquer prompt em 6 blocos, em menos de 2 minutos,\nmesmo no teclado do celular.</p>",
+"porque": "<p>Prompt fraco gera resposta fraca. Aí você acha que \"a IA é ruim\",\nquando o problema foi o pedido. Profissional não depende de sorte:\nele usa estrutura.</p>",
+"explica": "<p>Todo prompt bom tem 6 blocos. Nem sempre todos, mas quanto mais\nimportante a tarefa, mais blocos você usa.</p>\n<pre><code>1. QUEM SOU / CONTEXTO\n   &quot;Sou [seu nome], da Guila Web, Salvador, só celular.\n    Faço sites, logos e vídeos para comércio de bairro.&quot;\n\n2. TAREFA CLARA (verbo + entrega)\n   &quot;Escreva / monte / revise / gere 5 opções de...&quot;\n\n3. PARA QUEM É\n   &quot;Público: dono de barbearia de bairro, lê no celular,\n    pouco tempo, linguagem simples.&quot;\n\n4. REGRAS / LIMITES\n   &quot;Máximo 80 palavras. Tom direto. Não invente cliente,\n    depoimento, preço nem resultado. Projeto conceito rotulado.&quot;\n\n5. FORMATO DA RESPOSTA\n   &quot;Entregue em lista numerada / tabela simples / texto pronto\n    para colar no WhatsApp.&quot;\n\n6. EXEMPLO (quando tiver)\n   &quot;Estilo parecido com este: [cole um exemplo que você aprovou]&quot;\n</code></pre>\n<p>Sem contexto, a IA chuta. Sem limite, ela enrola.\nSem formato, você recebe um textão que não cabe no celular.\nSem regra anti-invenção, ela pode inventar um cliente feliz\nque não existe — e isso destrói sua credibilidade.</p>",
+"passos": "<ol>\n<li>Abra sua nota \"Fluxo 3 IAs\" e crie outra: <strong>\"Molde de prompt\"</strong>.</li>\n<li>Cole os 6 blocos com colchetes para preencher:\n   <code>[contexto] [tarefa] [público] [regras] [formato] [exemplo]</code></li>\n<li>Na hora de pedir, copie o molde, cole na IA e preencha.\n   Não digite do zero toda vez. Copiar e preencher é mais rápido\n   e você não esquece bloco.</li>\n<li>Antes de enviar, leia rápido: tem tarefa clara? Tem limite?\n   Tem \"não invente\"? Se faltar, acrescente 1 linha.</li>\n<li>Se a resposta vier ruim, não apague tudo: ajuste 1 bloco\n   e peça de novo. Ex.: \"ficou longo, máximo 40 palavras\".</li>\n</ol>\n<p>Dica de digitação no celular: use ditado por voz para o contexto\ne ajuste com o teclado. Falar é mais rápido que digitar texto longo.</p>",
+"exemplo": "<p>Você precisa do texto da página inicial do site conceito\nda Barbearia Corte Certo.</p>\n<p>Prompt montado com os 6 blocos:</p>\n<pre><code>[1 Contexto] Sou [seu nome], da Guila Web, Salvador-BA, só celular.\n[2 Tarefa] Escreva o topo da página inicial do site conceito\nda Barbearia Corte Certo.\n[3 Público] Homem do bairro procurando barbearia no celular.\n[4 Regras] Título até 7 palavras. Subtítulo até 15 palavras.\nBotão de agendar pelo WhatsApp. Não invente preço, endereço,\nhorário, depoimento nem resultado. É projeto conceito.\n[5 Formato] Título / Subtítulo / Texto do botão, um por linha.\n[6 Exemplo] Tom parecido com: &quot;Corte certo, sem espera.\nAgende pelo WhatsApp e chegue na sua hora.&quot;\n</code></pre>\n<p>Você recebe 3 linhas. Escolhe, ajusta, coloca no site.\nIsso é trabalho profissional com celular.</p>",
+"erro": "<p><strong>Pedir \"faça perfeito\" sem dizer o que é perfeito para você.</strong>\nPerfeito para quem? Curto ou longo? Formal ou parceiro?\nPara celular ou para imprimir? Se você não diz, a IA decide por você.</p>\n<p>Outro erro: prompt gigante colado de outra pessoa, cheio de\npalavra difícil que você não entende. Se você não entende o pedido,\nnão vai saber conferir a resposta. Prompt bom é prompt que você lê\ne entende cada linha.</p>",
+"pratica": "<ul>\n<li>Nota \"Molde de prompt\" criada com os 6 blocos.</li>\n<li>1 prompt fraco seu, reescrito na versão forte.</li>\n<li>Resposta da IA salva, com 1 ajuste feito por você\n      marcado ou anotado (ex.: \"troquei X por Y porque...\").</li>\n</ul>",
+"criterio": "<p>Você monta prompt com molde, sem digitar do zero,\ne a resposta já vem perto do que você precisa.</p>"
+},
+"prompts": [
+"faz um texto pra barbearia",
+"Sou [seu nome], da Guila Web, em Salvador, só uso celular.\nEscreva a seção \"Agende seu horário\" do site conceito\nda Barbearia Corte Certo (projeto conceito, não é cliente real).\nPúblico: cliente da barbearia lendo no celular.\nRegras: máximo 40 palavras, tom direto e acolhedor,\nconvite para agendar pelo WhatsApp, sem inventar preço,\nhorário, depoimento ou resultado.\nFormato: 1 título curto + 2 frases + texto do botão.",
+"Muse, me ajude a montar um prompt usando os 6 blocos:\ncontexto, tarefa, público, regras, formato, exemplo.\nMinha tarefa é: [descreva]. Projeto: Barbearia Corte Certo,\nprojeto conceito. Faça uma pergunta por vez se faltar informação.\nNo final, entregue o prompt pronto para eu copiar.",
+"Claude, critique este prompt antes de eu usar: [cole o prompt]\nDiga o que está confuso, o que falta e o que pode fazer a IA inventar.\nEntregue a versão corrigida, curta, para uso no celular.",
+"ChatGPT, vou colar um prompt. Responda seguindo ele à risca.\nSe alguma regra estiver faltando, avise em 1 linha antes da resposta.\nPrompt: [cole aqui]"
+],
+"quiz": [
+{
+"q": "Qual bloco evita a IA inventar depoimento?",
+"o": [
+"Exemplo",
+"Regras/limites",
+"Contexto"
+],
+"c": 1,
+"p": ""
+},
+{
+"q": "Resposta veio longa demais. O que ajustar primeiro?",
+"o": [
+"Trocar de IA",
+"Bloco de regras: limite de palavras",
+"Desistir"
+],
+"c": 1,
+"p": ""
+},
+{
+"q": "Prompt bom é aquele que...",
+"o": [
+"É gigante e difícil",
+"Você entende cada linha",
+"Foi copiado de alguém"
+],
+"c": 1,
+"p": ""
+}
+]
+},
+{
+"id": "h4-4",
+"m": "Método com IA",
+"demo": "prompt",
+"t": "O prompt que carrega o projeto inteiro",
+"org": "Curso HTML, aula 4.4",
+"p": {
+"explica": "<p>Agora o trabalho anterior paga. Um prompt bom só reúne decisões já tomadas. Veja o do ATELIÊ 27 completo e use de modelo:</p>\n<p><strong>Prompt mestre preenchido</strong></p><pre>Você é desenvolvedor front-end e diretor de arte. Crie um site de uma página.\n&lt;negocio&gt;\nATELIÊ 27, barbearia de hora marcada. Projeto conceito, dados ilustrativos.\nPosicionamento: para homens que odeiam esperar, atende uma pessoa por vez.\nDúvida nº 1 do visitante: tem horário e quanto custa?\n&lt;/negocio&gt;\n&lt;marca&gt;\nPalavras: calmo, preciso, artesanal. Evitar: caveira, navalha cruzada, neon.\nCores: tinta #151412 (fundo), osso #EDE6DA (texto), latão #C49A5A (só botões e detalhes).\nTítulo: [fonte escolhida]. Texto: [fonte escolhida]. Logo: anexo em SVG, não redesenhar.\nElemento próprio: linha fina cortada em ângulo, separando seções.\n&lt;/marca&gt;\n&lt;paginas&gt;\nTopo, serviços com preço, trabalhos, como funciona, local e horário, perguntas, chamada final.\nUse exatamente os textos abaixo. Não invente frase, número, prêmio nem depoimento.\n[cole os textos da aula 4.2]\n&lt;/paginas&gt;\n&lt;acao&gt;\nTodo botão principal abre https://wa.me/[numero]?text=[mensagem pronta]\n&lt;/acao&gt;\n&lt;regras&gt;\nUm arquivo index.html com CSS e JS dentro. Primeiro celular (360 px), depois computador.\nCores em variáveis no :root. Texto com contraste de 4,5 ou mais. Botões com 44 px ou mais.\nImagens com largura e altura definidas e alt. Animação curta e só onde ajuda;\ndesligar se a pessoa preferir menos movimento.\nNada de degradê roxo, cartões todos iguais ou ícones em círculo.\n&lt;/regras&gt;\nAntes do código, faça até 5 perguntas se faltar algo e descreva em 5 linhas a direção visual.</pre>\n<p>O último parágrafo é o mais valioso: você corrige a direção <strong>antes</strong> de gastar uma geração inteira.</p>",
+"erro": "<p>Escrever \"deixe moderno, bonito e profissional\". A IA preenche o vazio com o visual mais comum. Adjetivo vira média. Decisão vira projeto.</p>",
+"pratica": "<h3>Pratique (1 h)</h3><p>Monte o seu prompt a partir da pasta do projeto e gere a primeira versão.</p>",
+"criterio": "<p>Pronto quando: você tiver respondido às perguntas da IA e aprovado a direção antes do código.</p>"
+},
+"prompts": [
+"Você é desenvolvedor front-end e diretor de arte. Crie um site de uma página.\n\n<negocio>\nATELIÊ 27, barbearia de hora marcada. Projeto conceito, dados ilustrativos.\nPosicionamento: para homens que odeiam esperar, atende uma pessoa por vez.\nDúvida nº 1 do visitante: tem horário e quanto custa?\n</negocio>\n\n<marca>\nPalavras: calmo, preciso, artesanal. Evitar: caveira, navalha cruzada, neon.\nCores: tinta #151412 (fundo), osso #EDE6DA (texto), latão #C49A5A (só botões e detalhes).\nTítulo: [fonte escolhida]. Texto: [fonte escolhida]. Logo: anexo em SVG, não redesenhar.\nElemento próprio: linha fina cortada em ângulo, separando seções.\n</marca>\n\n<paginas>\nTopo, serviços com preço, trabalhos, como funciona, local e horário, perguntas, chamada final.\nUse exatamente os textos abaixo. Não invente frase, número, prêmio nem depoimento.\n[cole os textos da aula 4.2]\n</paginas>\n\n<acao>\nTodo botão principal abre https://wa.me/[numero]?text=[mensagem pronta]\n</acao>\n\n<regras>\nUm arquivo index.html com CSS e JS dentro. Primeiro celular (360 px), depois computador.\nCores em variáveis no :root. Texto com contraste de 4,5 ou mais. Botões com 44 px ou mais.\nImagens com largura e altura definidas e alt. Animação curta e só onde ajuda;\ndesligar se a pessoa preferir menos movimento.\nNada de degradê roxo, cartões todos iguais ou ícones em círculo.\n</regras>\n\nAntes do código, faça até 5 perguntas se faltar algo e descreva em 5 linhas a direção visual."
+],
+"quiz": [
+{
+"q": "A IA entregou um site bonito com três depoimentos que você não enviou. O que fazer?",
+"o": [
+"Trocar os nomes por pessoas do bairro",
+"Apagar e deixar o espaço para avaliações reais",
+"Manter até o cliente conseguir depoimentos"
+],
+"c": 1,
+"p": "Depoimento inventado engana quem compra e pode custar a reputação do cliente e a sua."
+}
+]
+},
+{
+"id": "v10-3",
+"m": "Biblioteca e revisão",
+"demo": "prompt",
+"t": "Biblioteca de prompts: briefing, logo e estrutura de site",
+"org": "Curso v2, aula 10.3",
+"p": {
+"obj": "<p>Ter prompts prontos para o começo de qualquer projeto:\nlevantar briefing, pedir direção de logo e montar estrutura de site.</p>",
+"porque": "<p>O começo define o resto. Briefing mal feito gera logo errada,\nsite confuso e retrabalho. Com prompt pronto, você começa\nprofissional mesmo sendo seu primeiro cliente de verdade.</p>\n<p>Lembre: Barbearia Corte Certo é projeto conceito.\nQuando for cliente real, troque os dados pelos dados reais\nque o cliente confirmar. Nunca complete dado que falta com chute.</p>",
+"explica": "<p><strong>Briefing</strong> é o levantamento: o que o negócio é, para quem vende,\no que precisa, o que não quer. Sem briefing, você cria no escuro.</p>\n<p><strong>Logo:</strong> a IA de texto não entrega a logo final sozinha.\nEla ajuda no conceito: estilo, cores, tipografia, o que evitar.\nA arte você monta na ferramenta de design que usa no celular,\na partir desse conceito aprovado.</p>\n<p><strong>Estrutura de site:</strong> é o mapa das páginas e seções antes\nde montar. Primeiro o mapa, depois o visual. Quem começa\npelo visual se perde no meio.</p>",
+"passos": "<ol>\n<li>Crie a nota <strong>\"Prompts Guila Web\"</strong> no celular.</li>\n<li>Cole os 3 prompts desta aula, cada um com título claro:\n   <code>BRIEFING</code>, <code>LOGO</code>, <code>ESTRUTURA SITE</code>.</li>\n<li>Rode o prompt de briefing e responda pelo projeto-fio.\n   Salve as respostas em outra nota: <strong>\"Briefing Corte Certo (conceito)\"</strong>.</li>\n<li>Rode o prompt de logo usando o briefing. Escolha 1 conceito.\n   Anote o porquê da escolha em 1 frase.</li>\n<li>Rode o prompt de estrutura. Leia e corte o que sobrar.\n   Site de bairro bom é site curto e claro.</li>\n<li>Salve os 3 resultados. Eles alimentam as próximas aulas.</li>\n</ol>",
+"exemplo": "<p>Briefing de treino da Barbearia Corte Certo (conceito):\nbarbearia de bairro, corte e barba, público que agenda pelo celular,\ndiferencial de treino: pontualidade no horário marcado,\nobjetivo do site: agendar pelo WhatsApp sem ligar.</p>\n<p>Com isso, a direção de logo sai coerente: símbolo simples,\nleitura rápida, cores fortes sem exagero.\nE a estrutura do site gira em torno de um botão só: agendar.</p>\n<p>Se o briefing fosse \"faz uma logo bonita aí\", cada IA entregaria\numa coisa diferente e nenhuma serviria. Briefing é o que amarra tudo.</p>",
+"erro": "<p><strong>Pular o briefing e pedir a arte direto.</strong> Você ganha uma imagem\nbonita que não combina com o negócio, e o cliente diz\n\"não era isso\" sem saber explicar. A culpa não é do cliente.\nFaltou levantamento.</p>\n<p>Outro erro: tratar resposta de IA como dado do cliente.\nSe a IA sugeriu um horário de funcionamento, isso não vira\nhorário real. Horário real é o que o dono confirma.</p>",
+"pratica": "<ul>\n<li>Nota \"Prompts Guila Web\" criada com os 3 prompts.</li>\n<li>Briefing do projeto-fio respondido e salvo.</li>\n<li>1 conceito de logo escolhido, com o porquê anotado.</li>\n<li>Estrutura do site conceito aprovada por você,\n      com pelo menos 1 corte feito por sua decisão.</li>\n</ul>",
+"criterio": "<p>Você começa projeto por briefing, não por arte —\ne tem os 3 prompts salvos para reusar com cliente real.</p>"
+},
+"prompts": [
+"Muse, monte um roteiro de briefing curto para uma barbearia\nde bairro em Salvador que quer site, logo e vídeo.\nMáximo 12 perguntas, linguagem simples, uma por linha,\npara responder pelo WhatsApp no celular.\nCubra: nome do negócio, bairro, serviços, público,\ndiferencial real, cores que gosta/não gosta, concorrente que admira,\nobjetivo do site (agendar, vender, mostrar endereço),\nprazo e quem aprova.\nNão invente nenhuma resposta. Só as perguntas.",
+"Sou [seu nome], da Guila Web, Salvador, só celular.\nCrie a direção de conceito de logo para a Barbearia Corte Certo\n(projeto conceito, barbearia de bairro, público masculino,\ntom direto e parceiro, sem luxo exagerado).\nEntregue:\n1. 3 conceitos diferentes, cada um em 3 linhas;\n2. paleta de cores de cada conceito, com o porquê;\n3. estilo de fonte sugerido (sem inventar fonte paga);\n4. o que evitar em cada conceito;\n5. qual conceito funciona melhor em foto de perfil pequena\n   e em fachada, e por quê.\nNão prometa resultado. Não invente cliente nem depoimento.",
+"Sou [seu nome], da Guila Web, Salvador, só celular.\nMonte a estrutura do site conceito da Barbearia Corte Certo.\nObjetivo principal: agendamento pelo WhatsApp.\nEntregue:\n1. lista de páginas/seções em ordem, do topo ao rodapé;\n2. objetivo de cada seção em 1 frase;\n3. botão principal de cada seção;\n4. o que NÃO colocar para não poluir no celular.\nRegras: leitura rápida no celular, botão de WhatsApp visível,\nsem inventar preço, endereço, horário, depoimento ou resultado.\nMarque onde entra o selo \"projeto conceito\".",
+"Claude, critique esta estrutura de site para celular: [cole]\nAponte seção repetida, botão confuso e texto que promete demais.\nSugira a ordem mais simples para agendar pelo WhatsApp.",
+"ChatGPT, gere 10 slogans curtos para a Barbearia Corte Certo\n(projeto conceito, barbearia de bairro em Salvador).\nMáximo 5 palavras cada. Tom direto. Sem promessa de resultado."
+],
+"quiz": [
+{
+"q": "Para que serve o briefing?",
+"o": [
+"Enrolar o cliente",
+"Levantar fato antes de criar",
+"Decorar o site"
+],
+"c": 1,
+"p": ""
+},
+{
+"q": "A IA sugeriu um horário. Isso vira horário oficial?",
+"o": [
+"Sim",
+"Não, só o dono confirma",
+"Se estiver bonito, sim"
+],
+"c": 1,
+"p": ""
+},
+{
+"q": "Logo boa no celular precisa...",
+"o": [
+"Muito detalhe fino",
+"Ler pequena e de longe",
+"Muitas cores"
+],
+"c": 1,
+"p": ""
+}
+]
+},
+{
+"id": "v10-4",
+"m": "Biblioteca e revisão",
+"demo": "prompt",
+"t": "Biblioteca de prompts: copy, roteiro de Reel e legenda",
+"org": "Curso v2, aula 10.4",
+"p": {
+"obj": "<p>Escrever texto de site, roteiro de vídeo curto e legenda\ncom prompts prontos, no seu tom, sem inventar prova social.</p>",
+"porque": "<p>Texto é o que vende. Site bonito com texto fraco não agenda ninguém.\nReel sem gancho não segura ninguém. Legenda sem convite\nnão gera mensagem no WhatsApp.</p>\n<p>Sua vantagem: você conhece o bairro. A IA conhece estrutura.\nJuntando os dois, sai texto profissional com sua cara.</p>",
+"explica": "<p><strong>Copy</strong> é texto feito para a pessoa agir: agendar, chamar, comprar.\nCopy boa fala do problema do cliente, mostra o caminho simples\ne faz um convite claro. Sem mentira, sem exagero.</p>\n<p><strong>Roteiro de Reel</strong> é o vídeo escrito antes de gravar/montar:\ngancho, cenas, narração, fechamento. Suas regras já estão claras:\ngancho nos 3 primeiros segundos, narração sem pausa morta,\ncâmera perto do protagonista, som presente, fechar com logo\nGuila Web e \"Solicite uma demonstração pelo WhatsApp\".</p>\n<p><strong>Legenda</strong> é o texto que acompanha o post: resume a dor,\nmostra a solução e convida. No seu caso hoje, o YouTube está ativo\ne o Instagram pode estar indisponível, então adapte o convite\npara onde o vídeo realmente está publicado.</p>",
+"passos": "<ol>\n<li>Cole os prompts 4, 5 e 6 na nota \"Prompts Guila Web\".</li>\n<li>Rode o Prompt 4 para 2 seções do site conceito.\n   Escolha 1 opção de cada. Leia em voz alta. Se tropeçar, encurte.</li>\n<li>Rode o Prompt 5 com tema \"cadeira vazia por falta de agenda\".\n   Confira: tem gancho? Narração sem pausa? Fechamento certo?</li>\n<li>Rode o Prompt 6 para esse mesmo vídeo. Escolha 1 legenda.</li>\n<li>Salve copy, roteiro e legenda juntos numa nota do projeto-fio.\n   Esse conjunto é material de portfólio depois.</li>\n</ol>\n<p>Teste rápido de copy no celular: mostre o texto por 5 segundos,\nesconda e pergunte para você mesmo: \"entendi o que fazer agora?\"\nSe a resposta não for \"agendar/chamar no WhatsApp\", reescreva.</p>",
+"exemplo": "<p>Copy fraca:\n\"Venha conhecer nossa barbearia, a melhor da região,\ncom profissionais qualificados e atendimento de excelência!!!\"\nProblema: \"melhor da região\" é promessa sem prova.\nNão diz o que fazer. Não tem botão claro.</p>\n<p>Copy forte (conceito):\nTítulo: \"Corte certo, na sua hora.\"\nTexto: \"Escolha o horário, agende pelo WhatsApp\ne chegue sem esperar na fila.\"\nBotão: \"Agendar pelo WhatsApp\"</p>\n<p>Curta, clara, honesta. Não inventou nada.\nÉ assim que você quer a IA escrevendo — e você conferindo.</p>",
+"erro": "<p><strong>Aceitar superlativo sem prova:</strong> \"o melhor\", \"número 1\",\n\"milhares de clientes satisfeitos\". Se não é fato confirmado,\ncorta. Dono de negócio de bairro conhece quem exagera,\ne perde confiança na hora.</p>\n<p>Outro erro: roteiro bonito no papel, impossível no celular.\nSe a cena pede equipamento que você não tem, peça versão simples:\n\"reescreva com o que dá para fazer só com celular\".</p>",
+"pratica": "<ul>\n<li>Prompts 4, 5 e 6 salvos na nota \"Prompts Guila Web\".</li>\n<li>Copy de 2 seções do site conceito escolhida e ajustada por você.</li>\n<li>1 roteiro de Reel completo, com gancho e fechamento certos.</li>\n<li>1 legenda escolhida, com convite para o WhatsApp da Guila Web.</li>\n</ul>",
+"criterio": "<p>Você gera copy, roteiro e legenda com prompt pronto,\nescolhe, corta exagero e deixa tudo pronto para postar.</p>"
+},
+"prompts": [
+"Sou [seu nome], da Guila Web, Salvador, só celular.\nEscreva a copy da seção [nome da seção] do site conceito\nda Barbearia Corte Certo. Objetivo: agendar pelo WhatsApp.\nPúblico: cliente do bairro no celular, pouco tempo.\nRegras: título até 7 palavras, texto até 35 palavras,\n1 botão com verbo de ação. Tom direto e parceiro.\nNão invente preço, promoção, depoimento, número de clientes\nnem resultado. É projeto conceito.\nEntregue 3 opções numeradas para eu escolher.",
+"Sou [seu nome], da Guila Web, Salvador, só celular.\nEscreva o roteiro de um Reel de [30/60] segundos sobre\n[tema] usando a Barbearia Corte Certo como projeto conceito.\nRegras obrigatórias:\n- gancho forte nos 3 primeiros segundos, dono de barbearia\n  se reconhece no problema na hora;\n- narração contínua, sem pausa morta, frases curtas;\n- 1 protagonista, câmera perto seguindo ele, nada de câmera longe;\n- cada cena mostra exatamente o que a narração diz;\n- fechar com logo Guila Web e a frase\n  \"Solicite uma demonstração pelo WhatsApp\";\n- legenda na tela legível, sem texto deformado;\n- não invente depoimento, resultado nem número de vendas.\nFormato: tabela simples Cena | Narração | O que aparece na tela.",
+"Sou [seu nome], da Guila Web, Salvador, só celular.\nEscreva 5 opções de legenda curta para um vídeo sobre [tema],\nprojeto conceito Barbearia Corte Certo.\nCada legenda: 2 a 3 linhas, dor do dono de barbearia,\nsolução simples, convite para chamar no WhatsApp [seu WhatsApp]\npara pedir demonstração.\nTom direto, parceiro do bairro. Sem inventar cliente,\ndepoimento ou resultado. Sem hashtag exagerada: máximo 3.",
+"Claude, revise esta copy e corte todo exagero sem prova: [cole]\nMantenha o convite para o WhatsApp. Entregue versão final curta\ne liste o que você cortou e por quê.",
+"ChatGPT, gere 10 ganchos de abertura de Reel para dono de barbearia\nque perde cliente por falta de agenda online. Máximo 10 palavras cada.\nTom direto, Salvador, bairro. Sem promessa de resultado."
+],
+"quiz": [
+{
+"q": "Copy boa termina com...",
+"o": [
+"Elogio vazio",
+"Convite claro para agir",
+"Texto longo"
+],
+"c": 1,
+"p": ""
+},
+{
+"q": "\"Melhor barbearia da região\" sem prova é...",
+"o": [
+"Copy forte",
+"Exagero para cortar",
+"Obrigatório"
+],
+"c": 1,
+"p": ""
+},
+{
+"q": "No seu Reel, o fechamento padrão é...",
+"o": [
+"Só música",
+"Logo Guila Web + demonstração pelo WhatsApp",
+"Tela preta"
+],
+"c": 1,
+"p": ""
+}
+]
+},
+{
+"id": "v10-5",
+"m": "Biblioteca e revisão",
+"demo": "contexto",
+"t": "Biblioteca: proposta, objeção e revisão + anti-invenção",
+"org": "Curso v2, aula 10.5",
+"p": {
+"obj": "<p>Usar IA para proposta e resposta a objeção sem mentir,\ne conferir qualquer resposta com checklist anti-invenção.</p>",
+"porque": "<p>É na proposta que o dinheiro entra ou escapa.\nIA que inventa preço, prazo ou resultado nessa hora\nte coloca em problema com cliente de verdade.</p>",
+"explica": "<p>Proposta boa: problema do cliente, o que você entrega,\no que não está incluso, prazo, preço que <strong>você</strong> definiu,\npróximo passo. A IA organiza. Preço e prazo são decisão sua,\nnunca chute da IA.</p>\n<p>Objeção é o \"tá caro\", \"vou pensar\", \"meu sobrinho faz\".\nResponder bem é entender a dúvida real e responder curto,\nsem pressionar e sem inventar desconto que você não pode dar.</p>\n<h3>Checklist anti-invenção (use em TODA resposta importante)</h3>\n<p>Antes de usar qualquer texto de IA, confira item por item:</p>\n<ul>\n<li>Nome de cliente citado é real e autorizou? Se não, corta.</li>\n<li>Depoimento citado foi dito de verdade? Se não, corta.</li>\n<li>Número citado (clientes, vendas, %) tem fonte confirmada?</li>\n<li>Preço e prazo são os que eu defini, não os que a IA sugeriu?</li>\n<li>Endereço, horário e telefone foram confirmados pelo dono?</li>\n<li>Projeto conceito está rotulado como projeto conceito?</li>\n<li>Promessa é algo que eu controlo? (entregar site sim;\n      \"dobrar suas vendas\" não)</li>\n<li>Link, nome de empresa e @ conferem letra por letra?</li>\n<li>Eu li em voz alta e entendi cada frase?</li>\n<li>Se o cliente perguntar \"de onde saiu isso?\", eu sei responder?</li>\n</ul>\n<p>Se algum item falhar: corrija ou corte. Não envie \"para ver no que dá\".</p>",
+"passos": "<ol>\n<li>Cole os prompts 7, 8 e 9 na nota \"Prompts Guila Web\".</li>\n<li>Cole o checklist numa nota separada: <strong>\"Conferir antes de enviar\"</strong>.</li>\n<li>Monte uma proposta de treino para a Barbearia Corte Certo\n   (conceito), com preço e prazo de treino marcados como treino.</li>\n<li>Simule 2 objeções e gere respostas. Escolha as melhores.</li>\n<li>Passe a proposta pelo Prompt 9 e pelo checklist, item por item.</li>\n</ol>",
+"exemplo": "<p>Objeção simulada: \"Site é caro, meu Instagram já resolve.\"\nResposta fraca: \"Mas todos os meus clientes dobraram as vendas!\"\nIsso inventa cliente e resultado. Proibido.</p>\n<p>Resposta forte: \"Entendo. Instagram mostra seu trabalho.\nO site organiza o agendamento para você não perder horário\nno meio das mensagens. Quer que eu te mostre como ficaria\no botão de agendar no seu caso?\"\nHonesta, curta, termina com pergunta fácil.</p>",
+"erro": "<p>Copiar a proposta da IA sem trocar preço e prazo de exemplo\npelos seus. Cliente aceita o valor errado e você trabalha no prejuízo\nou volta atrás e perde confiança. Confira número por número.</p>",
+"pratica": "<ul>\n<li>Prompts 7, 8 e 9 salvos. Checklist salvo em nota própria.</li>\n<li>Proposta de treino do projeto-fio pronta e conferida.</li>\n<li>2 respostas de objeção escolhidas e ajustadas por você.</li>\n</ul>",
+"criterio": "<p>Nenhum texto sai do seu celular sem passar pelo checklist —\ne você sabe cortar invenção sem dó.</p>"
+},
+"prompts": [
+"Sou [seu nome], da Guila Web, Salvador, só celular.\nMonte o rascunho de proposta para [negócio], usando SÓ estes dados\nque eu confirmo: serviço [ ], entrega [ ], prazo [ ] dias,\npreço R$ [ ] definido por mim, revisões inclusas [ ].\nEstrutura: problema, o que entrego, o que não está incluso,\nprazo, preço, próximo passo pelo WhatsApp [seu WhatsApp].\nTom direto e parceiro. Não invente cliente, depoimento,\nresultado, desconto nem urgência falsa. Texto curto para celular.",
+"Sou [seu nome], da Guila Web, Salvador.\nO cliente disse: \"[cole a objeção exata]\".\nMe dê 3 respostas curtas para WhatsApp, tom parceiro, sem pressão,\nsem inventar desconto, cliente ou resultado.\nCada resposta: reconhece a dúvida, responde em 1 frase,\ntermina com pergunta fácil de responder.",
+"Revise o texto abaixo antes de eu enviar para um cliente.\nConfira: português, clareza no celular, promessa que não posso cumprir,\ndado inventado, preço/prazo diferente do que eu passei.\nEntregue: versão corrigida + lista do que mudou.\nTexto: [cole aqui]"
+],
+"quiz": [
+{
+"q": "Quem define preço e prazo da proposta?",
+"o": [
+"A IA",
+"Você",
+"O cliente chuta"
+],
+"c": 1,
+"p": ""
+},
+{
+"q": "Depoimento que a IA escreveu bonito pode usar?",
+"o": [
+"Sim",
+"Não, só depoimento real autorizado",
+"Se mudar o nome, sim"
+],
+"c": 1,
+"p": ""
+},
+{
+"q": "Antes de enviar texto importante, você...",
+"o": [
+"Envia rápido",
+"Passa pelo checklist",
+"Pede outra IA enviar"
+],
+"c": 1,
+"p": ""
+}
+]
+},
+{
+"id": "v10-6",
+"m": "Biblioteca e revisão",
+"demo": "banco",
+"t": "Privacidade, senhas e sua pasta de prompts",
+"org": "Curso v2, aula 10.6",
+"p": {
+"obj": "<p>Proteger suas contas e dados de cliente, e fechar o módulo\ncom sua pasta de prompts organizada e testada.</p>",
+"porque": "<p>Você é estudante, menor, trabalhando pelo celular.\nSua conta é sua ferramenta de trabalho. Perder conta,\nvazar senha ou expor dado de cliente acaba com o negócio\nantes dele crescer. Conta pode ser suspensa a qualquer momento:\nvocê sabe o custo de perder um canal. Proteja os outros.</p>",
+"explica": "<p>Nunca cole em nenhuma IA, nem \"só para testar\":</p>\n<ul>\n<li>senha de qualquer conta (Gmail, Instagram, YouTube, banco);</li>\n<li>código de verificação que chega por SMS, e-mail ou WhatsApp;</li>\n<li>número completo de cartão, Pix com dado sensível, documento\n  (RG, CPF) seu ou de cliente;</li>\n<li>endereço de casa seu ou de cliente, rotina da sua escola;</li>\n<li>conversa privada de cliente com dado pessoal;</li>\n<li>arquivo com senha de site de cliente.</li>\n</ul>\n<p>Regra prática: se vazasse num print, te prejudicaria?\nEntão não cola. Descreva a situação sem o dado sensível.\nEx.: em vez de colar a conversa inteira, escreva\n\"o cliente achou caro e pediu desconto\".</p>\n<p>Para cliente real: peça só o dado necessário para o trabalho,\nguarde em nota protegida do celular, e nunca repasse para outra IA\nsem necessidade. Domínio e contas do cliente ficam no nome dele\n(Módulo 11 explica a entrega).</p>\n<p>Também: não peça para IA \"recuperar conta suspensa\" por atalho,\nnão pague ninguém prometendo desbloquear Instagram,\ne não crie conta nova para fugir de suspensão.\nRecurso é pelo caminho oficial do aplicativo, com texto honesto.</p>",
+"passos": "<ol>\n<li>Junte tudo numa nota principal ou pasta de notas:\n   <strong>\"Pasta de Prompts Guila Web\"</strong>.</li>\n<li>Organize por tarefa, nesta ordem:\n   briefing, logo, estrutura de site, copy, roteiro de Reel,\n   legenda, proposta, objeção, revisão, checklist anti-invenção.</li>\n<li>Em cada prompt, deixe os colchetes <code>[ ]</code> para preencher.\n   Apague exemplo velho que confunde.</li>\n<li>Teste cada prompt 1 vez no projeto-fio. Marque com ✓ o testado.</li>\n<li>Faça cópia de segurança: envie a nota para seu próprio e-mail\n   ou salve em arquivo no celular. Se trocar de aparelho,\n   sua biblioteca vai junto.</li>\n<li>Regra de manutenção: prompt que falhou 2 vezes, você reescreve.\n   Prompt novo que funcionou, você salva na hora, não \"depois\".</li>\n</ol>",
+"exemplo": "<p>Situação: dono de uma lanchonete (cliente futuro) manda\nfoto do documento e senha do Instagram \"para você ajeitar\".\nResposta profissional sua: \"Não precisa mandar senha nem documento.\nMe manda só as informações do negócio que eu monto o material\ne te entrego para você postar.\" Você protege ele e se protege.</p>\n<p>No projeto-fio, o treino é igual: nenhum dado sensível entra\nnos prompts da Barbearia Corte Certo. Só dado de conceito.</p>",
+"erro": "<p>Salvar prompt bom só dentro da conversa da IA e perder quando\na conversa some ou você troca de celular. Biblioteca profissional\nmora em nota sua, com cópia de segurança.</p>\n<p>Outro erro: compartilhar print de conversa de cliente em post\npara \"provar\" trabalho, expondo número e nome sem autorização.\nProva social honesta é o Módulo 11. Sem autorização, não posta.</p>",
+"pratica": "<ul>\n<li>Pasta de Prompts Guila Web completa, 9 prompts + checklist.</li>\n<li>Cada prompt testado 1 vez no projeto-fio e marcado.</li>\n<li>Cópia de segurança feita (e-mail para você mesmo ou arquivo).</li>\n<li>Lista \"nunca compartilhar\" salva junto da pasta.</li>\n<li>Nota de 3 linhas: qual IA você usa para quê, com suas palavras.</li>\n</ul>",
+"criterio": "<p>Você tem equipe de 3 IAs com função clara, prompt com molde,\nbiblioteca testada, checklist anti-invenção e regra de privacidade.\nIsso já é mais profissional que muita agência.</p>"
+},
+"prompts": [
+"Muse, organize minha lista de prompts por tarefa e aponte\nqual está faltando para a Guila Web. Não invente prompt com\ndado sensível. Lista: [cole os títulos]",
+"Claude, revise estes prompts e aponte onde um deles pode\nfazer a IA inventar cliente, preço ou resultado: [cole]",
+"ChatGPT, gere 5 situações de treino de objeção de dono de\ncomércio de bairro em Salvador, para eu praticar resposta.\nSem dado real de nenhuma pessoa."
+],
+"quiz": [
+{
+"q": "Cliente mandou a senha dele. Você...",
+"o": [
+"Usa e guarda",
+"Recusa e pede só o necessário",
+"Cola na IA"
+],
+"c": 1,
+"p": ""
+},
+{
+"q": "Código de verificação pode colar na IA?",
+"o": [
+"Sim",
+"Nunca",
+"Só se for rápido"
+],
+"c": 1,
+"p": ""
+},
+{
+"q": "Sua biblioteca de prompts mora onde?",
+"o": [
+"Só na conversa da IA",
+"Em nota sua, com cópia",
+"Na memória"
+],
+"c": 1,
+"p": ""
+}
+]
+}
+]

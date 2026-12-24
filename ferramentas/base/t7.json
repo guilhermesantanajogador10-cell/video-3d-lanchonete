@@ -1,0 +1,423 @@
+[
+{
+"id": "h4-7",
+"m": "Escolhas técnicas",
+"demo": "camadas",
+"t": "Código, WordPress ou loja pronta?",
+"org": "Curso HTML, aula 4.7",
+"p": {
+"explica": "<p>Escolha pelo cliente, não pelo gosto:</p>\n<div class=\"rola\"><table>\n<thead>\n<tr>\n<th>Situação</th>\n<th>Caminho</th>\n<th>Por quê</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Página que muda pouco, visual único</td>\n<td>HTML com IA</td>\n<td>Rápido, leve, quase sem manutenção</td>\n</tr>\n<tr>\n<td>Cliente quer publicar textos sozinho toda semana</td>\n<td>WordPress</td>\n<td>Painel conhecido; exige atualização e backup</td>\n</tr>\n<tr>\n<td>Precisa de agenda real, login ou painel</td>\n<td>HTML mais banco de dados (Supabase)</td>\n<td>Outro nível de responsabilidade e preço</td>\n</tr>\n<tr>\n<td>Vende com frete e cartão</td>\n<td>Nuvemshop, Shopify</td>\n<td>Pagamento seguro já resolvido</td>\n</tr>\n</tbody>\n</table></div>\n<p><strong>Sobre agenda e login:</strong> só ofereça quando já tiver feito um projeto conceito funcionando. Dado de cliente vazado é problema sério. Regra mínima: senha e chave secreta nunca ficam no código que o visitante recebe, cada pessoa só enxerga os próprios dados e existe backup.</p>",
+"pratica": "<h3>Pratique (10 min)</h3><p>Escolha três negócios da sua lista e diga o caminho de cada um, com o motivo.</p>",
+"criterio": "<p>Pronto quando: você conseguir explicar a escolha para o dono sem usar nenhuma sigla.</p>"
+},
+"prompts": [],
+"quiz": [
+{
+"q": "Um restaurante quer trocar o prato do dia sozinho, todo dia. O que pesa na escolha?",
+"o": [
+"Precisa de um jeito simples de editar o conteúdo",
+"Precisa de animação 3D",
+"Precisa de loja com frete"
+],
+"c": 0,
+"p": "Quem vai atualizar e com que frequência decide mais do que a tecnologia da moda."
+}
+]
+},
+{
+"id": "v3-2",
+"m": "Escolhas técnicas",
+"demo": "camadas",
+"t": "Caminhos sem código x WordPress + Elementor no celular",
+"org": "Curso v2, aula 3.2",
+"p": {
+"obj": "<p>Conhecer os caminhos reais para entregar site trabalhando só do celular,\nentender o custo de cada um em tempo, controle e dependência, e escolher\no caminho certo para cada tipo de cliente — sem prometer o que o celular\nnão aguenta fazer bem.</p>",
+"porque": "<p>Cliente de bairro não quer saber a ferramenta. Ele quer: aparecer no Google,\nmostrar serviço e preço (se ele quiser mostrar), e receber mensagem no\nWhatsApp. Se você escolher a ferramenta errada, perde dias lutando com\ntela pequena ou entrega um site que não consegue manter. Ferramenta certa\n= entrega rápida, manutenção simples, cliente pagando sem dor de cabeça.</p>",
+"explica": "<h3>Caminho 1 — Construtor sem código (arrastar e soltar)</h3>\n<p>Plataformas onde você monta o site em blocos, sem programar, e publica\nno mesmo lugar.</p>\n<p><strong>Vantagens:</strong></p>\n<ul>\n<li>Mais rápido para começar pelo celular/navegador.</li>\n<li>Hospedagem e HTTPS geralmente inclusos.</li>\n<li>Menos chance de quebrar algo técnico.</li>\n</ul>\n<p><strong>Desvantagens:</strong></p>\n<ul>\n<li>Você fica preso à plataforma: mudar depois dá trabalho.</li>\n<li>Personalização limitada; todo site pode ficar com a mesma cara.</li>\n<li>Mensalidade da plataforma é custo fixo do cliente.</li>\n<li>SEO e velocidade dependem da plataforma.</li>\n</ul>\n<p><strong>Quando usar:</strong> cliente que precisa de página simples rápido, orçamento\napertado, ou seu primeiro site conceito para treinar estrutura e texto.</p>\n<h3>Caminho 2 — WordPress + Elementor</h3>\n<p>WordPress é o sistema que roda o site. Elementor é o construtor visual\ndentro dele: você monta a página em seções e blocos, sem código no dia a dia.</p>\n<p><strong>Vantagens:</strong></p>\n<ul>\n<li>Você controla o site: domínio, hospedagem e conteúdo são do cliente.</li>\n<li>Serve de página simples até site maior depois, sem trocar de plataforma.</li>\n<li>Muito material gratuito para aprender.</li>\n<li>Dá para ajustar com HTML/CSS básico quando precisar (Aula 3.7).</li>\n</ul>\n<p><strong>Desvantagens:</strong></p>\n<ul>\n<li>No celular é <strong>trabalhoso</strong>: painel é pensado para tela grande.\n  Dá para fazer, mas exige paciência, zoom e salvar toda hora.</li>\n<li>Precisa atualizar, fazer backup e cuidar de segurança (Aula 3.6).</li>\n<li>Plugin demais deixa o site lento.</li>\n</ul>\n<p><strong>Curso gratuito verificado para estudar:</strong>\nCriando um site com WordPress e Elementor (Cursa):\n<a href=\"https://cursa.app/pt/curso-gratuito/criando-um-site-com-wordpress-e-elementor-cebg\">https://cursa.app/pt/curso-gratuito/criando-um-site-com-wordpress-e-elementor-cebg</a></p>\n<h3>Caminho 3 — Página única bem feita (one page)</h3>\n<p>Não é ferramenta, é formato: uma página só, com todas as seções\n(Aula 3.3), botão de WhatsApp e mapa. Para barbearia, lanchonete,\naçougue e loja de bairro, <strong>uma página bem feita vende mais</strong> que um\nsite grande vazio. Você pode fazer one page no construtor ou no WordPress.</p>\n<h3>Como decidir (perguntas honestas)</h3>\n<ol>\n<li>O cliente precisa só de vitrine + WhatsApp? → one page simples.</li>\n<li>Ele vai querer mudar preço/cardápio toda semana sozinho?\n   → ferramenta que ele consiga editar, ou manutenção com você.</li>\n<li>Ele quer crescer depois (blog, várias páginas, loja)?\n   → WordPress dá mais futuro.</li>\n<li>Você consegue manter isso pelo celular sem sofrer?\n   → se não consegue, não prometa.</li>\n<li>Qual o custo total por ano para o cliente (domínio + hospedagem/plataforma)?\n   Mostre a conta inteira, sem esconder renovação.</li>\n</ol>\n<h3>WordPress + Elementor pelo celular: o jeito realista</h3>\n<p>Seja honesto consigo: montar no Elementor pelo celular funciona,\nmas é lento. Estratégia que funciona:</p>\n<ul>\n<li><strong>Planeje fora do Elementor primeiro:</strong> texto, ordem das seções e fotos\n  prontos no bloco de notas (Aula 3.3). Entrar no Elementor sem texto\n  pronto é perder tempo arrastando bloco vazio.</li>\n<li>Trabalhe <strong>seção por seção</strong>, salvando ao terminar cada uma.</li>\n<li>Use o modo de visualização mobile do Elementor para conferir como\n  fica no celular — é assim que o cliente do seu cliente vai ver.</li>\n<li>Evite abrir 10 abas. Uma aba do painel, uma do site publicado.</li>\n<li>Se travar, feche e reabra. Não clique 20 vezes no mesmo botão.</li>\n<li>Deixe o ajuste fino (espaçamento, tamanho de fonte) para o final.\n  Primeiro estrutura e texto no ar.</li>\n</ul>\n<h3>O que NUNCA prometer</h3>\n<ul>\n<li>“Loja virtual completa” se você nunca fez uma.</li>\n<li>“Primeiro lugar no Google” — ninguém garante isso.</li>\n<li>Prazo que depende de você montar tudo numa noite sem dormir.\n  Escola e sono vêm primeiro; prazo honesto vende mais que prazo falso.</li>\n</ul>",
+"passos": "<h3>Montar seu mapa de decisão</h3>\n<ol>\n<li>Abra o bloco de notas e crie “Ferramenta por cliente”.</li>\n<li>Escreva 3 tipos de cliente: barbearia, lanchonete, clínica pequena.</li>\n<li>Para cada um, anote: one page ou site maior? construtor ou WordPress?\n   Por quê, em 1 linha.</li>\n<li>Guarde. Isso vira seu roteiro de proposta.</li>\n</ol>\n<h3>Primeiro contato com o Elementor (treino, sem cliente real)</h3>\n<ol>\n<li>Assista à primeira parte do curso gratuito da Cursa (link acima)\n   pelo celular, com fone, anotando os nomes das telas.</li>\n<li>Se tiver um WordPress de treino, entre no painel pelo navegador.</li>\n<li>Abra uma página de rascunho e adicione <strong>uma seção</strong> com título e botão.</li>\n<li>Salve como rascunho. <strong>Não publique</strong> nada com nome de cliente real.</li>\n<li>Anote o que foi difícil na tela pequena. Isso é seu mapa de treino.</li>\n</ol>\n<blockquote>\n<p>Se ainda não tem WordPress de treino, faça o exercício só no papel/notas\ne estude o curso. Não compre hospedagem só para treinar sem planejar.</p>\n</blockquote>",
+"exemplo": "<p>Para a Barbearia Corte Certo (conceito), a escolha certa é <strong>one page</strong>:\ncapa com botão de agendar, serviços, como funciona o agendamento,\nlocalização no Bairro Modelo e WhatsApp. Você monta a estrutura onde\nconseguir treinar melhor agora (construtor ou WordPress de treino) e deixa\nregistrado: “conceito para portfólio; para cliente real, domínio e\nhospedagem no nome dele”.</p>",
+"erro": "<p>Escolher a ferramenta porque “todo mundo usa”, sem pensar na manutenção\npelo celular. Outro erro clássico: instalar 15 plugins no WordPress\n“para ficar profissional” e o site ficar lento e quebrando a cada\natualização. Pouco e bem feito ganha de muito e bagunçado.</p>",
+"pratica": "<p><strong>Entregável:</strong> nota “Ferramenta por cliente” com 3 tipos de cliente,\ncaminho escolhido e motivo em 1 linha cada + 5 anotações do curso\ngratuito de WordPress e Elementor (nomes de telas e o que cada uma faz).</p>",
+"criterio": "<p>Consegue dizer, para cada tipo de cliente, qual caminho você usaria e\npor quê — sem falar nome de ferramenta difícil para o cliente, falando\nde resultado: ser achado, mostrar serviço e receber WhatsApp.</p>"
+},
+"prompts": [
+"Sou [seu nome], da Guila Web, Salvador-BA, trabalho só pelo celular\nAndroid fazendo sites para comércio de bairro. Me ajude a comparar,\nem tabela simples, construtor sem código x WordPress + Elementor para\numa barbearia de bairro [projeto conceito] que precisa de página única\ncom botão de WhatsApp e agendamento. Considere: facilidade no celular,\ncusto anual para o cliente, manutenção, liberdade para mudar depois.\nNão invente preços nem prometa posição no Google."
+],
+"quiz": [
+{
+"q": "Para uma barbearia de bairro, o formato que costuma vender mais é:",
+"o": [
+"site com 20 páginas vazias",
+"one page bem feita com WhatsApp",
+"só rede social, sem site"
+],
+"c": 1,
+"p": ""
+},
+{
+"q": "Qual a maior desvantagem prática do Elementor para você hoje?",
+"r": "Painel pensado para tela grande; no celular é lento e exige planejamento prévio."
+},
+{
+"q": "Por que plugin demais é problema?",
+"r": "Deixa o site lento e aumenta risco de conflito/quebra nas atualizações."
+}
+]
+},
+{
+"id": "v3-1",
+"m": "Escolhas técnicas",
+"demo": "fluxo-dominio",
+"t": "Domínio, hospedagem e HTTPS sem enrolação",
+"org": "Curso v2, aula 3.1",
+"p": {
+"obj": "<p>Entender o que é domínio, hospedagem e HTTPS, saber registrar um domínio\nno Registro.br <strong>no nome do cliente</strong> e nunca deixar o cliente refém de você\n— nem você refém de um problema que não é seu.</p>",
+"porque": "<p>Dono de comércio de bairro já ouviu falar de gente que “sumiu com o site”.\nSe o domínio fica no seu nome e vocês brigam, ele perde o endereço do negócio.\nSe fica no nome dele, você é o profissional que fez certo — e isso vende\nconfiança na próxima indicação. Além disso, sem HTTPS o navegador mostra\n“não seguro” e o cliente desiste antes de clicar no WhatsApp.</p>",
+"explica": "<h3>Os 3 nomes que você precisa dominar</h3>\n<p>Pense numa loja física no Bairro Modelo:</p>\n<ul>\n<li><strong>Domínio</strong> = o endereço da loja. Ex.: <code>barbeariacortecerto.com.br</code>\n  <em>(exemplo conceito — não significa que esse domínio esteja livre)</em>.\n  É o nome que a pessoa digita ou clica.</li>\n<li><strong>Hospedagem</strong> = o terreno e a construção onde a loja fica.\n  É o servidor onde os arquivos do site moram, ligado 24 horas.</li>\n<li><strong>Site</strong> = a loja montada por dentro: vitrine, balcão, tabela de serviços,\n  botão de chamar no WhatsApp.</li>\n</ul>\n<p>Sem domínio, ninguém acha. Sem hospedagem, não tem onde montar.\nSem site bem feito, a pessoa entra e sai.</p>\n<h3>Registro.br: onde o <code>.com.br</code> nasce</h3>\n<p>No Brasil, domínio <code>.com.br</code> se registra no <strong>Registro.br</strong>.\nRegras práticas que você precisa saber:</p>\n<ol>\n<li><strong>Registra no nome do cliente</strong> — CPF ou CNPJ dele, e-mail dele.\n   Você pode ajudar no processo, mas o dono do domínio é ele.</li>\n<li>Domínio se paga por período (geralmente anual). Se vencer e ninguém\n   renovar, o site sai do ar e outra pessoa pode registrar o nome depois.</li>\n<li>Nome bom é: curto, fácil de falar, fácil de escrever, sem hífen se der,\n   sem número confuso. Teste falando em voz alta: “entra lá,\n   barbearia corte certo ponto com ponto br”. Se a pessoa entende de primeira,\n   o nome presta.</li>\n<li>Se o nome ideal estiver ocupado, tente variações honestas:\n   <code>cortecertobarbearia.com.br</code>, <code>barbeariacortecertossa.com.br</code>\n   <em>(exemplos conceito)</em>. Nunca registre um nome que imite outra empresa\n   para confundir cliente.</li>\n<li><strong>Nunca prometa</strong> que um domínio está livre sem conferir na hora.\n   Disponibilidade muda.</li>\n</ol>\n<blockquote>\n<p><strong>Regra Guila Web:</strong> domínio no nome do cliente, sempre.\nVocê cobra pelo seu trabalho — criação, configuração, manutenção —\nnão por segurar o endereço dele.</p>\n</blockquote>\n<h3>Hospedagem: onde o site mora</h3>\n<p>Tipos que você vai encontrar:</p>\n<ul>\n<li><strong>Hospedagem compartilhada:</strong> mais barata, divide servidor com outros sites.\n  Serve para site institucional de comércio de bairro.</li>\n<li><strong>Hospedagem gerenciada para WordPress:</strong> mais cara, já vem otimizada.</li>\n<li><strong>Construtor com hospedagem inclusa:</strong> você monta e publica no mesmo lugar\n  (Aula 3.2). Simples, mas você fica preso àquela plataforma.</li>\n</ul>\n<p>O que conferir antes de indicar qualquer hospedagem:</p>\n<ul>\n<li>Tem <strong>HTTPS grátis</strong> (certificado SSL) incluso?</li>\n<li>Tem <strong>backup</strong> automático ou fácil de fazer?</li>\n<li>Suporte em português?</li>\n<li>O plano aguenta WordPress sem ficar lento?</li>\n<li>O preço de renovação é o mesmo do primeiro ano ou sobe muito?\n  <em>(Confira sempre o valor de renovação, não só a promoção de entrada.\n  Não invente valor: mostre o que estiver na tela no dia.)</em></li>\n</ul>\n<h3>HTTPS: o cadeado que vende confiança</h3>\n<p>HTTPS é a versão segura do endereço. É o <strong>cadeado</strong> ao lado do domínio.</p>\n<ul>\n<li>Sem HTTPS: navegador avisa “não seguro”. Cliente de bairro, que já tem\n  medo de golpe, fecha a aba.</li>\n<li>Com HTTPS: os dados entre o celular do cliente e o site vão criptografados.</li>\n<li>O certificado que ativa o HTTPS chama <strong>SSL</strong>. Em muita hospedagem ele é\n  grátis (Let's Encrypt). Ativar costuma ser 1 clique no painel.</li>\n<li>Depois de ativar, confira se o site abre com <code>https://</code> e sem aviso.\n  Se alguma imagem antiga ainda carregar em <code>http://</code>, o cadeado pode falhar.</li>\n</ul>\n<h3>Quem paga o quê (conversa profissional)</h3>\n<p>Deixe claro <strong>antes</strong> de começar, por escrito no WhatsApp:</p>\n<ul>\n<li>Domínio: pago pelo cliente, no nome dele. Valor: o que o Registro.br cobrar\n  no dia — mostre a tela, não chute preço.</li>\n<li>Hospedagem: paga pelo cliente, na conta dele, se possível.</li>\n<li>Seu trabalho: <code>[R$ X]</code> pela criação + <code>[R$ X]</code>/mês de manutenção, se houver\n  <em>(valores ILUSTRATIVOS — seu preço real você define no módulo de vendas)</em>.</li>\n<li>Renovação: avise a data. Cliente que perde o domínio por esquecimento\n  vai lembrar de você — para o bem ou para o mal.</li>\n</ul>",
+"passos": "<h3>Pesquisar domínio (sem comprar nada)</h3>\n<ol>\n<li>Abra o navegador do celular e entre no Registro.br.</li>\n<li>Toque no campo de pesquisa de domínio.</li>\n<li>Digite <code>barbeariacortecerto</code> e pesquise.</li>\n<li>Anote: está livre ou ocupado? Quais extensões aparecem?</li>\n<li>Pesquise mais 3 variações e anote todas num bloco de notas.</li>\n<li><strong>Não compre.</strong> Este exercício é só pesquisa.</li>\n<li>Tire print dos resultados para guardar no seu caderno de estudos.</li>\n</ol>\n<h3>Simular a conversa com o cliente</h3>\n<ol>\n<li>Abra seu bloco de notas.</li>\n<li>Escreva a mensagem que você mandaria explicando domínio no nome dele.</li>\n<li>Leia em voz alta. Se parecer enrolação, reescreva mais curto.</li>\n<li>Guarde. Você vai reutilizar esse texto na vida real.</li>\n</ol>",
+"exemplo": "<p>A Barbearia Corte Certo (conceito) fica no Bairro Modelo. O dono fictício\nquer que o cliente ache a barbearia no Google e agende pelo WhatsApp.\nVocê pesquisa o domínio, mostra as opções, e explica:\n“Seu domínio fica no seu nome, seu e-mail. Se um dia você trocar de\nprofissional, o endereço continua seu. Eu cobro pelo site e pela manutenção,\nnão pelo seu nome.” Isso é postura profissional — e diferencia você de\nquem prende cliente.</p>",
+"erro": "<p>Registrar o domínio no seu próprio CPF “para facilitar” e depois não\nconseguir transferir, ou o cliente achar que você roubou o nome dele.\nOutro erro: prometer preço de domínio/hospedagem de cabeça, sem conferir\nno dia. Preço muda, promoção acaba, e quem fica mal é você.</p>",
+"pratica": "<p><strong>Entregável:</strong> uma nota no celular com:</p>\n<ol>\n<li>Resultado da pesquisa de 4 variações de domínio da Corte Certo\n   (livre/ocupado, com print).</li>\n<li>Sua mensagem pronta explicando domínio no nome do cliente (máx. 5 linhas).</li>\n<li>Lista “quem paga o quê” preenchida com <code>[R$ X]</code> onde for seu preço.</li>\n</ol>",
+"criterio": "<p>Consegue explicar domínio, hospedagem e HTTPS em 1 minuto, sem ler,\nusando o exemplo da loja física — e sabe pesquisar um domínio no\nRegistro.br pelo celular sem comprar nada por impulso.</p>"
+},
+"prompts": [
+"Sou [seu nome], da Guila Web, em Salvador-BA. Faço sites para comércio\nde bairro e trabalho só pelo celular. Me ajude a escrever uma mensagem\ncurta de WhatsApp explicando para o dono de uma barbearia [projeto conceito]\nque o domínio .com.br deve ser registrado no nome dele no Registro.br,\nque a hospedagem fica na conta dele e que eu cobro só pelo meu trabalho.\nTom direto, de parceiro, sem enrolação, máximo 6 linhas. Não invente\npreços, clientes nem resultados."
+],
+"quiz": [
+{
+"q": "Domínio, hospedagem e site são, nessa ordem:",
+"o": [
+"loja montada, endereço, terreno",
+"endereço, terreno, loja montada",
+"terreno, loja montada, endereço"
+],
+"c": 1,
+"p": ""
+},
+{
+"q": "Por que o domínio deve ficar no nome do cliente?",
+"r": "Para o endereço ser do dono do negócio, gerar confiança e não prender o cliente a você."
+},
+{
+"q": "O que o HTTPS evita que o navegador mostre?",
+"r": "O aviso de “não seguro” (sem cadeado)."
+}
+]
+},
+{
+"id": "h4-3",
+"m": "Construção",
+"demo": "html",
+"t": "Entenda o código sem decorar",
+"org": "Curso HTML, aula 4.3",
+"p": {
+"explica": "<p>Você não precisa digitar tudo, mas precisa <strong>ler</strong>. Quem não lê o código fica refém da IA quando algo quebra. Um site simples tem três partes:</p>\n<p><strong>HTML: o esqueleto</strong></p><pre>&lt;header&gt;\n  &lt;img src=\"logo.svg\" alt=\"ATELIÊ 27\" width=\"48\" height=\"48\"&gt;\n  &lt;a href=\"#servicos\"&gt;Serviços&lt;/a&gt;\n&lt;/header&gt;\n&lt;main&gt;\n  &lt;h1&gt;Cortes sob medida&lt;/h1&gt;\n  &lt;p&gt;Barbearia de hora marcada. Um barbeiro, uma cadeira, sem pressa.&lt;/p&gt;\n  &lt;a class=\"botao\" href=\"https://wa.me/5571999999999\"&gt;Marcar horário&lt;/a&gt;\n&lt;/main&gt;</pre>\n<ul>\n<li><code>h1</code> é o título principal. Só um por página.</li>\n<li><code>alt</code> descreve a imagem para quem não enxerga e para o Google.</li>\n<li><code>href</code> é o destino do link. <code>#servicos</code> pula para uma parte da mesma página.</li>\n</ul>\n<p><strong>CSS: a marca aplicada</strong></p><pre>:root {\n  --tinta: #151412;\n  --osso:  #EDE6DA;\n  --latao: #C49A5A;\n}\nbody   { background: var(--tinta); color: var(--osso); font-size: 17px; line-height: 1.5; }\nh1     { font-size: 44px; line-height: 1.05; }\n.botao { background: var(--latao); color: var(--tinta); padding: 16px 24px; }\n@media (min-width: 900px) { h1 { font-size: 80px; } }</pre>\n<p>Veja: o <strong>manual da marca virou três linhas</strong>. Se o cliente mudar o dourado, você troca um código e o site inteiro acompanha. E o <code>@media</code> diz: \"em tela grande, use outra regra\". Primeiro o celular, depois o computador.</p>\n<p><strong>JavaScript</strong> é o que reage: abrir menu, filtrar cardápio, montar a mensagem do pedido.</p>",
+"pratica": "<h3>Pratique (40 min)</h3><p>Cole os dois blocos num arquivo <code>index.html</code> (o CSS vai dentro de <code>&lt;style&gt;</code>), abra no navegador e troque uma cor, um texto e um tamanho.</p>",
+"criterio": "<p>Pronto quando: você prever o que vai mudar <strong>antes</strong> de salvar.</p>"
+},
+"prompts": [],
+"quiz": [
+{
+"q": "O que muda se as cores estiverem em variáveis no CSS?",
+"o": [
+"O site fica mais rápido para abrir",
+"O Google entende melhor a marca",
+"Trocar um código atualiza o site inteiro"
+],
+"c": 2,
+"p": "As variáveis ligam o manual da marca ao site em um lugar só."
+}
+]
+},
+{
+"id": "v3-7",
+"m": "Construção",
+"demo": "html",
+"t": "HTML/CSS básico para ler e ajustar + site com IA sem inventar",
+"org": "Curso v2, aula 3.7",
+"p": {
+"obj": "<p>Ler o HTML/CSS básico de uma página, fazer ajustes pequenos sem medo\n(cor, tamanho, espaçamento, link) e usar Muse, Claude e ChatGPT para\ngerar e revisar partes do site <strong>sem inventar</strong> cliente, depoimento,\npreço ou resultado.</p>",
+"porque": "<p>Você não precisa virar programador para vender site de bairro. Mas quem\nsabe ler o básico não fica travado quando o botão fica da cor errada ou\no título quebra no celular. E quem usa IA com regra clara entrega rápido\nsem publicar mentira com cara de profissional.</p>",
+"explica": "<h3>HTML: o esqueleto</h3>\n<p>HTML marca o que cada parte é. Você só precisa reconhecer:</p>\n<pre><code>&lt;h1&gt;Corte e barba com hora marcada&lt;/h1&gt;\n&lt;p&gt;Escolha o dia e o horário pelo WhatsApp.&lt;/p&gt;\n&lt;a href=&quot;https://wa.me/5571999999999?text=Oi&quot;&gt;Agendar pelo WhatsApp&lt;/a&gt;\n&lt;img src=&quot;foto.jpg&quot; alt=&quot;Barbeiro finalizando corte masculino&quot;&gt;\n</code></pre>\n<ul>\n<li><code>&lt;h1&gt;</code> título principal, <code>&lt;h2&gt;</code> título de seção, <code>&lt;p&gt;</code> parágrafo.</li>\n<li><code>&lt;a href=\"...\"&gt;</code> link: o endereço vai no <code>href</code>, o texto visível fica\n  entre as tags. É aqui que mora o link wa.me do botão.</li>\n<li><code>&lt;img src=\"...\" alt=\"...\"&gt;</code> imagem: <code>src</code> é o arquivo, <code>alt</code> é a\n  descrição (Aula 3.5).</li>\n<li>Quase toda tag abre e fecha: <code>&lt;p&gt;texto&lt;/p&gt;</code>. Se esquecer de fechar,\n  a página pode bagunçar.</li>\n</ul>\n<h3>CSS: a roupa</h3>\n<p>CSS diz como o HTML aparece: cor, tamanho, espaçamento.</p>\n<pre><code>h1 { color: #111111; font-size: 32px; }\n.botao-whatsapp { background: #25D366; color: #ffffff; padding: 14px 20px; }\n</code></pre>\n<ul>\n<li><code>color</code> cor do texto, <code>background</code> cor de fundo.</li>\n<li><code>font-size</code> tamanho da letra. No celular, texto pequeno demais ninguém lê.</li>\n<li><code>padding</code> espaço interno do botão: botão “gordo” é mais fácil de tocar.</li>\n<li><code>.botao-whatsapp</code> é uma classe: um nome dado a um elemento para\n  estilizar só ele.</li>\n</ul>\n<p>Ajustes que você vai fazer na vida real:\ntrocar cor do botão para a cor da identidade, aumentar fonte do título,\ndar mais espaço entre seções, centralizar texto. Pouco, um de cada vez,\nsalvando e conferindo no celular.</p>\n<h3>Cursos gratuitos verificados para aprofundar</h3>\n<ul>\n<li>HTML e CSS para iniciantes (Cursa):\n  <a href=\"https://cursa.app/pt/curso-gratuito/html-e-css-para-iniciantes-digc\">https://cursa.app/pt/curso-gratuito/html-e-css-para-iniciantes-digc</a></li>\n<li>Rocketseat Discover (grátis):\n  <a href=\"https://www.rocketseat.com.br/discover\">https://www.rocketseat.com.br/discover</a></li>\n</ul>\n<p>Estude 20 minutos por dia. Você não precisa terminar tudo para vender;\nprecisa reconhecer o básico e não ter medo de abrir o código.</p>\n<h3>Site com IA: o jeito certo</h3>\n<p>IA ajuda em: rascunho de texto, ordem das seções, mensagens de WhatsApp,\ntítulo/descrição de SEO, código de um bloco simples, revisão de português.</p>\n<p>IA <strong>não</strong> pode inventar por você:</p>\n<ul>\n<li>cliente que não existe, depoimento, nota, número de clientes;</li>\n<li>preço, promoção ou horário que o dono não confirmou;</li>\n<li>“resultado” que você não mediu.</li>\n</ul>\n<p>Regras Guila Web para usar IA no site:</p>\n<ol>\n<li><strong>Passe os fatos primeiro:</strong> nome, bairro, serviços confirmados,\n   horário confirmado. O que você não sabe, marque <code>[CONFIRMAR]</code>.</li>\n<li><strong>Peça marcação de dúvida:</strong> “marque [CONFIRMAR COM CLIENTE] onde\n   faltar informação”.</li>\n<li><strong>Revise tudo</strong> antes de publicar. IA erra número, troca bairro,\n   inventa serviço. Quem assina a entrega é você.</li>\n<li><strong>Projeto conceito sempre marcado</strong> como conceito, no site e no portfólio.</li>\n<li>Compare as 3 IAs quando o texto importa: pegue a melhor frase de cada\n   uma e monte a sua. Você é o editor, não o copiador.</li>\n</ol>\n<h3>Juntando tudo: o site completo da Corte Certo</h3>\n<p>Seu entregável do módulo usa tudo que você viu:\nidentidade do Módulo 2, estrutura da Aula 3.3, botão wa.me testado (3.4),\nimagens leves e SEO (3.5), publicação com checklist e backup (3.6)\ne ajuste fino com HTML/CSS ou IA revisada (3.7).\nEsse site conceito é sua vitrine: quando um dono de barbearia real\nperguntar “você já fez site de barbearia?”, você mostra o conceito\n<strong>dizendo que é conceito</strong> — e explica como ficaria com os dados dele.</p>",
+"passos": "<ol>\n<li>Abra o curso gratuito de HTML/CSS da Cursa (link acima) e faça a\n   primeira aula. Anote 5 tags e o que cada uma faz.</li>\n<li>No site conceito, ache onde editar um bloco de HTML/CSS personalizado\n   (se a plataforma permitir) ou peça à IA um bloco simples de botão.</li>\n<li>Faça <strong>um</strong> ajuste: cor do botão para a cor da identidade da Corte Certo.</li>\n<li>Salve, abra no celular como visitante e confira contraste e toque.</li>\n<li>Desfaça e refaça uma vez, para perder o medo. Backup antes (Aula 3.6).</li>\n<li>Peça à IA uma revisão do texto completo do site com a regra\n   “não invente nada, marque [CONFIRMAR]”.</li>\n<li>Aplique só as correções que você entender e aprovar.</li>\n</ol>",
+"exemplo": "<p>O botão da Corte Certo estava verde genérico. Você troca para a cor\nprincipal da logo do Módulo 2, aumenta o <code>padding</code> para tocar fácil com\no dedão e confere no celular: título legível, botão grande, mensagem\ndo wa.me certa. No rodapé, o aviso de projeto conceito continua lá.\nPronto: site conceito completo, honesto e apresentável.</p>",
+"erro": "<p>Colar código gerado por IA sem ler e publicar com número, bairro ou\nserviço inventado. Outro erro: mexer em 10 coisas de uma vez, quebrar\na página e não saber o que causou. Um ajuste por vez, com backup,\né o jeito profissional.</p>",
+"pratica": "<p><strong>Entregável:</strong> site completo conceito da Barbearia Corte Certo,\npublicado ou pronto para publicar, contendo:</p>\n<ol>\n<li>Logo e identidade do Módulo 2 aplicadas.</li>\n<li>As 9 seções da Aula 3.3 com texto revisado.</li>\n<li>Botão wa.me testado tocando no celular (print da conversa aberta).</li>\n<li>Imagens leves com alt, título e descrição de SEO configurados.</li>\n<li>Checklist de publicação preenchido e backup guardado com data.</li>\n<li>Aviso visível de projeto conceito.</li>\n<li>Nota de 5 tags HTML e 3 propriedades CSS que você sabe reconhecer.</li>\n</ol>",
+"criterio": "<p>Você abre o código sem medo, reconhece título, parágrafo, link e imagem,\nfaz um ajuste de cor/tamanho sozinho e usa as 3 IAs como ajudantes —\ncom você mandando nos fatos. E tem o site conceito da Corte Certo\npronto para mostrar.</p>"
+},
+"prompts": [
+"Sou [seu nome], da Guila Web, Salvador-BA, trabalho só pelo celular.\nRevise o texto do site conceito da Barbearia Corte Certo [fictícia,\nBairro Modelo, sempre projeto conceito] que vou colar abaixo.\nRegras: não invente cliente, depoimento, número, preço nem horário;\nuse [R$ X] para preço e marque [CONFIRMAR COM CLIENTE] onde faltar\ninformação. Corrija português, deixe frases curtas falando com \"você\"\ne aponte qualquer promessa exagerada. No final, me explique em linguagem\nsimples 1 ajuste de CSS para deixar o botão de WhatsApp maior e fácil\nde tocar no celular."
+],
+"quiz": [
+{
+"q": "No HTML, onde vai o endereço do link do botão?",
+"r": "No href da tag <a>."
+},
+{
+"q": "No CSS, o que padding faz num botão?",
+"r": "Aumenta o espaço interno, deixando o botão maior e mais fácil de tocar."
+},
+{
+"q": "Qual a regra número 1 ao usar IA no texto do site?",
+"r": "Não inventar: passar os fatos, marcar [CONFIRMAR] e revisar tudo antes de publicar."
+}
+]
+},
+{
+"id": "v3-4",
+"m": "Construção",
+"demo": "zap",
+"t": "Botão WhatsApp com mensagem pronta, cardápio e agendamento",
+"org": "Curso v2, aula 3.4",
+"p": {
+"obj": "<p>Criar o botão de WhatsApp que já abre a conversa com a mensagem escrita\n(link wa.me), montar cardápio/lista de serviços clicável e um agendamento\nsimples que funciona sem sistema caro — tudo testado no seu celular.</p>",
+"porque": "<p>Cada toque a mais é um cliente a menos. Se a pessoa precisa copiar número,\nabrir o WhatsApp e pensar no que escrever, muita gente desiste. Com o\nlink certo, ela toca no botão e a mensagem já está lá: só apertar enviar.\nÉ a mesma lógica dos links de prospecção que você já usa: deixar a pessoa\nsó apertar.</p>",
+"explica": "<h3>Como o link wa.me funciona</h3>\n<p>Formato:</p>\n<pre><code>https://wa.me/55DDDNUMERO?text=MENSAGEM%20CODIFICADA\n</code></pre>\n<ul>\n<li><code>55</code> = Brasil. Depois DDD sem zero, depois o número, só dígitos.</li>\n<li><code>?text=</code> = a mensagem que já vem escrita.</li>\n<li>Espaço vira <code>%20</code>. Acento e pontuação precisam ser codificados.\n  Você não precisa decorar: monte a mensagem, peça para a IA codificar\n  ou use um gerador confiável e <strong>teste o link</strong> antes de entregar.</li>\n</ul>\n<p>Exemplo com o WhatsApp da Guila Web (para você testar o formato):</p>\n<pre><code>https://wa.me/5571999999999?text=Oi%2C%20quero%20um%20or%C3%A7amento%20de%20site\n</code></pre>\n<p>Isso abre conversa com a Guila Web já com “Oi, quero um orçamento de site”.</p>\n<blockquote>\n<p><strong>Atenção:</strong> no site conceito da Corte Certo, o botão é da barbearia\nfictícia. Use um número de exemplo claramente marcado como conceito\nou o seu número só para teste interno, e troque pelo número real do\ncliente na entrega. Nunca deixe o número errado publicado.</p>\n</blockquote>\n<h3>Mensagens prontas que funcionam</h3>\n<p>Mensagem boa já traz o que o dono precisa saber:</p>\n<ul>\n<li>Agendamento: “Oi! Quero agendar um corte. Pode ser [dia] às [hora]?”\n  <em>(A pessoa troca dia e hora antes de enviar.)</em></li>\n<li>Orçamento: “Oi! Vi o site e quero saber o preço de [serviço].”</li>\n<li>Cardápio/pedido: “Oi! Quero fazer um pedido. Pode me passar o cardápio?”</li>\n</ul>\n<p>Evite mensagem gigante. Curta, educada, com espaço para a pessoa completar.</p>\n<h3>Onde colocar o botão</h3>\n<ul>\n<li>Na capa, bem grande.</li>\n<li>No topo, se couber sem apertar.</li>\n<li>Depois dos serviços/cardápio.</li>\n<li>No final da página.</li>\n<li><strong>Botão flutuante</strong> no canto da tela (aquele que acompanha a rolagem):\n  ajuda muito no celular, mas confira se não tampa texto nem o botão\n  de “como chegar”. Teste rolando a página inteira.</li>\n</ul>\n<h3>Cardápio e lista de serviços clicável</h3>\n<p>Para lanchonete, hamburgueria, açougue e também barbearia:</p>\n<ul>\n<li>Agrupe por categoria: “Cortes”, “Barba”, “Combos” / “Lanches”, “Bebidas”.</li>\n<li>Cada item: nome, descrição de 1 linha, preço <code>[R$ X]</code> se o cliente\n  quiser mostrar.</li>\n<li>Se der, cada item com link próprio de WhatsApp:\n  “Oi! Quero o [nome do item].” Isso transforma cardápio em pedido.</li>\n<li>Foto só se for foto real do produto/serviço, com permissão.\n  Foto de banco de imagem fingindo ser o lanche do cliente é propaganda\n  enganosa. No conceito, marque como imagem de demonstração.</li>\n<li>Cardápio em PDF pesado ou foto borrada de papel: evite. Texto no site\n  carrega rápido, o Google lê e você atualiza preço fácil.</li>\n</ul>\n<h3>Agendamento simples sem sistema caro</h3>\n<p>Nível 1 — <strong>WhatsApp com mensagem pronta</strong> (comece por aqui):\nbotão abre mensagem com serviço, dia e hora para preencher.\nO dono confirma manualmente. Simples, sem custo, funciona hoje.</p>\n<p>Nível 2 — <strong>Formulário curto no site</strong> que monta a mensagem:\nnome, serviço, dia, horário → botão que abre o WhatsApp já com tudo\npreenchido. É o tipo de página conceito que já foi preparada para\ndemonstração na Guila Web: a pessoa escolhe e vê a mensagem pronta.</p>\n<p>Nível 3 — <strong>Sistema de agenda online</strong> (ferramenta própria):\nsó quando o cliente tiver volume e quiser pagar a ferramenta.\nNão prometa sistema complexo se você ainda não domina. Venda o nível 1\nbem feito e evolua com o cliente.</p>\n<p>Regra de ouro: <strong>agendamento só existe se o dono confirmar.</strong>\nDeixe isso escrito no site: “Envie pelo WhatsApp e aguarde a confirmação\ndo horário.” Assim ninguém aparece achando que está marcado sem resposta.</p>\n<h3>Teste obrigatório</h3>\n<p>Link de WhatsApp se testa <strong>no celular, tocando de verdade</strong>:\nabre o app certo? Número certo? Mensagem certa, com acento certo?\nTeste também com Wi-Fi desligado, nos dados móveis, como cliente na rua.</p>",
+"passos": "<ol>\n<li>Escreva 3 mensagens prontas da Corte Certo: agendar, preço, dúvida.</li>\n<li>Monte os 3 links wa.me com número de teste e mensagem codificada.\n   Peça codificação à IA se precisar (prompt abaixo).</li>\n<li>Cole cada link numa conversa com você mesmo no WhatsApp e toque.</li>\n<li>Confira: abriu a conversa certa? Mensagem completa e legível?</li>\n<li>Coloque o link principal no botão da capa do site conceito.</li>\n<li>Monte a lista de serviços com link por serviço em pelo menos 2 itens.</li>\n<li>Role a página inteira no celular e confira o botão flutuante.</li>\n<li>Anote o que corrigiu. Esse teste entra no checklist da Aula 3.6.</li>\n</ol>",
+"exemplo": "<p>Na Corte Certo (conceito), o botão “Agendar pelo WhatsApp” abre:\n“Oi! Quero agendar um corte na Barbearia Corte Certo. Pode ser no dia\n__ às __?” A pessoa completa, envia, e o dono fictício confirmaria.\nNo rodapé continua o aviso de projeto conceito, para ninguém confundir\ncom empresa real.</p>",
+"erro": "<p>Publicar o botão com número errado, número antigo ou mensagem com\ncódigo quebrado (<code>%20</code> aparecendo na tela). Outro erro: botão que abre\nsó “Oi” — o dono recebe 30 “oi” e não sabe quem quer o quê. Mensagem\npronta precisa dizer o assunto.</p>",
+"pratica": "<p><strong>Entregável:</strong> 3 links wa.me da Corte Certo testados no seu celular\n(print de cada conversa aberta com a mensagem pronta) + lista de\nserviços com pelo menos 2 itens clicáveis no site conceito.</p>",
+"criterio": "<p>Toca no botão do site conceito e a conversa abre com a mensagem certa,\nno número certo, sem código quebrado — e você sabe montar isso para\nqualquer cliente trocando número e mensagem.</p>"
+},
+"prompts": [
+"Sou [seu nome], da Guila Web, Salvador-BA, trabalho pelo celular.\nMonte para mim links wa.me com mensagem pronta e codificada corretamente\npara a Barbearia Corte Certo [projeto conceito, número de teste:\n55 71 9XXXX-XXXX, vou trocar depois]. Mensagens: 1) agendar corte com\ndia e hora para preencher; 2) perguntar preço de um serviço; 3) dúvida\nsobre horário de funcionamento. Mostre o link e a mensagem legível de\ncada um. Não invente preço nem cliente real."
+],
+"quiz": [
+{
+"q": "No link wa.me, o que vai depois de ?text=?",
+"r": "A mensagem pronta, codificada."
+},
+{
+"q": "Por que mensagem só com “Oi” é ruim para o dono?",
+"r": "Ele não sabe o assunto e perde tempo perguntando."
+},
+{
+"q": "Qual frase evita cliente achar que agendou sem confirmação?",
+"r": "“Aguarde a confirmação do horário pelo WhatsApp” (ou equivalente)."
+}
+]
+},
+{
+"id": "h4-6",
+"m": "Construção",
+"demo": "zap",
+"t": "Botão de WhatsApp que chega com a conversa pronta",
+"org": "Curso HTML, aula 4.6",
+"p": {
+"explica": "<p>O melhor botão já escreve a mensagem. O cliente só aperta enviar e o dono já sabe o que ele quer. Gere o link aqui:</p>\n<p><strong>Use mensagens diferentes por lugar:</strong> no serviço, \"quero marcar corte e barba\". No rodapé, \"tenho uma dúvida\". Assim o dono descobre qual parte do site traz mais conversa.</p>",
+"pratica": "<h3>Pratique (15 min)</h3><p>Gere três links do ATELIÊ 27 e teste do seu celular <strong>e</strong> de outro.</p>",
+"exemplo": "<h3>Cardápio que monta o pedido</h3><p>Na hamburgueria, o JavaScript junta os itens escolhidos e cria o texto: \"Olá! Quero 1 X-Bacon, 1 batata média. Total R$ 42. Entrega na Rua Tal.\" O pedido chega legível e o dono não digita nada.</p>",
+"criterio": "<p>Pronto quando: a mensagem abrir com acentos corretos nos dois.</p>"
+},
+"prompts": [],
+"quiz": [
+{
+"q": "Por que usar uma mensagem diferente em cada botão de WhatsApp?",
+"o": [
+"Para o Google achar o site",
+"Para o dono saber o que a pessoa quer e de onde ela veio",
+"Porque o link expira"
+],
+"c": 1,
+"p": "Mensagem pronta economiza conversa e mostra qual parte do site funciona."
+}
+]
+},
+{
+"id": "v3-5",
+"m": "Construção",
+"demo": "retoque",
+"t": "Velocidade, imagens leves e SEO básico",
+"org": "Curso v2, aula 3.5",
+"p": {
+"obj": "<p>Deixar o site leve para abrir rápido nos dados móveis do cliente de bairro\ne configurar o SEO básico — título, descrição e textos — para o Google\nentender o que o negócio faz e onde fica.</p>",
+"porque": "<p>Cliente no ônibus, com internet fraca, não espera site pesado carregar.\nEle volta e clica no próximo. E site sem título/descrição certos aparece\nno Google com texto confuso, ou nem aparece. Velocidade e SEO básico não\nsão luxo: são a diferença entre ser achado e ser ignorado.</p>",
+"explica": "<h3>Velocidade: onde o peso mora</h3>\n<p>O maior peso de um site de bairro costuma ser <strong>foto gigante</strong>.\nFoto tirada no celular pode ter vários MB. Dez fotos assim e o site\nvira uma pedra.</p>\n<p>Regras práticas:</p>\n<ul>\n<li><strong>Redimensione</strong> a foto para o tamanho que ela aparece na tela.\n  Foto de capa não precisa ter largura de outdoor.</li>\n<li><strong>Comprima</strong> antes de subir: use um compressor de imagem no celular\n  ou a opção de qualidade média ao exportar.</li>\n<li>Prefira formatos leves quando a plataforma aceitar (ex.: WebP),\n  sem quebrar a imagem.</li>\n<li>Suba só as fotos que a página usa. Galeria com 40 fotos iguais não vende.</li>\n<li>Vídeo direto no site pesa muito. Para vídeo, prefira incorporar\n  do YouTube/Instagram quando fizer sentido, ou deixe o vídeo para\n  as redes e o site leve.</li>\n<li>Fonte demais também pesa. Use no máximo 2 famílias de fonte.</li>\n</ul>\n<p>Teste real: desligue o Wi-Fi, abra o site nos dados móveis e conte\nos segundos até aparecer o título e o botão. Se você ficou entediado,\no cliente também fica.</p>\n<h3>Imagem com nome e texto alternativo</h3>\n<ul>\n<li>Nome do arquivo descritivo: <code>corte-masculino-barbearia-bairro-modelo.jpg</code>\n  em vez de <code>IMG_20261224.jpg</code>. Sem acento, com hífen.</li>\n<li><strong>Texto alternativo (alt):</strong> descreve a imagem para quem não vê e\n  ajuda o Google a entender. Ex.: “Barbeiro finalizando corte masculino”.\n  Descreva o que há na foto, sem encher de palavra-chave repetida.</li>\n<li>Foto de cliente só com permissão. Rosto de criança: permissão do\n  responsável, sempre. Na dúvida, não publique.</li>\n</ul>\n<h3>SEO básico: título e descrição</h3>\n<p>SEO é o conjunto de ajustes para o Google entender e mostrar seu site.\nO básico que você controla:</p>\n<p><strong>Título da página (title):</strong> o que aparece azul no Google.\nFormato que funciona:</p>\n<pre><code>Barbearia Corte Certo | Corte e barba no Bairro Modelo, Salvador\n</code></pre>\n<p><em>(exemplo conceito)</em> — negócio + serviço + bairro/cidade.</p>\n<p><strong>Descrição (meta description):</strong> o textinho embaixo do título no Google.\n1 a 2 frases, com serviço, bairro e chamada:</p>\n<pre><code>Barbearia conceito no Bairro Modelo, Salvador-BA. Corte e barba com\nhora marcada pelo WhatsApp. Veja serviços e agende seu horário.\n</code></pre>\n<p>Não prometa na descrição o que o site não entrega.</p>\n<p><strong>Títulos dentro da página (H1, H2):</strong></p>\n<ul>\n<li>Um H1 só: o título principal da capa.</li>\n<li>H2 para cada seção: Serviços, Como funciona, Localização.</li>\n<li>Escreva título que humano entende. Google lê o que humano lê.</li>\n</ul>\n<p><strong>Texto com bairro e serviço, naturalmente:</strong>\n“barbearia no Bairro Modelo”, “corte masculino em Salvador” aparecem\nno texto porque fazem sentido — não repetidos 20 vezes. Repetição forçada\n(palavra-chave entupida) piora, não melhora.</p>\n<p><strong>Google Perfil da Empresa (o mapa):</strong>\nPara comércio local, o perfil no Google Maps costuma trazer mais cliente\nque o site sozinho. Oriente o dono a manter nome, endereço, horário e\nWhatsApp certos no perfil, com link para o site. Você pode ajudar,\nmas o perfil é do dono, na conta dele.</p>\n<h3>O que SEO básico NÃO é</h3>\n<ul>\n<li>Não é garantia de primeiro lugar.</li>\n<li>Não é comprar “pacote de backlinks” de desconhecido.</li>\n<li>Não é copiar texto do concorrente.\nQuem promete primeiro lugar garantido está vendendo ilusão.\nVocê vende o básico bem feito e presença local correta.</li>\n</ul>",
+"passos": "<ol>\n<li>Abra o site conceito nos dados móveis e cronometre a abertura.</li>\n<li>Liste as imagens da página e o tamanho aproximado de cada uma.</li>\n<li>Comprima as 3 mais pesadas e suba de novo.</li>\n<li>Renomeie os arquivos com nome descritivo antes de subir.</li>\n<li>Escreva o texto alternativo de cada imagem.</li>\n<li>Configure título e descrição da página (no construtor ou no WordPress,\n   geralmente em “SEO” ou nas configurações da página).</li>\n<li>Confira: um H1 só, H2 nas seções.</li>\n<li>Abra de novo nos dados móveis. Melhorou? Anote antes/depois.</li>\n</ol>",
+"exemplo": "<p>Antes: capa da Corte Certo com foto pesada, título “Início” e descrição\nvazia. Depois: foto leve, título “Barbearia Corte Certo | Corte e barba\nno Bairro Modelo, Salvador” <em>(conceito)</em>, descrição com chamada para\nagendar e alt nas imagens. O Google passa a entender: é barbearia,\nfica no Bairro Modelo, agenda pelo WhatsApp.</p>",
+"erro": "<p>Subir a foto direto da câmera sem comprimir e achar que “site lento é\nculpa da hospedagem”. Outro erro: título da página “Home” ou só o nome\ndo negócio, sem serviço nem bairro — o Google não adivinha onde você fica.</p>",
+"pratica": "<p><strong>Entregável:</strong> site conceito com imagens comprimidas e renomeadas,\nalt preenchido, título e descrição configurados + anotação do tempo\nde abertura antes/depois nos dados móveis.</p>",
+"criterio": "<p>O site conceito abre rápido nos seus dados móveis, cada imagem tem nome\ne alt, e título/descrição dizem serviço + bairro sem prometer milagre.</p>"
+},
+"prompts": [
+"Sou [seu nome], da Guila Web, Salvador-BA. Estou fazendo o SEO básico\ndo site conceito da Barbearia Corte Certo, fictícia, no Bairro Modelo.\nEscreva 3 opções de título de página e 3 de meta descrição, com serviço,\nbairro e chamada para WhatsApp, sem prometer primeiro lugar no Google,\nsem inventar depoimento, número de clientes ou preço. Depois me passe\num checklist curto de velocidade para site de bairro aberto no celular."
+],
+"quiz": [
+{
+"q": "Qual costuma ser o maior peso de um site de bairro?",
+"r": "Fotos gigantes sem compressão."
+},
+{
+"q": "O que um bom título de página contém?",
+"r": "Negócio + serviço + bairro/cidade."
+},
+{
+"q": "Por que repetir palavra-chave 20 vezes piora o SEO?",
+"r": "Texto fica artificial para humano e o Google entende como tentativa de manipulação."
+}
+]
+},
+{
+"id": "v3-6",
+"m": "Publicar e entregar",
+"demo": "fluxo-git",
+"t": "Publicação, teste, backup e segurança",
+"org": "Curso v2, aula 3.6",
+"p": {
+"obj": "<p>Publicar o site sem quebrar nada, testar como cliente de verdade,\nfazer backup antes e depois de mexer e aplicar a segurança básica que\nevita o site sair do ar ou ser invadido.</p>",
+"porque": "<p>Site publicado com botão quebrado é pior que site nenhum: o cliente\nacha que chamou e ninguém respondeu. E site sem backup, quando quebra\nnuma atualização, vira retrabalho de dias. Profissional não é quem nunca\nerra: é quem testa antes de entregar e tem cópia para voltar atrás.</p>",
+"explica": "<h3>Antes de publicar: revisão de conteúdo</h3>\n<ul>\n<li>Nome do negócio, bairro e horário conferidos com o dono.</li>\n<li>Preços: só os que o cliente autorizou mostrar. Conceito: <code>[R$ X]</code>.</li>\n<li>Nenhum texto de exemplo esquecido (“lorem ipsum”, “seu texto aqui”).</li>\n<li>Nenhuma foto sem permissão. Nenhum depoimento inventado.</li>\n<li>Aviso de projeto conceito visível, quando for demonstração.</li>\n</ul>\n<h3>Publicar</h3>\n<ul>\n<li>No construtor: botão publicar, conferir o endereço final.</li>\n<li>No WordPress: página publicada, definida como página inicial se for\n  one page, HTTPS ativo (Aula 3.1), endereço abrindo com cadeado.</li>\n<li>Depois de publicar, abra o endereço <strong>fora do painel</strong>, como visitante:\n  aba anônima do navegador do celular. É assim que o cliente vê.</li>\n</ul>\n<h3>Teste completo (checklist de entrega)</h3>\n<p>Teste tocando de verdade, no celular:</p>\n<ol>\n<li>Site abre rápido nos dados móveis?</li>\n<li>Título e botão da capa aparecem sem rolar?</li>\n<li>Botão de WhatsApp abre a conversa certa, mensagem certa?</li>\n<li>Botão “como chegar” abre o mapa no lugar certo?</li>\n<li>Telefone clicável liga para o número certo?</li>\n<li>Serviços/cardápio legíveis, sem texto cortado?</li>\n<li>Horário e endereço corretos?</li>\n<li>Nenhuma imagem quebrada ou borrada demais?</li>\n<li>Rodapé com informações certas (e aviso de conceito, se for o caso)?</li>\n<li>Compartilhar o link no WhatsApp: aparece título/descrição decentes?</li>\n</ol>\n<p>Se algo falhar, corrija e teste de novo. Não entregue “quase pronto”.</p>\n<h3>Backup: a cópia que salva você</h3>\n<p>Backup é uma cópia do site guardada fora dele. Se quebrar, você restaura.</p>\n<ul>\n<li><strong>Quando fazer:</strong> antes de atualizar qualquer coisa, depois de entregar,\n  e em rotina combinada com o cliente (ex.: mensal, se houver manutenção).</li>\n<li><strong>Onde guardar:</strong> fora do próprio site — nuvem do cliente ou sua pasta\n  de trabalho organizada por cliente e data. Backup só dentro do site\n  some junto se o site cair.</li>\n<li><strong>WordPress:</strong> use recurso de backup da hospedagem ou plugin conhecido,\n  um só, bem configurado. Baixe/guarde a cópia e anote a data.</li>\n<li><strong>Construtor:</strong> exporte/duplique o que a plataforma permitir e guarde\n  textos e imagens originais na sua pasta do projeto.</li>\n<li><strong>Teste de verdade:</strong> backup que nunca foi testado é esperança, não backup.\n  Quando puder, teste restaurar numa cópia de treino.</li>\n</ul>\n<p>Guarde também, na pasta do projeto: logo final, textos finais, fotos\noriginais autorizadas, links wa.me e dados de acesso <strong>do cliente</strong>\nguardados com segurança — nunca em print solto no WhatsApp.</p>\n<h3>Segurança básica</h3>\n<ul>\n<li><strong>Senha forte e única</strong> para cada conta. Nada de senha igual à do Instagram.</li>\n<li><strong>Verificação em duas etapas</strong> ativada onde der (e-mail, hospedagem, WordPress).</li>\n<li><strong>Atualizações em dia:</strong> WordPress, tema e plugins. Atualize com backup\n  feito antes, um de cada vez se possível, e teste o site depois.</li>\n<li><strong>Poucos plugins, só os necessários</strong>, de fonte conhecida.\n  Plugin abandonado é porta aberta.</li>\n<li><strong>Usuário administrador:</strong> não use “admin” como nome se puder evitar;\n  cada pessoa com seu acesso, sem compartilhar senha no grupo.</li>\n<li><strong>HTTPS ativo</strong> sempre (Aula 3.1).</li>\n<li>Desconfie de e-mail pedindo senha ou “clique para não perder seu domínio”.\n  Confira direto no site oficial, digitando o endereço você mesmo.</li>\n</ul>\n<h3>Entrega profissional</h3>\n<p>Ao entregar, mande para o cliente (por escrito):</p>\n<ul>\n<li>Link do site publicado.</li>\n<li>O que foi feito, em lista curta.</li>\n<li>O que é dele: domínio, hospedagem, acessos.</li>\n<li>Como pedir alteração e o que entra na manutenção <code>[R$ X]</code>/mês\n  <em>(ILUSTRATIVO)</em>, se houver.</li>\n<li>Data de renovação do domínio/hospedagem para ele não perder.</li>\n</ul>",
+"passos": "<ol>\n<li>Rode o checklist de 10 itens no site conceito e marque cada um.</li>\n<li>Corrija o que falhar e teste de novo o item corrigido.</li>\n<li>Faça um backup/cópia do projeto conceito e guarde com data no nome.</li>\n<li>Ative verificação em duas etapas no seu e-mail principal, se ainda\n   não tiver. Isso protege todos os projetos.</li>\n<li>Escreva a mensagem de entrega modelo (sem cliente real) e guarde.</li>\n<li>Anote as datas de renovação fictícias do conceito num lembrete de treino.</li>\n</ol>",
+"exemplo": "<p>Você publica a one page conceito da Corte Certo, abre em aba anônima,\ntoca no botão de agendar, confere a mensagem, testa o mapa para o\nBairro Modelo, comprime a foto que estava pesada, faz backup com data\ne escreve a entrega modelo deixando claro: projeto conceito, sem empresa\nreal por trás, pronto para virar site de verdade quando um cliente fechar.</p>",
+"erro": "<p>Atualizar tudo de uma vez, sem backup, na sexta à noite — e o site quebrar\njusto no fim de semana, quando o comércio mais vende. Outro erro: entregar\nsem testar o botão de WhatsApp tocando de verdade. Link “parecendo certo”\nnão é link testado.</p>",
+"pratica": "<p><strong>Entregável:</strong> checklist de 10 itens preenchido para o site conceito,\nbackup/cópia guardado com data e mensagem de entrega modelo salva\nnas suas notas.</p>",
+"criterio": "<p>Você publica, testa tocando em tudo, tem backup com data guardado fora\ndo site e sabe entregar por escrito o que é do cliente — sem deixar\nbotão quebrado nem senha fraca para trás.</p>"
+},
+"prompts": [
+"Sou [seu nome], da Guila Web, Salvador-BA, trabalho pelo celular.\nCrie um checklist curto de publicação e entrega de site de comércio de\nbairro: conteúdo, botão de WhatsApp, mapa, velocidade, HTTPS, backup e\nsegurança básica. Depois escreva uma mensagem modelo de entrega para o\ncliente, deixando claro o que é dele (domínio e hospedagem no nome dele)\ne o que entra na manutenção [R$ X]/mês [ILUSTRATIVO]. Não invente\ncliente, resultado nem preço real."
+],
+"quiz": [
+{
+"q": "Por que testar em aba anônima depois de publicar?",
+"r": "Para ver como visitante, fora do painel logado."
+},
+{
+"q": "Quando fazer backup?",
+"r": "Antes de atualizar/mexer, depois de entregar e em rotina combinada."
+},
+{
+"q": "Cite 3 itens de segurança básica.",
+"r": "Senha forte e única, verificação em duas etapas, atualizações em dia (ou: poucos plugins confiáveis, HTTPS ativo, não compartilhar senha)."
+}
+],
+"nota": "Se publicar pela Vercel, lembre que o plano Hobby é só para uso pessoal ou não comercial. Projeto conceito de estudo cabe nele; site de cliente pagante, não."
+},
+{
+"id": "h5-1",
+"m": "Publicar e entregar",
+"demo": "avaliador",
+"t": "Teste como quem quer quebrar",
+"org": "Curso HTML, aula 5.1",
+"p": {
+"explica": "<p>Faça na ordem. Só avance quando passar.</p>\n<p><strong>Funciona?</strong>\n- Clique em <strong>todos</strong> os links e botões, no celular.\n- Mande a mensagem do WhatsApp de verdade.\n- Abra em 360 px de largura, em celular comum e no computador.\n- Aumente a letra do celular nas configurações. Alguma coisa some?</p>\n<p><strong>Está correto?</strong>\n- Confira telefone, endereço, preço e horário com o cliente, por escrito.\n- Leia todos os textos em voz alta. O ouvido acha erro que o olho pula.\n- Procure restos: \"Lorem\", \"[nome]\", \"exemplo.com\".</p>\n<p><strong>É rápido?</strong> Abra o <a href=\"https://pagespeed.web.dev\">PageSpeed Insights</a> e olhe a aba do celular. O Google considera <a href=\"https://web.dev/articles/defining-core-web-vitals-thresholds\">boa experiência</a> quando:</p>\n<div class=\"rola\"><table>\n<thead>\n<tr>\n<th>Medida</th>\n<th>O que é</th>\n<th>Bom</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>LCP</td>\n<td>Tempo até aparecer o conteúdo principal</td>\n<td>até 2,5 segundos</td>\n</tr>\n<tr>\n<td>INP</td>\n<td>Demora para reagir ao toque</td>\n<td>até 200 milissegundos</td>\n</tr>\n<tr>\n<td>CLS</td>\n<td>Quanto a tela pula carregando</td>\n<td>até 0,1</td>\n</tr>\n</tbody>\n</table></div>\n<p><strong>Consertos que resolvem a maioria:</strong> foto pesada, converta para WebP no <a href=\"https://squoosh.app\">Squoosh</a> e reduza para no máximo 1600 px de largura. Tela pulando, defina largura e altura das imagens. Lento para reagir, tire bibliotecas que você não usa.</p>",
+"pratica": "<h3>Pratique (45 min)</h3><p>Rode a lista no ATELIÊ 27 e anote cada falha.</p>",
+"criterio": "<p>Pronto quando: três pessoas abrirem no próprio celular e nenhuma pedir ajuda.</p>"
+},
+"prompts": [],
+"quiz": [
+{
+"q": "Qual teste mostra se o botão de WhatsApp funciona?",
+"o": [
+"Olhar se ele está verde",
+"Tocar no celular e enviar uma mensagem de verdade",
+"Perguntar para a IA"
+],
+"c": 1,
+"p": "Só o uso real mostra número errado e acento quebrado."
+}
+]
+},
+{
+"id": "h5-2",
+"m": "Publicar e entregar",
+"demo": "fluxo-dominio",
+"t": "Onde hospedar sem levar susto",
+"org": "Curso HTML, aula 5.2",
+"p": {
+"explica": "<p>Hospedagem grátis tem regra, e a regra muda.</p>\n<div class=\"rola\"><table>\n<thead>\n<tr>\n<th>Serviço</th>\n<th>Site de cliente no grátis?</th>\n<th>Atenção</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><strong>Cloudflare Pages</strong></td>\n<td>Sim, com <a href=\"https://developers.cloudflare.com/pages/functions/pricing/\">arquivos estáticos sem limite de acesso</a></td>\n<td>Painel em inglês; leia os termos</td>\n</tr>\n<tr>\n<td><strong>Netlify</strong></td>\n<td><a href=\"https://www.netlify.com/blog/introducing-netlify-free-plan/\">Sim, aceita projeto comercial</a></td>\n<td>Tem limite de créditos, veja abaixo</td>\n</tr>\n<tr>\n<td><strong>Vercel</strong></td>\n<td><a href=\"https://vercel.com/docs/limits/fair-use-guidelines\">Não: o Hobby é só para uso pessoal</a></td>\n<td>Site de cliente pede plano pago</td>\n</tr>\n<tr>\n<td><strong>Hospedagem brasileira</strong></td>\n<td>Paga</td>\n<td>Suporte em português, boa para WordPress</td>\n</tr>\n</tbody>\n</table></div>\n<p><strong>Recomendação:</strong> use a Netlify para treinar e mostrar demonstrações. Para site de cliente, prefira Cloudflare Pages ou hospedagem paga, <strong>em conta do próprio cliente</strong>.</p>",
+"erro": "<p>Contas novas recebem <strong>300 créditos por mês</strong>. Cada publicação no ar gasta 15 e cada GB de tráfego gasta 20. Se acabar, <a href=\"https://docs.netlify.com/manage/billing/billing-for-credit-based-plans/billing-faq-for-credit-based-plans/\" rel=\"noopener\" target=\"_blank\"><strong>todos os sites da conta saem do ar</strong></a> até o mês virar. Vinte publicações já consomem tudo. Com cinco clientes na mesma conta, um site com pico derruba os cinco.</p>",
+"pratica": "<h3>Pratique (30 min)</h3><p>Publique o ATELIÊ 27 arrastando a pasta para o serviço escolhido.</p>",
+"criterio": "<p>Pronto quando: o link abrir no celular usando dados móveis, fora do seu wi-fi.</p>"
+},
+"prompts": [],
+"quiz": [
+{
+"q": "Você tem seis sites de clientes na mesma conta grátis da Netlify. Qual é o risco?",
+"o": [
+"Os clientes conseguem ver os arquivos uns dos outros",
+"Se os créditos acabarem, os seis saem do ar juntos",
+"O Google rebaixa os seis nas buscas"
+],
+"c": 1,
+"p": "Os créditos são divididos pela conta inteira. Por isso site de cliente fica melhor na conta dele."
+}
+],
+"nota": "Conferido em 24/12/2026: os termos da Vercel limitam o plano Hobby a uso pessoal ou não comercial. Para site de cliente, use plano pago ou outro serviço."
+},
+{
+"id": "h5-3",
+"m": "Publicar e entregar",
+"demo": "fluxo-dominio",
+"t": "Domínio, passo a passo",
+"org": "Curso HTML, aula 5.3",
+"p": {
+"explica": "<p>Domínio é o endereço. Ele é <strong>do cliente</strong>, no CPF ou CNPJ dele.</p>\n<ol>\n<li>Sente com o cliente, ou faça por chamada, e entre no <a href=\"https://registro.br\">Registro.br</a>.</li>\n<li>Pesquise o nome. Curto, sem hífen, fácil de falar ao telefone.</li>\n<li>O cliente cria a conta <strong>dele</strong>, registra e paga. O <code>.com.br</code> custa R$ 40 por ano.</li>\n<li>No serviço de hospedagem, adicione o domínio. Ele mostra os endereços de DNS.</li>\n<li>No Registro.br, abra o domínio, vá em DNS e cole esses endereços.</li>\n<li>Espere. Pode levar de minutos a algumas horas.</li>\n<li>Confira se o cadeado (HTTPS) aparece e se funciona com e sem <code>www</code>.</li>\n</ol>\n<p><strong>Explique assim ao cliente:</strong> \"O domínio é a placa com o endereço. A hospedagem é o terreno. O DNS é o aviso que leva a pessoa da placa até o terreno. A placa fica no seu nome.\"</p>",
+"erro": "<p>Registrar no seu CPF \"para agilizar\". Se vocês brigarem ou você sumir, o cliente perde o endereço da empresa. Isso queima seu nome no bairro.</p>",
+"pratica": "<h3>Pratique (10 min)</h3><p>Grave um áudio de 30 segundos explicando domínio, hospedagem e DNS.</p>",
+"criterio": "<p>Pronto quando: alguém da família entender sem fazer pergunta.</p>"
+},
+"prompts": [],
+"quiz": [
+{
+"q": "Em nome de quem fica o domínio?",
+"o": [
+"Do cliente, no CPF ou CNPJ dele",
+"Da Guila Web, para facilitar o suporte",
+"De quem pagar a primeira anuidade"
+],
+"c": 0,
+"p": "O endereço é patrimônio do negócio. Você só ajuda a configurar."
+}
+]
+},
+{
+"id": "h5-4",
+"m": "Publicar e entregar",
+"demo": "html",
+"t": "Preparar para o Google",
+"org": "Curso HTML, aula 5.4",
+"p": {
+"explica": "<p>Você não promete primeiro lugar. Você entrega um site que o Google consegue <strong>entender</strong>.</p>\n<ol>\n<li><strong>Título da página:</strong> serviço, bairro ou cidade, nome. \"Barbearia com hora marcada em Salvador | ATELIÊ 27\".</li>\n<li><strong>Descrição:</strong> até duas frases, com o motivo para clicar.</li>\n<li><strong>Um h1</strong> claro, dizendo o que é.</li>\n<li><strong>Texto de verdade:</strong> endereço e preço como texto, nunca só dentro de uma imagem.</li>\n<li><strong>Nome, endereço e telefone iguais</strong> no site, no Instagram e no Perfil da Empresa.</li>\n<li><strong>Imagem de compartilhamento</strong> (1200 × 630), que aparece quando mandam o link no WhatsApp. Use o logo e as cores.</li>\n<li><strong>Search Console:</strong> cadastre o domínio, envie o sitemap e peça a indexação da página.</li>\n</ol>\n<p><strong>O que vai no head</strong></p><pre>&lt;title&gt;Barbearia com hora marcada em Salvador | ATELIÊ 27&lt;/title&gt;\n&lt;meta name=\"description\" content=\"Um barbeiro, uma cadeira, sem fila. Corte a partir de R$ 90. Marque pelo WhatsApp.\"&gt;\n&lt;meta property=\"og:title\" content=\"ATELIÊ 27, cortes sob medida\"&gt;\n&lt;meta property=\"og:image\" content=\"https://seudominio.com.br/compartilhar.jpg\"&gt;\n&lt;link rel=\"icon\" href=\"/icone.svg\"&gt;</pre>",
+"pratica": "<h3>Pratique (30 min)</h3><p>Preencha o bloco acima e mande o link para você no WhatsApp.</p>",
+"criterio": "<p>Pronto quando: aparecer imagem, título e descrição certos na conversa.</p>"
+},
+"prompts": [],
+"quiz": [
+{
+"q": "Por que preço e endereço não podem ficar só dentro de uma imagem?",
+"o": [
+"Porque imagem é proibida",
+"Porque o Google e o leitor de tela não leem direito",
+"Porque muda a cor"
+],
+"c": 1,
+"p": "Texto de verdade é encontrado, copiado e lido em voz alta."
+}
+]
+},
+{
+"id": "h5-5",
+"m": "Publicar e entregar",
+"demo": "fluxo-agencia",
+"t": "O dia da entrega",
+"org": "Curso HTML, aula 5.5",
+"p": {
+"explica": "<p>A entrega decide se o cliente indica você. Faça na ordem:</p>\n<ol>\n<li>Mande o link com uma mensagem curta e peça para ele <strong>testar o botão</strong>.</li>\n<li>Grave a tela por dois minutos: \"aqui está seu site, aqui chega a mensagem, para mudar preço me chama aqui\".</li>\n<li>Envie o pacote: acessos, arquivos, manual da marca.</li>\n<li>Peça a aprovação por escrito.</li>\n<li>Receba o restante do combinado.</li>\n<li>Combine o que acontece depois: plano mensal ou aviso de renovação do domínio.</li>\n<li>Sete dias depois, pergunte como está indo.</li>\n</ol>\n<p><strong>Senha nunca vai por WhatsApp.</strong> O cliente cria a dele, ou você usa o convite de acesso do próprio serviço.</p>\n<p><strong>Mensagem de entrega</strong></p><pre>Seu site está no ar, [nome]: [link]\nAbre no celular e aperta \"Marcar horário\" para ver a mensagem chegando.\nTe mandei também um vídeo de 2 minutos mostrando tudo.\nSe estiver certo, me responde \"aprovado\" por aqui que eu te envio os arquivos finais.</pre>",
+"pratica": "<h3>Pratique (30 min)</h3><p>Grave o vídeo de entrega do ATELIÊ 27 como se fosse para um cliente real.</p>",
+"criterio": "<p>Pronto quando: tiver até dois minutos e nenhuma palavra técnica.</p>"
+},
+"prompts": [],
+"quiz": [
+{
+"q": "Qual é a forma certa de passar acesso ao cliente?",
+"o": [
+"Mandar a senha no WhatsApp",
+"Usar o convite do serviço ou deixar o cliente criar a senha dele",
+"Ficar com a conta no seu nome"
+],
+"c": 1,
+"p": "Senha em conversa vaza. Conta no nome do cliente evita briga depois."
+}
+]
+}
+]

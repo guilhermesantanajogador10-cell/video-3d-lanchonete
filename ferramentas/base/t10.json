@@ -1,0 +1,417 @@
+[
+{
+"id": "v7-1",
+"m": "Antes de anunciar",
+"demo": "funil",
+"t": "Fundamentos Meta e Google, e quando NÃO anunciar",
+"org": "Curso v2, aula 7.1",
+"p": {
+"obj": "<p>Entender a diferença entre anunciar no Meta e no Google\ne reconhecer situação em que anunciar é jogar dinheiro fora.</p>",
+"porque": "<p>Plataforma errada para o momento errado queima orçamento\ndo cliente e sua reputação. Saber dizer \"agora não\"\né parte do profissionalismo — e protege você, menor,\nde entrar em conta e pagamento que não são seus.</p>",
+"explica": "<p><strong>Meta (Instagram/Facebook/WhatsApp):</strong> a pessoa está rolando\no feed, não procurando comprar naquele segundo.\nSeu anúncio interrompe com gancho visual e chama para conversa.\nBom para: mostrar serviço de bairro, demonstração, oferta clara,\nlevar para WhatsApp. Depende de criativo forte (Aula 7.4).</p>\n<p><strong>Google (busca/Maps/YouTube):</strong> a pessoa já está procurando:\n\"barbearia perto de mim\", \"site para lanchonete Salvador\".\nSeu anúncio aparece para quem demonstrou intenção.\nBom para: captar quem já quer. Depende de palavra buscada,\nperfil/página certos e resposta rápida.</p>\n<p>Resumo de bolso:</p>\n<div class=\"rola\"><table>\n<thead>\n<tr>\n<th></th>\n<th>Meta</th>\n<th>Google</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Pessoa está</td>\n<td>Rolando feed</td>\n<td>Procurando solução</td>\n</tr>\n<tr>\n<td>Você precisa de</td>\n<td>Gancho + criativo</td>\n<td>Palavra certa + página/perfil certos</td>\n</tr>\n<tr>\n<td>Risco típico</td>\n<td>Clique de curioso</td>\n<td>Pagar clique caro sem página boa</td>\n</tr>\n</tbody>\n</table></div>\n<p><strong>Quando NÃO anunciar</strong> (decore esta lista):</p>\n<ul>\n<li>Site/perfil/WhatsApp desarrumado: anúncio leva para bagunça.\n  Arrume a casa (Módulos 5 e 6) antes de pagar visita.</li>\n<li>Dono não responde WhatsApp rápido: conversa paga esfria.</li>\n<li>Sem oferta clara: ninguém sabe o que ganha ao clicar.</li>\n<li>Sem orçamento de teste aprovado pelo cliente dono da conta.</li>\n<li>Conta/pagamento não é do responsável/cliente presente.</li>\n<li>Produto/serviço não pode ser anunciado ou exige regra especial\n  que você não domina. Na dúvida, não anuncie e estude a regra oficial.</li>\n<li>Cliente quer garantia de venda. Não existe. Explique e,\n  se ele insistir em garantia, não feche anúncio.</li>\n<li>Você teria que mentir idade, usar documento alheio\n  ou esconder gasto de alguém. <strong>Pare na hora.</strong></li>\n</ul>",
+"passos": "<ol>\n<li>Pegue a barbearia conceito: a \"casa\" está arrumada?\n   Site conceito, copy, CTA, perfil simulado. Marque sim/não.</li>\n<li>Escreva 3 situações Meta e 3 situações Google para ela.</li>\n<li>Escreva 3 situações de NÃO anunciar, com motivo.</li>\n<li>Faça o mesmo para a Guila Web.</li>\n<li>Salve como primeira página do plano conceito.</li>\n</ol>",
+"exemplo": "<p>Barbearia conceito, sábado de manhã (situação de exercício):\nMeta mostraria Reel conceito para moradores perto da loja\nfictícia chamando para agendar. Google apareceria para quem\nbuscasse barbearia no bairro fictício. Os dois são <strong>plano</strong>,\nsem conta, sem gasto, sem número prometido.</p>\n<p>Guila Web real: antes de pensar em anunciar para você,\nvitrine, copy e WhatsApp precisam estar prontos (Módulos 5 e 6)\ne qualquer gasto futuro só com responsável/cliente dono da conta.\nHoje, seu tráfego é orgânico + prospecção honesta.</p>",
+"erro": "<ul>\n<li>Anunciar para \"testar a sorte\" sem casa arrumada.</li>\n<li>Achar que anúncio conserta atendimento ruim ou preço confuso.</li>\n<li>Criar conta em seu nome sendo menor, ou usar cartão de parente\n  sem acordo claro do dono.</li>\n<li>Prometer retorno para fechar serviço.</li>\n</ul>",
+"pratica": "<p>Entregue:</p>\n<ul>\n<li>Tabela Meta x Google com suas palavras.</li>\n<li>Checklist \"casa arrumada?\" da barbearia conceito e da Guila Web.</li>\n<li>Lista de 5 situações de NÃO anunciar, com o que fazer antes.</li>\n</ul>",
+"criterio": "<p>Você escolhe plataforma pelo momento do cliente\ne sabe dizer \"agora não anuncia, arruma isto primeiro\" —\nsem medo de perder a venda do anúncio.</p>"
+},
+"prompts": [
+"Sou [seu nome], Guila Web, Salvador-BA, estudante, menor, só celular.\nEstou estudando tráfego pago só no plano conceito, sem gastar.\nExplique com linguagem simples a diferença entre anunciar no Meta\n(Instagram/Facebook/WhatsApp) e no Google (busca/Maps), com exemplo\nde barbearia de bairro e de site para comércio local.\nListe situações em que NÃO devo anunciar e o que arrumar antes.\nRegras: não prometa resultado, não invente número/benchmark,\nreforce que conta e pagamento são do responsável/cliente dono\nda conta e que eu não devo contornar verificação de idade."
+],
+"quiz": [
+{
+"q": "No Meta, a pessoa geralmente está:",
+"o": [
+"Procurando no Google",
+"Rolando o feed",
+"Pagando conta"
+],
+"c": 1,
+"p": ""
+},
+{
+"q": "Anunciar com WhatsApp desarrumado é:",
+"o": [
+"Estratégia",
+"Jogar dinheiro fora; arrume antes",
+"Obrigatório"
+],
+"c": 1,
+"p": ""
+},
+{
+"q": "Conta de anúncios para seu trabalho deve ser:",
+"o": [
+"Em seu nome, escondido",
+"Do responsável/cliente dono, com ele de acordo",
+"Emprestada sem o dono saber"
+],
+"c": 1,
+"p": ""
+}
+]
+},
+{
+"id": "h8-1",
+"m": "Antes de anunciar",
+"demo": "funil",
+"t": "Quando anunciar e quando recusar",
+"org": "Curso HTML, aula 8.1",
+"p": {
+"explica": "<p>Anúncio é alto-falante: aumenta o que existe. Se a oferta é confusa, mais gente vê a confusão.</p>\n<p><strong>Só anuncie se as cinco respostas forem sim:</strong></p>\n<ol>\n<li>O negócio já vende sem anúncio?</li>\n<li>A oferta cabe numa frase com preço?</li>\n<li>Tem site ou perfil que responde às dúvidas?</li>\n<li>Alguém responde o WhatsApp em até 15 minutos no horário do anúncio?</li>\n<li>Dá para atender mais clientes?</li>\n</ol>\n<p>Dizer \"ainda não é hora de anunciar, vamos arrumar isto antes\" é uma das frases que mais geram confiança.</p>\n<p><strong>Meta ou Google?</strong> Quem já procura (\"chaveiro perto de mim\") está no <strong>Google</strong>. Quem ainda não sabe que quer (um corte, um lanche, uma roupa) é alcançado pela <strong>Meta</strong>, com imagem e vídeo.</p>",
+"pratica": "<h3>Pratique (15 min)</h3><p>Passe cinco negócios da lista pelas cinco perguntas.</p>",
+"criterio": "<p>Pronto quando: você souber quais estão prontos e o que falta nos outros.</p>"
+},
+"prompts": [],
+"quiz": [
+{
+"q": "O dono pede para você garantir 50 clientes. Qual é a resposta?",
+"o": [
+"\"Garanto campanha bem montada, medida e ajustada toda semana, não número de vendas\"",
+"\"Garanto, se a verba for de R$ 50 por dia\"",
+"\"Garanto 30, que é mais realista\""
+],
+"c": 0,
+"p": "Venda depende de preço, atendimento e produto, que você não controla."
+}
+]
+},
+{
+"id": "h8-2",
+"m": "Antes de anunciar",
+"demo": "metricas",
+"t": "A conta que vem antes",
+"org": "Curso HTML, aula 8.2",
+"p": {
+"explica": "<p>Antes de gastar R$ 1, descubra quanto você <strong>pode</strong> pagar por um cliente novo.</p>",
+"pratica": "<h3>Pratique (30 min)</h3><p>Refaça a conta para uma lanchonete, perguntando a margem ao dono ou usando valores de exemplo marcados como exemplo.</p>",
+"exemplo": "<h3>ATELIÊ 27 (números ilustrativos)</h3><div class=\"scroll\"><table class=\"stack\">\n<thead>\n<tr>\n<th>Passo</th>\n<th>Conta</th>\n<th>Resultado</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Lucro por corte, tirando custos</td>\n<td>R$ 90 − R$ 35</td>\n<td>R$ 55</td>\n</tr>\n<tr>\n<td>Vezes que o cliente volta em 6 meses</td>\n<td>4</td>\n<td>—</td>\n</tr>\n<tr>\n<td>Lucro por cliente em 6 meses</td>\n<td>R$ 55 × 4</td>\n<td>R$ 220</td>\n</tr>\n<tr>\n<td>Máximo para trazer um cliente</td>\n<td>cerca de um terço</td>\n<td><strong>R$ 70</strong></td>\n</tr>\n</tbody>\n</table></div>\n<p>Agora o teste de uma semana, com <strong>R$ 15 por dia</strong>:</p>\n<div class=\"scroll\"><table class=\"stack\">\n<thead>\n<tr>\n<th>Medida</th>\n<th>Número</th>\n<th>Como se calcula</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Gasto</td>\n<td>R$ 105</td>\n<td>15 × 7</td>\n</tr>\n<tr>\n<td>Exibições</td>\n<td>7.000</td>\n<td>—</td>\n</tr>\n<tr>\n<td>CPM</td>\n<td>R$ 15</td>\n<td>105 ÷ 7</td>\n</tr>\n<tr>\n<td>Cliques</td>\n<td>84</td>\n<td>—</td>\n</tr>\n<tr>\n<td>CTR</td>\n<td>1,2%</td>\n<td>84 ÷ 7.000</td>\n</tr>\n<tr>\n<td>Conversas</td>\n<td>21</td>\n<td>—</td>\n</tr>\n<tr>\n<td>Custo por conversa</td>\n<td>R$ 5</td>\n<td>105 ÷ 21</td>\n</tr>\n<tr>\n<td>Clientes que marcaram</td>\n<td>3</td>\n<td>—</td>\n</tr>\n<tr>\n<td>Custo por cliente</td>\n<td><strong>R$ 35</strong></td>\n<td>105 ÷ 3</td>\n</tr>\n</tbody>\n</table></div>\n<p>Trinta e cinco é menos que setenta: vale continuar. E perceba: 21 conversas e só 3 marcaram. O próximo ganho está no <strong>atendimento</strong>, não no anúncio.</p>",
+"criterio": "<p>Pronto quando: você souber o máximo por cliente <strong>antes</strong> de falar de verba.</p>"
+},
+"prompts": [],
+"quiz": [
+{
+"q": "Lucro por cliente de R$ 220 e máximo de R$ 70 para trazer um. A campanha trouxe cliente a R$ 95. E agora?",
+"o": [
+"Dobrar a verba",
+"Parar e ajustar, porque passou do máximo",
+"Está ótimo, houve venda"
+],
+"c": 1,
+"p": "Ter venda não basta. O custo precisa caber na conta feita antes."
+}
+]
+},
+{
+"id": "v7-2",
+"m": "Antes de anunciar",
+"demo": "funil",
+"t": "Objetivo da campanha: uma campanha, uma ação",
+"org": "Curso v2, aula 7.2",
+"p": {
+"obj": "<p>Escolher o objetivo certo (conversa, visita, ligação, orçamento)\nantes de falar de público, criativo ou dinheiro.</p>",
+"porque": "<p>A plataforma otimiza para o objetivo que você escolhe.\nObjetivo errado traz gente errada: muita curtida,\nzero conversa. Objetivo certo alinha anúncio, criativo e métrica.</p>",
+"explica": "<p>Objetivos comuns para comércio local, em linguagem simples\n(os nomes exatos na tela podem variar; confira na plataforma\noficial quando for caso real com responsável/cliente):</p>\n<ol>\n<li><strong>Conversas no WhatsApp:</strong> a pessoa toca e abre conversa.\n   Objetivo principal para barbearia conceito e para Guila Web,\n   porque orçamento/agendamento fecha na conversa.</li>\n<li><strong>Visitas ao perfil/site:</strong> a pessoa conhece antes de chamar.\n   Útil quando a página explica bem e o botão está claro.</li>\n<li><strong>Ligações / rotas (Google/Maps):</strong> a pessoa liga ou pede\n   como chegar. Forte para loja física com perfil correto.</li>\n<li><strong>Reconhecimento local:</strong> mais gente do bairro conhece a loja.\n   Só faz sentido com casa arrumada e expectativa honesta:\n   conhecer não é comprar.</li>\n</ol>\n<p>Regra: <strong>uma campanha, um objetivo, uma ação no criativo.</strong>\nSe o anúncio pede curtir, seguir, salvar e chamar,\nnão pede nada direito.</p>\n<p>Perguntas para escolher:</p>\n<ul>\n<li>Onde a venda/agendamento realmente fecha? (WhatsApp, loja, site?)</li>\n<li>O dono responde rápido nesse canal?</li>\n<li>A página/perfil aguenta a visita paga?</li>\n<li>Como você vai saber se funcionou? (Aula 7.6)</li>\n</ul>\n<p>Se fecha no WhatsApp e o dono responde, objetivo é conversa.\nSimples assim. Não complique para parecer avançado.</p>",
+"passos": "<ol>\n<li>Escreva onde fecha a \"venda\" da barbearia conceito: agendamento.</li>\n<li>Escolha 1 objetivo principal e 1 secundário, com motivo.</li>\n<li>Escreva a ação única do criativo em 1 frase.</li>\n<li>Repita para a Guila Web: onde fecha o orçamento?</li>\n<li>Anote o que você <strong>não</strong> vai medir como sucesso\n   (ex.: curtida sozinha não é orçamento).</li>\n</ol>",
+"exemplo": "<p>Plano conceito barbearia:</p>\n<ul>\n<li>Objetivo: conversas no WhatsApp para agendar (simulado).</li>\n<li>Criativo: Reel conceito com gancho de sábado + botão.</li>\n<li>Sucesso no plano: conversa iniciada com serviço/horário\n  na mensagem pré-preenchida. Sem número prometido.</li>\n</ul>\n<p>Plano conceito Guila Web:</p>\n<ul>\n<li>Objetivo: conversas no WhatsApp pedindo demonstração.</li>\n<li>Criativo: demonstração conceito rotulada de site de comércio.</li>\n<li>Sucesso no plano: conversa de dono de comércio de Salvador\n  pedindo demonstração. Sem garantia de quantidade.</li>\n</ul>",
+"erro": "<ul>\n<li>Objetivo \"engajamento\" esperando orçamento cair do céu.</li>\n<li>Dois objetivos na mesma campanha \"para aproveitar\".</li>\n<li>Medir sucesso por curtida quando o combinado era conversa.</li>\n<li>Escolher objetivo que exige site/pagamento online\n  que o cliente não tem.</li>\n</ul>",
+"pratica": "<p>Entregue:</p>\n<ul>\n<li>Objetivo principal + secundário da barbearia conceito, com motivo.</li>\n<li>Objetivo principal da Guila Web, com motivo.</li>\n<li>Frase de ação única de cada criativo.</li>\n<li>Lista do que não conta como sucesso em cada plano.</li>\n</ul>",
+"criterio": "<p>Você defende o objetivo em 1 frase ligada ao fechamento real\ne sabe qual métrica vai olhar depois.</p>"
+},
+"prompts": [
+"Sou [seu nome], Guila Web, Salvador-BA, menor, só celular.\nPlano conceito, sem gastar e sem conta em meu nome.\nPara uma barbearia fictícia de projeto conceito e para a Guila Web\n(sites/logos/vídeos para comércio de bairro, WhatsApp\n[seu WhatsApp]), ajude a escolher objetivo de campanha entre\nconversas no WhatsApp, visitas ao perfil/site, ligações/rotas\ne reconhecimento local. Explique prós, contras e qual métrica\nmostra se funcionou. Regras: um objetivo por campanha,\nsem promessa de resultado, sem benchmark inventado."
+],
+"quiz": [
+{
+"q": "Objetivo se escolhe por:",
+"o": [
+"Moda",
+"Onde a venda/agendamento fecha",
+"O que o concorrente fez"
+],
+"c": 1,
+"p": ""
+},
+{
+"q": "Campanha boa tem:",
+"o": [
+"5 ações",
+"1 objetivo e 1 ação",
+"Nenhum objetivo"
+],
+"c": 1,
+"p": ""
+},
+{
+"q": "Curtida sozinha, quando o combinado era conversa, é:",
+"o": [
+"Sucesso total",
+"Não é o sucesso combinado",
+"Garantia de venda"
+],
+"c": 1,
+"p": ""
+}
+]
+},
+{
+"id": "v7-3",
+"m": "Montar a campanha",
+"demo": "metricas",
+"t": "Público local e raio: perto de quem compra",
+"org": "Curso v2, aula 7.3",
+"p": {
+"obj": "<p>Desenhar público de bairro com raio, idade e interesse honestos,\nsem mirar o Brasil inteiro nem excluir quem importa.</p>",
+"porque": "<p>Comércio de bairro vive de quem está perto.\nAnúncio para cidade inteira (ou país) paga clique de quem\nnunca vai atravessar Salvador para cortar o cabelo.\nPúblico local certo é economia e respeito ao dinheiro do cliente.</p>",
+"explica": "<p>Peças do público local:</p>\n<ol>\n<li><strong>Local e raio:</strong> ponto da loja + distância ao redor\n   que o cliente realmente percorre. Barbearia de bairro:\n   raio curto ao redor da loja fictícia no conceito.\n   Serviço que atende a cidade toda pode abrir mais —\n   só se o dono realmente atende e confirma.\n   Não existe raio mágico: depende de bairro, transporte,\n   concorrência e tipo de serviço. Você propõe, o dono valida.</li>\n<li><strong>Idade e perfil:</strong> faixa que compra aquele serviço,\n   definida com o dono a partir de cliente real dele.\n   Não invente persona com nome, salário e hobby.\n   Trabalhe com fato: \"quem corta aqui hoje?\"</li>\n<li><strong>Interesses/comportamentos (Meta):</strong> sinais que a plataforma\n   oferece. Use poucos e ligados ao serviço. Interesse demais\n   estreita até sumir; de menos, vira panfleto para todo mundo.</li>\n<li><strong>Palavras de busca (Google):</strong> termos que a pessoa digita,\n   serviço + bairro/cidade, como no SEO local (Aula 6.4).\n   Palavra ampla demais traz clique curioso e caro.</li>\n<li><strong>Exclusões honestas:</strong> área que a loja não atende,\n   serviço que não oferece. Excluir certo economiza.</li>\n</ol>\n<p>Cuidado com discriminação e regra da plataforma:\nnão monte público para excluir grupo protegido de oferta\nde moradia, emprego, crédito ou serviço essencial,\ne confira as regras oficiais em caso real com responsável/cliente.\nNa dúvida, público simples e local resolve.</p>\n<p>Também: público pequeno demais pode não entregar;\ngrande demais desperdiça. No plano conceito, você escreve\na lógica e o que testaria — sem inventar tamanho de público\nnem resultado. Número real só aparece na conta real do dono,\nna tela oficial, e você lê com ele.</p>",
+"passos": "<ol>\n<li>No conceito, marque o ponto fictício da barbearia\n   e proponha raio inicial com justificativa de bairro.</li>\n<li>Escreva faixa de idade proposta e por quê, para o dono validar.</li>\n<li>Liste até 5 interesses ligados ao serviço (Meta)\n   e 10 palavras de busca (Google).</li>\n<li>Liste exclusões: onde não atende, o que não oferece.</li>\n<li>Repita para a Guila Web: Salvador, dono de comércio,\n   sem mirar quem não tem comércio.</li>\n<li>Escreva o que você perguntaria ao dono antes de fechar público.</li>\n</ol>",
+"exemplo": "<p>Plano conceito barbearia (simulado):</p>\n<ul>\n<li>Local: ao redor do endereço fictício, raio curto de bairro.\n  Justificativa: corte é serviço de proximidade e repetição.</li>\n<li>Idade: proposta para validação do dono fictício,\n  a partir de \"quem já corta em barbearia de bairro\".</li>\n<li>Meta: interesses ligados a barbearia/cuidados masculinos,\n  poucos e revisáveis.</li>\n<li>Google: \"barbearia no bairro\", \"corte degradê perto de mim\",\n  \"agendar corte WhatsApp\" (bairro fictício no exercício).</li>\n</ul>\n<p>Plano conceito Guila Web:</p>\n<ul>\n<li>Local: Salvador-BA, com foco em bairros de comércio\n  que você realmente atende pelo WhatsApp.</li>\n<li>Perfil: dono/gestor de comércio local. Interesse genérico\n  demais (\"empreendedorismo\") traz curioso; combine local</li>\n<li>criativo que só dono reconhece (dor da Aula 5.1).</li>\n</ul>",
+"erro": "<ul>\n<li>Raio gigante \"para alcançar mais gente\" com dinheiro do cliente.</li>\n<li>Copiar público de curso/vídeo sem pensar no bairro real.</li>\n<li>Inventar persona detalhada sem falar com o dono.</li>\n<li>Mirar menor de idade para serviço que não é para menor,\n  ou qualquer público que a regra da plataforma restrinja.\n  Confira regra oficial; na dúvida, não mire.</li>\n</ul>",
+"pratica": "<p>Entregue:</p>\n<ul>\n<li>Público conceito completo da barbearia: local/raio, idade\n  proposta, interesses, palavras de busca, exclusões, justificativas.</li>\n<li>Público conceito da Guila Web, no mesmo formato.</li>\n<li>5 perguntas para validar público com um dono real.</li>\n</ul>",
+"criterio": "<p>Seu público cabe num mapa de bairro, cada escolha tem motivo\ne o dono consegue validar ou corrigir em 2 minutos.</p>"
+},
+"prompts": [
+"Sou [seu nome], Guila Web, Salvador-BA, menor, só celular.\nPlano de campanha conceito, sem gastar e sem conta em meu nome.\nDesenhe público local para: 1) Barbearia Corte Certo fictícia\n(projeto conceito, bairro fictício em Salvador); 2) Guila Web,\nsites/logos/vídeos para comércio de bairro em Salvador.\nPara cada um: local e raio proposto com justificativa, faixa de\nidade para o dono validar, até 5 interesses (Meta), 10 palavras\nde busca (Google) e exclusões honestas.\nRegras: não invente tamanho de público, resultado ou persona\ndetalhada; não prometa nada; lembre de conferir regras oficiais\nda plataforma com responsável/cliente dono da conta."
+],
+"quiz": [
+{
+"q": "Raio de barbearia de bairro tende a ser:",
+"o": [
+"Brasil inteiro",
+"Curto, ao redor da loja",
+"Só outro estado"
+],
+"c": 1,
+"p": ""
+},
+{
+"q": "Faixa de idade certa vem de:",
+"o": [
+"Persona inventada",
+"Cliente real do dono, validado com ele",
+"Chute da IA"
+],
+"c": 1,
+"p": ""
+},
+{
+"q": "Exclusão honesta serve para:",
+"o": [
+"Discriminar",
+"Não pagar clique de onde não atende",
+"Esconder anúncio"
+],
+"c": 1,
+"p": ""
+}
+]
+},
+{
+"id": "v7-4",
+"m": "Montar a campanha",
+"demo": "safe",
+"t": "Criativo: o anúncio que para o dedo sem mentir",
+"org": "Curso v2, aula 7.4",
+"p": {
+"obj": "<p>Montar criativo completo (gancho, visual, texto, botão)\nreaproveitando copy e vídeo dos módulos anteriores.</p>",
+"porque": "<p>Público certo com criativo fraco não clica.\nCriativo forte com promessa falsa clica e destrói confiança.\nSeu diferencial é demonstração real do trabalho, rotulada,\ncom dor que dono de comércio reconhece em segundos.</p>",
+"explica": "<p>Peças do criativo:</p>\n<ol>\n<li><strong>Gancho visual + falado/escrito</strong> nos primeiros segundos\n   (Aula 5.2): dor reconhecível, pessoa grande na tela,\n   câmera perto, sem pausa morta.</li>\n<li><strong>Demonstração:</strong> site conceito abrindo, serviço escolhido,\n   botão de WhatsApp, mensagem pronta. Mostrar &gt; falar.</li>\n<li><strong>Texto principal curto:</strong> dor em 1 frase, solução em 1 frase,\n   CTA em 1 frase (Aula 5.5).</li>\n<li><strong>Título:</strong> serviço + lugar ou benefício claro.</li>\n<li><strong>Botão da plataforma:</strong> o que combina com o objetivo\n   (Aula 7.2), por exemplo enviar mensagem no WhatsApp\n   quando disponível e fizer sentido.</li>\n<li><strong>Identificação honesta:</strong> \"projeto conceito\" visível\n   na demonstração fictícia. Logo no fechamento.</li>\n</ol>\n<p>Variações para testar no plano (sem gastar agora):\nmesma oferta, 2–3 ganchos diferentes; ou mesmo gancho,\n2 aberturas visuais. Testar tudo ao mesmo tempo não ensina nada:\nmude uma peça por vez quando houver teste real autorizado.</p>\n<p>Regras de criativo limpo:</p>\n<ul>\n<li>Sem antes/depois enganoso, sem avaliação inventada na imagem.</li>\n<li>Sem preço/desconto que o dono não aprovou e não vai cumprir.</li>\n<li>Sem foto de pessoa/loja real sem autorização.</li>\n<li>Sem texto ilegível, letra miúda escondendo condição.</li>\n<li>Sem prometer venda, lotação ou posição no Google.</li>\n<li>Confira regra de anúncio da plataforma em caso real:\n  produto/serviço restrito não entra no seu plano.</li>\n</ul>",
+"passos": "<ol>\n<li>Pegue Reel, legenda e anúncio conceito do Módulo 5.</li>\n<li>Monte ficha do criativo: gancho, roteiro em 3 partes,\n   texto principal, título, botão, rótulo conceito.</li>\n<li>Crie variação B trocando só o gancho. E variação C,\n   trocando só a abertura visual.</li>\n<li>Leia como dono ocupado: entendeu em 3 segundos?\n   Sabe onde tocar? Acredita porque viu, não porque prometeu?</li>\n<li>Salve as 3 fichas no plano conceito.</li>\n</ol>",
+"exemplo": "<p>Criativo conceito A — barbearia:</p>\n<pre><code>Gancho: &quot;Sábado chegou e você não sabe se tem horário?&quot;\nVisual: protagonista perto da câmera, celular na mão,\ntela do site conceito, botão de agendar.\nTexto: Veja serviços, escolha o horário e chame no WhatsApp\ncom a mensagem pronta. Projeto conceito da Guila Web.\nTítulo: Agende seu corte pelo WhatsApp\nBotão: Enviar mensagem\n</code></pre>\n<p>Criativo conceito B — Guila Web:</p>\n<pre><code>Gancho: &quot;Seu cliente procurou, não achou seu WhatsApp\ne chamou o outro.&quot;\nVisual: busca no celular, site conceito abrindo,\nbotão de conversa em destaque, logo no fim.\nTexto: Site, logo e vídeo para comércio de bairro em Salvador.\nPeça uma demonstração conceito.\nTítulo: Site para comércio em Salvador\nBotão: Enviar mensagem — WhatsApp [seu WhatsApp]\n</code></pre>\n<p>Nenhum dos dois promete resultado. Os dois mostram o caminho.</p>",
+"erro": "<ul>\n<li>Criativo bonito que não diz para quem é nem o que fazer.</li>\n<li>Copiar anúncio de concorrente, incluindo texto e imagem.\n  Inspiração é estudar estrutura; cópia é problema.</li>\n<li>Trocar gancho, público e orçamento ao mesmo tempo no teste\n  e não saber o que funcionou.</li>\n<li>Esconder que é conceito para \"parecer cliente grande\".</li>\n</ul>",
+"pratica": "<p>Entregue:</p>\n<ul>\n<li>Ficha completa de 3 criativos conceito da barbearia\n  (variação de gancho e de abertura, uma peça por vez).</li>\n<li>Ficha completa de 2 criativos conceito da Guila Web.</li>\n<li>Checklist de criativo limpo conferido em cada ficha.</li>\n</ul>",
+"criterio": "<p>Seu criativo para o dedo do dono certo, mostra a solução\nfuncionando e chama para uma ação — sem uma promessa falsa.</p>"
+},
+"prompts": [
+"Sou [seu nome], Guila Web, Salvador-BA, menor, só celular.\nPlano conceito, sem gastar. Monte fichas de criativo de anúncio\npara: 1) Barbearia Corte Certo fictícia (projeto conceito);\n2) Guila Web, sites/logos/vídeos para comércio de bairro\nem Salvador, WhatsApp [seu WhatsApp].\nCada ficha: gancho de até 8 palavras, roteiro visual em 3 partes,\ntexto principal curto, título e botão combinando com objetivo\nde conversa no WhatsApp. Faça 3 variações mudando uma peça por vez.\nRegras: sem promessa de venda/lotação, sem depoimento, preço\nou desconto inventado, com rótulo \"projeto conceito\" na demonstração."
+],
+"quiz": [
+{
+"q": "Criativo forte aqui é:",
+"o": [
+"Promessa grande",
+"Dor reconhecível + demonstração + CTA",
+"Texto longo"
+],
+"c": 1,
+"p": ""
+},
+{
+"q": "Teste bom muda:",
+"o": [
+"Tudo de uma vez",
+"Uma peça por vez",
+"Nada"
+],
+"c": 1,
+"p": ""
+},
+{
+"q": "Demonstração fictícia no anúncio:",
+"o": [
+"Esconde o rótulo",
+"Mostra \"projeto conceito\"",
+"Finge avaliação 5 estrelas"
+],
+"c": 1,
+"p": ""
+}
+]
+},
+{
+"id": "h8-3",
+"m": "Montar a campanha",
+"demo": "ab",
+"t": "Montar a campanha na Meta",
+"org": "Curso HTML, aula 8.3",
+"p": {
+"explica": "<p>A Meta organiza em três andares:</p>\n<p><strong>Campanha: o objetivo.</strong> Para comércio de bairro, escolha um objetivo que permita <strong>conversas no WhatsApp</strong>. Os nomes mudam, então procure pelo local da conversão \"apps de mensagem\".</p>\n<p><strong>Conjunto: quem, onde, quanto.</strong> Raio de 3 a 5 km do endereço, idade do cliente ideal, verba diária. Comece com <strong>um</strong> conjunto. Verba pequena dividida em cinco públicos não ensina nada.</p>\n<p><strong>Anúncio: o que a pessoa vê.</strong> Três versões que mudem <strong>a ideia</strong>, não só a cor.</p>\n<p><strong>Configuração segura:</strong> conta de anúncios e página <strong>no nome do cliente</strong>, com você como parceiro. O cartão é dele. Nunca peça a senha pessoal. Defina data de término, para não rodar esquecido.</p>",
+"erro": "<p>Conta de anúncios, cartão e contrato ficam com um adulto responsável. Você pode montar, editar e analisar tudo.</p>",
+"pratica": "<h3>Pratique (1 h)</h3><p>Monte a campanha até a última tela, <strong>sem publicar</strong>, e tire prints de cada etapa.</p>",
+"exemplo": "<h3>Três criativos a partir do mesmo material</h3><div class=\"scroll\"><table class=\"stack\">\n<thead>\n<tr>\n<th>Versão</th>\n<th>Ideia</th>\n<th>Abertura</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>A</td>\n<td>A dor</td>\n<td>\"Quanto tempo você esperou no último corte?\"</td>\n</tr>\n<tr>\n<td>B</td>\n<td>A curiosidade</td>\n<td>\"Essa cadeira está vazia de propósito\"</td>\n</tr>\n<tr>\n<td>C</td>\n<td>A prova</td>\n<td>Resultado no espelho, som real, preço na tela</td>\n</tr>\n</tbody>\n</table></div>\n<p>As três saem da <strong>mesma gravação</strong> do módulo 6. Só muda a edição.</p>",
+"criterio": "<p>Pronto quando: você explicar cada escolha em uma frase.</p>"
+},
+"prompts": [],
+"quiz": [
+{
+"q": "Verba de R$ 15 por dia. Como dividir?",
+"o": [
+"Cinco públicos, R$ 3 cada",
+"Um conjunto só, com alguns anúncios de ideias diferentes",
+"Um público novo a cada dia"
+],
+"c": 1,
+"p": "Verba pequena espalhada não junta dados suficientes para aprender."
+}
+]
+},
+{
+"id": "v7-5",
+"m": "Montar a campanha",
+"demo": "metricas",
+"t": "Orçamento de teste do cliente: aprovação sem promessa",
+"org": "Curso v2, aula 7.5",
+"p": {
+"obj": "<p>Propor teste pequeno, com teto, prazo e critério de parada,\npago e aprovado pelo cliente dono da conta — nunca por você.</p>",
+"porque": "<p>Dinheiro de anúncio é do cliente. Tratar com teto e critério\nprotege o bolso dele, sua reputação e você, menor,\nque não deve conta, cartão nem dívida de campanha.</p>",
+"explica": "<p>Estrutura de proposta de teste honesta:</p>\n<ol>\n<li><strong>Objetivo do teste:</strong> aprender, não \"ficar rico\".\n   Ex.: descobrir qual gancho gera conversa de dono de comércio\n   ou de cliente do bairro, com casa arrumada.</li>\n<li><strong>Teto total:</strong> valor máximo que o cliente aprova gastar\n   no teste inteiro. Sem teto aprovado, não há teste.\n   O valor é decisão do cliente adulto, com a conta dele.\n   Você não define valor \"ideal de mercado\" inventado\n   nem pressiona para aumentar.</li>\n<li><strong>Prazo do teste:</strong> período combinado para coletar sinal,\n   sem mexer toda hora. Prazo e teto andam juntos.</li>\n<li><strong>Conta e pagamento:</strong> do cliente/responsável, na conta dele,\n   com ele presente ou autorizando de forma clara.\n   Você nunca recebe senha, nunca guarda cartão,\n   nunca usa sua conta pessoal para gasto de cliente.</li>\n<li><strong>Critério de parada:</strong> combinado antes.\n   Ex.: gastou o teto, para e lê métrica; conversa errada\n   demais, pausa e revisa público/criativo com o dono;\n   dono não consegue responder, pausa até organizar atendimento.</li>\n<li><strong>Relatório simples:</strong> gasto real da plataforma, conversas\n   reais, custo por conversa real (Aula 7.6) e decisão:\n   parar, ajustar ou continuar com novo teto aprovado.</li>\n<li><strong>Sem garantia escrita e falada:</strong> \"Anúncio compra exibição\n   e chance de conversa. Não garanto venda nem quantidade.\"</li>\n</ol>\n<p>Como apresentar sem prometer:</p>\n<pre><code>Proposta de teste (exemplo de texto):\nObjetivo: gerar conversas no WhatsApp de [público local].\nConta e pagamento: sua conta de anúncios, seu meio de pagamento.\nTeto do teste: valor que você aprovar, sem passar dele.\nPrazo: período combinado, com leitura no fim.\nEu entrego: plano, criativo, acompanhamento e relatório simples.\nNão garanto venda nem número de conversas.\nSe não fizer sentido, a gente para no teto e decide junto.\n</code></pre>\n<p>Preço do <strong>seu serviço</strong> de planejamento/criativo é outra conversa,\nseparada do orçamento de mídia do cliente. Não misture os dois\nno mesmo valor sem deixar claro o que é seu e o que é da plataforma.\nE qualquer contrato/pagamento envolvendo você, menor,\ndeve passar pelo responsável conforme o caso. Na dúvida,\npare e peça orientação de adulto de confiança.</p>",
+"passos": "<ol>\n<li>Escreva a proposta de teste conceito da barbearia,\n   com espaços <code>[teto aprovado pelo dono]</code>, <code>[prazo combinado]</code>.\n   Não preencha com valor inventado como se fosse recomendação.</li>\n<li>Escreva critérios de parada em 3 itens.</li>\n<li>Escreva a frase de não-garantia com suas palavras.</li>\n<li>Monte modelo de aprovação para o dono responder na conversa:\n   objetivo, teto, prazo, conta dele, critério de parada.</li>\n<li>Guarde no plano. <strong>Não execute.</strong> É conceito.</li>\n</ol>",
+"exemplo": "<p>No plano conceito, a barbearia fictícia \"aprovaria\" um teste\nde conversas no bairro fictício, com teto e prazo em branco\npara o dono real decidir num caso real. O aprendizado do plano\né a estrutura da decisão, não um valor mágico.</p>\n<p>Para a Guila Web, o mesmo modelo serve quando um cliente real\nquiser anunciar o comércio dele: conta dele, teto dele,\nrelatório seu, garantia nenhuma. Se o cliente não tem conta,\no passo é ele criar/regularizar com os dados dele,\ncom sua ajuda explicando — nunca conta sua no lugar.</p>",
+"erro": "<ul>\n<li>\"Coloca só um pouquinho no meu cartão depois acerta.\"\n  Não. Conta e pagamento do dono, teto aprovado antes.</li>\n<li>Aumentar orçamento no meio sem nova aprovação do cliente.</li>\n<li>Esconder gasto ou mostrar só print bonito sem custo.</li>\n<li>Cobrar mídia e serviço misturados sem transparência.</li>\n<li>Aceitar cliente que exige garantia de retorno.</li>\n</ul>",
+"pratica": "<p>Entregue:</p>\n<ul>\n<li>Proposta de teste conceito completa, com teto/prazo em branco\n  para aprovação do dono e critérios de parada.</li>\n<li>Modelo de mensagem de aprovação para o cliente responder.</li>\n<li>Frase de não-garantia escrita por você.</li>\n<li>Separação clara: o que é orçamento de mídia do cliente\n  e o que seria seu serviço de planejamento/criativo.</li>\n</ul>",
+"criterio": "<p>Você apresenta teste com teto, prazo, conta do dono\ne critério de parada — e o cliente entende o risco\nantes de gastar o primeiro real dele.</p>"
+},
+"prompts": [
+"Sou [seu nome], Guila Web, Salvador-BA, menor, só celular.\nPlano conceito, sem gastar. Escreva um modelo de proposta de\nteste de anúncio para comércio de bairro, com: objetivo de\nconversas no WhatsApp, teto total a ser aprovado pelo cliente,\nprazo combinado, conta e pagamento do cliente dono da conta,\ncritérios de parada e relatório simples no fim.\nInclua frase clara de que não há garantia de venda/conversa\ne modelo de mensagem para o cliente aprovar.\nRegras: não sugira valor \"ideal\" como verdade de mercado,\nnão prometa resultado, reforce que eu, menor, não uso conta\nnem cartão meu ou emprestado para gasto de cliente."
+],
+"quiz": [
+{
+"q": "Orçamento de teste é:",
+"o": [
+"Seu",
+"Do cliente, com teto aprovado por ele",
+"Do cartão emprestado"
+],
+"c": 1,
+"p": ""
+},
+{
+"q": "Sem teto aprovado:",
+"o": [
+"Anuncia assim mesmo",
+"Não há teste",
+"A IA aprova"
+],
+"c": 1,
+"p": ""
+},
+{
+"q": "Garantia de venda em anúncio:",
+"o": [
+"Você oferece",
+"Não existe; deixe claro antes",
+"Só por escrito escondido"
+],
+"c": 1,
+"p": ""
+}
+]
+},
+{
+"id": "v7-6",
+"m": "Ler e decidir",
+"demo": "metricas",
+"t": "Leitura de métricas, erros e plano final conceito",
+"org": "Curso v2, aula 7.6",
+"p": {
+"obj": "<p>Ler custo por conversa e sinais do teste sem inventar benchmark,\ncorrigir erro comum e fechar o plano de campanha conceito completo.</p>",
+"porque": "<p>Sem leitura, anúncio vira torcida. Com leitura simples,\nvocê e o dono decidem parar, ajustar ou continuar\ncom base no que aconteceu de verdade na conta dele.</p>",
+"explica": "<p>Métricas em linguagem de bairro:</p>\n<ul>\n<li><strong>Gasto:</strong> quanto a plataforma cobrou no período.\n  Número real da conta do dono. Sem arredondar para esconder.</li>\n<li><strong>Exibições/cliques:</strong> quantas vezes apareceu / tocaram.\n  Sinal de atenção, não de venda.</li>\n<li><strong>Conversas iniciadas:</strong> quantas conversas o anúncio gerou,\n  conforme a plataforma e conferido no WhatsApp do dono.\n  Conversa de curioso fora do bairro conta como sinal ruim,\n  não como sucesso.</li>\n<li><strong>Custo por conversa:</strong> gasto dividido por conversas.\n  Fórmula: <code>custo por conversa = gasto total ÷ nº de conversas</code>.\n  Exemplo só de conta, com números redondos de exercício:\n  se gastou 50 e vieram 10 conversas, custo por conversa = 5.\n  Isso é <strong>exemplo de cálculo</strong>, não benchmark, não promessa\n  e não \"preço normal\" de mercado.</li>\n<li><strong>Qualidade da conversa:</strong> era dono/cliente do bairro?\n  Pediu orçamento/agendamento ou só perguntou por curiosidade?\n  Anote a frase real. Qualidade manda mais que quantidade.</li>\n<li><strong>Fechamento:</strong> quantas conversas viraram agendamento/orçamento\n  aprovado, segundo o dono. Você não inventa fechamento;\n  quem confirma é ele.</li>\n</ul>\n<p><strong>Sem benchmark inventado:</strong> não existe neste curso\n\"custo bom é X\". Custo bom ou ruim se julga com o dono:\nquanto vale um cliente/agendamento para ele, quanto ele\naprovou testar e qual qualidade veio. Compare variação A\ncontra B no mesmo teste e período contra período do mesmo cliente.</p>\n<p>Leitura em 4 perguntas:</p>\n<ol>\n<li>Veio conversa da pessoa certa, do lugar certo?</li>\n<li>Qual criativo/gancho trouxe conversa melhor?</li>\n<li>Onde travou: anúncio, página/perfil ou resposta no WhatsApp?</li>\n<li>Decisão com o dono: parar, ajustar uma peça ou novo teste\n   com novo teto aprovado?</li>\n</ol>\n<p>Erros comuns de leitura e de campanha:</p>\n<ul>\n<li>Mexer todo dia e nunca deixar o teste respirar até o combinado.</li>\n<li>Comemorar clique barato de curioso e ignorar zero conversa boa.</li>\n<li>Culpar anúncio quando o dono demora horas para responder.</li>\n<li>Continuar gastando depois do teto \"porque agora vai\".</li>\n<li>Mostrar só métrica bonita e esconder gasto/custo.</li>\n<li>Comparar com número de vídeo/curso sem fonte nem contexto igual.</li>\n</ul>",
+"passos": "<ol>\n<li>Monte tabela de leitura conceito: gasto, conversas,\n   custo por conversa (fórmula), qualidade, decisão.\n   Preencha com <strong>exemplo de cálculo rotulado</strong> ou deixe em branco\n   para caso real. Nunca finja que a barbearia fictícia gastou.</li>\n<li>Escreva 3 cenários de decisão: parar / ajustar / continuar,\n   e o sinal que levaria a cada um.</li>\n<li>Liste 5 erros que você vai evitar e como.</li>\n<li>Junte as peças das Aulas 7.1–7.5 no plano final.</li>\n<li>Revise limites: menor, conta do dono, teto aprovado,\n   sem garantia, conceito rotulado. Assine como plano, não execução.</li>\n</ol>",
+"exemplo": "<blockquote>\n<p><strong>PLANO DE CAMPANHA CONCEITO — SEM GASTAR</strong>\nBarbearia Corte Certo: empresa fictícia, projeto conceito.\nNenhuma conta criada, nenhum valor gasto, nenhum resultado prometido.</p>\n</blockquote>\n<ol>\n<li><strong>Casa arrumada:</strong> site conceito com copy do Módulo 5,\n   CTA de WhatsApp testado, perfil Google apenas simulado\n   (Módulo 6). Num caso real: perfil real do dono, dado real.</li>\n<li><strong>Plataforma proposta:</strong> Meta para conversa local com Reel\n   conceito; Google como alternativa para busca de bairro.\n   Escolha final com o dono real, conforme objetivo.</li>\n<li><strong>Objetivo:</strong> conversas no WhatsApp para agendar.\n   Sucesso: conversa certa com serviço/horário. Curtida não basta.</li>\n<li><strong>Público:</strong> raio curto ao redor do endereço fictício,\n   idade para validação do dono, interesses/palavras da Aula 7.3,\n   exclusões de área não atendida.</li>\n<li><strong>Criativos:</strong> fichas A/B/C da Aula 7.4, uma peça mudando por vez,\n   rótulo conceito visível, sem promessa.</li>\n<li><strong>Orçamento:</strong> teto e prazo em branco, para aprovação\n   do cliente dono da conta e do pagamento. Critérios de parada\n   da Aula 7.5. Sem garantia de venda/conversa.</li>\n<li><strong>Leitura:</strong> tabela da Aula 7.6, custo por conversa pela fórmula,\n   qualidade da conversa e decisão junto com o dono.</li>\n<li><strong>Limites:</strong> [seu nome], menor, planeja e apresenta.\n   Conta, pagamento e execução real só com responsável/cliente\n   dono da conta, regras oficiais conferidas, sem contornar idade.</li>\n</ol>\n<p>Versão Guila Web do plano: mesmo esqueleto, objetivo conversa\npedindo demonstração, público dono de comércio em Salvador,\ncriativo demonstração conceito rotulada, WhatsApp [seu WhatsApp],\nteto/prazo só com responsável/cliente e aprovação clara.</p>",
+"erro": "<ul>\n<li>Inventar benchmark para parecer experiente.</li>\n<li>Tratar exemplo de cálculo como resultado da barbearia fictícia.</li>\n<li>Decidir sozinho continuar gastando dinheiro do cliente.</li>\n<li>Esconder métrica ruim no relatório.</li>\n</ul>",
+"pratica": "<p>Entregue o plano de campanha conceito completo, sem gastar:</p>\n<ol>\n<li>Casa arrumada + plataforma proposta com motivo.</li>\n<li>Objetivo, público local/raio e criativos A/B/C.</li>\n<li>Proposta de teste com teto/prazo em branco, conta do dono,\n   critérios de parada e frase de não-garantia.</li>\n<li>Tabela de leitura com fórmula de custo por conversa\n   e cenários parar/ajustar/continuar.</li>\n<li>Versão resumida do plano para a Guila Web.</li>\n<li>Checklist de limites do menor conferido e assinado por você.</li>\n</ol>",
+"criterio": "<p>Você lê gasto, conversa e qualidade sem inventar número,\ndecide junto com o dono e apresenta plano completo\nsem gastar um real nem prometer o que não controla.</p>"
+},
+"prompts": [
+"Sou [seu nome], Guila Web, Salvador-BA, menor, só celular.\nPlano conceito, sem gastar e sem conta em meu nome.\nRevise meu plano de campanha conceito (vou colar abaixo):\naponte objetivo confuso, público amplo demais, criativo com\npromessa, falta de teto/critério de parada e métrica mal lida.\nExplique custo por conversa com a fórmula e um exemplo de cálculo\nrotulado como exemplo, sem inventar benchmark de mercado.\nRegras: não prometa resultado; conta/pagamento só do responsável/\ncliente dono; nada de contornar verificação de idade.\n[cole aqui o plano]"
+],
+"quiz": [
+{
+"q": "Custo por conversa é:",
+"o": [
+"Gasto ÷ conversas",
+"Curtidas ÷ seguidores",
+"Número que a IA chuta"
+],
+"c": 0,
+"p": ""
+},
+{
+"q": "Benchmark \"normal de mercado\" neste curso:",
+"o": [
+"Você inventa",
+"Não se inventa; julga com o dono e compara variações do mesmo teste",
+"Copia de vídeo"
+],
+"c": 1,
+"p": ""
+},
+{
+"q": "Gastou o teto aprovado:",
+"o": [
+"Continua escondido",
+"Para, lê métrica e decide com o dono",
+"Pede cartão emprestado"
+],
+"c": 1,
+"p": ""
+}
+]
+},
+{
+"id": "h8-4",
+"m": "Ler e decidir",
+"demo": "metricas",
+"t": "Ler os números e decidir",
+"org": "Curso HTML, aula 8.4",
+"p": {
+"explica": "<p>Espere pelo menos três ou quatro dias. Mexer toda hora reinicia o aprendizado da plataforma.</p>\n<div class=\"rola\"><table>\n<thead>\n<tr>\n<th>O que você vê</th>\n<th>O que significa</th>\n<th>O que fazer</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>CTR baixo</td>\n<td>A abertura não chama</td>\n<td>Trocar os 3 primeiros segundos</td>\n</tr>\n<tr>\n<td>CTR bom, poucas conversas</td>\n<td>A página ou o botão atrapalha</td>\n<td>Revisar site e mensagem pronta</td>\n</tr>\n<tr>\n<td>Muitas conversas, poucas vendas</td>\n<td>Oferta ou atendimento</td>\n<td>Ler as conversas com o dono</td>\n</tr>\n<tr>\n<td>Custo subindo, frequência alta</td>\n<td>O bairro já viu demais</td>\n<td>Criativo novo</td>\n</tr>\n</tbody>\n</table></div>\n<p>Mude <strong>uma coisa por vez</strong>. Se trocar vídeo e público juntos, você não sabe o que funcionou.</p>\n<p><strong>Relatório semanal para o cliente</strong></p><pre>Semana [data a data]\nInvestido: R$ [ ]  |  Conversas: [ ]  |  Custo por conversa: R$ [ ]\nClientes que fecharam (você me confirma): [ ]\nO que aprendemos: [uma frase]\nO que vou mudar esta semana: [uma coisa]</pre>\n<p>O cliente não quer ouvir CPM. Quer saber quantas pessoas chamaram e quantas compraram.</p>",
+"pratica": "<p>Junte conta, público, três roteiros de criativo e o modelo de relatório num documento de duas páginas.</p>",
+"criterio": "<p>Pronto quando: você conseguir apresentar em cinco minutos.</p>"
+},
+"prompts": [],
+"quiz": [
+{
+"q": "Foram 40 conversas e nenhuma venda. Onde olhar primeiro?",
+"o": [
+"Na verba: dobrar para ter mais dados",
+"Nas conversas: resposta demorada, preço ou oferta",
+"No público: aumentar o raio para 20 km"
+],
+"c": 1,
+"p": "O anúncio cumpriu o papel dele. O problema está depois do clique."
+}
+]
+}
+]

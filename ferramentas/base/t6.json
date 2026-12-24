@@ -1,0 +1,86 @@
+[
+{
+"id": "h4-1",
+"m": "Estrutura da experiência",
+"demo": "wire",
+"t": "Do briefing ao mapa da página",
+"org": "Curso HTML, aula 4.1",
+"p": {
+"explica": "<p>Antes do visual, decida <strong>o que</strong> aparece e <strong>em que ordem</strong>. A ordem vem da cabeça de quem visita, não de um modelo.</p>\n<p>Imagine o visitante perguntando, uma dúvida de cada vez:</p>\n<div class=\"rola\"><table>\n<thead>\n<tr>\n<th>O visitante pensa</th>\n<th>Seção que responde</th>\n<th>ATELIÊ 27</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Estou no lugar certo?</td>\n<td>Topo</td>\n<td>Barbearia de hora marcada, em [bairro]</td>\n</tr>\n<tr>\n<td>Quanto custa?</td>\n<td>Serviços</td>\n<td>Corte R$ 90, 60 minutos</td>\n</tr>\n<tr>\n<td>É bom mesmo?</td>\n<td>Trabalhos e avaliações</td>\n<td>Fotos reais do resultado</td>\n</tr>\n<tr>\n<td>Como funciona?</td>\n<td>Passo a passo</td>\n<td>Escolhe, marca, chega, é atendido</td>\n</tr>\n<tr>\n<td>Onde fica e quando abre?</td>\n<td>Local</td>\n<td>Mapa, terça a sábado</td>\n</tr>\n<tr>\n<td>E se eu ainda tiver dúvida?</td>\n<td>Perguntas</td>\n<td>Atrasei, e agora? Aceita cartão?</td>\n</tr>\n<tr>\n<td>Quero. O que faço?</td>\n<td>Chamada</td>\n<td>Botão do WhatsApp</td>\n</tr>\n</tbody>\n</table></div>\n<p>Para cada nicho, a dúvida nº 1 muda. Na hamburgueria é \"o que tem e quanto é?\", então o cardápio sobe. Na clínica é \"posso confiar?\", então quem atende e a formação sobem.</p>\n<p><strong>Desenhe em caixas cinza</strong> (wireframe), numa folha com formato de celular. Sem cor, sem foto. Mostre ao cliente assim: mudar uma caixa leva um minuto, mudar o site pronto leva uma tarde.</p>",
+"pratica": "<h3>Pratique (30 min)</h3><p>Desenhe o wireframe do ATELIÊ 27 no papel, em formato de celular.</p>",
+"criterio": "<p>Pronto quando: cada caixa tiver ao lado a pergunta que ela responde. Caixa sem pergunta sai.</p>"
+},
+"prompts": [],
+"quiz": [
+{
+"q": "De onde sai a ordem das seções do site?",
+"o": [
+"Do modelo pronto mais bonito",
+"Das dúvidas do visitante, na ordem em que aparecem",
+"Da ordem em que o cliente mandou as fotos"
+],
+"c": 1,
+"p": "Cada seção responde a uma pergunta. Seção que não responde nada sai."
+}
+]
+},
+{
+"id": "v3-3",
+"m": "Estrutura da experiência",
+"demo": "wire",
+"t": "Estrutura que vende, seção a seção",
+"org": "Curso v2, aula 3.3",
+"p": {
+"obj": "<p>Montar o esqueleto completo de um site de comércio de bairro que responde,\nem segundos, às 3 perguntas do visitante: <strong>o que é, onde fica e como chamo\nno WhatsApp</strong> — usando a identidade da Corte Certo feita no Módulo 2.</p>",
+"porque": "<p>Visitante de celular não lê site: ele <strong>escaneia</strong>. Se em 3 segundos ele\nnão entende o que a barbearia faz e onde aperta para agendar, ele volta\npara o Google e clica no concorrente. Estrutura boa é isso: cada seção\nempurra para a próxima até o botão de WhatsApp.</p>",
+"explica": "<h3>A ordem que funciona (one page)</h3>\n<p><strong>1. Topo fixo simples</strong>\nLogo (a que você fez no Módulo 2), nome do negócio e botão “Agendar”\nou “Chamar no WhatsApp”. No celular, botão visível sem rolar muito.</p>\n<p><strong>2. Capa (primeira tela)</strong></p>\n<ul>\n<li>Título direto: o que faz + para quem + onde.\n  Ex. conceito: “Barbearia no Bairro Modelo — corte e barba com hora marcada”</li>\n<li>Subtítulo curto: benefício real, sem inventar número.\n  Ex.: “Escolha o horário e chegue sem esperar na fila.”\n  <em>(Só prometa isso se o agendamento realmente funcionar assim.)</em></li>\n<li>Botão grande de WhatsApp/agendamento.</li>\n<li>Foto real do espaço ou do trabalho — <strong>foto do cliente, com permissão</strong>.\n  No projeto conceito, use imagem de demonstração marcada como conceito,\n  nunca foto de outra barbearia fingindo ser a Corte Certo.</li>\n</ul>\n<p><strong>3. Serviços</strong>\nLista clara: nome do serviço, descrição de 1 linha e, se o cliente quiser,\npreço. Preço neste curso: <code>[R$ X]</code> ILUSTRATIVO. Serviço sem preço também\nfunciona, com botão “Consultar no WhatsApp”.</p>\n<p><strong>4. Como funciona</strong>\n3 passos simples. Ex. conceito:</p>\n<ol>\n<li>Escolha o serviço. 2. Chame no WhatsApp com dia e horário.</li>\n<li>Chegue no horário combinado.\nIsso tira o medo de quem nunca agendou.</li>\n</ol>\n<p><strong>5. Sobre / confiança</strong>\nQuem atende, há quanto tempo no bairro <em>(só se for verdade confirmada\npelo cliente)</em>, foto do dono trabalhando. <strong>Nunca invente depoimento.</strong>\nSe não tem depoimento real autorizado, não coloque depoimento.\nConfiança se constrói com foto real, endereço claro e horário certo.</p>\n<p><strong>6. Horário e localização</strong>\nDias e horários de funcionamento, bairro, ponto de referência e botão\n“Como chegar” (link do mapa). Horário errado no site gera cliente\nbatendo na porta fechada — confira com o dono.</p>\n<p><strong>7. Perguntas frequentes (FAQ)</strong>\n4 a 6 perguntas reais: precisa agendar ou aceita por ordem de chegada?\nAceita Pix/cartão? <em>(só o que o cliente confirmar)</em>. Atende criança?\nCada resposta curta, sem enrolação.</p>\n<p><strong>8. Chamada final</strong>\nRepete o botão de WhatsApp com frase direta:\n“Pronto para cortar? Chame no WhatsApp e escolha seu horário.”</p>\n<p><strong>9. Rodapé</strong>\nNome do negócio, endereço/bairro, horário resumido, crédito discreto\n“Site por Guila Web” <em>(se o cliente autorizar)</em> e aviso de projeto\nconceito quando for demonstração.</p>\n<h3>Regras de texto que vende sem mentir</h3>\n<ul>\n<li>Frase curta. Uma ideia por frase.</li>\n<li>Fale com “você”. “Agende seu horário”, não “agendamentos são realizados”.</li>\n<li>Benefício antes de característica: “chegue sem esperar” vende mais que\n  “sistema de agendamento online”.</li>\n<li>Nada de “o melhor da Bahia”, “número 1”, “milhares de clientes”\n  sem prova. Exagero sem prova espanta e pode dar problema.</li>\n<li>Cada seção termina perto de um botão ou empurra para a próxima seção.</li>\n</ul>\n<h3>Identidade do Módulo 2 aplicada</h3>\n<ul>\n<li>Use as <strong>cores da logo</strong> da Corte Certo nos botões e títulos.\n  Botão principal com a cor mais forte da identidade.</li>\n<li>Use a <strong>fonte</strong> combinada no Módulo 2 (ou a mais parecida disponível).</li>\n<li>Não misture 5 cores novas. Site profissional parece da mesma família\n  da logo, do Instagram e do cartão.</li>\n<li>Confira contraste: texto claro em fundo escuro ou texto escuro em\n  fundo claro. Se você precisa apertar o olho no celular, está errado.</li>\n</ul>\n<h3>O que deixar de fora</h3>\n<ul>\n<li>Texto gigante “sobre nossa empresa desde...” que ninguém lê.</li>\n<li>Animação que demora para carregar.</li>\n<li>Pop-up que tampa a tela no celular.</li>\n<li>Seção vazia “em breve”. Melhor não ter a seção.</li>\n</ul>",
+"passos": "<ol>\n<li>Abra o bloco de notas: “Esqueleto Corte Certo”.</li>\n<li>Escreva as 9 seções na ordem acima, uma por linha.</li>\n<li>Embaixo de cada seção, escreva o texto final (não rascunho vago).\n   Título, subtítulo, botão, lista de serviços com <code>[R$ X]</code>.</li>\n<li>Marque com <code>[CONFIRMAR COM CLIENTE]</code> tudo que você não sabe:\n   horário, formas de pagamento, se aceita sem agendar.</li>\n<li>Leia tudo em voz alta cronometrando: a capa precisa ser entendida\n   em 3 segundos.</li>\n<li>Só depois abra o construtor/Elementor e monte seção por seção,\n   colando o texto pronto.</li>\n<li>Ao terminar cada seção, salve e confira no modo celular.</li>\n</ol>",
+"exemplo": "<p>Capa conceito da Corte Certo:</p>\n<ul>\n<li>Título: “Corte e barba com hora marcada no Bairro Modelo”</li>\n<li>Subtítulo: “Escolha o dia e o horário pelo WhatsApp e chegue sem fila.”</li>\n<li>Botão: “Agendar pelo WhatsApp”</li>\n<li>Logo do Módulo 2 no topo, cores da identidade no botão.\nRodapé com: “Barbearia Corte Certo — projeto conceito criado pela\nGuila Web para demonstração. Não é uma empresa real.”</li>\n</ul>",
+"erro": "<p>Começar pelo visual bonito e deixar o texto para depois. Resultado:\nsite lindo que não diz onde fica nem como agendar. Outro erro: copiar\ntexto de site de outra barbearia. Além de errado, o Google percebe\nconteúdo duplicado e o cliente pode reconhecer o texto do concorrente.</p>",
+"pratica": "<p><strong>Entregável:</strong> documento/nota com o texto completo das 9 seções da\nCorte Certo, pronto para colar no construtor, com <code>[CONFIRMAR COM\nCLIENTE]</code> onde faltar informação real e <code>[R$ X]</code> nos preços.</p>",
+"criterio": "<p>Olha para qualquer site de bairro e consegue apontar, seção por seção,\no que está faltando para o visitante chamar no WhatsApp — e tem o\nesqueleto da Corte Certo escrito e pronto para montar.</p>"
+},
+"prompts": [
+"Sou [seu nome], da Guila Web, Salvador-BA. Estou montando o site\nconceito da Barbearia Corte Certo, fictícia, no Bairro Modelo\n[sempre projeto conceito]. Me ajude a escrever o texto de uma one page\ncom: capa, serviços, como funciona o agendamento, sobre, horário e\nlocalização, FAQ e chamada final para WhatsApp. Frases curtas, falando\ncom \"você\", sem inventar depoimento, número de clientes, prêmio ou\npreço real (use [R$ X]). Marque [CONFIRMAR COM CLIENTE] no que eu\nprecisaria perguntar a um dono real."
+],
+"quiz": [
+{
+"q": "Quais são as 3 perguntas que a primeira tela precisa responder?",
+"r": "O que é, onde fica, como chamo/agendo."
+},
+{
+"q": "Se não há depoimento real autorizado, o que você faz?",
+"r": "Não coloca depoimento; usa foto real, endereço e horário como confiança."
+},
+{
+"q": "Por que escrever o texto antes de abrir o construtor?",
+"r": "Para montar rápido colando texto pronto, sem lutar com bloco vazio na tela pequena."
+}
+]
+},
+{
+"id": "h4-5",
+"m": "Estrutura da experiência",
+"demo": "comp",
+"t": "Três rodadas de revisão",
+"org": "Curso HTML, aula 4.5",
+"p": {
+"explica": "<p>A primeira versão nunca é a entrega. Revise em camadas, uma por vez:</p>\n<p><strong>Rodada 1, estrutura.</strong> Olhe em cinza na cabeça: a ordem está certa? Falta resposta para alguma dúvida? Sobra seção?</p>\n<p><strong>Rodada 2, marca.</strong> Coloque o manual ao lado. A cor de destaque está só no que é clicável? A fonte é a certa? O logo está com respiro?</p>\n<p><strong>Rodada 3, acabamento.</strong> Use a escala de espaços. Olhe quebras de linha feias, botão com texto cortado, foto com cabeça cortada.</p>\n<p><strong>Como pedir a correção:</strong> o que está errado, onde, o que deve ficar e o que não pode mudar.</p>\n<p><strong>Modelo de pedido de ajuste</strong></p><pre>Mude só estes 3 pontos e mantenha todo o resto igual:\n1. Topo, celular: o título quebra em 4 linhas. Reduza para caber em 2 a 360 px de largura.\n2. Serviços: o preço está longe do nome. Coloque na mesma linha, alinhado à direita.\n3. Rodapé: o telefone está em cinza com pouco contraste. Use a cor osso.\nNo fim, liste o que você alterou.</pre>",
+"pratica": "<h3>Pratique (1 h 30)</h3><p>Faça as três rodadas, salvando v1, v2 e v3.</p>",
+"criterio": "<p>Pronto quando: v1 e v3 lado a lado mostrarem uma evolução que qualquer pessoa percebe.</p>"
+},
+"prompts": [],
+"quiz": [
+{
+"q": "Na rodada 1 da revisão, você olha o quê?",
+"o": [
+"Quebra de linha e sombra",
+"Ordem e falta de informação",
+"Velocidade"
+],
+"c": 1,
+"p": "Primeiro estrutura, depois marca, por último acabamento. Polir uma seção que vai sair é tempo perdido."
+}
+]
+}
+]

@@ -20,3 +20,12 @@ Conta: 550 minutos de hoje dividem em 1.231 trechos de 26,8 s, vezes o tempo do 
 - O sotaque foi medido por um programa que reconhece fonemas (`sotaque.py`), e o texto por transcrição (`escolhe.py`). Falta o ouvido humano.
 - VoxCPM2 precisa de `torch==2.8.0`. Se o Hugging Face falhar, use `HF_HUB_DISABLE_XET=1`.
 - Os programas são de teste: a pasta de trabalho está na constante `S` de `comum.py`.
+
+## Gravação com o Chatterbox pt-BR (`ferramentas/narrar_chat.py`)
+
+- A voz feminina usa `ref_mulher.wav` e a masculina, `ref_homem.wav`.
+- As grafias de `TROCA` foram escolhidas testando de 2 a 5 opções por palavra, com transcrição e fonemas. Exemplos: "uatsápi", "saitchi", "cuís" (quiz), "prômpiti", "chate gepetê".
+- Número antes de palavra feminina vai por extenso ("uma pergunta"); senão o motor lê "um pergunta". Nomes de arquivo, versões e datas têm leitura própria.
+- O transcritor roda em outro processo. No mesmo processo, a gravação fica cerca de 60% mais lenta.
+- A biblioteca acumula ganchos a cada frase; `motor_chat.py` limpa antes de gravar.
+- Usar 5 segundos da referência na etapa final, em vez de 10, deixa a gravação mais rápida. A semelhança com a referência caiu de 0,95 para 0,93 na frase longa do teste.

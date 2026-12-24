@@ -115,7 +115,10 @@ def junta(aulas):
         d = json.loads(f.read_text())
         if v.get(f.stem) == d["h"] and f.with_suffix(".mp3").exists():
             r[f.stem] = d["t"][-1][1]  # só a duração; os tempos ficam em voz/<aula>.json
-    (RAIZ / "academy/dados/voz.json").write_text("{\n" + ",\n".join(f'"{k}":' + json.dumps(d, separators=(",", ":")) for k, d in r.items()) + "\n}\n")
+    f = RAIZ / "academy/dados/voz.json"
+    tmp = f.with_suffix(".tmp")
+    tmp.write_text("{\n" + ",\n".join(f'"{k}":' + json.dumps(d, separators=(",", ":")) for k, d in r.items()) + "\n}\n")
+    tmp.replace(f)
     return len(r)
 
 

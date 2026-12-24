@@ -8,7 +8,7 @@ Atualizado por `node ferramentas/registro.js`.
 | 2. Estrutura das 13 temporadas | Concluída | Módulos, episódios, avaliação e estudo de caso em todas |
 | 3. Identidade visual e capas | Concluída | 13 capas animadas próprias e rua da página inicial |
 | 4. Sistema de videoaulas | Concluída | Tocar, pausar, buscar, velocidade, legenda, tela cheia, capítulos, pausa para exercício, retomada |
-| 5. Narração gravada | Em desenvolvimento | 26 de 178 episódios, 76 minutos. Os demais usam a voz do aparelho |
+| 5. Narração gravada | Em desenvolvimento | 28 de 178 episódios, 81 minutos. Os demais usam a voz do aparelho |
 | 6. Direção especial, cena a cena | Em desenvolvimento | 13 de 178 episódios (o primeiro de cada temporada). Nos outros a cena é montada a partir do roteiro |
 | 7. Laboratórios e simuladores | Concluída | 13 laboratórios e 41 demonstrações interativas |
 | 8. Avaliação, recuperação e revisão | Concluída | Mínimo de 70%, outra explicação ao errar, revisão em 3, 7 e 21 dias |
@@ -24,7 +24,7 @@ Atualizado por `node ferramentas/registro.js`.
 | 3 | Logos e identidade visual | 19 | 2 | 3 | 8 min |
 | 4 | Fotografia e edição de imagens | 6 | 5 | 6 | 15 min |
 | 5 | Edição de vídeo e motion design | 18 | 2 | 3 | 9 min |
-| 6 | UI e UX design | 8 | 5 | 1 | 3 min |
+| 6 | UI e UX design | 8 | 5 | 3 | 8 min |
 | 7 | Desenvolvimento de sites | 19 | 5 | 1 | 2 min |
 | 8 | IA e automação | 9 | 2 | 1 | 4 min |
 | 9 | Marketing digital | 20 | 2 | 1 | 3 min |

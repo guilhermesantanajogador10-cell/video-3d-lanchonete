@@ -7,7 +7,7 @@ window.G = (() => {
   const mescla = o => { let m = false; for (const [k, n] of Object.entries(o || {})) { if (!n || typeof n.t !== 'number') continue; const a = S[k]; if (!a || n.t > a.t) { if (a && k.startsWith('a.') && a.v.f && !n.v.f) n.v = { ...n.v, f: a.v.f, n: a.v.n }; S[k] = n; m = true; } } return m; };
   const parte = tx => JSON.stringify(Object.fromEntries(Object.entries(S).filter(([k]) => k.startsWith('x.') === tx)));
   const envia = async () => { if (!nuvem || !sujo) return; sujo = false; try { await puxa(); for (const [n, d] of Object.entries(nuvem)) await d.set({ json: parte(n === 'textos') }); sit = 'Salvo na sua conta e neste aparelho'; } catch { sujo = true; sit = 'Salvo neste aparelho. A cópia na conta será tentada de novo.'; setTimeout(envia, 30000); } avisa(); };
-  const puxa = async () => { let m = false; for (const d of Object.values(nuvem)) { const s = await d.get(); if (s.exists) m = mescla(JSON.parse(s.data().json)) || m; } if (m) local(); return m; };
+  const puxa = async () => { let m = false; for (const d of Object.values(nuvem)) { const s = await d.get(); if (s.metadata?.fromCache) throw Error('sem resposta da conta'); if (s.exists) m = mescla(JSON.parse(s.data().json)) || m; } if (m) local(); return m; };
   const avisa = () => ouvintes.forEach(f => f());
   const g = {
     get: (k, d) => S[k] ? S[k].v : d,

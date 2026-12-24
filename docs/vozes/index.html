@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Escolha da voz da Academy</title>
+<meta name="claude:search" content="Página para comparar vozes de narração em português do Brasil. O mesmo trecho de uma videoaula toca em três programas gratuitos, com mulher e homem, ao lado da voz atual. A pessoa troca de voz no meio da frase, vê a licença e o tempo de regravação de cada uma. Teste de vozes, audição, amostras de áudio.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&display=swap">
+<style>
+:root{color-scheme:dark;--f:#07080c;--s:#10131c;--s2:#191e2b;--l:#2b3248;--t:#f5f7ff;--d:#b1b8cd;--a:#1f4bff;--c:#8fa8ff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--f);color:var(--t);font:16px/1.55 Archivo,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+h1,h2,p,ul{margin:0;padding:0}ul{list-style:none}
+main,.dentro{max-width:760px;margin:auto;padding-inline:16px}
+.palco{background:var(--a);padding:26px 0 22px}
+h1{font-size:clamp(32px,9vw,50px);line-height:1.05;font-weight:800;font-stretch:112%;letter-spacing:-.02em;text-wrap:balance}
+.sub{margin-top:10px;max-width:52ch}
+#txt{margin-top:22px;font-size:clamp(20px,5.6vw,26px);line-height:1.3;font-weight:600}
+#txt button{display:block;width:100%;margin-bottom:6px;font:inherit;color:#dbe3ff;background:none;border:0;padding:6px 10px;margin-inline:-10px;width:calc(100% + 20px);border-radius:4px;text-align:left;cursor:pointer}
+#txt button[aria-current]{color:#fff;background:#07080c}
+.ctl{position:sticky;top:0;z-index:3;background:var(--s);border-bottom:1px solid var(--l)}
+.ctl .dentro{display:flex;align-items:center;gap:12px;padding-block:8px;min-height:84px}
+#pp{flex:none;width:52px;height:52px;border:0;border-radius:50%;background:#fff;color:#07080c;cursor:pointer;display:grid;place-items:center}
+#pp svg{width:26px}
+.agora{flex:1}.agora b{display:block;font-size:15px;line-height:1.25}#tm{font-size:14px;color:var(--d)}
+.tri{height:6px;background:var(--l);margin-top:6px;border-radius:3px;overflow:hidden}.tri i{display:block;height:100%;width:0;background:var(--c)}
+#rep{flex:none;min-height:44px;padding:0 12px;border-radius:6px;border:1px solid #58627f;background:none;color:var(--t);font:600 14px/1.2 inherit;font-family:inherit;cursor:pointer}
+#rep[aria-pressed=true]{background:var(--a);border-color:var(--a)}
+.motor{padding:30px 0;border-bottom:1px solid var(--l)}
+h2{font-size:24px;line-height:1.15;font-weight:800;font-stretch:108%}
+.motor>p{margin-top:8px;color:var(--d);max-width:62ch}
+.par{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
+.par button{display:flex;align-items:center;gap:10px;min-height:64px;padding:10px 14px;border:0;border-radius:6px;background:var(--s2);color:var(--t);font:700 17px/1.2 Archivo,Arial,sans-serif;cursor:pointer;text-align:left}
+.par button svg{width:20px;flex:none}.par button[aria-pressed=true]{background:var(--a)}
+.tempo{margin-top:16px;font-size:15px}.tempo b{font-size:22px;font-weight:800;margin-right:4px}
+.bar{height:10px;background:var(--s2);margin-top:6px}.bar i{display:block;height:100%;background:var(--c)}
+.fim{padding-block:30px 60px}.fim p{margin-top:10px;max-width:62ch}
+#erro{background:#5a1420;padding:12px 16px}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header class="palco"><div class="dentro">
+<h1>Qual voz vai dar suas aulas?</h1>
+<p class="sub">É um trecho real da aula "Código, WordPress ou loja pronta?". Toque em uma voz e troque quando quiser: ela segue da mesma frase. Use fone, se puder.</p>
+<p id="txt"></p>
+</div></header>
+<div class="ctl"><div class="dentro">
+<button id="pp" type="button" aria-label="Tocar"></button>
+<div class="agora"><b id="nome"></b><span id="tm"></span><div class="tri"><i id="pg"></i></div></div>
+<button id="rep" type="button" aria-label="Repetir a frase sem parar" aria-pressed="false">Repetir</button>
+</div></div>
+<p id="erro" role="alert" hidden></p>
+<main id="lista"></main>
+<main class="fim">
+<h2>Como responder</h2>
+<p>Escreva na conversa o nome do programa e se quer mulher ou homem. Exemplo: "Chatterbox, mulher". Também dá para usar as duas: uma narra e a outra faz as falas de cliente.</p>
+<p id="nota"></p>
+</main>
+<script>
+{
+const DADOS = [{"n": "Qwen3-TTS", "d": "Licença Apache 2.0: livre, inclusive para uso comercial. Foi a mais estável: em 60 gravações, só trocou ou pulou uma palavrinha em algumas. O sotaque brasileiro ficou bem marcado no homem e mais leve na mulher.", "v": [{"id": "qwenf", "g": "Mulher", "a": "qwen_f.mp3", "dur": 28.97, "t": [[0.0, 5.26], [5.57, 10.93], [11.48, 17.41], [17.66, 21.49], [21.74, 25.5], [25.8, 28.76]]}, {"id": "qwenm", "g": "Homem", "a": "qwen_m.mp3", "dur": 29.28, "t": [[0.0, 5.43], [5.73, 11.57], [12.12, 17.73], [17.98, 21.58], [21.83, 25.66], [25.96, 29.08]]}], "h": 20, "ht": "Cerca de 20 horas"}, {"c": "Chatterbox", "n": "Chatterbox português do Brasil", "d": "Licença MIT: livre, inclusive para uso comercial. Fala mais devagar e às vezes faz pausa fora de lugar. Em cerca de 1 a cada 3 gravações sobrou som ou trocou palavra, então é preciso repetir e conferir. Põe uma marca inaudível que identifica voz de computador.", "v": [{"id": "chatf", "g": "Mulher", "a": "chat_f.mp3", "dur": 33.5, "t": [[0.0, 5.84], [6.14, 12.04], [12.59, 18.39], [18.64, 24.25], [24.5, 29.21], [29.51, 33.29]]}, {"id": "chatm", "g": "Homem", "a": "chat_m.mp3", "dur": 35.23, "t": [[0.0, 6.34], [6.64, 12.87], [13.42, 19.82], [20.07, 26.39], [26.64, 30.98], [31.28, 35.03]]}], "h": 65, "ht": "Cerca de 65 horas"}, {"n": "VoxCPM2", "d": "Licença Apache 2.0: livre, inclusive para uso comercial. O homem teve o sotaque brasileiro mais marcado na medição. Engoliu a última palavra em 2 de 12 gravações, que refiz. É o mais lento para gravar.", "v": [{"id": "voxf", "g": "Mulher", "a": "vox_f.mp3", "dur": 29.47, "t": [[0.0, 5.13], [5.43, 10.44], [10.99, 16.44], [16.76, 20.95], [21.2, 25.19], [25.49, 29.27]]}, {"id": "voxm", "g": "Homem", "a": "vox_m.mp3", "dur": 30.77, "t": [[0.0, 5.05], [5.35, 10.97], [11.52, 17.06], [17.31, 22.0], [22.25, 26.55], [26.85, 30.55]]}], "h": 115, "ht": "Cerca de 115 horas"}, {"c": "Voz de hoje", "n": "Voz de hoje, para comparar", "d": "Kokoro em 32 kbps, como está na escola agora. As vozes novas estão em 64 kbps.", "v": [{"id": "hoje", "g": "Mulher", "a": "hoje.mp3", "hoje": 1, "t": [[0.06, 5.22], [5.22, 11.16], [11.16, 16.04], [16.04, 19.63], [19.63, 23.76], [23.76, 27.03]], "dur": 26.9}]}];
+const FALAS = ["Um cliente pede um site. Você pensa logo no programa que sabe usar. Cuidado.", "A pergunta não é o que eu sei fazer. É o que esse negócio consegue manter depois que eu for embora.", "Começo só com o HTML. É feio, mas dá para ler. O conteúdo está todo aqui.", "Ligo o CSS. Mesmas palavras, outra aparência.", "Toco no botão e nada acontece. Aparência não é comportamento.", "Com o JavaScript, o toque adiciona o pedido."];
+const $ = q => document.querySelector(q);
+const ic = p => `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="${p ? 'M6 4h4v16H6zM14 4h4v16h-4z' : 'M7 4l13 8-13 8z'}"/></svg>`;
+const mm = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
+const vozes = DADOS.flatMap(m => m.v.map(v => ({ ...v, m: m.c || m.n })));
+const maior = Math.max(...DADOS.map(m => m.h || 0));
+const aud = new Audio(); aud.preload = 'auto';
+let at = vozes.find(v => !v.hoje), rep = false, fr = 0, pedido = 0, visto = '';
+$('#txt').innerHTML = FALAS.map((f, i) => `<button type="button" data-f="${i}">${f}</button>`).join(' ');
+$('#lista').innerHTML = DADOS.map(m => `<section class="motor"><h2>${m.n}</h2><p>${m.d}</p><div class="par">${m.v.map(v => `<button type="button" data-v="${v.id}" aria-pressed="false">${ic(0)}${v.g}</button>`).join('')}</div>${m.h ? `<p class="tempo"><b>${m.ht}</b>para regravar as 178 aulas neste computador</p><div class="bar"><i style="width:${m.h / maior * 100}%"></i></div>` : ''}</section>`).join('');
+const pinta = () => {
+  const t = aud.currentTime || 0, on = !aud.paused;
+  $('#tm').textContent = mm(t) + ' de ' + mm(at.dur); $('#pg').style.width = t / at.dur * 100 + '%';
+  const ch = [at.id, on, fr].join(); if (ch === visto) return; visto = ch;
+  $('#pp').innerHTML = ic(on); $('#pp').setAttribute('aria-label', on ? 'Pausar' : 'Tocar');
+  $('#nome').textContent = at.m + ', ' + at.g.toLowerCase();
+  document.querySelectorAll('[data-v]').forEach(b => { const s = b.dataset.v === at.id; b.setAttribute('aria-pressed', s); b.querySelector('svg').outerHTML = ic(s && on); });
+  document.querySelectorAll('[data-f]').forEach(b => +b.dataset.f === fr ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current'));
+};
+const avisa = t => { $('#erro').hidden = !t; $('#erro').textContent = t || ''; };
+const pronto = () => new Promise((ok, no) => { if (aud.readyState >= 1) return ok(); aud.addEventListener('loadedmetadata', ok, { once: true }); aud.addEventListener('error', no, { once: true }); });
+const abre = async (v, f) => {
+  const n = ++pedido; avisa(); aud.pause(); at = v; fr = f; pinta();
+  try {
+    aud.src = v.blob || v.a; const p = pronto(); aud.play().catch(() => {});
+    try { await p; } catch { if (n !== pedido) return; const r = await fetch(v.a); if (!r.ok) throw 0; v.blob = URL.createObjectURL(await r.blob()); if (n !== pedido) return; aud.src = v.blob; await pronto(); }
+    if (n !== pedido) return; aud.currentTime = v.t[f][0]; await aud.play();
+  } catch (e) { if (n === pedido && e?.name !== 'AbortError') avisa('Este áudio não abriu. Confira a internet e toque de novo.'); }
+  if (n === pedido) pinta();
+};
+const passo = () => {
+  if (!aud.paused) {
+    const t = aud.currentTime, k = at.t.findLastIndex(x => t >= x[0] - .02);
+    if (rep && t >= at.t[fr][1]) aud.currentTime = at.t[fr][0]; else if (k >= 0 && !rep) fr = k;
+    pinta();
+  }
+  requestAnimationFrame(passo);
+};
+document.onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.v) { const v = vozes.find(x => x.id === b.dataset.v); if (v === at && !aud.paused) aud.pause(); else abre(v, fr); }
+  else if (b.dataset.f) abre(at, +b.dataset.f);
+  else if (b.id === 'pp') { if (!aud.paused) aud.pause(); else abre(at, aud.ended ? 0 : fr); }
+  else if (b.id === 'rep') { rep = !rep; b.setAttribute('aria-pressed', rep); }
+};
+aud.onpause = aud.onplay = pinta; aud.onended = () => { if (rep) { aud.currentTime = at.t[fr][0]; aud.play().catch(() => {}); } else fr = 0; pinta(); };
+$('#nota').textContent = "As horas são de computador ligado, sem custo, já contando a conferência e as repetições. São estimativas feitas a partir deste trecho. Todas as vozes são sintéticas: nenhuma copia uma pessoa real.";
+pinta(); passo();
+}
+</script>
+</body>
+</html>

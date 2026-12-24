@@ -50,7 +50,7 @@ const bal = (str, o = {}) => { const { w = 130, f = B, t = P, s = 15, lado = -1,
 const bot = (str, w = 90, f = A, t = B, s = 14, h = 28) => caixa(w, h, f, tx(0, 0, str, s, t), h / 2);
 
 /* Gente e lugares */
-const pes = (o = {}) => { const { c = B, r = A, m = 1 } = o; return pa('M-28 30V18A18 18 0 0 1-10 0h20a18 18 0 0 1 18 18v12z', r) + (o.av ? pa('M-13 0h4v9h18V0h4v30h-26z', o.av) : '') + ci(0, -20, 16, c) + (o.bone ? pa('M-16-22a16 16 0 0 1 32 0h9v4h-41z', o.bone) : '') + ci(-5.5, -20, 2, P) + ci(5.5, -20, 2, P) + (m === null ? '' : boca(m)); };
+const pes = (o = {}) => { const { c = B, r = A, m = 1 } = o; return pa('M-28 30V18A18 18 0 0 1-10 0h20a18 18 0 0 1 18 18v12z', r) + (o.av ? pa('M-13 0h4v9h18V0h4v30h-26z', o.av) : '') + ci(0, -20, 16, c) + (o.bone ? pa('M-17-28a17 14 0 0 1 34 0h9v4h-43z', o.bone) : '') + ci(-5.5, -20, 2, P) + ci(5.5, -20, 2, P) + (m === null ? '' : boca(m)); };
 const boca = m => li(m > 0 ? 'M-6-13q6 6 12 0' : m < 0 ? 'M-6-9q6-6 12 0' : 'M-6-11h12', P, 2.4);
 const voce = (m = 1) => pes({ c: C, r: A, m });               // você: camisa azul
 const cli = (m = 1) => pes({ c: B, r: M, m });                // quem compra
@@ -63,7 +63,7 @@ const escola = () => rt(-46, -10, 92, 44, A) + pa('M-20-10L0-32l20 22v44h-40z', 
 
 /* Objetos */
 const pasta = (n = '', f = A, w = 96, h = 62, t = B, s = 14) => pa(`M${-w / 2} ${-h / 2 - 9}h${w * .38}l8 9h${w * .62 - 8}v${h}h${-w}z`, f) + rt(-w / 2, -h / 2 + 5, w, 2, P, 0, 'opacity=".3"') + tx(0, 4, n, s, t);
-const arq = (k = 'txt', w = 52, h = 64) => pa(`M${-w / 2} ${-h / 2}h${w - 14}l14 14v${h - 14}h${-w}z`, B) + pa(`M${w / 2 - 14} ${-h / 2}v14h14z`, C) + (k === 'img' ? g(0, 6, foto(w - 14, h - 34)) : k === 'vid' ? ci(0, 5, 13, A) + pa('M-4-2v14l11-7z') : k === 'cod' ? li('M-8-4l-8 9 8 9M8-4l8 9-8 9', A, 4) : k === 'logo' ? g(0, 6, logo(16)) : linhas(-w / 2 + 8, -h / 2 + 22, w - 16, 3, k === 'x' ? N : A, 5, 11));
+const arq = (k = 'txt', w = 52, h = 64) => pa(`M${-w / 2} ${-h / 2}h${w - 14}l14 14v${h - 14}h${-w}z`, B) + pa(`M${w / 2 - 14} ${-h / 2}v14h14z`, C) + (k === 'img' ? g(0, 6, foto(w - 14, h - 34)) : w < 50 && k !== 'txt' && k !== 'x' ? g(0, 0, k === 'vid' ? ci(0, 5, 13, A) + pa('M-4-2v14l11-7z') : k === 'cod' ? li('M-8-4l-8 9 8 9M8-4l8 9-8 9', A, 4) : g(0, 6, logo(16)), w / 56) : k === 'vid' ? ci(0, 5, 13, A) + pa('M-4-2v14l11-7z') : k === 'cod' ? li('M-8-4l-8 9 8 9M8-4l8 9-8 9', A, 4) : k === 'logo' ? g(0, 6, logo(16)) : linhas(-w / 2 + 8, -h / 2 + 22, w - 16, 3, k === 'x' ? N : A, 5, 11));
 const ok = (r = 16, f = A, t = B) => ci(0, 0, r, f) + li(`M${-r * .45} ${r * .02}l${r * .33} ${r * .35}L${r * .5}${-r * .38}`, t, r * .22);
 const xis = (r = 16, f = N, t = P) => ci(0, 0, r, f) + li(`M${-r * .38}${-r * .38}L${r * .38} ${r * .38}M${r * .38}${-r * .38}L${-r * .38} ${r * .38}`, t, r * .22);
 const lupa = (f = B, r = 20) => ci(0, 0, r, 'none', `stroke="${f}" stroke-width="6"`) + li(`M${r * .8} ${r * .8}l${r * .85} ${r * .85}`, f, 9, 'stroke-linecap="round"');

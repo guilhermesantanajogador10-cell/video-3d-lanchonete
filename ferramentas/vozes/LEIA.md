@@ -29,3 +29,26 @@ Conta: 550 minutos de hoje dividem em 1.231 trechos de 26,8 s, vezes o tempo do 
 - O transcritor roda em outro processo. No mesmo processo, a gravação fica cerca de 60% mais lenta.
 - A biblioteca acumula ganchos a cada frase; `motor_chat.py` limpa antes de gravar.
 - Usar 5 segundos da referência na etapa final, em vez de 10, deixa a gravação mais rápida. A semelhança com a referência caiu de 0,95 para 0,93 na frase longa do teste.
+
+## Gravar tudo e retomar em outra máquina
+
+`fila.py` grava as aulas que faltam na ordem das temporadas e religa o gravador se ele cair ou travar, com espera crescente e limite. `publica.py` envia cada aula pronta: só arquivos de narração, sem forçar. As aulas já enviadas não são refeitas; uma máquina nova perde só as frases da aula que estava no meio.
+
+Precisa de Python 3.12, `uv`, Node, `ffprobe` (pacote ffmpeg), uns 8 GB de memória livre e 15 GB de disco. Na raiz do repositório, no ramo certo:
+
+```bash
+T=$HOME/narracao; mkdir -p "$T"
+uv venv --python 3.12 "$T/vc"
+uv pip install --python "$T/vc/bin/python" -r ferramentas/vozes/requisitos_chat.txt
+export HF_HUB_DISABLE_XET=1
+"$T/vc/bin/hf" download ResembleAI/Chatterbox-Multilingual-pt-br --revision b3952f18bc2eaa72b9bd7c17d2c4653bcad4770d t3_pt_br.safetensors s3gen_v3.safetensors grapheme_mtl_merged_expanded_v1.json
+"$T/vc/bin/hf" download ResembleAI/chatterbox --revision 5bb1f6ee58e50c3b8d408bc82a6d3740c2db6e18 ve.pt
+"$T/vc/bin/hf" download mobiuslabsgmbh/faster-whisper-large-v3-turbo
+bash ferramentas/vozes/inicia.sh "$T/trab" "$T/vc/bin/python" "$(git branch --show-current)"
+```
+
+- O último comando pode ser repetido quando quiser: uma trava impede dois gravadores ao mesmo tempo. Se a máquina reiniciar, basta ele. O 4º argumento, opcional, é um arquivo com o texto do fim das mensagens de commit.
+- Acompanhar: `fila.log`, `publica.log` e `grava.log` na pasta de trabalho. Frases a ouvir com atenção: `conferir.txt`.
+- Parar: `pkill -TERM -f vozes/fila.py`. O publicador envia o que falta e sai sozinho.
+- Se o texto de uma aula mudar, ela volta para a fila na próxima temporada processada.
+- Se o remoto tiver conflito com a narração, o publicador avisa em `publica.log` e espera; ele não resolve sozinho.

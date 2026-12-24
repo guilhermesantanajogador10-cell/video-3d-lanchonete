@@ -5,7 +5,7 @@ from pathlib import Path
 from comum import *
 from safetensors.torch import load_file
 from chatterbox.mtl_tts import *
-H = "/root/.cache/huggingface/hub/"
+H = (os.environ.get("HF_HUB_CACHE") or str(Path.home() / ".cache/huggingface/hub")) + "/"
 REF_SEG = 5  # segundos da referência usados na etapa final: metade do padrão, mais rápido
 BF = os.environ.get("BF", "1") == "1"
 def carrega():

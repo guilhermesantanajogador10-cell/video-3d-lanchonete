@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Maia Lanches (projeto conceitual da Guila Web)</title>
+<link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Rubik:wght@400;500;700&display=block" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; margin: 0 }
+  body { font: 500 17px/1.4 Rubik; background: #ffc414; color: #1a0d05; overflow: hidden }
+  .big { font-family: "Bowlby One"; font-weight: 400; text-transform: uppercase; line-height: .88; letter-spacing: -.02em }
+  header { display: flex; align-items: center; gap: 40px; padding: 26px 48px; position: relative; z-index: 3 }
+  header .big { font-size: 27px; color: #c81d0b }
+  header nav { color: #fff; display: flex; gap: 32px; margin-left: auto }
+  .btn { background: #c81d0b; color: #fff; padding: 15px 24px; border-radius: 99px; font-weight: 700; display: inline-block }
+  .hero { display: grid; grid-template-columns: 1.02fr 1fr; height: 640px }
+  .hero h1 { font-size: 126px; padding: 44px 0 0 48px; position: relative; z-index: 2; white-space: nowrap }
+  .hero h1 em { font-style: normal; color: #c81d0b }
+  .hero p { padding: 26px 48px; font-size: 21px; max-width: 520px }
+  .hero .btn { margin-left: 48px; font-size: 19px; padding: 19px 30px }
+  .ph { background: #050303 url(assets/xtudo.jpg) 0 62%/cover; margin-top: -84px; border-radius: 0 0 0 300px }
+  .menu { display: grid; grid-template-columns: repeat(4, 1fr); background: #1a0d05; color: #fff; position: relative; z-index: 4; height: 200px }
+  .menu div { display: grid; grid-template-columns: 124px 1fr; gap: 18px; align-items: center; padding: 0 0 0 26px }
+  .menu img { width: 124px; height: 124px; object-fit: cover; border-radius: 18px }
+  .menu b { display: block; font-size: 19px; line-height: 1.15 } .menu span { color: #ffc414; font-weight: 700 }
+  .m { display: none }
+  @media (max-width: 600px) {
+    .d { display: none } .m { display: block }
+    .top { background: #050303 url(assets/xtudo.jpg) 0 78%/108%; height: 236px; margin-top: 62px } .logo { position: fixed; top: 14px; left: 20px; font-size: 25px; color: #c81d0b }
+    .tabs { display: flex; gap: 9px; padding: 18px 20px 12px; font-size: 15px; white-space: nowrap }
+    .tabs span { padding: 10px 17px; border-radius: 99px; background: #fff } .tabs .on { background: #1a0d05; color: #fff }
+    .it { display: grid; grid-template-columns: 92px 1fr 42px; gap: 14px; align-items: center; background: #fff; border-radius: 20px; padding: 9px; margin: 0 14px 10px }
+    .it img { width: 92px; height: 84px; object-fit: cover; border-radius: 13px } .it small { display: block; font-size: 13.5px; line-height: 1.3; color: #6b5648 }
+    .it b { font-size: 17px } .it i { font: 700 25px/38px Rubik; width: 38px; height: 38px; text-align: center; border-radius: 50%; background: #c81d0b; color: #fff }
+    .it em { font-style: normal; color: #c81d0b; font-weight: 700 }
+    .bar { position: fixed; inset: auto 0 0; background: #c81d0b; color: #fff; padding: 20px 22px 34px; display: flex; justify-content: space-between; font-weight: 700; font-size: 18px; border-radius: 26px 26px 0 0 }
+  }
+</style>
+<div class="d">
+  <header><span class="big">Maia Lanches</span><nav><span>Cardápio</span><span>Combos</span><span>Onde estamos</span></nav><span class="btn">Pedir agora</span></header>
+  <div class="hero">
+    <div><h1 class="big">Fome<br />de <em>x-tudo</em><br />passa aqui</h1><p>Monte seu lanche, confira o total e envie o pedido pronto pelo WhatsApp.</p><span class="btn">Ver o cardápio</span></div>
+    <div class="ph"></div>
+  </div>
+  <div class="menu">
+    <div><img src="assets/xtudo.jpg" /><p><b>X-tudo Maia</b><span>R$ 24</span></p></div>
+    <div><img src="assets/smash.jpg" /><p><b>Smash duplo</b><span>R$ 22</span></p></div>
+    <div><img src="assets/batata.jpg" /><p><b>Batata com cheddar</b><span>R$ 18</span></p></div>
+    <div><img src="assets/acai.jpg" /><p><b>Açaí 500 ml</b><span>R$ 16</span></p></div>
+  </div>
+</div>
+<div class="m">
+  <span class="big logo">Maia Lanches</span><div class="top"></div>
+  <div class="tabs"><span class="on">Lanches</span><span>Porções</span><span>Açaí</span><span>Bebidas</span></div>
+  <div class="it"><img src="assets/xtudo.jpg" /><p><b>X-tudo Maia</b><small>Ovo, bacon, milho e cheddar</small><em>R$ 24</em></p><i>+</i></div>
+  <div class="it"><img src="assets/smash.jpg" /><p><b>Smash duplo</b><small>Duas carnes e queijo</small><em>R$ 22</em></p><i>+</i></div>
+  <div class="it"><img src="assets/batata.jpg" /><p><b>Batata com cheddar</b><small>Com bacon por cima</small><em>R$ 18</em></p><i>+</i></div>
+  <div class="it"><img src="assets/acai.jpg" /><p><b>Açaí 500 ml</b><small>Banana, morango e granola</small><em>R$ 16</em></p><i>+</i></div>
+  <div class="bar"><span>Ver pedido (2)</span><span>R$ 42</span></div>
+</div>
+</html>

@@ -1,0 +1,111 @@
+<!doctype html>
+<meta charset="utf-8" />
+<body style="margin:0;background:transparent">
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+  import * as T from "three";
+  import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+
+  /* Estúdio: caixas de luz sobre preto. É o que dá borda e reflexo ao metal. */
+  function studio(renderer) {
+    const s = new T.Scene();
+    s.background = new T.Color(0x050506);
+    const panel = (w, h, x, y, z, k) => {
+      const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: new T.Color(k, k, k), side: T.DoubleSide }));
+      m.position.set(x, y, z); m.lookAt(0, 0, 0); s.add(m);
+    };
+    panel(9, 3, 0, 8, 1, 7); panel(2, 8, -8, 2, 2, 9); panel(1.6, 8, 8, 2, -1, 18); panel(1, 8, -7, 1, -4, 12); panel(6, 2, 2, 3, 9, 1.6); panel(12, 1, 0, 1, -9, 5);
+    return new T.PMREMGenerator(renderer).fromScene(s, 0.02).texture;
+  }
+
+  const rr = (w, h, r) => {
+    const s = new T.Shape(), x = -w / 2, y = -h / 2;
+    s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.absarc(x + w - r, y + r, r, -Math.PI / 2, 0);
+    s.lineTo(x + w, y + h - r); s.absarc(x + w - r, y + h - r, r, 0, Math.PI / 2);
+    s.lineTo(x + r, y + h); s.absarc(x + r, y + h - r, r, Math.PI / 2, Math.PI);
+    s.lineTo(x, y + r); s.absarc(x + r, y + r, r, Math.PI, 1.5 * Math.PI);
+    return s;
+  };
+  const flat = (w, h, r) => {
+    const g = new T.ShapeGeometry(rr(w, h, r), 24), p = g.attributes.position, uv = g.attributes.uv;
+    for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / w + 0.5, p.getY(i) / h + 0.5);
+    return g;
+  };
+  const slab = (w, h, r, d, b) => {
+    const g = new T.ExtrudeGeometry(rr(w - 2 * b, h - 2 * b, r - b), { depth: d - 2 * b, bevelEnabled: true, bevelSize: b, bevelThickness: b, bevelSegments: 8, curveSegments: 28 });
+    g.translate(0, 0, -(d - 2 * b) / 2); return g;
+  };
+  const tex = async (url, r) => {
+    const t = await new T.TextureLoader().loadAsync(url);
+    t.colorSpace = T.SRGBColorSpace; t.anisotropy = r.capabilities.getMaxAnisotropy(); return t;
+  };
+  const metal = (c, rough = 0.34) => new T.MeshPhysicalMaterial({ color: c, metalness: 1, roughness: rough });
+  const screenMat = (map) => new T.MeshBasicMaterial({ map, toneMapped: false });
+  const glass = () => new T.MeshPhysicalMaterial({ color: 0, metalness: 0, roughness: 0.06, transparent: true, opacity: 0.055, clearcoat: 1, depthWrite: false });
+
+  function keyTexture() {
+    const c = document.createElement("canvas"); c.width = 1400; c.height = 560;
+    const x = c.getContext("2d"); x.fillStyle = "#050506"; x.fillRect(0, 0, 1400, 560);
+    const rows = [[1,1,1,1,1,1,1,1,1,1,1,1,1,1],[1,1,1,1,1,1,1,1,1,1,1,1,1,1.6],[1.6,1,1,1,1,1,1,1,1,1,1,1,1,1],[1.9,1,1,1,1,1,1,1,1,1,1,1,1.9],[2.4,1,1,1,1,1,1,1,1,1,1,2.4],[1,1,1,1.3,5.4,1.3,1,1,1,1]];
+    let y = 8;
+    rows.forEach((r, i) => {
+      const h = i ? 98 : 48, sum = r.reduce((a, b) => a + b), u = (1400 - 8 * (r.length + 1)) / sum; let px = 8;
+      r.forEach((k) => {
+        const g = x.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, "#26262a"); g.addColorStop(0.1, "#19191c"); g.addColorStop(1, "#141416");
+        x.fillStyle = g; x.beginPath(); x.roundRect(px, y, k * u, h - 8, 11); x.fill();
+        if (k === 1 && i) { x.fillStyle = "#77777e"; x.fillRect(px + (k * u) / 2 - 8, y + h / 2 - 7, 16, 3); }
+        px += k * u + 8;
+      });
+      y += h;
+    });
+    const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t;
+  }
+
+  async function laptop(url, r) {
+    const g = new T.Group(), body = metal(0x8f9096), W = 3.2, D = 2.2, H = 2.12;
+    const base = new T.Mesh(slab(W, D, 0.13, 0.085, 0.022), body); base.rotation.x = -Math.PI / 2; g.add(base);
+    const top = 0.0432;
+    const add = (geo, mat, x, z, y = top) => { const m = new T.Mesh(geo, mat); m.rotation.x = -Math.PI / 2; m.position.set(x, y, z); g.add(m); return m; };
+    add(flat(2.72, 1.08, 0.04), new T.MeshStandardMaterial({ map: keyTexture(), roughness: 0.6 }), 0, -0.33, top + 0.001);
+    add(flat(1.16, 0.7, 0.05), metal(0x7c7d83, 0.24), 0, 0.66, top + 0.001);
+    const notch = new T.Mesh(new RoundedBoxGeometry(0.46, 0.03, 0.05, 4, 0.012), metal(0x3a3a3e)); notch.position.set(0, 0.034, D / 2 - 0.004); g.add(notch);
+    const hinge = new T.Mesh(new T.CylinderGeometry(0.036, 0.036, W * 0.82, 24), metal(0x2a2a2d)); hinge.rotation.z = Math.PI / 2; hinge.position.set(0, 0.045, -D / 2 + 0.03); g.add(hinge);
+    const lid = new T.Group(); lid.position.set(0, 0.05, -D / 2 + 0.03); lid.rotation.x = -0.29; g.add(lid);
+    const shell = new T.Mesh(slab(W, H, 0.13, 0.05, 0.016), body); shell.position.y = H / 2; lid.add(shell);
+    const face = (geo, mat, y, z) => { const m = new T.Mesh(geo, mat); m.position.set(0, y, z); lid.add(m); return m; };
+    face(flat(W - 0.03, H - 0.03, 0.115), new T.MeshPhysicalMaterial({ color: 0x020203, roughness: 0.18, clearcoat: 1 }), H / 2, 0.0255);
+    face(flat(3.06, 1.9125, 0.045), screenMat(await tex(url, r)), H / 2 + 0.035, 0.027);
+    face(flat(3.06, 1.9125, 0.045), glass(), H / 2 + 0.035, 0.029);
+    /* luz da tela batendo no teclado */
+    const l = new T.PointLight(0xffffff, 1.1, 4); l.position.set(0, 0.9, -0.1); g.add(l);
+    return g;
+  }
+
+  async function phone(url, r) {
+    const g = new T.Group(), W = 0.78, H = 1.62;
+    g.add(new T.Mesh(slab(W, H, 0.135, 0.085, 0.017), metal(0x77787e, 0.26)));
+    const f = (geo, mat, z, y = 0) => { const m = new T.Mesh(geo, mat); m.position.set(0, y, z); g.add(m); };
+    f(flat(W - 0.022, H - 0.022, 0.124), new T.MeshPhysicalMaterial({ color: 0x010102, roughness: 0.12, clearcoat: 1 }), 0.0432);
+    f(flat(W - 0.056, H - 0.056, 0.106), screenMat(await tex(url, r)), 0.0445);
+    f(flat(0.2, 0.054, 0.027), new T.MeshBasicMaterial({ color: 0 }), 0.0455, H / 2 - 0.082);
+    f(flat(W - 0.056, H - 0.056, 0.106), glass(), 0.0465);
+    [[0.3, 0.2, 1], [0.36, 0.13, -1], [0.17, 0.13, -1]].forEach(([y, h, s]) => {
+      const b = new T.Mesh(new RoundedBoxGeometry(0.014, h, 0.032, 4, 0.006), metal(0x5c5d62)); b.position.set((s * W) / 2, y, 0); g.add(b);
+    });
+    return g;
+  }
+
+  window.shoot = async ({ kind, url, w, h, rot, cam, fov = 24, look = [0, 0, 0], roll = 0 }) => {
+    const r = new T.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true });
+    r.setPixelRatio(1); r.setSize(w * 2, h * 2); r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = 1;
+    const s = new T.Scene(); s.environment = studio(r);
+    const o = kind === "laptop" ? await laptop(url, r) : await phone(url, r);
+    o.rotation.set(...rot); s.add(o);
+    const c = new T.PerspectiveCamera(fov, w / h, 0.1, 60); c.position.set(...cam); c.lookAt(...look); c.rotateZ(roll);
+    r.render(s, c);
+    document.body.replaceChildren(r.domElement);
+    const data = r.domElement.toDataURL("image/png"); r.dispose(); r.forceContextLoss(); return data;
+  };
+  window.ready = true;
+</script>
+</body>

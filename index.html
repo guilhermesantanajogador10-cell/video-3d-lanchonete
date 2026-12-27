@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Meu estilo</title>
+<meta name="description" content="App de estilo e autocuidado com cara de jogo. Scanner de rosto, barbearia com 21 cortes, moda, rotinas, bike e situações do dia a dia. Tudo no seu celular.">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0a1211">
+<meta property="og:type" content="website"><meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="Meu estilo"><meta property="og:description" content="Scanner de rosto, barbearia com 21 cortes, moda, rotinas, bike e situações do dia a dia. Tudo no seu celular.">
+<meta property="og:url" content="https://meu-estilo.vercel.app/"><meta property="og:image" content="https://meu-estilo.vercel.app/capa.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-192.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="preload" href="letra-anybody.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="letra-rubik.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="estilo.css">
+<link rel="stylesheet" href="mais.css">
+</head>
+<body>
+
+<nav class="abas" aria-label="Partes do app">
+<a href="#hoje" data-ir="hoje"><svg viewBox="0 0 24 24"><path d="M4 12.500l5 5L20 6.500"/><circle cx="12" cy="12" r="10"/></svg><span>Hoje</span></a>
+<a href="#boneco" data-ir="estilo"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="5"/><path d="M3 22c1-6 5-8 9-8s8 2 9 8M7 7c2-3 8-3 10 0"/></svg><span>Estilo</span></a>
+<a href="#rotinas" data-ir="cuidados"><svg viewBox="0 0 24 24"><path d="M12 2.500C8 8 5.500 11 5.500 15a6.500 6.500 0 0 0 13 0c0-4-2.500-7-6.500-12.500ZM9 15.500a3 3 0 0 0 3 3"/></svg><span>Cuidados</span></a>
+<a href="#manobras" data-ir="bike"><svg viewBox="0 0 24 24"><circle cx="5.500" cy="16" r="4"/><circle cx="18.500" cy="16" r="4"/><path d="M5.500 16l4-8h6l3 8M9.500 8l3.500 8h-7.500M15.500 8l-2.500 8M8 8h3M15 5h3"/></svg><span>Bike</span></a>
+<a href="#atitude" data-ir="vida"><svg viewBox="0 0 24 24"><path d="M3.500 5.500a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H9l-3.500 3v-3a2 2 0 0 1-2-2ZM19 9.500a2 2 0 0 1 1.500 2v5a2 2 0 0 1-2 2v2.500l-3-2.500h-4"/></svg><span>Vida</span></a>
+</nav>
+
+<main>
+
+<!-- HOJE -->
+<section class="aba" data-aba="hoje">
+<div class="capa">
+<canvas id="cena" tabindex="0" role="button" aria-label="Seu boneco de capacete andando de bike numa rua com casinhas iluminadas. Aperte para pular."></canvas>
+<p class="toque">Toque para pular, segure para empinar. Só no desenho!</p>
+</div>
+<div class="titulo in"><div><h1>Meu estilo</h1><p id="oi">Cabelo, pele, roupa e bike num lugar só.</p></div><div class="acoes"><a class="btn" href="#rotinas" id="guiar">Começar minha rotina</a><a class="btn claro" href="#jogo">Jogar o rolê</a></div></div>
+<div class="in hudF"><a class="hud" href="#perfil" id="hud"></a></div>
+<nav class="rua" id="rua" aria-label="Lugares do app"></nav>
+<div class="in duas">
+<div>
+<div class="missoes"><div class="linhaT"><h2>Missões de hoje</h2><span id="misC"></span></div><ul id="misL"></ul></div>
+<div class="linhaT"><h2>Rotina</h2><div class="seg" id="segR" role="group" aria-label="Qual lista"></div></div>
+<div class="rotina"><div class="rodaP"><svg id="rodaP" viewBox="-84 -84 168 168" role="img" aria-label="Progresso da lista"></svg><p id="conta"></p></div><div id="lista"></div></div>
+<form id="add"><input id="novo" maxlength="60" placeholder="Colocar um item meu" aria-label="Novo item da rotina" autocomplete="off"><button class="btn">Adicionar</button></form>
+<p id="msg" role="status"></p>
+<h3 class="sep">Rotinas guiadas</h3>
+<div class="trilho rotH" id="rotH"></div>
+</div>
+<div class="lado">
+<a class="cartao perg" href="#duvida"><span id="pergC" aria-hidden="true"></span><span><h3>Tira-dúvida</h3><p>Conta o problema e eu respondo.</p><i>Escreve aí...</i></span></a>
+<div class="cartao lookDia"><div id="miniDia"></div><div><h3 id="lookN"></h3><p id="lookT"></p><button class="btn claro" id="vestirDia">Vestir no boneco</button></div></div>
+<div class="cartao treino"><div id="fotoDia"></div><div><h3>Próxima manobra</h3><p id="treinoT"></p><p>Capacete, quadra sem carro e um adulto sabendo.</p><a class="btn claro" href="#manobras" id="irTreino">Ver passo a passo</a></div></div>
+<div class="cartao"><h3>Vou sair agora</h3><p>Oito coisas rápidas para conferir na porta.</p><div id="sair"></div></div>
+<div class="cartao dica"><h3>Dica do dia</h3><p id="dica"></p><div class="acoes"><button class="link" id="outra">Outra dica</button><a class="link" href="#dicas">Ver todas as dicas</a></div></div>
+</div>
+</div>
+</section>
+
+<!-- ESTILO -->
+<section class="aba rosa" data-aba="estilo" hidden>
+<div class="faixaT"><div class="fichas topo"><a href="#boneco" data-s="boneco">Boneco</a><a href="#scanner" data-s="scanner">Scanner</a><a href="#barbearia" data-s="barbearia">Barbearia</a><a href="#moda" data-s="moda">Moda</a><a href="#lojas" data-s="lojas">Lojas</a></div></div>
+<div data-sub="boneco">
+<div class="mesa">
+<div class="palco" id="palco">
+<div class="cenario" id="cenario"></div>
+<svg id="av" viewBox="0 0 400 640" role="img" aria-label="Seu boneco"></svg>
+<p class="balao" id="balao" hidden></p>
+<div class="ferr"><button id="desfaz" aria-label="Desfazer" title="Desfazer"><svg viewBox="0 0 24 24"><path d="M9 6L4 11l5 5M4 11h10a6 6 0 0 1 0 9h-3"/></svg></button><button id="sorteia" aria-label="Sortear roupa" title="Sortear roupa"><svg viewBox="0 0 24 24"><path d="M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4M18 4l3 3l-3 3M18 14l3 3l-3 3"/></svg></button><button id="salva" aria-label="Salvar look" title="Salvar look"><svg viewBox="0 0 24 24"><path d="M12 20.500C4 15 2.500 11 3.500 7.700C5 3.500 10 3.500 12 7.500c2-4 7-4 8.500.2c1 3.300-.5 7.300-8.500 12.800Z"/></svg></button><button id="baixa" aria-label="Baixar imagem do boneco" title="Baixar imagem" hidden><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5l5-5M4 20h16"/></svg></button></div>
+<div class="poses" id="poses" role="group" aria-label="Poses"></div>
+</div>
+<div class="editor">
+<h2>Monte seu boneco</h2>
+<div class="fichas" id="edAbas" role="group" aria-label="O que mudar"></div>
+<div id="edCorpo"></div>
+<p id="dicaLook" role="status"></p>
+</div>
+</div>
+<div class="in">
+<h2>Acessório sem exagero</h2><p class="lead">Chapéu, corrente, brinco e relógio já fecham o look. Entrou óculos ou anel, sai outro.</p>
+<div class="sanfona" id="acess"></div>
+<div class="fontes" data-f="acessorios"></div>
+</div>
+</div>
+
+<div data-sub="scanner" hidden><div class="in scan" id="scan">
+<div class="scPal" id="scPal"><video id="scVid" playsinline muted hidden></video><canvas id="scFoto" hidden></canvas><svg id="scAv" viewBox="-150 -164 300 262" role="img" aria-label="Seu boneco dentro da moldura do scanner"></svg><canvas id="scMalha" aria-hidden="true"></canvas><div class="scMira" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="scLinha" aria-hidden="true"></div><p id="scDiz" role="status"></p></div>
+<div id="scTx"></div>
+</div></div>
+
+<div data-sub="barbearia" hidden>
+<div class="baPal" id="baPal"><div class="baEsp" aria-hidden="true"></div><svg id="baS" viewBox="-170 -176 340 290" role="img" aria-label="Seu boneco na cadeira do barbeiro"></svg><div class="baMaq" id="baMaq" aria-hidden="true"></div><p id="baN" role="status"></p></div>
+<div class="in">
+<div class="seg baSeg" id="baSeg" role="group" aria-label="O que você quer ver"></div>
+<div data-ba="cortes"><h2>Barbearia</h2><p class="lead">São 21 cortes. Toque em um e veja no seu boneco antes de sentar na cadeira.</p>
+<div class="fichas fila" id="baTipo" role="group" aria-label="Tipo de cabelo"></div><div class="trilho baT" id="baL"></div>
+<div class="cartao" id="baInfo"></div>
+<h3 class="sep">Monte seu pedido</h3><p class="lead">Escolha e mostre pronto para o barbeiro.</p>
+<div class="pedidoB"><svg id="baLado" viewBox="-104 -112 208 226" role="img" aria-label="Cabeça de lado mostrando a altura do degradê"></svg><div id="baOp"></div></div>
+<p class="fala" id="baFala"></p><button class="btn" id="baCopia">Copiar pedido</button>
+<h3 class="sep">Para sair feliz da cadeira</h3><ul class="lista" id="baTreta"></ul></div>
+<div data-ba="cor" hidden><h2>Cor do cabelo</h2><p class="lead">Aqui pode tudo. Na vida real, leia antes.</p><div class="cores corG" id="baCor" role="group" aria-label="Cor do cabelo"></div><div class="cartao" id="baCorI"></div><h3 class="sep">Antes de mexer no seu</h3><div class="sanfona" id="baCorG"></div><div class="fontes" data-f="cor"></div></div>
+<div data-ba="sobr" hidden><h2>Sobrancelha</h2><p class="lead">Só os fios soltos. O desenho é seu e fica.</p><div class="pinca"><svg id="piS" viewBox="-150 -86 300 172" role="img" aria-label="Sobrancelhas de perto, com fios soltos para tirar"></svg></div><div class="linhaT"><p id="piT" role="status"></p><button class="btn claro" id="piB">Começar de novo</button></div><h3 class="sep">Na vida real</h3><div class="sanfona" id="piG"></div></div>
+<div data-ba="barba" hidden><h2>Bigode e barba</h2><p class="lead">O primeiro pelo pede calma, não lâmina velha.</p><div class="sanfona" id="barG"></div><div class="fontes" data-f="corpo"></div></div>
+</div></div>
+
+<div data-sub="moda" hidden>
+<div class="moPal" id="moPal"><div class="cenario" id="moC"></div><svg id="moS" viewBox="0 0 400 640" role="img" aria-label="Seu boneco vestido"></svg><p class="balao" id="moF" hidden></p></div>
+<div class="in">
+<h2>Para onde você vai?</h2><p class="lead">Toque no lugar e o boneco se arruma.</p>
+<div class="fichas fila" id="moO" role="group" aria-label="Ocasião"></div>
+<div class="cartao" id="moI" role="status"></div>
+<h3 class="sep">Qual é o seu estilo?</h3><div id="moQ"></div>
+<h3 class="sep">Cores que conversam</h3><p class="lead">Escolha a cor da camisa e veja três saídas.</p><div class="cores" id="moK" role="group" aria-label="Cor da camisa"></div><div class="looks moL" id="moL"></div>
+<h3 class="sep">Teste do provador</h3><div id="moP"></div>
+<h3 class="sep">Comprar pela internet</h3><div class="sanfona" id="moN"></div>
+</div></div>
+
+<div data-sub="lojas" hidden><div class="in">
+<h2>Lojas perto de você</h2><p class="lead">Abre o mapa do celular já procurando por perto. O app não vê onde você está. Vá com alguém de casa.</p>
+<div class="lojas" id="lojasL"></div>
+<h2 class="sep2" id="prodT" tabindex="-1">Produtos para você</h2><p class="lead">Preços vistos em 25/12/2026, sem frete. Confira antes e compre com seu responsável.</p>
+<div class="fichas" id="filtro" role="group" aria-label="Filtrar produtos"></div>
+<p id="basicoT"></p>
+<div class="prods" id="prods"></div>
+<div class="carrinho" id="carrinho" hidden><p id="carT" role="status"></p><button class="btn" id="copiaL">Copiar lista</button></div>
+<h2 class="sep2">Decifre o rótulo</h2><div class="fichas" id="rotulo" role="group" aria-label="Palavra do rótulo"></div><p class="resposta" id="rotuloR" role="status"></p>
+<h2 class="sep2">Apps de estilo</h2><p class="lead">Jeitos de organizar o guarda-roupa pelo celular.</p>
+<div class="apps" id="apps"></div>
+<h3 class="sep">Antes de baixar</h3><ul class="lista" id="priv"></ul>
+</div></div>
+</section>
+
+<!-- CUIDADOS -->
+<section class="aba ciano" data-aba="cuidados" hidden>
+<div class="in">
+<div class="fichas topo"><a href="#rotinas" data-s="rotinas">Rotinas</a><a href="#dicas" data-s="dicas">Dicas</a><a href="#cabelo" data-s="cabelo">Cabelo</a><a href="#pele" data-s="pele">Pele</a><a href="#olhos" data-s="olhos">Olhos</a><a href="#corpo" data-s="corpo">Pelos e íntimo</a><a href="#limpeza" data-s="limpeza">Limpeza</a><a href="#roupa" data-s="roupa">Roupa</a><a href="#presenca" data-s="presenca">Postura</a></div>
+
+<div data-sub="rotinas">
+<div id="rotI"><h2>Rotinas de cuidado</h2><p class="lead">Escolha uma e siga com o boneco, um passo por vez. No fim, ela fica marcada.</p>
+<div class="rots" id="rotL"></div></div>
+<div class="guia" id="rotP" hidden>
+<div class="guiaT"><button class="link" id="rotZ">Todas as rotinas</button><h2 class="menor" id="rotN"></h2></div>
+<div class="segs" id="rotB" aria-hidden="true"></div>
+<div class="guiaC"><div class="rotPal" id="rotPal"><svg id="rotS" viewBox="-150 -118 300 218" role="img"></svg><svg id="rotCorpo" viewBox="30 24 340 616" aria-hidden="true"></svg><p id="rotD" hidden>Passe o dedo</p><button id="rotK" hidden>Contar 2 min</button></div>
+<div id="rotTx"><small id="rotC"></small><h3 class="grandeT" id="rotT"></h3><p id="rotX" role="status"></p><p id="rotA" hidden><a href="https://www.podefalar.org.br" target="_blank" rel="noopener">Conversar no Pode Falar (13 a 24 anos)</a></p><div class="guiaB"><button class="btn claro" id="rotV">Voltar</button><button class="btn" id="rotF">Feito</button></div></div></div>
+</div>
+</div>
+
+<div data-sub="dicas" hidden>
+<h2>Dicas rápidas</h2><p class="lead" id="dicC"></p>
+<div class="surpresa"><p id="dicS" role="status"></p><button class="btn" id="dicB">Sortear outra</button></div>
+<div class="fichas" id="dicF" role="group" aria-label="Tema das dicas"></div>
+<ul class="dicas" id="dicL"></ul>
+<button class="btn claro" id="dicM">Ver mais dicas</button>
+</div>
+
+<div data-sub="cabelo" hidden>
+<h2>Crespo crescendo bonito</h2><p class="lead">O fio cresce perto de 1 cm por mês, medido esticado. No crespo pode ser um pouco menos. O que não quebra vira comprimento.</p>
+<div class="cresce"><svg id="cresceS" viewBox="-150 -170 300 280" role="img" aria-label="Seu cabelo crescendo"></svg><div><label for="meses">Arraste e veja seu cabelo crescer</label><input type="range" id="meses" min="0" max="18" step="1" value="0"><p class="grande" id="mesesT"></p><h3 id="faseN"></h3><p id="faseT"></p></div></div>
+<h3 class="sep">Penteados sem perder comprimento</h3><div class="trilho" id="penteados"></div>
+<h3 class="sep">Dia de lavar</h3><div id="lavar"></div>
+<h3 class="sep">Socorro, meu cabelo</h3><div class="fichas" id="socorro" role="group" aria-label="Qual é o problema"></div><p class="resposta" id="socorroR" role="status"></p>
+<div class="par"><div class="cartao"><h3>O que falar para o barbeiro</h3><p class="fala" id="barbeiro"></p><button class="btn claro" id="copiaB">Copiar</button></div><div class="cartao"><h3>Quero ficar platinado</h3><p id="nevou"></p><button class="btn claro" id="testaN">Testar no boneco</button></div></div>
+<div class="fontes" data-f="cabelo"></div>
+</div>
+
+<div data-sub="pele" hidden>
+<h2>Pele oleosa pede pouco</h2><p class="lead">Três produtos de manhã, dois de noite. Toque em cada um para ver quanto usar.</p>
+<div class="linhaT"><h3>Sua prateleira</h3><div class="seg" id="segP" role="group" aria-label="Período"></div></div><div class="prateleira" id="prateleira"></div>
+<h3 class="sep">Pode ou não pode?</h3><div class="quiz" id="quiz"></div>
+<h3 class="sep">Semáforo dos ingredientes</h3><ul class="sinal" id="ativos"></ul>
+<div class="par"><div class="cartao"><h3>Primeiro bigodinho</h3><p id="bigode"></p></div><div class="cartao"><h3>Hora do dermatologista</h3><p id="medico"></p></div></div>
+<div class="fontes" data-f="pele"></div>
+</div>
+
+<div data-sub="olhos" hidden>
+<h2>Olho bom de tela</h2><p class="lead">Vinte segundos olhando longe já aliviam a vista.</p>
+<div class="escova"><svg id="viS" viewBox="-130 -134 260 236" role="img" aria-label="Seu boneco olhando para longe"></svg><div><h3>Descanso da vista</h3><p class="grande" id="viR" role="timer">20</p><p id="viT" role="status">Olhe para algo a uns 6 metros: a janela, o fim da rua.</p><button class="btn" id="viB">Começar</button></div></div>
+<h3 class="sep">Cuidar dos olhos</h3><div class="sanfona" id="viL"></div>
+<p class="nota">Quer mexer na sobrancelha? <a href="#sobrancelha">Tem um joguinho para treinar.</a></p>
+<div class="fontes" data-f="olhos"></div>
+</div>
+
+<div data-sub="corpo" hidden>
+<h2>Pelos</h2><p class="lead">Aparar é gosto, não obrigação. Aqui está como fazer sem se machucar.</p>
+<div class="sanfona" id="peloL"></div>
+<h2 class="sep2">Higiene íntima</h2><p class="lead">Direto ao ponto, do jeito que um médico falaria.</p>
+<div class="sanfona" id="intL"></div>
+<div class="cartao medC"><h3>Bateu vergonha de falar?</h3><p>Monte uma mensagem curta para pedir ajuda em casa.</p><a class="btn claro" href="#ajuda">Montar mensagem</a></div>
+<div class="fontes" data-f="corpo"></div>
+</div>
+
+<div data-sub="limpeza" hidden>
+<h2>Limpeza aparece antes da roupa</h2><p class="lead">É o que mais muda a impressão e quase não custa.</p>
+<div class="escova"><svg id="escovaS" viewBox="-130 -134 260 236" role="img" aria-label="Seu boneco escovando os dentes"></svg><div><h3>Timer de escovar os dentes</h3><p class="grande" id="escovaR" role="timer">2:00</p><p id="escovaT" role="status">São quatro cantos, 30 segundos em cada um. A língua fica por último.</p><button class="btn" id="escovaB">Começar</button></div></div>
+<h3 class="sep">O básico de cada parte</h3>
+<div class="sanfona" id="limpezaL"></div>
+<div class="fontes" data-f="limpeza"></div>
+</div>
+
+<div data-sub="roupa" hidden>
+<h2>Caimento vale mais que marca</h2><p class="lead">Toque nos pontos do boneco para ver onde cada parte da roupa deve cair.</p>
+<div class="caim"><div class="caimS"><svg id="caimS" viewBox="96 232 208 260" role="img" aria-label="Pontos de caimento da roupa"></svg></div><div><h3 id="caimN"></h3><p id="caimT" role="status"></p></div></div>
+<h3 class="sep">Cuidar das peças</h3><div class="sanfona" id="roupaL"></div>
+<h3 class="sep">Comprar gastando pouco</h3><div class="sanfona" id="comprarL"></div>
+<div class="fontes" data-f="roupa"></div>
+</div>
+
+<div data-sub="presenca" hidden>
+<h2>Postura e presença</h2><p class="lead">Mesma roupa, outra impressão. Toque e compare.</p>
+<div class="pres"><svg id="presS" viewBox="40 20 320 600" role="img" aria-label="Boneco mostrando postura"></svg><div><div class="seg" id="segPr" role="group" aria-label="Postura"></div><dl id="presL"></dl></div></div>
+<h3 class="sep">Costas no lugar</h3><div class="sanfona" id="costL"></div>
+<div class="par"><div class="cartao"><h3>Na foto</h3><p id="fotoT"></p></div><div class="cartao"><h3>Dia ruim?</h3><p>Conversar ajuda. O CVV atende no 188, de graça, dia e noite. O Pode Falar tem chat para quem tem de 13 a 24 anos (veja o horário no site). Se alguém te machuca, ligue 100.</p><a class="btn claro" href="https://www.podefalar.org.br" target="_blank" rel="noopener">Abrir podefalar.org.br</a></div></div>
+<div class="fontes" data-f="presenca"></div>
+</div>
+</div>
+</section>
+
+<!-- BIKE -->
+<section class="aba limao" data-aba="bike" hidden>
+<div class="in">
+<div class="fichas topo"><a href="#manobras" data-s="manobras">Manobras</a><a href="#montar" data-s="montar">Montar</a><a href="#jogo" data-s="jogo">Jogo</a><a href="#seguranca" data-s="seguranca">Segurança</a><a href="#oficina" data-s="oficina">Oficina</a></div>
+
+<div data-sub="manobras">
+<h2>Manobras na aro 29</h2><p class="lead">Do zero até o 180 no chão. Passe para a próxima quando a atual sair com calma.</p>
+<ul class="regra"><li>Capacete sempre</li><li>Um adulto sabendo</li><li>Quadra plana, sem carro</li></ul>
+<div class="trilho manob" id="trilha"></div>
+<div class="sim">
+<div class="simT"><canvas id="sim" role="img" aria-label="Boneco mostrando a manobra"></canvas><div class="barraB"><button id="simPlay">Pausar</button><button id="simTudo" hidden>Ver inteira</button><button id="simLento" aria-pressed="false">Lento</button><button id="simSetas" aria-pressed="true">Setas</button></div></div>
+<div class="simI"><h3 id="mNome"></h3><p id="mOque"></p><ol class="fases" id="fases" aria-label="Passos da manobra. Toque em um para repetir só ele."></ol><p class="chave"><i class="q"></i>quadril e ombro <i class="m"></i>mãos <i class="p"></i>pés</p></div>
+</div>
+<div class="tres" id="mInfo"></div>
+<div class="linhaT"><h3>Como você está nela?</h3><div class="seg" id="segM" role="group" aria-label="Seu nível nesta manobra"></div></div><p id="mMsg" role="status"></p>
+<p class="nota" id="leiM"></p>
+<div class="fontes" data-f="manobras"></div>
+</div>
+
+<div data-sub="montar" hidden>
+<h2>Monte sua bike</h2><p class="lead">Mude as cores e toque nas peças do desenho para ver o que conferir antes de comprar.</p>
+<div class="monta"><div class="montaS"><svg id="bikeS" viewBox="-78 -166 344 246" role="img" aria-label="Sua bike. Toque em uma peça para ver detalhes."></svg><div class="barraB"><button id="gira">Girar rodas</button><button id="trim">Campainha</button><button id="combina">Combinar roupa</button></div></div>
+<div><h3>Combinações prontas</h3><div class="trilho mini" id="prontas"></div><div class="fichas" id="bkAbas" role="group" aria-label="Peça para mudar"></div><div id="bkCorpo"></div></div></div>
+<h3 class="sep">O que muda em cada peça</h3><div class="fichas" id="pecaA" role="group" aria-label="Peça"></div><div class="peca" id="pecaI" role="status"></div>
+<p class="nota"><a href="#produtos" id="verProd">Ver peças com preço em Produtos</a></p>
+<h3 class="sep">Acessórios da bike</h3><div class="sanfona" id="acessB"></div>
+<h3 class="sep">Bike com presença</h3><ul class="lista" id="presB"></ul>
+<div class="fontes" data-f="montar"></div>
+</div>
+
+<div data-sub="jogo" hidden>
+<h2>O rolê</h2><p class="lead">Pule os obstáculos, pegue os raios e segure o grau na faixa verde. De verdade, grau é só em quadra fechada, nunca na rua.</p>
+<div class="jogo"><div class="placar"><span id="jM">0 m</span><span id="jP">0 pontos</span><span id="jV" aria-label="Tentativas"></span><button id="som" aria-pressed="false">Som</button></div><div class="jogoT"><canvas id="jogoC" role="img" aria-label="Jogo de bike"></canvas><div class="jogoI" id="jogoI"><p id="jogoF">Segure para agachar e solte para pular.</p><button class="btn" id="comeca">Começar</button></div></div><div class="jogoB"><button id="bGrau">Grau<small>segure e solte para equilibrar</small></button><button id="bPulo">Pular<small>segure, depois solte</small></button></div></div>
+<p class="nota" id="recorde"></p>
+</div>
+
+<div data-sub="seguranca" hidden>
+<h2>Checagem antes do rolê</h2><p class="lead">Toque em cada ponto da bike e confira na sua de verdade.</p>
+<div class="chec"><div class="checS"><svg id="checS" viewBox="-78 -166 344 246" role="img" aria-label="Bike com pontos para conferir"></svg></div><div><h3 id="checN"></h3><p id="checT" role="status"></p><p id="checC"></p></div></div>
+<div class="par"><div><h3 class="sep">Capacete no lugar</h3><ol class="passosN" id="capL"></ol></div><div><h3 class="sep">Lugar e hora</h3><ul class="lista" id="lugarL"></ul></div></div>
+<p class="alerta" id="batida"></p><p class="nota" id="lei"></p>
+<div class="fontes" data-f="seguranca"></div>
+</div>
+
+<div data-sub="oficina" hidden>
+<h2>Bike limpa roda melhor</h2><p class="lead">Treine a ordem da limpeza aqui e depois faça na sua.</p>
+<div class="lava"><div class="lavaS"><svg id="lavaS" viewBox="-78 -166 344 246" role="img" aria-label="Sua bike para limpar com o dedo"></svg></div><div><h3 id="lavaN"></h3><p id="lavaT" role="status"></p><div class="barra" aria-hidden="true"><i id="lavaB"></i></div><button class="btn claro" id="lavaP"></button></div></div>
+<h3 class="sep">Passo a passo de verdade</h3>
+<div class="sanfona" id="cuidB"></div>
+<h3 class="sep">Para não perder a bike</h3><ul class="lista" id="roubo"></ul>
+<div class="fontes" data-f="cuidar"></div>
+</div>
+</div>
+</section>
+
+<!-- VIDA -->
+<section class="aba azul" data-aba="vida" hidden>
+<div class="faixaT"><div class="fichas topo"><a href="#atitude" data-s="atitude">E agora?</a><a href="#papo" data-s="papo">Papo</a><a href="#crescer" data-s="crescer">Crescer</a><a href="#dinheiro" data-s="dinheiro">Dinheiro</a><a href="#futuro" data-s="futuro">Futuro</a><a href="#ajuda" data-s="ajuda">Ajuda</a></div></div>
+
+<div data-sub="atitude"><div class="in">
+<h2>E agora?</h2><p class="lead">Situações de verdade. Escolha e veja no que dá.</p>
+<div class="fichas fila" id="ceT" role="group" aria-label="Assunto"></div>
+<div class="cena" id="cena2"><div class="cePal" id="cePal"><svg id="ceS" viewBox="0 0 640 430" role="img"></svg><p class="ceB" id="ceB" role="status"></p></div><div id="ceO"></div></div>
+<h3 class="sep">Como se comportar, sem complicar</h3><div class="sanfona" id="atiL"></div>
+</div></div>
+
+<div data-sub="papo" hidden><div class="in">
+<h2>Falar com quem você gosta</h2><p class="lead">Não existe frase mágica. Existe respeito, curiosidade e saber ouvir um não. Os exemplos dizem “ela”, mas valem para qualquer pessoa.</p>
+<h3>Sinal verde, amarelo ou vermelho?</h3><div class="quiz" id="siQ"></div>
+<h3 class="sep">Puxar assunto</h3><div class="fichas" id="asF" role="group" aria-label="Lugar"></div><div class="surpresa asC"><p id="asT" role="status"></p><button class="btn" id="asB">Outro assunto</button></div>
+<h3 class="sep">Do oi ao até mais</h3><div class="sanfona" id="papL"></div>
+<div class="fontes" data-f="papo"></div>
+</div></div>
+
+<div data-sub="crescer" hidden><div class="in">
+<h2>Está tudo mudando</h2><p class="lead">Corpo, voz, humor. Cada um no seu tempo, e nenhum está atrasado.</p>
+<h3>É normal ou é para contar?</h3><div class="quiz" id="noQ"></div>
+<h3 class="sep">O que muda</h3><div class="sanfona" id="creL"></div>
+<div class="fontes" data-f="crescer"></div>
+</div></div>
+
+<div data-sub="dinheiro" hidden><div class="in">
+<h2>Dinheiro sem cilada</h2><p class="lead">Guardar, ganhar do jeito certo e não cair em golpe.</p>
+<div class="pote"><svg id="poS" viewBox="0 0 220 260" role="img" aria-label="Pote de moedas"></svg><div id="poT"></div></div>
+<h3 class="sep">Golpe ou verdade?</h3><div class="quiz" id="goQ"></div>
+<h3 class="sep">Caminhos que valem</h3><div class="sanfona" id="dinL"></div>
+<div class="fontes" data-f="dinheiro"></div>
+</div></div>
+
+<div data-sub="futuro" hidden><div class="in">
+<h2>Um rumo para começar</h2><p class="lead">Seis perguntas rápidas. O resultado é ponto de partida, não destino.</p>
+<div id="ruQ"></div>
+<h3 class="sep">O que abre em cada idade</h3><ol class="linhaV" id="idaL"></ol>
+<div class="fontes" data-f="futuro"></div>
+</div></div>
+
+<div data-sub="ajuda" hidden><div class="in">
+<h2>Ajuda de verdade</h2><p class="lead">Tem coisa que aplicativo nenhum resolve. Essas pessoas resolvem.</p>
+<div class="ajudas" id="ajuL"></div>
+<h3 class="sep">Não sabe como começar a conversa?</h3><p class="lead">Escolha para quem e sobre o quê. Depois é só copiar e mandar.</p>
+<div class="pedidoA"><div class="fichas" id="peQ" role="group" aria-label="Para quem"></div><div class="fichas" id="peS" role="group" aria-label="Sobre o quê"></div><p class="resposta" id="peT" role="status"></p><button class="btn" id="peC">Copiar mensagem</button></div>
+</div></div>
+</section>
+
+<!-- TIRA-DÚVIDA -->
+<section class="aba ciano" data-aba="duvida" hidden>
+<div class="in duv">
+<h1>Tira-dúvida</h1><p class="lead">Escreva o problema do seu jeito. O que você digita fica aqui. Só sai se você tocar em “Pesquisar na internet”.</p>
+<form id="duF"><input class="campo" id="busca" type="search" maxlength="90" autocomplete="off" enterkeyhint="search" placeholder="Escreve aqui" aria-label="Escreva sua dúvida"><button class="btn">Responder</button></form>
+<div class="fichas" id="duC" role="group" aria-label="Dúvidas comuns"></div>
+<div id="acha" role="status"></div>
+</div>
+</section>
+
+<!-- PERFIL -->
+<section class="aba" data-aba="perfil" hidden>
+<div class="in">
+<div class="perfT"><div class="perfB" id="perfB"></div><div><h1 id="perfN"></h1><p id="perfX"></p><div class="hudB"><i id="perfP"></i></div></div></div>
+<h2 class="sep2">O que abre</h2><p class="lead">Faltou um dia? Nada some. Volte quando quiser.</p><div class="premios" id="perfL"></div>
+<h2 class="sep2">Como ganha estrela</h2><ul class="lista" id="perfG"></ul>
+<h2 class="sep2">Seus dados</h2>
+<form class="nomeF" id="nomeF"><label for="nomeI">Como te chamo?</label><div><input class="campo" id="nomeI" maxlength="16" autocomplete="off" placeholder="Seu apelido"><button class="btn">Salvar</button></div></form>
+<p class="nota" id="perfD">O que você marca fica guardado só neste aparelho. A foto do scanner nunca é guardada nem enviada.</p>
+<button class="btn claro" id="apaga">Apagar tudo e começar do zero</button>
+</div>
+</section>
+</main>
+<footer><p>O que você marca fica guardado só neste aparelho. Este app é de estilo e cuidado básico: dúvida de saúde vai para um responsável e um médico.</p></footer>
+<canvas id="festa" aria-hidden="true"></canvas>
+<p id="aviso" role="status"></p>
+<p id="ganhou" aria-hidden="true"></p>
+<div id="subiu" role="dialog" aria-modal="true" aria-labelledby="subiuT" hidden></div>
+
+<script src="boneco.js"></script>
+<script src="bike.js"></script>
+<script src="manobras.js"></script>
+<script src="dados.js"></script>
+<script src="dados2.js"></script>
+<script src="duvidas.js"></script>
+<script src="cena.js"></script>
+<script src="nucleo.js"></script>
+<script src="nivel.js"></script>
+<script src="telas.js"></script>
+<script src="rotinas.js"></script>
+<script src="rosto/le.js"></script>
+<script src="scanner.js"></script>
+<script src="barbearia.js"></script>
+<script src="moda.js"></script>
+<script src="vida.js"></script>
+<script src="tira.js"></script>
+<script src="estudio.js"></script>
+</body>
+</html>

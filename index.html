@@ -17,6 +17,7 @@
 <link rel="preload" href="letra-anybody.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="letra-rubik.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="estilo.css">
 <link rel="stylesheet" href="mais.css">
+<link rel="stylesheet" href="novo.css">
 </head>
 <body>
 
@@ -41,6 +42,7 @@
 <nav class="rua" id="rua" aria-label="Lugares do app"></nav>
 <div class="in duas">
 <div>
+<div class="cartao planoH" id="planoH"></div>
 <div class="missoes"><div class="linhaT"><h2>Missões de hoje</h2><span id="misC"></span></div><ul id="misL"></ul></div>
 <div class="linhaT"><h2>Rotina</h2><div class="seg" id="segR" role="group" aria-label="Qual lista"></div></div>
 <div class="rotina"><div class="rodaP"><svg id="rodaP" viewBox="-84 -84 168 168" role="img" aria-label="Progresso da lista"></svg><p id="conta"></p></div><div id="lista"></div></div>
@@ -86,7 +88,7 @@
 </div>
 
 <div data-sub="scanner" hidden><div class="in scan" id="scan">
-<div class="scPal" id="scPal"><video id="scVid" playsinline muted hidden></video><canvas id="scFoto" hidden></canvas><svg id="scAv" viewBox="-150 -164 300 262" role="img" aria-label="Seu boneco dentro da moldura do scanner"></svg><canvas id="scMalha" aria-hidden="true"></canvas><div class="scMira" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="scLinha" aria-hidden="true"></div><p id="scDiz" role="status"></p></div>
+<div class="scPal" id="scPal"><video id="scVid" playsinline muted hidden></video><canvas id="scFoto" hidden></canvas><svg id="scAv" viewBox="-150 -164 300 262" role="img" aria-label="Seu boneco dentro da moldura do scanner"></svg><canvas id="scMalha" aria-hidden="true"></canvas><div class="scMira" aria-hidden="true"><i></i><i></i><i></i><i></i></div><svg class="scOval" viewBox="0 0 300 360" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path fill-rule="evenodd" d="M-600 -600H900V960H-600ZM62 178a88 126 0 1 0 176 0a88 126 0 1 0 -176 0Z"/><ellipse cx="150" cy="178" rx="88" ry="126"/></svg><div class="scLinha" aria-hidden="true"></div><div class="scQual" id="scQual" aria-hidden="true"></div><div class="clarao" id="clarao" aria-hidden="true"></div><p id="scDiz" role="status"></p></div>
 <div id="scTx"></div>
 </div></div>
 
@@ -136,7 +138,7 @@
 <!-- CUIDADOS -->
 <section class="aba ciano" data-aba="cuidados" hidden>
 <div class="in">
-<div class="fichas topo"><a href="#rotinas" data-s="rotinas">Rotinas</a><a href="#dicas" data-s="dicas">Dicas</a><a href="#cabelo" data-s="cabelo">Cabelo</a><a href="#pele" data-s="pele">Pele</a><a href="#olhos" data-s="olhos">Olhos</a><a href="#corpo" data-s="corpo">Pelos e íntimo</a><a href="#limpeza" data-s="limpeza">Limpeza</a><a href="#roupa" data-s="roupa">Roupa</a><a href="#presenca" data-s="presenca">Postura</a></div>
+<div class="fichas topo"><a href="#rotinas" data-s="rotinas">Rotinas</a><a href="#guias" data-s="guias">Guias</a><a href="#dicas" data-s="dicas">Dicas</a><a href="#cabelo" data-s="cabelo">Cabelo</a><a href="#pele" data-s="pele">Pele</a><a href="#olhos" data-s="olhos">Olhos</a><a href="#corpo" data-s="corpo">Pelos e íntimo</a><a href="#limpeza" data-s="limpeza">Limpeza</a><a href="#roupa" data-s="roupa">Roupa</a><a href="#presenca" data-s="presenca">Postura</a></div>
 
 <div data-sub="rotinas">
 <div id="rotI"><h2>Rotinas de cuidado</h2><p class="lead">Escolha uma e siga com o boneco, um passo por vez. No fim, ela fica marcada.</p>
@@ -147,6 +149,13 @@
 <div class="guiaC"><div class="rotPal" id="rotPal"><svg id="rotS" viewBox="-150 -118 300 218" role="img"></svg><svg id="rotCorpo" viewBox="30 24 340 616" aria-hidden="true"></svg><p id="rotD" hidden>Passe o dedo</p><button id="rotK" hidden>Contar 2 min</button></div>
 <div id="rotTx"><small id="rotC"></small><h3 class="grandeT" id="rotT"></h3><p id="rotX" role="status"></p><p id="rotA" hidden><a href="https://www.podefalar.org.br" target="_blank" rel="noopener">Conversar no Pode Falar (13 a 24 anos)</a></p><div class="guiaB"><button class="btn claro" id="rotV">Voltar</button><button class="btn" id="rotF">Feito</button></div></div></div>
 </div>
+</div>
+
+<div data-sub="guias" hidden>
+<div id="guI"><h2>Biblioteca de cuidado</h2><p class="lead">Guias curtos, com exemplo, erro comum, opção de graça e fonte para conferir.</p>
+<input type="search" class="campo" id="guQ" placeholder="Procurar: chulé, prova, corrente" aria-label="Procurar um guia" autocomplete="off" maxlength="40">
+<div class="fichas" id="guF" role="group" aria-label="Assunto dos guias"></div><p class="mini1" id="guN" role="status" style="margin-top:16px"></p><ul class="guL" id="guL"></ul></div>
+<article id="guA" hidden></article>
 </div>
 
 <div data-sub="dicas" hidden>
@@ -323,10 +332,24 @@
 </div></div>
 </section>
 
+<!-- PLANO E EVOLUÇÃO -->
+<section class="aba" data-aba="evolui" hidden>
+<div class="in">
+<div class="fichas topo"><a href="#plano" data-s="plano">Plano</a><a href="#evolucao" data-s="evolucao">Evolução</a><a href="#diario" data-s="diario">Diário</a><a href="#revisao" data-s="revisao">Revisão</a><a href="#conquistas" data-s="conquistas">Conquistas</a></div>
+<div data-sub="plano"><div id="plC"></div></div>
+<div data-sub="evolucao" hidden><h2>Sua evolução</h2><p class="lead" id="evR"></p><div class="evD"><div id="evC"></div><div id="evG"></div></div></div>
+<div data-sub="diario" hidden><h2>Diário</h2><p class="lead">Fica só neste aparelho. Ninguém recebe, e ele não dá nota para o seu dia.</p>
+<form id="diF"><h3>Como foi hoje?</h3><div class="diH" id="diH" role="group" aria-label="Como foi o dia" style="margin-top:12px"></div><label for="diT">Quer escrever algo? <small>(se quiser)</small></label><textarea class="campo" id="diT" maxlength="500" placeholder="Uma coisa boa, uma ruim, o que quiser"></textarea><button class="btn">Guardar o dia</button></form>
+<div id="diP" role="status"></div><div class="cartao" id="diA" hidden></div><h3 class="sep">Páginas</h3><ul class="diL" id="diL"></ul></div>
+<div data-sub="revisao" hidden><h2>Revisão da semana</h2><p class="lead">Dois minutos, uma vez por semana. Serve para ajustar o plano, não para se cobrar.</p><div id="rvC"></div></div>
+<div data-sub="conquistas" hidden><h2>Conquistas</h2><p class="lead">Todas de hábito. Nenhuma de aparência, nenhuma por não falhar.</p><ul class="cq" id="cqL"></ul></div>
+</div>
+</section>
+
 <!-- TIRA-DÚVIDA -->
 <section class="aba ciano" data-aba="duvida" hidden>
 <div class="in duv">
-<h1>Tira-dúvida</h1><p class="lead">Escreva o problema do seu jeito. O que você digita fica aqui. Só sai se você tocar em “Pesquisar na internet”.</p>
+<h1>Tira-dúvida</h1><p class="lead">Escreva o problema do seu jeito. O que você digita fica aqui. Só sai se você tocar em “Pesquisar na internet”.</p><p class="duSo">Não é inteligência artificial: são respostas prontas, escritas e conferidas, mais as contas do que você marcou.</p>
 <form id="duF"><input class="campo" id="busca" type="search" maxlength="90" autocomplete="off" enterkeyhint="search" placeholder="Escreve aqui" aria-label="Escreva sua dúvida"><button class="btn">Responder</button></form>
 <div class="fichas" id="duC" role="group" aria-label="Dúvidas comuns"></div>
 <div id="acha" role="status"></div>
@@ -339,9 +362,12 @@
 <div class="perfT"><div class="perfB" id="perfB"></div><div><h1 id="perfN"></h1><p id="perfX"></p><div class="hudB"><i id="perfP"></i></div></div></div>
 <h2 class="sep2">O que abre</h2><p class="lead">Faltou um dia? Nada some. Volte quando quiser.</p><div class="premios" id="perfL"></div>
 <h2 class="sep2">Como ganha estrela</h2><ul class="lista" id="perfG"></ul>
+<h2 class="sep2">Seu caminho</h2><div class="acoes"><a class="btn" href="#plano">Meu plano</a><a class="btn claro" href="#evolucao">Evolução</a><a class="btn claro" href="#conquistas">Conquistas</a></div>
+<h2 class="sep2">Aparência</h2><p class="lead" style="margin-bottom:10px">Escolha o que cansa menos a sua vista.</p><div class="seg temaS" id="temaS" role="group" aria-label="Tema do app"></div>
 <h2 class="sep2">Seus dados</h2>
 <form class="nomeF" id="nomeF"><label for="nomeI">Como te chamo?</label><div><input class="campo" id="nomeI" maxlength="16" autocomplete="off" placeholder="Seu apelido"><button class="btn">Salvar</button></div></form>
 <p class="nota" id="perfD">O que você marca fica guardado só neste aparelho. A foto do scanner nunca é guardada nem enviada.</p>
+<div class="acoes" style="margin-top:14px"><button type="button" class="btn claro" id="dadosB">Baixar meus dados</button><button type="button" class="btn claro" id="camT">Retirar autorização da câmera</button></div>
 <button class="btn claro" id="apaga">Apagar tudo e começar do zero</button>
 </div>
 </section>
@@ -358,11 +384,13 @@
 <script src="dados.js"></script>
 <script src="dados2.js"></script>
 <script src="duvidas.js"></script>
+<script src="guias.js"></script>
 <script src="cena.js"></script>
 <script src="nucleo.js"></script>
 <script src="nivel.js"></script>
 <script src="telas.js"></script>
 <script src="rotinas.js"></script>
+<script src="cuidado.js"></script>
 <script src="rosto/le.js"></script>
 <script src="scanner.js"></script>
 <script src="barbearia.js"></script>

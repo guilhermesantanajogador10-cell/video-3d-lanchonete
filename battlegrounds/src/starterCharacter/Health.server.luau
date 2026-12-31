@@ -1,0 +1,2 @@
+-- Vazio de propósito: o nome "Health" desliga a regeneração padrão do Roblox.
+-- A vida pertence ao núcleo de combate e o briefing não prevê regeneração.

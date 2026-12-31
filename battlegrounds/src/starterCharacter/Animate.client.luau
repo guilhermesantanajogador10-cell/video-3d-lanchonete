@@ -1,0 +1,2 @@
+-- Vazio de propósito: o nome "Animate" impede o Roblox de inserir o script de
+-- animação padrão. As poses vêm de Client/Controllers/AnimationController.

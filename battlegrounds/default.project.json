@@ -1,0 +1,47 @@
+{
+  "name": "Aurabreak",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "Shared": { "$path": "src/shared" }
+    },
+    "ServerScriptService": {
+      "Server": { "$path": "src/server" }
+    },
+    "ServerStorage": {
+      "ServerConfig": { "$path": "src/serverStorage/ServerConfig.luau" }
+    },
+    "StarterPlayer": {
+      "$properties": {
+        "CharacterUseJumpPower": true,
+        "CharacterJumpPower": 50,
+        "CharacterWalkSpeed": 20,
+        "EnableMouseLockOption": true
+      },
+      "StarterPlayerScripts": {
+        "Client": { "$path": "src/client" }
+      },
+      "StarterCharacterScripts": { "$path": "src/starterCharacter" }
+    },
+    "StarterGui": {
+      "DevOverlay": { "$path": "src/gui/DevOverlay.model.json" }
+    },
+    "Workspace": {
+      "$properties": {
+        "StreamingEnabled": true,
+        "SignalBehavior": "Deferred",
+        "FallenPartsDestroyHeight": -120
+      },
+      "TestArena": { "$path": "src/world/TestArena.model.json" }
+    },
+    "Lighting": {
+      "$properties": {
+        "ClockTime": 16.2,
+        "Brightness": 2.4,
+        "GlobalShadows": true,
+        "Ambient": [0.34, 0.33, 0.42],
+        "OutdoorAmbient": [0.46, 0.45, 0.55]
+      }
+    }
+  }
+}

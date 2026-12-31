@@ -1,0 +1,114 @@
+--!strict
+-- Bonecos da área de treino. Usam o mesmo núcleo e as mesmas entradas dos
+-- jogadores: o que funciona contra eles funciona contra gente.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Workspace = game:GetService("Workspace")
+
+local Config = require(ReplicatedStorage.Shared.Config.Combat)
+local Kits = require(ReplicatedStorage.Shared.Characters.Kits)
+local RigBuilder = require(script.Parent.Parent.Rig.RigBuilder)
+local Collision = require(script.Parent.Parent.Collision)
+local FighterRegistry = require(script.Parent.Parent.FighterRegistry)
+local CombatService = require(script.Parent.CombatService)
+
+type Record = FighterRegistry.Record
+type Behavior = "Idle" | "Block" | "Attack"
+type Dummy = { behavior: Behavior, title: string, home: CFrame, record: Record? }
+
+local DummyService = {}
+
+local THINK_INTERVAL = 0.12
+local CHASE_RADIUS = 45
+local STRIKE_RADIUS = 5.5
+
+local dummies: { Dummy } = {
+	{ behavior = "Idle", title = "Parado", home = CFrame.new(-14, 4, -24) * CFrame.Angles(0, math.pi, 0), record = nil },
+	{ behavior = "Block", title = "Bloqueando", home = CFrame.new(0, 4, -24) * CFrame.Angles(0, math.pi, 0), record = nil },
+	{ behavior = "Attack", title = "Atacando", home = CFrame.new(30, 4, -36) * CFrame.Angles(0, math.pi, 0), record = nil },
+}
+
+local function spawnDummy(dummy: Dummy)
+	local model = RigBuilder.build(Kits.DEFAULT)
+	model.Name = `Boneco ({dummy.title})`
+	Collision.apply(model)
+	model:PivotTo(dummy.home)
+	model.Parent = Workspace
+	local root = model:FindFirstChild("HumanoidRootPart") :: BasePart
+	root:SetNetworkOwner(nil)
+
+	dummy.record = CombatService.register(model, Kits.DEFAULT, nil, function()
+		task.wait(Config.RespawnTime)
+		DummyService.reset(dummy)
+	end)
+end
+
+function DummyService.reset(dummy: Dummy)
+	local record = dummy.record
+	if record then
+		dummy.record = nil
+		CombatService.unregister(record)
+		record.model:Destroy()
+	end
+	spawnDummy(dummy)
+end
+
+local function nearestPlayer(origin: Vector3): (Record?, number)
+	local best: Record?, bestDistance = nil, CHASE_RADIUS
+	for _, record in FighterRegistry.all() do
+		if record.player and record.humanoid.Health > 0 then
+			local distance = (record.root.Position - origin).Magnitude
+			if distance < bestDistance then
+				best, bestDistance = record, distance
+			end
+		end
+	end
+	return best, bestDistance
+end
+
+local function think(dummy: Dummy)
+	local record = dummy.record
+	local fighter = record and CombatService.fighter(record)
+	if not record or not fighter or fighter.state == "Dead" then
+		return
+	end
+	if dummy.behavior == "Block" then
+		if not fighter.blockHeld then
+			CombatService.request(record, { kind = "Block", held = true })
+		end
+	elseif dummy.behavior == "Attack" and (fighter.state == "Free" or fighter.state == "Attacking") then
+		local target, distance = nearestPlayer(record.root.Position)
+		if not target then
+			record.humanoid:MoveTo(dummy.home.Position)
+		elseif distance > STRIKE_RADIUS then
+			record.humanoid:MoveTo(target.root.Position)
+		else
+			record.humanoid:MoveTo(record.root.Position)
+			local toward = (target.root.Position - record.root.Position) * Vector3.new(1, 0, 1)
+			if toward.Magnitude > 0.1 then
+				record.root.CFrame = CFrame.lookAlong(record.root.Position, toward.Unit)
+			end
+			if not fighter.buffered then
+				CombatService.request(record, { kind = "Basic", jumpHeld = false, airborne = false })
+			end
+		end
+	end
+end
+
+function DummyService.resetAll()
+	for _, dummy in dummies do
+		DummyService.reset(dummy)
+	end
+end
+
+function DummyService.start()
+	DummyService.resetAll()
+	while true do
+		task.wait(THINK_INTERVAL)
+		for _, dummy in dummies do
+			think(dummy)
+		end
+	end
+end
+
+return DummyService

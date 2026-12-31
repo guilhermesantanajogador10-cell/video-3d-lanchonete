@@ -1,0 +1,629 @@
+--!strict
+-- Núcleo do combate: regras puras, sem nenhuma API do Roblox.
+--
+-- O servidor roda uma instância com todos os lutadores e é a única autoridade.
+-- Cada cliente roda outra só com o próprio lutador, para responder ao toque na
+-- hora; qualquer divergência é corrigida por applySnapshot.
+--
+-- Quem usa o núcleo entrega entradas (request) e o relógio (tick) e recebe de
+-- volta eventos (emit). Nada aqui agenda threads: interromper uma ação é só
+-- apagá-la, então um golpe cancelado nunca acerta "do além".
+
+local Config = require(script.Parent.Parent.Config.Combat)
+local Types = require(script.Parent.Parent.Types)
+local ComboGuard = require(script.Parent.ComboGuard)
+
+type FighterState = Types.FighterState
+type AttackSpec = Types.AttackSpec
+type HitSpec = Types.HitSpec
+type Intent = Types.Intent
+
+export type ActiveAction = {
+	attack: AttackSpec,
+	startedAt: number,
+	connected: boolean, -- algum golpe acertou (libera cancelamentos "Hit")
+	struck: { { [number]: boolean } }, -- por golpe, quem já foi atingido
+	motionIndex: number, -- próxima investida a disparar
+}
+
+export type Fighter = {
+	id: number,
+	kit: Types.Kit,
+	health: number,
+	state: FighterState,
+	stateStart: number,
+	stateEnds: number,
+	action: ActiveAction?,
+	chainStep: number,
+	chainExpires: number,
+	basicReadyAt: number,
+	cooldowns: { [string]: number },
+	blockHeld: boolean,
+	invulnerableUntil: number,
+	combo: ComboGuard.ComboState,
+	meter: number,
+	ultimateEnds: number, -- 0 = inativo
+	buffered: Intent?,
+	bufferedAt: number,
+}
+
+export type RequestResult = "Started" | "Buffered" | "Rejected"
+
+type PendingHit = {
+	attacker: Fighter,
+	victim: Fighter,
+	action: ActiveAction,
+	hitIndex: number,
+	facing: boolean,
+}
+
+export type Core = {
+	world: Types.World,
+	emit: (Types.CombatEvent) -> (),
+	fighters: { [number]: Fighter },
+	order: { number }, -- ordem estável: mesma entrada, mesmo resultado
+	previousTick: number,
+	pending: { PendingHit },
+}
+
+local CombatCore = {}
+
+local FOREVER = math.huge
+
+function CombatCore.new(world: Types.World, emit: (Types.CombatEvent) -> ()): Core
+	return {
+		world = world,
+		emit = emit,
+		fighters = {},
+		order = {},
+		previousTick = -math.huge,
+		pending = {},
+	}
+end
+
+function CombatCore.add(core: Core, id: number, kit: Types.Kit, now: number): Fighter
+	assert(core.fighters[id] == nil, `lutador {id} já existe`)
+	local fighter: Fighter = {
+		id = id,
+		kit = kit,
+		health = kit.maxHealth,
+		state = "Free",
+		stateStart = now,
+		stateEnds = FOREVER,
+		action = nil,
+		chainStep = 0,
+		chainExpires = 0,
+		basicReadyAt = 0,
+		cooldowns = {},
+		blockHeld = false,
+		invulnerableUntil = 0,
+		combo = ComboGuard.new(),
+		meter = 0,
+		ultimateEnds = 0,
+		buffered = nil,
+		bufferedAt = 0,
+	}
+	core.fighters[id] = fighter
+	table.insert(core.order, id)
+	return fighter
+end
+
+function CombatCore.remove(core: Core, id: number)
+	core.fighters[id] = nil
+	local index = table.find(core.order, id)
+	if index then
+		table.remove(core.order, index)
+	end
+end
+
+-------------------------------------------------------------------------------
+-- Estados
+-------------------------------------------------------------------------------
+
+local function setState(core: Core, f: Fighter, state: FighterState, start: number, ends: number)
+	f.state = state
+	f.stateStart = start
+	f.stateEnds = ends
+	core.emit({ kind = "State", id = f.id, state = state, ends = ends })
+end
+
+local function endAction(core: Core, f: Fighter, interrupted: boolean)
+	local action = f.action
+	if action then
+		f.action = nil
+		core.emit({ kind = "ActionEnd", id = f.id, attack = action.attack, interrupted = interrupted })
+	end
+end
+
+-- Volta ao controle do jogador; quem está segurando bloqueio já entra em guarda.
+local function settle(core: Core, f: Fighter, now: number)
+	if f.blockHeld then
+		setState(core, f, "Blocking", now, FOREVER)
+	else
+		setState(core, f, "Free", now, FOREVER)
+	end
+end
+
+local function setMeter(core: Core, f: Fighter, value: number)
+	local clamped = math.clamp(value, 0, Config.Meter.Max)
+	if clamped ~= f.meter then
+		f.meter = clamped
+		core.emit({ kind = "Meter", id = f.id, value = clamped })
+	end
+end
+
+local function setCooldown(core: Core, f: Fighter, key: string, readyAt: number)
+	f.cooldowns[key] = readyAt
+	core.emit({ kind = "Cooldown", id = f.id, key = key, readyAt = readyAt })
+end
+
+function CombatCore.isUltimateActive(f: Fighter): boolean
+	return f.ultimateEnds > 0
+end
+
+function CombatCore.isInvulnerable(f: Fighter, now: number): boolean
+	return now < f.invulnerableUntil
+end
+
+-------------------------------------------------------------------------------
+-- Início de ações
+-------------------------------------------------------------------------------
+
+-- Instante em que a categoria passou a ser permitida, ou nil se ainda não é.
+local function allowedSince(f: Fighter, into: Types.CancelInto, now: number): number?
+	if f.state == "Free" then
+		return f.stateStart
+	end
+	if f.state == "Attacking" then
+		local action = f.action
+		local rule = action and action.attack.cancels[into]
+		if action and rule and (rule.requires == "Any" or action.connected) then
+			local opensAt = action.startedAt + rule.at
+			if now >= opensAt then
+				return opensAt
+			end
+		end
+	end
+	return nil
+end
+
+local function beginAction(core: Core, f: Fighter, attack: AttackSpec, startedAt: number)
+	endAction(core, f, true)
+	-- Atacar abre mão da proteção de quem acabou de levantar.
+	f.invulnerableUntil = math.min(f.invulnerableUntil, startedAt)
+	local struck: { { [number]: boolean } } = {}
+	for index in attack.hits do
+		struck[index] = {}
+	end
+	f.action = {
+		attack = attack,
+		startedAt = startedAt,
+		connected = false,
+		struck = struck,
+		motionIndex = 1,
+	}
+	setState(core, f, "Attacking", startedAt, startedAt + attack.duration)
+	core.emit({ kind = "Action", id = f.id, attack = attack, startedAt = startedAt })
+end
+
+local function tryBasic(core: Core, f: Fighter, jumpHeld: boolean, airborne: boolean, now: number, backdate: number): boolean
+	local since = allowedSince(f, "Basic", now)
+	if not since or now < f.basicReadyAt then
+		return false
+	end
+	local startedAt = math.max(now - backdate, since, f.basicReadyAt)
+
+	local step = if f.chainStep > 0 and now <= f.chainExpires then f.chainStep + 1 else 1
+	local basics = f.kit.basics
+	local attack = basics.chain[step]
+	if step == #basics.chain then
+		if airborne then
+			attack = basics.downslam
+		elseif jumpHeld then
+			attack = basics.uppercut
+		end
+	end
+
+	beginAction(core, f, attack, startedAt)
+	if step == #basics.chain then
+		f.chainStep = 0
+		f.basicReadyAt = startedAt + attack.duration + Config.ChainCooldown
+	else
+		f.chainStep = step
+		f.chainExpires = startedAt + attack.duration + Config.ChainWindow
+	end
+	return true
+end
+
+local function tryAbility(core: Core, f: Fighter, slot: number, now: number, backdate: number): boolean
+	local set = if CombatCore.isUltimateActive(f) then f.kit.ultimate else f.kit.abilities
+	local attack = set[slot]
+	local since = allowedSince(f, "Ability", now)
+	if not attack or not since then
+		return false
+	end
+	local readyAt = f.cooldowns[attack.id] or 0
+	if now < readyAt then
+		return false
+	end
+	local startedAt = math.max(now - backdate, since, readyAt)
+	beginAction(core, f, attack, startedAt)
+	setCooldown(core, f, attack.id, startedAt + attack.cooldown)
+	return true
+end
+
+local function tryDash(core: Core, f: Fighter, direction: Types.DashDirection, now: number, backdate: number): boolean
+	local spec = Config.Dash[direction]
+	local since = allowedSince(f, "Dash", now)
+	local readyAt = f.cooldowns[spec.cooldownKey] or 0
+	if not since or now < readyAt then
+		return false
+	end
+	local startedAt = math.max(now - backdate, since, readyAt)
+	endAction(core, f, true)
+	setState(core, f, "Dashing", startedAt, startedAt + spec.duration)
+	setCooldown(core, f, spec.cooldownKey, startedAt + spec.cooldown)
+	core.emit({ kind = "Dash", id = f.id, direction = direction, startedAt = startedAt })
+	return true
+end
+
+local function tryUltimate(core: Core, f: Fighter, now: number): boolean
+	if f.state ~= "Free" or CombatCore.isUltimateActive(f) or f.meter < Config.Meter.Max then
+		return false
+	end
+	-- Sem as quatro habilidades de Ultimate não há o que ativar.
+	for slot = 1, 4 do
+		if not f.kit.ultimate[slot] then
+			return false
+		end
+	end
+	f.ultimateEnds = now + Config.Meter.UltimateDuration
+	core.emit({ kind = "Ultimate", id = f.id, active = true, ends = f.ultimateEnds })
+	return true
+end
+
+local function try(core: Core, f: Fighter, intent: Intent, now: number, backdate: number): boolean
+	if intent.kind == "Basic" then
+		return tryBasic(core, f, intent.jumpHeld, intent.airborne, now, backdate)
+	elseif intent.kind == "Ability" then
+		return tryAbility(core, f, intent.slot, now, backdate)
+	elseif intent.kind == "Dash" then
+		return tryDash(core, f, intent.direction, now, backdate)
+	elseif intent.kind == "Ultimate" then
+		return tryUltimate(core, f, now)
+	end
+	return false
+end
+
+-- A entrada só entra na fila se faltar pouco para ela ser possível.
+local function isWorthBuffering(f: Fighter, intent: Intent, now: number): boolean
+	local horizon = now + Config.InputBuffer
+	if intent.kind == "Ultimate" or intent.kind == "Block" or f.state == "Dead" then
+		return false
+	end
+
+	-- Cooldown maior que a fila: não adianta esperar.
+	if intent.kind == "Basic" then
+		if f.basicReadyAt > horizon then
+			return false
+		end
+	elseif intent.kind == "Dash" then
+		if (f.cooldowns[Config.Dash[intent.direction].cooldownKey] or 0) > horizon then
+			return false
+		end
+	elseif intent.kind == "Ability" then
+		local set = if CombatCore.isUltimateActive(f) then f.kit.ultimate else f.kit.abilities
+		local attack = set[intent.slot]
+		if not attack or (f.cooldowns[attack.id] or 0) > horizon then
+			return false
+		end
+	end
+
+	if f.state == "Free" then
+		return true
+	end
+	local action = f.action
+	if action then
+		local rule = action.attack.cancels[intent.kind :: Types.CancelInto]
+		if rule and action.startedAt + rule.at <= horizon then
+			return true
+		end
+	end
+	return f.stateEnds <= horizon and f.state ~= "Ragdolled"
+end
+
+function CombatCore.request(core: Core, id: number, intent: Intent, now: number, backdate: number?): RequestResult
+	local f = core.fighters[id]
+	if not f or f.state == "Dead" then
+		return "Rejected"
+	end
+
+	if intent.kind == "Block" then
+		f.blockHeld = intent.held
+		if intent.held and f.state == "Free" then
+			setState(core, f, "Blocking", now, FOREVER)
+		elseif not intent.held and f.state == "Blocking" then
+			setState(core, f, "Free", now, FOREVER)
+		end
+		return "Started"
+	end
+
+	if try(core, f, intent, now, backdate or 0) then
+		f.buffered = nil
+		return "Started"
+	end
+	if isWorthBuffering(f, intent, now) then
+		f.buffered = intent
+		f.bufferedAt = now
+		return "Buffered"
+	end
+	return "Rejected"
+end
+
+-------------------------------------------------------------------------------
+-- Acertos
+-------------------------------------------------------------------------------
+
+local function knockdown(core: Core, victim: Fighter, now: number)
+	local ends = now + Config.KnockdownTime
+	setState(core, victim, "Ragdolled", now, ends)
+	ComboGuard.lock(victim.combo, ends + Config.RecoverTime)
+end
+
+local function gainMeter(core: Core, f: Fighter, amount: number)
+	if not CombatCore.isUltimateActive(f) then
+		setMeter(core, f, f.meter + amount)
+	end
+end
+
+local function kill(core: Core, victim: Fighter, killer: number?, now: number)
+	if victim.state == "Dead" then
+		return
+	end
+	victim.health = 0
+	victim.buffered = nil
+	endAction(core, victim, true)
+	setState(core, victim, "Dead", now, FOREVER)
+	core.emit({ kind = "Death", id = victim.id, killer = killer })
+end
+
+local function resolveHit(core: Core, pending: PendingHit, now: number)
+	local attacker, victim, action = pending.attacker, pending.victim, pending.action
+	local attack = action.attack
+	local hit = attack.hits[pending.hitIndex]
+	local struck = action.struck[pending.hitIndex]
+
+	if struck[victim.id] or victim.state == "Dead" or CombatCore.isInvulnerable(victim, now) then
+		return
+	end
+	if victim.state == "Recovering" or (victim.state == "Ragdolled" and not hit.hitsRagdolled) then
+		return
+	end
+	struck[victim.id] = true
+	action.connected = true
+
+	local guarding = victim.state == "Blocking" and now >= victim.stateStart + Config.BlockStartup
+	if guarding and pending.facing and hit.blockable then
+		gainMeter(core, attacker, Config.Meter.PerBlockedHit)
+		core.emit({
+			kind = "Hit",
+			attacker = attacker.id,
+			victim = victim.id,
+			attack = attack,
+			hitIndex = pending.hitIndex,
+			result = "Blocked",
+			reaction = hit.reaction,
+			damage = 0,
+			push = 0,
+			lift = 0,
+		})
+		return
+	end
+
+	local verdict = ComboGuard.register(victim.combo, now, hit)
+	local reaction = verdict.reaction
+	local damage = math.min(victim.health, hit.damage * verdict.damageScale)
+	victim.health -= damage
+	victim.buffered = nil
+	victim.chainStep = 0
+	gainMeter(core, attacker, damage * Config.Meter.PerDamageDealt)
+	gainMeter(core, victim, damage * Config.Meter.PerDamageTaken)
+
+	core.emit({
+		kind = "Hit",
+		attacker = attacker.id,
+		victim = victim.id,
+		attack = attack,
+		hitIndex = pending.hitIndex,
+		result = "Hit",
+		reaction = reaction,
+		damage = damage,
+		push = hit.push,
+		lift = hit.lift,
+	})
+
+	if victim.health <= 0 then
+		kill(core, victim, attacker.id, now)
+		return
+	end
+
+	if victim.state == "Ragdolled" then
+		return -- dano em quem já caiu não prolonga a queda
+	end
+	endAction(core, victim, true)
+	if reaction == "Knockdown" or reaction == "Slam" then
+		knockdown(core, victim, now)
+	else
+		-- Um golpe fraco nunca encurta o stun de um golpe forte.
+		local ends = now + verdict.stun
+		if victim.state == "Stunned" then
+			ends = math.max(ends, victim.stateEnds)
+		end
+		setState(core, victim, "Stunned", now, ends)
+		ComboGuard.lock(victim.combo, ends)
+	end
+end
+
+-- Coleta primeiro e aplica depois: se dois golpes acertam no mesmo tick, os
+-- dois valem. Sem isso, a ordem interna decidiria quem ganha a troca.
+local function collectHits(core: Core, f: Fighter, now: number)
+	local action = f.action
+	if not action then
+		return
+	end
+	for index, hit in action.attack.hits do
+		local opens = action.startedAt + hit.at
+		-- previousTick garante que uma queda de FPS não pule a janela inteira.
+		if now >= opens and core.previousTick < opens + hit.active then
+			for _, target in core.world.findTargets(f.id, hit) do
+				local victim = core.fighters[target.id]
+				if victim and victim ~= f and not action.struck[index][target.id] then
+					table.insert(core.pending, {
+						attacker = f,
+						victim = victim,
+						action = action,
+						hitIndex = index,
+						facing = target.facingAttacker,
+					})
+				end
+			end
+		end
+	end
+end
+
+local function fireMotions(core: Core, f: Fighter, now: number)
+	local action = f.action
+	if not action then
+		return
+	end
+	while true do
+		local motion = action.attack.motion[action.motionIndex]
+		if not motion or now < action.startedAt + motion.at then
+			return
+		end
+		action.motionIndex += 1
+		core.emit({ kind = "Motion", id = f.id, motion = motion })
+	end
+end
+
+-------------------------------------------------------------------------------
+-- Relógio
+-------------------------------------------------------------------------------
+
+local function advanceState(core: Core, f: Fighter, now: number)
+	-- Um tick longo pode atravessar mais de um estado (queda -> levantar -> livre).
+	while now >= f.stateEnds do
+		local endedAt = f.stateEnds
+		if f.state == "Attacking" then
+			endAction(core, f, false)
+			settle(core, f, endedAt)
+		elseif f.state == "Ragdolled" then
+			local ends = endedAt + Config.RecoverTime
+			f.invulnerableUntil = ends + Config.RecoverInvulnerability
+			setState(core, f, "Recovering", endedAt, ends)
+		else
+			settle(core, f, endedAt)
+		end
+	end
+end
+
+local function flushBuffer(core: Core, f: Fighter, now: number)
+	local intent = f.buffered
+	if not intent then
+		return
+	end
+	if now - f.bufferedAt > Config.InputBuffer + 0.05 then
+		f.buffered = nil
+	elseif try(core, f, intent, now, 0) then
+		f.buffered = nil
+	end
+end
+
+function CombatCore.tick(core: Core, now: number)
+	table.clear(core.pending)
+	for _, id in core.order do
+		local f = core.fighters[id]
+		fireMotions(core, f, now)
+		collectHits(core, f, now)
+	end
+	for _, pending in core.pending do
+		resolveHit(core, pending, now)
+	end
+	for _, id in core.order do
+		local f = core.fighters[id]
+		if f.ultimateEnds > 0 and now >= f.ultimateEnds then
+			f.ultimateEnds = 0
+			setMeter(core, f, 0)
+			core.emit({ kind = "Ultimate", id = f.id, active = false, ends = 0 })
+		end
+		advanceState(core, f, now)
+		flushBuffer(core, f, now)
+	end
+	core.previousTick = now
+end
+
+-------------------------------------------------------------------------------
+-- Integração
+-------------------------------------------------------------------------------
+
+function CombatCore.kill(core: Core, id: number, now: number)
+	local f = core.fighters[id]
+	if f then
+		kill(core, f, nil, now)
+	end
+end
+
+function CombatCore.setMeter(core: Core, id: number, value: number)
+	local f = core.fighters[id]
+	if f then
+		setMeter(core, f, value)
+	end
+end
+
+-- Usado no cliente quando o servidor confirma um acerto da ação em curso.
+function CombatCore.confirmHit(core: Core, id: number, attackId: string)
+	local f = core.fighters[id]
+	local action = f and f.action
+	if action and action.attack.id == attackId then
+		action.connected = true
+	end
+end
+
+function CombatCore.snapshot(f: Fighter): Types.Snapshot
+	return {
+		state = f.state,
+		stateEnds = f.stateEnds,
+		chainStep = f.chainStep,
+		chainExpires = f.chainExpires,
+		basicReadyAt = f.basicReadyAt,
+		meter = f.meter,
+		ultimateEnds = f.ultimateEnds,
+		cooldowns = table.clone(f.cooldowns),
+	}
+end
+
+-- A versão do servidor substitui a previsão local por inteiro.
+function CombatCore.applySnapshot(core: Core, id: number, snapshot: Types.Snapshot, now: number)
+	local f = core.fighters[id]
+	if not f then
+		return
+	end
+	f.buffered = nil
+	f.chainStep = snapshot.chainStep
+	f.chainExpires = snapshot.chainExpires
+	f.basicReadyAt = snapshot.basicReadyAt
+	f.meter = snapshot.meter
+	f.ultimateEnds = snapshot.ultimateEnds
+	f.cooldowns = table.clone(snapshot.cooldowns)
+	endAction(core, f, true)
+
+	local state = snapshot.state
+	if state == "Attacking" or state == "Dashing" then
+		-- O servidor ainda termina algo que a previsão já descartou: só espera.
+		setState(core, f, "Attacking", now, snapshot.stateEnds)
+	else
+		setState(core, f, state, now, snapshot.stateEnds)
+	end
+end
+
+return CombatCore

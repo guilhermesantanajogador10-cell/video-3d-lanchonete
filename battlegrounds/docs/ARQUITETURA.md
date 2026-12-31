@@ -1,0 +1,83 @@
+# Arquitetura e plano
+
+## Ideia central
+
+O combate inteiro é uma máquina de estados em Luau puro, `src/shared/Combat/CombatCore.luau`,
+que não usa nenhuma API do Roblox.
+
+- O **servidor** roda uma instância com todos os lutadores. Só ela decide dano, estado,
+  recarga, barra e acertos.
+- O **cliente** roda outra instância, só com o próprio lutador e sem alvos, para responder
+  no mesmo quadro do toque. Quando as duas discordam, vale a do servidor.
+
+Como o núcleo não depende do Roblox, as regras podem ser testadas fora do Studio.
+
+## Pastas
+
+| Pasta | Destino no Roblox | Conteúdo |
+|---|---|---|
+| `src/shared` | ReplicatedStorage/Shared | Núcleo, balanceamento, personagens, rede, animação |
+| `src/server` | ServerScriptService/Server | Um script de entrada e os sistemas |
+| `src/serverStorage` | ServerStorage | Limites de validação, invisíveis ao cliente |
+| `src/client` | StarterPlayerScripts/Client | Um script de entrada e os controladores |
+| `src/starterCharacter` | StarterCharacterScripts | Desliga animação e regeneração padrão |
+| `src/gui` | StarterGui | Painel de desenvolvimento |
+| `src/world` | Workspace | Arena cinza de teste |
+
+## Caminho de um golpe
+
+1. O jogador toca. O cliente prevê a ação, anima e envia `(tipo, argumento)`. Ele nunca envia
+   alvo, dano, posição nem se está no ar.
+2. O servidor limita a taxa, valida o formato e pergunta ao núcleo se a ação é permitida.
+3. Na janela ativa, o servidor cruza a hitbox com a posição que o atacante via (volta até
+   0,20 s) e confere se há parede no caminho.
+4. O núcleo aplica bloqueio, dano, stun, proteção de combo e barra.
+5. O servidor aplica o empurrão e avisa os clientes próximos, que tocam impacto, som e efeito.
+
+Golpe, som e efeito saem da mesma linha do tempo do ataque, por isso ficam sincronizados.
+
+## Decisões principais
+
+**Custódia da vítima.** Normalmente o cliente simula o próprio corpo. Durante stun, ragdoll e
+levantada, o servidor assume a simulação. Sem isso, bastaria um exploit ignorar o empurrão
+para ser imune a combos. O custo é que a vítima vê o próprio empurrão com o atraso da rede.
+
+**Animações por código.** As poses são escritas em `Motor6D.Transform`. Não existe
+AnimationId, portanto nada precisa ser publicado para a Fase 1 funcionar.
+
+**Proteção contra combo infinito** (`ComboGuard`). A partir do 5º acerto, stun e dano caem.
+Há teto de 7 s e de 22 acertos, e só um lançamento por combo. Ao atingir o teto, a vítima é
+derrubada e levanta com invulnerabilidade curta.
+
+**Movimento.** O servidor mede o deslocamento e dá crédito extra para dash e investida. Quem
+excede repetidamente volta para a última posição válida.
+
+**Server Authority do Roblox: avaliado e adiado.** O recurso faz o motor simular o movimento
+no servidor, com previsão no cliente. Ele exige reescrever o movimento com `BindToSimulation`
+e validar tudo no Studio, o que não é possível neste ambiente. A validação atual de dano,
+recarga e movimento não depende dele. Referência:
+[documentação oficial](https://create.roblox.com/docs/projects/server-authority).
+
+## Como adicionar um personagem
+
+1. Crie `src/shared/Characters/<Id>.luau` com vida, ajuste dos golpes básicos, 4 habilidades
+   e 4 de Ultimate, usando `AttackBuilder`. Dados inválidos falham ao carregar.
+2. Registre em `Kits.luau`.
+3. Nome e cores ficam em `Identity.luau`.
+
+Os testes conferem os nomes das habilidades com `Roster.luau`.
+
+## Plano das 8 fases
+
+| Fase | Entrega | Critério para avançar |
+|---|---|---|
+| **1** | Arquitetura e combate | Esta entrega, mais o roteiro do Studio aprovado |
+| 2 | Guerreiro Instintivo: 4 habilidades e Ultimate com 4 | Kit completo, sem combo infinito |
+| 3 | Voo, combate aéreo e Lock-on só durante o voo | Lock-on some e solta o alvo ao pousar |
+| 4 | Animações, VFX e áudio finais | Impacto legível, com qualidade ajustável |
+| 5 | HUD, seleção e controles móveis personalizáveis | Tudo jogável por toque |
+| 6 | Mapa profissional | StreamingEnabled e meta de FPS no Android |
+| 7 | Príncipe Orgulhoso e Fúria Incontrolável | Os dois kits completos |
+| 8 | Testes, balanceamento e otimização | Sessões reais em aparelho Android |
+
+Cada fase começa pela revisão da anterior.

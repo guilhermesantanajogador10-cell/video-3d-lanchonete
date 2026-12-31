@@ -1,0 +1,346 @@
+{
+ "className": "Folder",
+ "children": [
+  {
+   "name": "Ground",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     420,
+     4,
+     420
+    ],
+    "Color": [
+     0.42,
+     0.47,
+     0.38
+    ],
+    "Material": "Grass",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     0,
+     -2,
+     0,
+     1,
+     0,
+     0,
+     0,
+     1.0,
+     -0.0,
+     0,
+     0.0,
+     1.0
+    ]
+   }
+  },
+  {
+   "name": "Ring",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     96,
+     0.4,
+     96
+    ],
+    "Color": [
+     0.62,
+     0.58,
+     0.52
+    ],
+    "Material": "Concrete",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     0,
+     0.1,
+     -10,
+     1,
+     0,
+     0,
+     0,
+     1.0,
+     -0.0,
+     0,
+     0.0,
+     1.0
+    ]
+   }
+  },
+  {
+   "name": "Pillar1",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     7,
+     26,
+     7
+    ],
+    "Color": [
+     0.5,
+     0.44,
+     0.4
+    ],
+    "Material": "Slate",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     -52,
+     13,
+     -62,
+     1,
+     0,
+     0,
+     0,
+     1.0,
+     -0.0,
+     0,
+     0.0,
+     1.0
+    ]
+   }
+  },
+  {
+   "name": "Pillar2",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     7,
+     26,
+     7
+    ],
+    "Color": [
+     0.5,
+     0.44,
+     0.4
+    ],
+    "Material": "Slate",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     52,
+     13,
+     -62,
+     1,
+     0,
+     0,
+     0,
+     1.0,
+     -0.0,
+     0,
+     0.0,
+     1.0
+    ]
+   }
+  },
+  {
+   "name": "Pillar3",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     7,
+     26,
+     7
+    ],
+    "Color": [
+     0.5,
+     0.44,
+     0.4
+    ],
+    "Material": "Slate",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     -52,
+     13,
+     42,
+     1,
+     0,
+     0,
+     0,
+     1.0,
+     -0.0,
+     0,
+     0.0,
+     1.0
+    ]
+   }
+  },
+  {
+   "name": "Pillar4",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     7,
+     26,
+     7
+    ],
+    "Color": [
+     0.5,
+     0.44,
+     0.4
+    ],
+    "Material": "Slate",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     52,
+     13,
+     42,
+     1,
+     0,
+     0,
+     0,
+     1.0,
+     -0.0,
+     0,
+     0.0,
+     1.0
+    ]
+   }
+  },
+  {
+   "name": "Wall",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     24,
+     12,
+     3
+    ],
+    "Color": [
+     0.5,
+     0.44,
+     0.4
+    ],
+    "Material": "Slate",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     -34,
+     6,
+     -44,
+     1,
+     0,
+     0,
+     0,
+     1.0,
+     -0.0,
+     0,
+     0.0,
+     1.0
+    ]
+   }
+  },
+  {
+   "name": "Ramp",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     18,
+     1.5,
+     34
+    ],
+    "Color": [
+     0.58,
+     0.53,
+     0.47
+    ],
+    "Material": "Concrete",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     70,
+     5.4,
+     -10,
+     1,
+     0,
+     0,
+     0,
+     0.95106,
+     -0.30902,
+     0,
+     0.30902,
+     0.95106
+    ]
+   }
+  },
+  {
+   "name": "Platform",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     30,
+     10.6,
+     24
+    ],
+    "Color": [
+     0.55,
+     0.5,
+     0.45
+    ],
+    "Material": "Concrete",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CFrame": [
+     70,
+     5.3,
+     -37.5,
+     1,
+     0,
+     0,
+     0,
+     1.0,
+     -0.0,
+     0,
+     0.0,
+     1.0
+    ]
+   }
+  },
+  {
+   "name": "Spawn",
+   "className": "SpawnLocation",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     10,
+     0.4,
+     10
+    ],
+    "CFrame": [
+     0,
+     0.35,
+     24,
+     1,
+     0,
+     0,
+     0,
+     1,
+     0,
+     0,
+     0,
+     1
+    ],
+    "Color": [
+     0.35,
+     0.42,
+     0.52
+    ],
+    "Material": "Concrete",
+    "Neutral": true,
+    "Duration": 0,
+    "TopSurface": "Smooth"
+   }
+  }
+ ]
+}

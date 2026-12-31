@@ -1,0 +1,193 @@
+--!strict
+-- Previsão local do combate e tradução dos eventos do servidor.
+--
+-- O mesmo núcleo do servidor roda aqui só com o lutador local e sem alvos: ele
+-- decide na hora se o toque vira ação, para animação e movimento não esperarem
+-- a rede. Acertos, vida e stun nunca são previstos; vêm do servidor.
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local Workspace = game:GetService("Workspace")
+
+local Shared = ReplicatedStorage.Shared
+local Types = require(Shared.Types)
+local CombatCore = require(Shared.Combat.CombatCore)
+local Kits = require(Shared.Characters.Kits)
+local IntentCodec = require(Shared.Network.IntentCodec)
+local Net = require(Shared.Network.Net)
+local LocalFighter = require(script.Parent.Parent.LocalFighter)
+local MovementController = require(script.Parent.MovementController)
+local AnimationController = require(script.Parent.AnimationController)
+local EffectsController = require(script.Parent.EffectsController)
+
+local CombatController = {}
+
+local LOCAL_ID = 1
+local REACTIONS: { Types.Reaction } = { "Flinch", "Launch", "Knockdown", "Slam" }
+
+local player = Players.LocalPlayer
+local core: CombatCore.Core
+local intentRemote: RemoteEvent
+local basicHeld = false
+
+local function onLocalEvent(event: Types.CombatEvent)
+	local body = LocalFighter.get()
+	if not body then
+		return
+	end
+	if event.kind == "State" then
+		local fighter = core.fighters[LOCAL_ID]
+		local action = fighter and fighter.action
+		MovementController.applyState(event.state, action ~= nil and action.attack.canTurn)
+		AnimationController.setState(body.model, event.state)
+	elseif event.kind == "Action" then
+		AnimationController.playAttack(body.model, event.attack, event.startedAt)
+		EffectsController.scheduleCues(body.model, event.attack, event.startedAt)
+	elseif event.kind == "ActionEnd" and event.interrupted then
+		MovementController.stop()
+		EffectsController.cancelCues(body.model)
+	elseif event.kind == "Dash" then
+		MovementController.dash(event.direction)
+		AnimationController.playDash(body.model, event.direction)
+		EffectsController.dash(body.model)
+	elseif event.kind == "Motion" then
+		MovementController.lunge(event.motion)
+	end
+end
+
+local function send(intent: Types.Intent)
+	if not core.fighters[LOCAL_ID] then
+		return
+	end
+	local now = Workspace:GetServerTimeNow()
+	if CombatCore.request(core, LOCAL_ID, intent, now) ~= "Rejected" then
+		intentRemote:FireServer(IntentCodec.encode(intent))
+	end
+end
+
+local function isJumpHeld(humanoid: Humanoid): boolean
+	return humanoid.Jump -- botão de toque
+		or UserInputService:IsKeyDown(Enum.KeyCode.Space)
+		or UserInputService:IsGamepadButtonDown(Enum.UserInputType.Gamepad1, Enum.KeyCode.ButtonA)
+end
+
+local function requestBasic()
+	local body = LocalFighter.get()
+	if body then
+		send({
+			kind = "Basic",
+			jumpHeld = isJumpHeld(body.humanoid),
+			airborne = body.humanoid.FloorMaterial == Enum.Material.Air,
+		})
+	end
+end
+
+function CombatController.setBasicHeld(held: boolean)
+	basicHeld = held
+	if held then
+		requestBasic()
+	end
+end
+
+function CombatController.setBlockHeld(held: boolean)
+	send({ kind = "Block", held = held })
+end
+
+function CombatController.dash()
+	send({ kind = "Dash", direction = MovementController.dashDirection() })
+end
+
+function CombatController.ability(slot: number)
+	send({ kind = "Ability", slot = slot })
+end
+
+function CombatController.ultimate()
+	send({ kind = "Ultimate" })
+end
+
+function CombatController.fighter(): CombatCore.Fighter?
+	return core.fighters[LOCAL_ID]
+end
+
+local function onCombat(code: number, model: Model?, ...: any)
+	-- Com StreamingEnabled o modelo pode não existir neste cliente.
+	if not model then
+		return
+	end
+	local isLocal = model == player.Character
+	if code == Net.Code.Hit then
+		local victim, attackNumber, hitIndex, blocked, reactionNumber = ...
+		local attack = Kits.attackFromNumber(attackNumber)
+		if not victim or not attack then
+			return
+		end
+		if isLocal then
+			CombatCore.confirmHit(core, LOCAL_ID, attack.id)
+		end
+		AnimationController.playHit(model, victim, REACTIONS[reactionNumber], blocked, hitIndex)
+		EffectsController.impact(model, victim, attack, REACTIONS[reactionNumber], blocked)
+		return
+	end
+	if isLocal then
+		return -- já previsto
+	end
+	if code == Net.Code.Action then
+		local attackNumber, startedAt = ...
+		local attack = Kits.attackFromNumber(attackNumber)
+		if attack then
+			AnimationController.playAttack(model, attack, startedAt)
+			EffectsController.scheduleCues(model, attack, startedAt)
+		end
+	elseif code == Net.Code.Interrupt then
+		AnimationController.interrupt(model)
+		EffectsController.cancelCues(model)
+	elseif code == Net.Code.Dash then
+		local directionNumber = ...
+		local direction = IntentCodec.directionFromNumber(directionNumber)
+		if direction then
+			AnimationController.playDash(model, direction)
+			EffectsController.dash(model)
+		end
+	end
+end
+
+local function onSync(snapshot: Types.Snapshot)
+	local now = Workspace:GetServerTimeNow()
+	if core.fighters[LOCAL_ID] then
+		CombatCore.applySnapshot(core, LOCAL_ID, snapshot, now)
+	end
+end
+
+function CombatController.start()
+	intentRemote = Net.get("Intent")
+	core = CombatCore.new({
+		findTargets = function()
+			return {}
+		end,
+	}, onLocalEvent)
+
+	LocalFighter.onSpawn(function(body)
+		if core.fighters[LOCAL_ID] then
+			CombatCore.remove(core, LOCAL_ID)
+		end
+		local kitId = (body.model:GetAttribute("Kit") :: string?) or Kits.DEFAULT
+		CombatCore.add(core, LOCAL_ID, Kits.get(kitId), Workspace:GetServerTimeNow())
+		MovementController.applyState("Free", true)
+	end)
+
+	Net.get("Combat").OnClientEvent:Connect(onCombat)
+	Net.get("Sync").OnClientEvent:Connect(onSync)
+
+	RunService.PreSimulation:Connect(function()
+		CombatCore.tick(core, Workspace:GetServerTimeNow())
+		-- Segurar o botão emenda a sequência; a fila evita reenviar por quadro.
+		local fighter = core.fighters[LOCAL_ID]
+		if basicHeld and fighter and not fighter.buffered then
+			requestBasic()
+		end
+	end)
+end
+
+return CombatController

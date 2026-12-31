@@ -1,0 +1,35 @@
+{
+  "className": "ScreenGui",
+  "properties": {
+    "ResetOnSpawn": false,
+    "IgnoreGuiInset": false,
+    "Enabled": false
+  },
+  "children": [
+    {
+      "name": "Readout",
+      "className": "TextLabel",
+      "properties": {
+        "AnchorPoint": [0, 0],
+        "Position": { "UDim2": [[0, 14], [0, 14]] },
+        "Size": { "UDim2": [[0, 430], [0, 96]] },
+        "BackgroundColor3": [0.06, 0.07, 0.1],
+        "BackgroundTransparency": 0.35,
+        "BorderSizePixel": 0,
+        "Font": "RobotoMono",
+        "TextSize": 13,
+        "TextColor3": [0.9, 0.93, 0.98],
+        "TextXAlignment": "Left",
+        "TextYAlignment": "Center",
+        "Text": ""
+      },
+      "children": [
+        {
+          "className": "UIPadding",
+          "name": "Padding",
+          "properties": { "PaddingLeft": { "UDim": [0, 10] }, "PaddingRight": { "UDim": [0, 10] } }
+        }
+      ]
+    }
+  ]
+}

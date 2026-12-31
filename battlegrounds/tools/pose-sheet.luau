@@ -86,6 +86,8 @@ local function row(name, frames)
 end
 
 for _, name in {
+	"ImpactRush", "RisingStrike", "PhantomStep", "BlueBurst", "DragonImpact", "DivineCounter",
+	"DivineCounterStrike", "LimitlessRush", "SupremeWave", "Awaken",
 	"M1_1", "M1_2", "M1_3", "M1_4", "Uppercut", "Downslam", "DashFront", "DashBack", "DashLeft", "DashRight",
 	"Block", "BlockImpact", "HitLeft", "HitRight", "Launched", "GetUp", "Jump", "Fall", "Idle",
 } do
@@ -101,9 +103,12 @@ for _, name in {
 	if not clip.loop then
 		frames = {}
 		for index, key in clip.keys do
+			if #clip.keys > 8 and #frames >= 11 then
+				break
+			end
 			table.insert(frames, { pose = key.pose, label = string.format("%.2fs", key.time) })
 			local after = clip.keys[index + 1]
-			if after then
+			if after and #clip.keys <= 6 then
 				local pose = PoseMath.newPose()
 				local time = key.time + (after.time - key.time) * 0.35
 				PoseMath.sample(clip, time, pose)

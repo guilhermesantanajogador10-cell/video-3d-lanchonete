@@ -16,9 +16,9 @@ local Engine = {}
 
 -- lookAt/lookAlong do Lune invertem o eixo; aqui seguem a convenção do Roblox.
 local CFrameApi = setmetatable({}, { __index = RealCFrame })
-function CFrameApi.lookAlong(position, direction)
+function CFrameApi.lookAlong(position, direction, up)
 	local back = -direction.Unit
-	local right = Vector3.new(0, 1, 0):Cross(back).Unit
+	local right = (up or Vector3.new(0, 1, 0)):Cross(back).Unit
 	return RealCFrame.fromMatrix(position, right, back:Cross(right), back)
 end
 function CFrameApi.lookAt(from, to)
@@ -38,8 +38,24 @@ function Engine.new(options)
 			error(`{message}\n{debug.traceback(thread)}`, 0)
 		end
 	end
+	-- Com options.split, o corpo do jogador tem duas versões, como no Roblox: a do
+	-- dono (cliente) e a que o servidor conhece, atrasada pela rede. "side" diz de
+	-- que lado o código está rodando; tarefas agendadas herdam o lado.
 	local function at(time, callback)
-		table.insert(scheduled, { time = time, callback = callback })
+		local side = engine.side
+		table.insert(scheduled, { time = time, callback = function()
+			local before = engine.side
+			engine.side = side
+			callback()
+			engine.side = before
+		end })
+	end
+	function engine.as(side, callback)
+		local before = engine.side
+		engine.side = side
+		local result = callback()
+		engine.side = before
+		return result
 	end
 	local task = {}
 	function task.spawn(callback, ...)
@@ -161,6 +177,8 @@ function Engine.new(options)
 			return state.parent
 		elseif key == "ClassName" then
 			return state.class
+		elseif state.split and engine.side == "server" and state.owner ~= "server" and (key == "CFrame" or key == "Position") then
+			return if key == "CFrame" then state.serverFrame else state.serverFrame.Position
 		elseif key == "Position" and isA(state.class, "BasePart") then
 			return state.properties.CFrame.Position
 		end
@@ -203,6 +221,21 @@ function Engine.new(options)
 		elseif key == "Position" and isA(state.class, "BasePart") then
 			state.properties.CFrame = RealCFrame.new(value) * state.properties.CFrame.Rotation
 			return
+		end
+		if key == "CFrame" and state.split then
+			if engine.side == "server" and state.owner ~= "server" then
+				state.serverFrame = value
+				at(engine.now + latency, function()
+					-- Não está documentado que o dono sempre obedece a esta escrita:
+					-- engine.ignoreServerFrames imita o caso em que não obedece.
+					if state.owner ~= "server" and not engine.ignoreServerFrames then
+						state.properties.CFrame = value
+					end
+				end)
+				return
+			elseif engine.side == "client" and state.owner == "server" then
+				return -- o cliente não manda em corpo do servidor
+			end
 		end
 		local before = state.properties[key]
 		state.properties[key] = value
@@ -350,7 +383,18 @@ function Engine.new(options)
 	end
 	function methods:SetNetworkOwner(owner)
 		assert(inWorkspace(self), "SetNetworkOwner fora do Workspace")
-		raw(self).owner = owner or "server"
+		local state = raw(self)
+		local new = owner or "server"
+		if state.split and state.owner ~= new then
+			-- Quem assume parte da versão que conhece; pacotes em viagem são descartados.
+			if new == "server" then
+				state.properties.CFrame = state.serverFrame
+			else
+				state.serverFrame = state.properties.CFrame
+			end
+			state.epoch += 1
+		end
+		state.owner = new
 	end
 	-- Humanoid
 	function methods:ChangeState(state) raw(self).humanoidState = state end
@@ -370,6 +414,7 @@ function Engine.new(options)
 			engine.traffic.toServer += 1
 			local arguments = table.pack(...)
 			task.delay(latency, function()
+				engine.side = "server"
 				events.OnServerEvent:Fire(engine.player, table.unpack(arguments, 1, arguments.n))
 			end)
 		end)
@@ -380,6 +425,7 @@ function Engine.new(options)
 				for index = 1, arguments.n do
 					arguments[index] = survives(arguments[index])
 				end
+				engine.side = "client"
 				events.OnClientEvent:Fire(table.unpack(arguments, 1, arguments.n))
 			end)
 		end)
@@ -628,15 +674,55 @@ function Engine.new(options)
 			if each then
 				each()
 			end
+			engine.side = "client"
 			preRender:Fire(dt)
 			preSimulation:Fire(dt)
+			engine.side = nil
 			simulate(dt)
+			if options.split then
+				engine.sendBody()
+			end
+			engine.side = "server"
 			heartbeat:Fire(dt)
+			engine.side = nil
+		end
+	end
+
+	-- Pacote de física do dono. engine.fakeFrame imita um cliente que mente.
+	function engine.sendBody()
+		local character = player.Character
+		local root = character and character:FindFirstChild("HumanoidRootPart")
+		if not root then
+			return
+		end
+		local state = raw(root)
+		if not state.split then
+			state.split, state.serverFrame, state.epoch = true, state.properties.CFrame, 0
+		end
+		if state.owner ~= "server" then
+			local frame, epoch = engine.fakeFrame or state.properties.CFrame, state.epoch
+			at(engine.now + latency, function()
+				if state.owner ~= "server" and state.epoch == epoch then
+					state.serverFrame = frame
+				end
+			end)
+		end
+	end
+
+	-- Muda o corpo de lugar nas duas versões, sem passar pela rede.
+	function engine.setBody(root, frame)
+		local state = raw(root)
+		state.properties.CFrame = frame
+		if state.split then
+			state.serverFrame = frame
+			state.epoch += 1
 		end
 	end
 
 	function engine.press(name, down)
-		engine.actions[name](name, if down then Enum.UserInputState.Begin else Enum.UserInputState.End)
+		engine.as("client", function()
+			engine.actions[name](name, if down then Enum.UserInputState.Begin else Enum.UserInputState.End)
+		end)
 	end
 
 	function engine.start()

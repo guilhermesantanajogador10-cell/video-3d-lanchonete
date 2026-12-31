@@ -9,6 +9,45 @@ aparência ou som no Roblox**, e o jogo ainda não foi aberto no Studio.
 
 Para repetir: `lune run tests/run`.
 
+## Fase 2: resultado
+
+| Verificação | Resultado |
+|---|---|
+| Testes automatizados | 162 passaram, 0 falharam, em 9 execuções seguidas |
+| Análise de tipos (`luau-lsp`, modo estrito) | 0 erros |
+| Regras da Fase 2 quebradas de propósito, uma por vez | 34 de 34 detectadas pelos testes |
+| Lint (`selene`) | **Não rodou**, pelo mesmo motivo da Fase 1 |
+| Roblox Studio, celular e aparência dos efeitos | **Não testado** |
+
+Na primeira rodada, só 25 de 32 regras quebradas foram detectadas. As sete restantes levaram a
+testes novos ou mais rígidos, menos no caso de duas defesas contra posição inválida (NaN) que
+se cobrem: elas agora são quebradas juntas.
+
+Maior tempo preso em um combo com o kit real, em 300 lutas aleatórias: 5,23 s (limite: 8,80 s).
+
+## Revisão da Fase 2
+
+Um revisor independente leu o código e montou um simulador mais fiel, em que o servidor vê o
+corpo do jogador com o atraso da rede. Esse modo agora faz parte de `tests/engine.luau`
+(`split = true`). O que ele encontrou e foi corrigido:
+
+| Problema | Correção |
+|---|---|
+| Dragon Impact passava por baixo da vítima depois do Limitless Rush | O cancelamento espera a vítima descer |
+| Ser atingido logo após o Phantom Step devolvia o jogador ao ponto de partida | O servidor assume o corpo no ponto de chegada |
+| Quem acabava de se teletransportar era procurado no lugar antigo | Acerto, mira e bloqueio usam a chegada decidida pelo servidor |
+| Uma posição inválida (NaN) enviada na chegada deixava o jogador intocável | É recusada e nunca guardada |
+| Divine Counter não alcançava quem atirava o Supreme Wave de longe | Alcance da resposta maior que o do raio |
+| Dava para subir ou atravessar parede enquanto a chegada era confirmada | Limites separados de altura e distância, e parede conferida |
+| Phantom Step podia mirar em quem estava caído, chegar dentro do chão ou passar do alvo | Caídos são ignorados, e a chegada respeita o chão e a distância |
+| Barra em 99,97 aparecia como 100, e o servidor recusava a Ultimate | O valor mostrado é arredondado para baixo |
+| A transformação podia tocar duas vezes | Repetição próxima é ignorada |
+| A ordem de entrada na luta decidia se um golpe pegava quem se teletransportava | Todos se movem antes de qualquer acerto |
+| Uma habilidade na fila virava outra quando a Ultimate acabava | A fila é descartada na troca |
+| Divine Counter podia ir atrás de outra pessoa se o atacante saísse do jogo | Vale só quem atacou |
+| Efeitos criavam objetos a cada quadro, e cópias do corpo podiam esgotar as peças do raio | Valores reaproveitados e peças reservadas |
+| A aura continuava escutando lutadores que já saíram | Desconectada na saída |
+
 ## Fase 1: resultado
 
 | Verificação | Resultado |

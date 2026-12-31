@@ -17,7 +17,26 @@ Marque cada item. Se algum falhar, anote o que aconteceu e copie as mensagens da
 - [ ] H mostra as hitboxes na posição do golpe.
 - [ ] Resetar o personagem: ele renasce e o combate continua normal.
 
+## Habilidades (1 jogador, com teclado)
+
+K enche a barra e G ativa o Instinto Divino.
+
+- [ ] 1 a 4 funcionam no boneco parado, e a animação combina com o momento do acerto.
+- [ ] Três golpes, 1, 2, 3 e 4 em seguida: o boneco não escapa até o estouro final.
+- [ ] Phantom Step (3) leva você para as costas do boneco, sem puxar de volta nem tremer.
+- [ ] Phantom Step contra uma parede para antes dela.
+- [ ] Blue Burst (4) sai das mãos, segue para onde você vira e some se você for atingido.
+- [ ] Instinto Divino mostra a transformação e a aura, e a aura some depois de 30 s.
+- [ ] Dragon Impact: o dragão tem cabeça e corpo reconhecíveis e sobe com o gancho.
+- [ ] Divine Counter contra o boneco que ataca: você não perde vida e aparece atrás dele.
+- [ ] Limitless Rush e Supreme Wave acertam até o fim.
+- [ ] Nenhum efeito fica preso na tela depois de usar tudo.
+- [ ] Repetir com `EffectsQuality` 1, 2 e 3 (atributo do seu jogador em Players).
+
 ## Rede (2 jogadores, teste com servidor local)
+
+- [ ] As oito habilidades aparecem iguais para quem usa e para quem assiste.
+- [ ] Quem entra durante um Instinto Divino já vê a aura.
 
 - [ ] Um acerta o outro: os dois veem o mesmo golpe e a mesma vida.
 - [ ] A vítima atordoada não consegue andar e volta a controlar logo depois.

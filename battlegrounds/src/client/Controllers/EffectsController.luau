@@ -1,9 +1,11 @@
 --!strict
--- Efeitos sincronizados da Fase 1: rastro do membro que golpeia, faísca de
--- impacto, poeira, clarão na vítima, tremor e som.
+-- Efeitos sincronizados: rastro do membro que golpeia, faísca de impacto, poeira,
+-- clarão na vítima, tremor e som. Os visuais próprios das habilidades ficam em
+-- AbilityEffects; daqui saem o momento, o som e o corte por distância.
 -- Tudo sai de um conjunto fixo de instâncias reaproveitadas. As texturas são as
 -- embutidas no cliente do Roblox (rbxasset://); os efeitos finais são da Fase 4.
 
+local CollectionService = game:GetService("CollectionService")
 local Debris = game:GetService("Debris")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -12,6 +14,7 @@ local Workspace = game:GetService("Workspace")
 local Shared = ReplicatedStorage.Shared
 local Types = require(Shared.Types)
 local Identity = require(Shared.Characters.Identity)
+local AbilityEffects = require(script.Parent.AbilityEffects)
 local CameraController = require(script.Parent.CameraController)
 
 local EffectsController = {}
@@ -28,6 +31,12 @@ local STRIKING_LIMBS: { [string]: { string } } = {
 	M1_4 = { "Right Leg" },
 	Uppercut = { "Right Arm" },
 	Downslam = { "Right Arm", "Left Arm" },
+	ImpactRush = { "Right Arm", "Left Arm", "Right Leg" },
+	RisingStrike = { "Right Leg" },
+	PhantomStep = { "Right Arm" },
+	DragonImpact = { "Right Arm" },
+	DivineCounterStrike = { "Left Arm" },
+	LimitlessRush = { "Right Arm", "Left Arm", "Right Leg", "Left Leg" },
 }
 
 -- Sons provisórios embutidos no cliente; a Fase 4 traz áudio original.
@@ -37,6 +46,29 @@ local SOUNDS = {
 	Hit = { id = "rbxasset://sounds/action_jump_land.mp3", pitch = 1.5, volume = 0.9 },
 	HeavyHit = { id = "rbxasset://sounds/action_jump_land.mp3", pitch = 0.85, volume = 1.2 },
 	Block = { id = "rbxasset://sounds/action_jump_land.mp3", pitch = 2.3, volume = 0.5 },
+	-- Marcadores das habilidades. Os que faltam aqui são mudos de propósito.
+	Burst = { id = "rbxasset://sounds/action_jump.mp3", pitch = 0.9, volume = 0.45 },
+	Rise = { id = "rbxasset://sounds/action_jump_land.mp3", pitch = 0.7, volume = 0.8 },
+	Vanish = { id = "rbxasset://sounds/action_jump.mp3", pitch = 2.2, volume = 0.5 },
+	Charge = { id = "rbxasset://sounds/action_jump.mp3", pitch = 0.5, volume = 0.5 },
+	GreatCharge = { id = "rbxasset://sounds/action_jump.mp3", pitch = 0.32, volume = 0.8 },
+	Beam = { id = "rbxasset://sounds/action_jump_land.mp3", pitch = 0.55, volume = 1.1 },
+	GreatBeam = { id = "rbxasset://sounds/action_jump_land.mp3", pitch = 0.38, volume = 1.5 },
+	BeamBurst = { id = "rbxasset://sounds/action_jump_land.mp3", pitch = 0.45, volume = 1.3 },
+	GreatBeamBurst = { id = "rbxasset://sounds/action_jump_land.mp3", pitch = 0.3, volume = 1.7 },
+	Dragon = { id = "rbxasset://sounds/action_jump_land.mp3", pitch = 0.42, volume = 1.4 },
+	Counter = { id = "rbxasset://sounds/action_jump_land.mp3", pitch = 1.9, volume = 1 },
+	Awaken = { id = "rbxasset://sounds/action_jump_land.mp3", pitch = 0.35, volume = 1.5 },
+}
+
+-- Tremor de quem usa a habilidade, no momento do marcador.
+local CUE_SHAKE: { [string]: number } = {
+	Rise = 0.25,
+	Beam = 0.35,
+	BeamBurst = 0.5,
+	GreatBeam = 0.55,
+	GreatBeamBurst = 0.8,
+	Dragon = 0.45,
 }
 
 type Burst = {
@@ -208,6 +240,104 @@ local function swing(model: Model, attack: Types.AttackSpec, cue: string, token:
 	end
 end
 
+-------------------------------------------------------------------------------
+-- Habilidades
+-------------------------------------------------------------------------------
+
+-- nil quando o lutador está longe demais para valer o custo.
+local function contextFor(model: Model, attack: Types.AttackSpec?): AbilityEffects.Context?
+	local root = rootOf(model)
+	if not root or not isNear(root.Position) then
+		return nil
+	end
+	local token = cueTokens[model]
+	return {
+		model = model,
+		root = root,
+		attack = attack,
+		color = energyColor(model),
+		quality = quality(),
+		alive = function()
+			return cueTokens[model] == token and root.Parent ~= nil
+		end,
+	}
+end
+
+local function shakeFor(model: Model, amount: number?)
+	if amount and player.Character == model then
+		CameraController.shake(amount)
+	end
+end
+
+local function playAbilityCue(model: Model, attack: Types.AttackSpec, cue: string)
+	local context = contextFor(model, attack)
+	if context then
+		playSound(takeBurst(context.root.Position).sound, cue)
+		shakeFor(model, CUE_SHAKE[cue])
+		AbilityEffects.play(cue, context)
+	end
+end
+
+function EffectsController.blink(model: Model, from: Vector3, to: Vector3)
+	local context = contextFor(model)
+	if context then
+		AbilityEffects.blink(context, from, to)
+	end
+end
+
+function EffectsController.counter(model: Model, attacker: Model?)
+	local context = contextFor(model)
+	local other = attacker and rootOf(attacker)
+	if context and other then
+		playSound(takeBurst(context.root.Position).sound, "Counter")
+		shakeFor(model, 0.4)
+		AbilityEffects.counter(context, other)
+	end
+end
+
+function EffectsController.awaken(model: Model)
+	local context = contextFor(model)
+	if context then
+		playSound(takeBurst(context.root.Position).sound, "Awaken")
+		shakeFor(model, 0.6)
+		AbilityEffects.awaken(context)
+	end
+end
+
+-- A aura segue o atributo, não um evento: quem chega no meio da Ultimate, ou
+-- volta a ver o lutador pelo streaming, também a enxerga.
+local auraWatchers: { [Model]: RBXScriptConnection } = {}
+
+local function unwatchAura(model: Model)
+	local watcher = auraWatchers[model]
+	if watcher then
+		watcher:Disconnect()
+		auraWatchers[model] = nil
+	end
+	AbilityEffects.forget(model)
+end
+
+local function watchAura(model: Model)
+	unwatchAura(model)
+	local function refresh()
+		local root = rootOf(model)
+		if root then
+			AbilityEffects.setAura({
+				model = model,
+				root = root,
+				attack = nil,
+				color = energyColor(model),
+				quality = quality(),
+				alive = function()
+					return true
+				end,
+			}, ((model:GetAttribute("UltimateEnds") or 0) :: number) > 0)
+		end
+	end
+	auraWatchers[model] = model:GetAttributeChangedSignal("UltimateEnds"):Connect(refresh)
+	refresh()
+end
+
 -- Agenda os marcadores do golpe na linha do tempo do servidor.
 function EffectsController.scheduleCues(model: Model, attack: Types.AttackSpec, startedAt: number)
 	EffectsController.cancelCues(model)
@@ -215,7 +345,11 @@ function EffectsController.scheduleCues(model: Model, attack: Types.AttackSpec, 
 	for _, cue in attack.cues do
 		local wait = math.max(0, startedAt + cue.at - Workspace:GetServerTimeNow())
 		task.delay(wait, function()
-			if cueTokens[model] == token then
+			if cueTokens[model] ~= token then
+				return
+			elseif AbilityEffects.has(cue.cue) then
+				playAbilityCue(model, attack, cue.cue)
+			else
 				swing(model, attack, cue.cue, token)
 			end
 		end)
@@ -224,7 +358,7 @@ end
 
 function EffectsController.cancelCues(model: Model)
 	cueTokens[model] = (cueTokens[model] or 0) + 1
-	for _, limb in { "Right Arm", "Left Arm", "Right Leg" } do
+	for _, limb in { "Right Arm", "Left Arm", "Right Leg", "Left Leg" } do
 		local part = model:FindFirstChild(limb)
 		local trail = part and part:FindFirstChild("SwingTrail")
 		if trail then
@@ -332,6 +466,17 @@ function EffectsController.start()
 	highlight.DepthMode = Enum.HighlightDepthMode.Occluded
 	highlight.Enabled = false
 	highlight.Parent = Workspace.CurrentCamera -- o PlayerGui é esvaziado a cada nascimento
+
+	AbilityEffects.start()
+	CollectionService:GetInstanceAddedSignal("Fighter"):Connect(function(model)
+		watchAura(model :: Model)
+	end)
+	CollectionService:GetInstanceRemovedSignal("Fighter"):Connect(function(model)
+		unwatchAura(model :: Model)
+	end)
+	for _, model in CollectionService:GetTagged("Fighter") do
+		watchAura(model :: Model)
+	end
 end
 
 return EffectsController

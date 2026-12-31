@@ -66,7 +66,7 @@ local bindings: { Binding } = {
 	},
 }
 
--- Slots 1 a 4 já ligados; passam a responder quando o kit tiver habilidades.
+-- Slots 1 a 4: as normais ou, durante a Ultimate, as quatro dela.
 local slotInputs: { { Enum.KeyCode } } = {
 	{ Enum.KeyCode.One, Enum.KeyCode.ButtonX },
 	{ Enum.KeyCode.Two, Enum.KeyCode.ButtonY },

@@ -58,6 +58,20 @@ export type CueSpec = {
 	cue: string,
 }
 
+-- Teletransporte: o servidor escolhe o alvo e o ponto de chegada.
+export type BlinkSpec = {
+	at: number,
+	range: number, -- studs
+}
+
+-- Postura de contra-ataque: um golpe recebido na janela não causa nada e
+-- dispara "answer" contra quem bateu.
+export type CounterSpec = {
+	at: number,
+	active: number,
+	answer: AttackSpec,
+}
+
 export type AttackSpec = {
 	id: string,
 	category: "Basic" | "Ability",
@@ -70,6 +84,8 @@ export type AttackSpec = {
 	motion: { MotionSpec },
 	cues: { CueSpec },
 	cancels: { [CancelInto]: CancelRule },
+	blink: BlinkSpec?,
+	counter: CounterSpec?,
 }
 
 export type BasicSet = {
@@ -122,6 +138,8 @@ export type CombatEvent =
 	| { kind: "ActionEnd", id: number, attack: AttackSpec, interrupted: boolean }
 	| { kind: "Dash", id: number, direction: DashDirection, startedAt: number }
 	| { kind: "Motion", id: number, motion: MotionSpec }
+	| { kind: "Blink", id: number, range: number, target: number? }
+	| { kind: "Countered", id: number, attacker: number }
 	| {
 		kind: "Hit",
 		attacker: number,

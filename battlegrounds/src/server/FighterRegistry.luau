@@ -29,6 +29,8 @@ export type Record = {
 	previousSpeed: number,
 	previousSpeedUntil: number,
 	graceUntil: number,
+	anchor: CFrame?, -- chegada do último teletransporte, até o dono confirmar
+	anchorUntil: number,
 }
 
 local FighterRegistry = {}
@@ -62,6 +64,8 @@ function FighterRegistry.create(model: Model, player: Player?): Record
 		previousSpeed = 0,
 		previousSpeedUntil = 0,
 		graceUntil = 0,
+		anchor = nil,
+		anchorUntil = 0,
 	}
 	records[record.id] = record
 	byModel[model] = record
@@ -85,6 +89,12 @@ end
 function FighterRegistry.fromPlayer(player: Player): Record?
 	local character = player.Character
 	return if character then byModel[character] else nil
+end
+
+-- Onde o lutador está para o combate. Logo após um teletransporte o corpo, que é
+-- do cliente, ainda aparece no lugar antigo: vale a chegada decidida aqui.
+function FighterRegistry.frame(record: Record): CFrame
+	return record.anchor or record.root.CFrame
 end
 
 function FighterRegistry.all(): { [number]: Record }

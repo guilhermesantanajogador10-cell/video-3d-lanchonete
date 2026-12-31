@@ -108,6 +108,16 @@ function MovementController.lunge(motion: Types.MotionSpec)
 	})
 end
 
+-- O servidor escolheu onde o teletransporte termina; o corpo é deste cliente.
+function MovementController.arrive(frame: CFrame)
+	local body = LocalFighter.get()
+	if body then
+		Mover.stop(body.mover)
+		body.root.CFrame = frame
+		body.root.AssemblyLinearVelocity = Vector3.zero
+	end
+end
+
 function MovementController.stop()
 	local body = LocalFighter.get()
 	if body then

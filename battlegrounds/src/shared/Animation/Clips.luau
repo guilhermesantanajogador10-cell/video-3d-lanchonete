@@ -6,6 +6,7 @@
 -- os testes conferem essa sincronia.
 
 local PoseMath = require(script.Parent.PoseMath)
+local addInstinctiveWarrior = require(script.Parent.InstinctiveWarriorClips)
 
 type NamedPose = PoseMath.NamedPose
 type Ease = PoseMath.Ease
@@ -231,6 +232,8 @@ clip("Idle", 2.4, true, {
 	{ 1.2, "InOut", { Root = { -8, -26, 0 }, Position = { 0, -0.29, 0 }, RightArm = { 54, 0, -18 }, LeftArm = { 71, 0, 11 }, RightLeg = { -26, 0, 7 }, LeftLeg = { 28, 0, -5 } } },
 	{ 2.4, "InOut", "GUARD" },
 })
+
+addInstinctiveWarrior(clip :: any)
 
 local Locomotion = {}
 

@@ -40,6 +40,7 @@
 -- os testes conferem essa sincronia.
 
 local PoseMath = require(script.Parent.PoseMath)
+local addInstinctiveWarrior = require(script.Parent.InstinctiveWarriorClips)
 
 type NamedPose = PoseMath.NamedPose
 type Ease = PoseMath.Ease
@@ -266,6 +267,8 @@ clip("Idle", 2.4, true, {
 	{ 2.4, "InOut", "GUARD" },
 })
 
+addInstinctiveWarrior(clip :: any)
+
 local Locomotion = {}
 
 -- Passada procedural: a fase avança com a distância percorrida, então o pé não
@@ -293,6 +296,208 @@ return { clips = Clips, stride = Locomotion.stride }
           </Properties>
         </Item>
         <Item class="ModuleScript" referent="5">
+          <Properties>
+            <string name="Name">InstinctiveWarriorClips</string>
+            <string name="Source"><![CDATA[--!strict
+-- Poses das habilidades do Guerreiro Instintivo. Mesmas regras de Clips.luau: o
+-- quadro de impacto coincide com hit.at em Characters/InstinctiveWarrior.
+
+type AddClip = (name: string, length: number, loop: boolean, inputs: { { any } }) -> ()
+
+-- Golpes da sequência rápida. Cada um termina onde o outro lado começa.
+local RIGHT_PUNCH = {
+	Root = { -16, 46, 0 }, Position = { 0, -0.34, -0.5 }, Neck = { -4, 0, 0 }, RightArm = { 93, 0, -4 }, LeftArm = { 20, 0, -30 },
+	RightLeg = { -44, 0, 6 }, LeftLeg = { 34, 0, -4 },
+}
+local LEFT_PUNCH = {
+	Root = { -14, -52, 0 }, Position = { 0, -0.3, -0.5 }, Neck = { -4, 0, 0 }, RightArm = { 22, 0, 32 }, LeftArm = { 93, 0, 5 },
+	RightLeg = { -28, 0, 8 }, LeftLeg = { 36, 0, -8 },
+}
+local RIGHT_KNEE = {
+	Root = { 10, 24, 0 }, Position = { 0, 0, -0.55 }, Neck = { -2, 0, 0 }, RightArm = { -28, 0, 26 }, LeftArm = { 72, 0, -18 },
+	RightLeg = { 84, 0, -4 }, LeftLeg = { -18, 0, -4 },
+}
+local LEFT_KICK = {
+	Root = { 14, -40, 12 }, Position = { 0, -0.05, -0.45 }, Neck = { 2, 0, 0 }, RightArm = { 58, 0, 30 }, LeftArm = { -24, 0, -40 },
+	RightLeg = { -12, 0, 6 }, LeftLeg = { 88, 0, -14 },
+}
+
+return function(add: AddClip)
+	-- Impact Rush: quatro socos sem recuar a base e uma joelhada que fecha.
+	add("ImpactRush", 1.05, false, {
+		{ 0, "Linear", "GUARD" },
+		{ 0.07, "Out", { Root = { -34, -50, 0 }, Position = { 0, -0.5, 0 }, RightArm = { -46, 0, 12 }, LeftArm = { 80, 0, 6 }, RightLeg = { -56, 0, 4 }, LeftLeg = { 40, 0, -4 } } },
+		{ 0.16, "Snap", RIGHT_PUNCH },
+		{ 0.29, "Snap", LEFT_PUNCH },
+		{ 0.42, "Snap", RIGHT_PUNCH },
+		{ 0.55, "Snap", LEFT_PUNCH },
+		{ 0.65, "Out", { Root = { -24, -34, 0 }, Position = { 0, -0.55, 0 }, RightArm = { 60, 0, 10 }, LeftArm = { 84, 0, 10 }, RightLeg = { -48, 0, 6 }, LeftLeg = { 40, 0, -6 } } },
+		{ 0.74, "Snap", RIGHT_KNEE },
+		{ 0.84, "Linear", { Root = { 12, 30, 0 }, RightLeg = { 80, 0, -4 } } },
+		{ 1.05, "InOut", "GUARD" },
+	})
+
+	-- Rising Strike: chute vertical com o tronco inclinado para trás.
+	add("RisingStrike", 0.70, false, {
+		{ 0, "Linear", "GUARD" },
+		{ 0.12, "Out", {
+			Root = { -42, -20, 0 }, Position = { 0, -0.95, 0.1 }, Neck = { 16, 0, 0 }, RightArm = { 30, 0, 24 }, LeftArm = { 46, 0, -20 },
+			RightLeg = { -70, 0, 6 }, LeftLeg = { 56, 0, -6 },
+		} },
+		{ 0.21, "Snap", {
+			Root = { 40, 16, 0 }, Position = { 0, 0.35, -0.4 }, Neck = { 34, 0, 0 }, RightArm = { -34, 0, 46 }, LeftArm = { -20, 0, -52 },
+			RightLeg = { 158, 0, 2 }, LeftLeg = { -14, 0, -4 },
+		} },
+		{ 0.34, "Linear", { Root = { 44, 18, 0 }, RightLeg = { 166, 0, 0 } } },
+		{ 0.70, "InOut", "GUARD" },
+	})
+
+	-- Phantom Step: recolhe, some, reaparece já girando o braço.
+	add("PhantomStep", 0.66, false, {
+		{ 0, "Linear", "GUARD" },
+		{ 0.10, "Out", {
+			Root = { -26, 0, 0 }, Position = { 0, -0.7, 0 }, Neck = { 6, 0, 0 }, RightArm = { 70, 0, -44 }, LeftArm = { 62, 0, 44 },
+			RightLeg = { -44, 0, 8 }, LeftLeg = { 44, 0, -8 },
+		} },
+		{ 0.20, "Out", { Root = { -4, -96, 0 }, Position = { 0, -0.2, 0.15 }, Neck = { 0, -10, 0 }, RightArm = { 86, 0, -70 }, LeftArm = { 20, 0, -30 } } },
+		{ 0.29, "Snap", {
+			Root = { -10, 64, -8 }, Position = { 0, -0.25, -0.35 }, Neck = { 0, 0, 0 }, RightArm = { 90, 0, 34 }, LeftArm = { 14, 0, -56 },
+			RightLeg = { -20, 0, 16 }, LeftLeg = { 30, 0, -10 },
+		} },
+		{ 0.42, "Linear", { Root = { -10, 82, -8 }, RightArm = { 86, 0, 58 } } },
+		{ 0.66, "InOut", "GUARD" },
+	})
+
+	-- Blue Burst: braços abertos juntam energia; as palmas se fecham à frente.
+	add("BlueBurst", 1.20, false, {
+		{ 0, "Linear", "GUARD" },
+		{ 0.16, "Out", {
+			Root = { 6, 0, 0 }, Position = { 0, -0.35, 0.1 }, Neck = { -6, 0, 0 }, RightArm = { 64, 0, 84 }, LeftArm = { 64, 0, -84 },
+			RightLeg = { -34, 0, 14 }, LeftLeg = { 28, 0, -14 },
+		} },
+		{ 0.38, "InOut", { Root = { 14, 0, 0 }, Position = { 0, -0.5, 0.35 }, RightArm = { 58, 0, 62 }, LeftArm = { 58, 0, -62 } } },
+		{ 0.45, "Snap", {
+			Root = { -16, 0, 0 }, Position = { 0, -0.5, -0.5 }, Neck = { -4, 0, 0 }, RightArm = { 92, 0, -20 }, LeftArm = { 92, 0, 20 },
+			RightLeg = { -52, 0, 10 }, LeftLeg = { 40, 0, -10 },
+		} },
+		{ 0.80, "Linear", { Root = { -8, 0, 0 }, Position = { 0, -0.5, 0 } } },
+		{ 0.87, "Snap", { Root = { -24, 0, 0 }, Position = { 0, -0.55, -0.7 } } },
+		{ 0.97, "Linear", { Root = { -22, 0, 0 } } },
+		{ 1.20, "InOut", "GUARD" },
+	})
+
+	-- Dragon Impact: o corpo inteiro vira a lança; termina num gancho para cima.
+	add("DragonImpact", 1.15, false, {
+		{ 0, "Linear", "GUARD" },
+		{ 0.24, "Out", {
+			Root = { -26, -82, 0 }, Position = { 0, -0.95, 0.35 }, Neck = { 4, 0, 0 }, RightArm = { -60, 0, 18 }, LeftArm = { 88, 0, 4 },
+			RightLeg = { -66, 0, 10 }, LeftLeg = { 60, 0, -10 },
+		} },
+		{ 0.32, "Snap", {
+			Root = { -62, 24, 0 }, Position = { 0, -0.3, -0.6 }, Neck = { 14, 0, 0 }, RightArm = { 94, 0, -6 }, LeftArm = { -58, 0, -20 },
+			RightLeg = { -74, 0, 4 }, LeftLeg = { -46, 0, -6 },
+		} },
+		{ 0.60, "Linear", { Root = { -64, 30, 0 } } },
+		{ 0.67, "Out", {
+			Root = { -34, -46, 0 }, Position = { 0, -0.9, -0.2 }, Neck = { 10, 0, 0 }, RightArm = { -30, 0, 14 }, LeftArm = { 70, 0, 4 },
+			RightLeg = { -58, 0, 8 }, LeftLeg = { 56, 0, -8 },
+		} },
+		{ 0.74, "Snap", {
+			Root = { 18, 52, 0 }, Position = { 0, 0.75, -0.6 }, Neck = { 26, 0, 0 }, RightArm = { 164, 0, -6 }, LeftArm = { -36, 0, -26 },
+			RightLeg = { -24, 0, 4 }, LeftLeg = { 48, 0, -4 },
+		} },
+		{ 0.90, "Linear", { Root = { 22, 62, 0 }, RightArm = { 172, 0, -4 } } },
+		{ 1.15, "InOut", "GUARD" },
+	})
+
+	-- Divine Counter: guarda baixa e corpo solto; quase parado de propósito.
+	add("DivineCounter", 1.10, false, {
+		{ 0, "Linear", "GUARD" },
+		{ 0.08, "Out", {
+			Root = { 4, -34, 0 }, Position = { 0, -0.05, 0.1 }, Neck = { 0, 0, 0 }, RightArm = { 10, 0, 16 }, LeftArm = { 34, 0, -12 },
+			RightLeg = { -12, 0, 6 }, LeftLeg = { 14, 0, -6 },
+		} },
+		{ 0.38, "InOut", { Root = { 5, -26, 4 }, Position = { 0.12, -0.1, 0.1 }, LeftArm = { 42, 0, -8 } } },
+		{ 0.70, "InOut", { Root = { 4, -36, -3 }, Position = { -0.08, -0.05, 0.1 }, LeftArm = { 34, 0, -12 } } },
+		{ 1.10, "InOut", "GUARD" },
+	})
+
+	-- Resposta: esquiva com o tronco e palma esquerda nas costas do atacante.
+	add("DivineCounterStrike", 0.60, false, {
+		{ 0, "Linear", {
+			Root = { 22, -44, 16 }, Position = { 0.3, -0.35, 0.3 }, Neck = { 0, 0, 0 }, RightArm = { 24, 0, 40 }, LeftArm = { 30, 0, -36 },
+			RightLeg = { -26, 0, 12 }, LeftLeg = { 20, 0, -8 },
+		} },
+		{ 0.09, "Out", { Root = { -8, 58, 0 }, Position = { 0, -0.4, 0.2 }, LeftArm = { -34, 0, -16 }, RightArm = { 70, 0, -10 } } },
+		{ 0.16, "Snap", {
+			Root = { -20, -56, 0 }, Position = { 0, -0.4, -0.65 }, LeftArm = { 92, 0, 6 }, RightArm = { -36, 0, 24 },
+			RightLeg = { -52, 0, 8 }, LeftLeg = { 44, 0, -6 },
+		} },
+		{ 0.34, "Linear", { Root = { -20, -62, 0 } } },
+		{ 0.60, "InOut", "GUARD" },
+	})
+
+	-- Limitless Rush: oito golpes alternando punhos e pernas e um chute que lança.
+	add("LimitlessRush", 1.70, false, {
+		{ 0, "Linear", "GUARD" },
+		{ 0.08, "Out", { Root = { -40, -40, 0 }, Position = { 0, -0.6, 0 }, RightArm = { -52, 0, 12 }, LeftArm = { -40, 0, -12 }, RightLeg = { -60, 0, 4 }, LeftLeg = { 44, 0, -4 } } },
+		{ 0.18, "Snap", RIGHT_PUNCH },
+		{ 0.30, "Snap", LEFT_PUNCH },
+		{ 0.42, "Snap", RIGHT_KNEE },
+		{ 0.54, "Snap", LEFT_PUNCH },
+		{ 0.66, "Snap", RIGHT_PUNCH },
+		{ 0.78, "Snap", LEFT_KICK },
+		{ 0.90, "Snap", RIGHT_PUNCH },
+		{ 1.02, "Snap", LEFT_PUNCH },
+		{ 1.16, "Out", {
+			Root = { -40, 26, 0 }, Position = { 0, -1.0, 0 }, Neck = { 14, 0, 0 }, RightArm = { 40, 0, 24 }, LeftArm = { 30, 0, -24 },
+			RightLeg = { 54, 0, 6 }, LeftLeg = { -70, 0, -6 },
+		} },
+		{ 1.26, "Snap", {
+			Root = { 36, -18, 0 }, Position = { 0, 0.55, -0.45 }, Neck = { 30, 0, 0 }, RightArm = { -30, 0, 54 }, LeftArm = { -30, 0, -54 },
+			RightLeg = { -18, 0, 4 }, LeftLeg = { 156, 0, -2 },
+		} },
+		{ 1.42, "Linear", { Root = { 40, -20, 0 }, LeftLeg = { 164, 0, 0 } } },
+		{ 1.70, "InOut", "GUARD" },
+	})
+
+	-- Supreme Wave: puxa tudo para trás, firma os pés e descarrega com as duas mãos.
+	add("SupremeWave", 2.05, false, {
+		{ 0, "Linear", "GUARD" },
+		{ 0.18, "Out", {
+			Root = { -20, 0, 0 }, Position = { 0, -0.75, 0 }, Neck = { 8, 0, 0 }, RightArm = { -58, 0, 34 }, LeftArm = { -58, 0, -34 },
+			RightLeg = { -40, 0, 18 }, LeftLeg = { 46, 0, -18 },
+		} },
+		{ 0.58, "InOut", { Root = { -30, 0, 0 }, Position = { 0, -1.05, 0.3 }, RightArm = { -72, 0, 26 }, LeftArm = { -72, 0, -26 }, RightLeg = { -52, 0, 18 }, LeftLeg = { 58, 0, -18 } } },
+		{ 0.70, "Snap", {
+			Root = { -8, 0, 0 }, Position = { 0, -0.6, -0.55 }, Neck = { 0, 0, 0 }, RightArm = { 90, 0, -14 }, LeftArm = { 90, 0, 14 },
+			RightLeg = { -56, 0, 14 }, LeftLeg = { 42, 0, -14 },
+		} },
+		{ 1.52, "Linear", { Root = { 6, 0, 0 }, Position = { 0, -0.7, 0.15 } } },
+		{ 1.62, "Snap", { Root = { -26, 0, 0 }, Position = { 0, -0.7, -0.9 }, RightLeg = { -66, 0, 12 } } },
+		{ 1.76, "Linear", { Root = { -24, 0, 0 } } },
+		{ 2.05, "InOut", "GUARD" },
+	})
+
+	-- Instinto Divino: recolhe e abre. É só visual; agir interrompe.
+	add("Awaken", 1.00, false, {
+		{ 0, "Linear", "GUARD" },
+		{ 0.28, "Out", {
+			Root = { -34, 0, 0 }, Position = { 0, -0.8, 0 }, Neck = { -24, 0, 0 }, RightArm = { 66, 0, -48 }, LeftArm = { 66, 0, 48 },
+			RightLeg = { -34, 0, 12 }, LeftLeg = { 40, 0, -12 },
+		} },
+		{ 0.42, "Snap", {
+			Root = { 18, 0, 0 }, Position = { 0, 0.1, 0 }, Neck = { 34, 0, 0 }, RightArm = { -26, 0, 52 }, LeftArm = { -26, 0, -52 },
+			RightLeg = { -16, 0, 14 }, LeftLeg = { 12, 0, -14 },
+		} },
+		{ 0.76, "Linear", { Root = { 20, 0, 0 }, Position = { 0, 0.2, 0 }, RightArm = { -22, 0, 58 }, LeftArm = { -22, 0, -58 } } },
+		{ 1.00, "InOut", "GUARD" },
+	})
+end
+]]></string>
+          </Properties>
+        </Item>
+        <Item class="ModuleScript" referent="6">
           <Properties>
             <string name="Name">PoseMath</string>
             <string name="Source"><![CDATA[--!strict
@@ -406,11 +611,11 @@ return PoseMath
           </Properties>
         </Item>
       </Item>
-      <Item class="Folder" referent="6">
+      <Item class="Folder" referent="7">
         <Properties>
           <string name="Name">Characters</string>
         </Properties>
-        <Item class="ModuleScript" referent="7">
+        <Item class="ModuleScript" referent="8">
           <Properties>
             <string name="Name">Basics</string>
             <string name="Source"><![CDATA[--!strict
@@ -556,7 +761,7 @@ return Basics
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="8">
+        <Item class="ModuleScript" referent="9">
           <Properties>
             <string name="Name">Identity</string>
             <string name="Source"><![CDATA[--!strict
@@ -604,33 +809,383 @@ return Identity
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="9">
+        <Item class="ModuleScript" referent="10">
           <Properties>
             <string name="Name">InstinctiveWarrior</string>
             <string name="Source"><![CDATA[--!strict
--- Guerreiro Instintivo — configuração individual.
--- Fase 1: combate básico. As oito habilidades (nomes em Roster) entram na Fase 2.
+-- Guerreiro Instintivo — configuração individual (nomes em Roster).
+--
+-- Como o kit se conecta:
+--   M1 x3 -> Impact Rush            pressão no chão
+--   qualquer extensor -> Rising Strike     leva a luta para o ar
+--   Rising Strike -> Phantom Step   persegue quem foi lançado
+--   Phantom Step -> M1 ou Blue Burst       continua ou finaliza
+-- Blue Burst e M1_4 encerram o combo. Só há um lançamento por combo: quem usa o
+-- uppercut abre mão do Rising Strike como lançador.
 
 local Types = require(script.Parent.Parent.Types)
 local Basics = require(script.Parent.Basics)
+local AttackBuilder = require(script.Parent.Parent.Combat.AttackBuilder)
+
+local hit = AttackBuilder.hit
+local PREFIX = "InstinctiveWarrior"
+
+-- Golpes rápidos em sequência, com o mesmo alcance e empurrão curto.
+local function flurry(times: { number }, damage: number, stun: number): { Types.HitSpec }
+	local hits = {}
+	for _, at in times do
+		table.insert(hits, hit({
+			at = at,
+			size = Vector3.new(5.5, 6, 6.5),
+			offset = Vector3.new(0, 0, -3.25),
+			damage = damage,
+			stun = stun,
+			push = 9,
+		}))
+	end
+	return hits
+end
+
+-- Raio contínuo: pulsos curtos ao longo do feixe e um estouro no fim.
+local function wave(from: number, interval: number, pulses: number, length: number, width: number, damage: number): { Types.HitSpec }
+	local hits = {}
+	for pulse = 0, pulses - 1 do
+		table.insert(hits, hit({
+			at = from + pulse * interval,
+			size = Vector3.new(width, width + 1, length),
+			offset = Vector3.new(0, 0, -(length / 2 + 1)),
+			damage = damage,
+			stun = 0.45,
+			push = 5,
+		}))
+	end
+	return hits
+end
+
+-------------------------------------------------------------------------------
+-- Habilidades normais
+-------------------------------------------------------------------------------
+
+local impactHits = flurry({ 0.16, 0.29, 0.42, 0.55 }, 2, 0.45)
+table.insert(impactHits, hit({
+	at = 0.74,
+	size = Vector3.new(6, 6, 7),
+	offset = Vector3.new(0, 0, -3.5),
+	damage = 4,
+	stun = 1.0,
+	push = 13,
+}))
+
+local impactRush = AttackBuilder.attack({
+	id = `{PREFIX}.ImpactRush`,
+	category = "Ability",
+	role = "Extender",
+	clip = "ImpactRush",
+	duration = 1.05,
+	cooldown = 9,
+	canTurn = true,
+	hits = impactHits,
+	motion = {
+		{ at = 0.04, duration = 0.12, speed = 78, lift = 0, stopAtTarget = true },
+		{ at = 0.26, duration = 0.10, speed = 24, lift = 0, stopAtTarget = true },
+		{ at = 0.39, duration = 0.10, speed = 24, lift = 0, stopAtTarget = true },
+		{ at = 0.52, duration = 0.10, speed = 24, lift = 0, stopAtTarget = true },
+		{ at = 0.66, duration = 0.12, speed = 34, lift = 0, stopAtTarget = true },
+	},
+	cues = {
+		{ at = 0.02, cue = "Burst" },
+		{ at = 0.13, cue = "Swing" },
+		{ at = 0.26, cue = "Swing" },
+		{ at = 0.39, cue = "Swing" },
+		{ at = 0.52, cue = "Swing" },
+		{ at = 0.70, cue = "HeavySwing" },
+	},
+	cancels = {
+		Basic = { at = 0.90, requires = "Hit" },
+		Ability = { at = 0.82, requires = "Hit" },
+		Dash = { at = 0.84, requires = "Hit" },
+	},
+})
+
+local risingStrike = AttackBuilder.attack({
+	id = `{PREFIX}.RisingStrike`,
+	category = "Ability",
+	role = "Extender",
+	clip = "RisingStrike",
+	duration = 0.70,
+	cooldown = 10,
+	canTurn = true,
+	hits = {
+		hit({
+			at = 0.21,
+			active = 0.10,
+			size = Vector3.new(5.5, 8.5, 6),
+			offset = Vector3.new(0, 1, -3),
+			damage = 9,
+			stun = 1.15,
+			reaction = "Launch",
+			push = 6,
+			lift = 70,
+		}),
+	},
+	motion = { { at = 0.09, duration = 0.12, speed = 40, lift = 0, stopAtTarget = true } },
+	cues = {
+		{ at = 0.04, cue = "Gather" },
+		{ at = 0.17, cue = "HeavySwing" },
+		{ at = 0.21, cue = "Rise" },
+	},
+	cancels = {
+		Ability = { at = 0.33, requires = "Hit" },
+		Dash = { at = 0.36, requires = "Hit" },
+	},
+})
+
+local phantomStep = AttackBuilder.attack({
+	id = `{PREFIX}.PhantomStep`,
+	category = "Ability",
+	role = "Extender",
+	clip = "PhantomStep",
+	duration = 0.66,
+	cooldown = 11,
+	canTurn = false,
+	blink = { at = 0.14, range = 26 },
+	hits = {
+		hit({
+			at = 0.29,
+			active = 0.10,
+			size = Vector3.new(6, 9, 7),
+			offset = Vector3.new(0, -0.5, -3),
+			damage = 8,
+			stun = 1.0,
+			push = 8,
+		}),
+	},
+	motion = {},
+	cues = {
+		{ at = 0.10, cue = "Vanish" },
+		{ at = 0.25, cue = "HeavySwing" },
+	},
+	cancels = {
+		Basic = { at = 0.44, requires = "Hit" },
+		Ability = { at = 0.42, requires = "Hit" },
+		Dash = { at = 0.46, requires = "Hit" },
+	},
+})
+
+local burstHits = wave(0.45, 0.10, 4, 44, 5, 2.5)
+table.insert(burstHits, hit({
+	at = 0.87,
+	active = 0.08,
+	size = Vector3.new(6, 7, 44),
+	offset = Vector3.new(0, 0, -23),
+	damage = 6,
+	reaction = "Knockdown",
+	push = 74,
+	lift = 22,
+}))
+
+local blueBurst = AttackBuilder.attack({
+	id = `{PREFIX}.BlueBurst`,
+	category = "Ability",
+	role = "Finisher",
+	clip = "BlueBurst",
+	duration = 1.20,
+	cooldown = 14,
+	canTurn = true,
+	hits = burstHits,
+	motion = {},
+	cues = {
+		{ at = 0.02, cue = "Charge" },
+		{ at = 0.45, cue = "Beam" },
+		{ at = 0.87, cue = "BeamBurst" },
+	},
+	cancels = {},
+})
+
+-------------------------------------------------------------------------------
+-- Ultimate: Instinto Divino
+-------------------------------------------------------------------------------
+
+local dragonImpact = AttackBuilder.attack({
+	id = `{PREFIX}.DragonImpact`,
+	category = "Ability",
+	role = "Finisher",
+	clip = "DragonImpact",
+	duration = 1.15,
+	cooldown = 12,
+	canTurn = false,
+	hits = {
+		hit({
+			at = 0.32,
+			active = 0.32,
+			size = Vector3.new(6.5, 7, 9),
+			offset = Vector3.new(0, 0, -4),
+			damage = 8,
+			stun = 1.0, -- no fim de um combo longo ainda segura até o gancho
+			push = 6,
+		}),
+		hit({
+			at = 0.74,
+			active = 0.08,
+			size = Vector3.new(8, 9, 11),
+			offset = Vector3.new(0, 0.5, -5),
+			damage = 15,
+			reaction = "Knockdown",
+			push = 86,
+			lift = 44,
+		}),
+	},
+	motion = { { at = 0.30, duration = 0.34, speed = 98, lift = 0, stopAtTarget = true } },
+	cues = {
+		{ at = 0.02, cue = "Charge" },
+		{ at = 0.30, cue = "Dragon" },
+		{ at = 0.70, cue = "HeavySwing" },
+	},
+	cancels = {},
+})
+
+-- Resposta do Divine Counter: aparece às costas de quem atacou.
+local divineAnswer = AttackBuilder.attack({
+	id = `{PREFIX}.DivineCounterStrike`,
+	category = "Ability",
+	role = "Extender",
+	clip = "DivineCounterStrike",
+	duration = 0.60,
+	cooldown = 0,
+	canTurn = false,
+	blink = { at = 0.05, range = 80 }, -- além do alcance do maior raio
+	hits = {
+		hit({
+			at = 0.16,
+			active = 0.10,
+			size = Vector3.new(7, 9, 7.5),
+			offset = Vector3.new(0, 0, -3),
+			damage = 14,
+			stun = 1.15,
+			push = 10,
+		}),
+	},
+	motion = {},
+	cues = {
+		{ at = 0.01, cue = "Vanish" },
+		{ at = 0.12, cue = "HeavySwing" },
+	},
+	cancels = {
+		Basic = { at = 0.36, requires = "Hit" },
+		Ability = { at = 0.34, requires = "Hit" },
+		Dash = { at = 0.36, requires = "Hit" },
+	},
+})
+
+local divineCounter = AttackBuilder.attack({
+	id = `{PREFIX}.DivineCounter`,
+	category = "Ability",
+	role = "Starter",
+	clip = "DivineCounter",
+	duration = 1.10,
+	cooldown = 10,
+	canTurn = true,
+	counter = { at = 0.08, active = 0.62, answer = divineAnswer },
+	hits = {},
+	motion = {},
+	cues = { { at = 0.06, cue = "Stance" } },
+	cancels = {},
+})
+
+local limitlessHits = flurry({ 0.18, 0.30, 0.42, 0.54, 0.66, 0.78, 0.90, 1.02 }, 1.8, 0.5)
+table.insert(limitlessHits, hit({
+	at = 1.26,
+	active = 0.10,
+	size = Vector3.new(6.5, 8.5, 7.5),
+	offset = Vector3.new(0, 1, -3.5),
+	damage = 7,
+	stun = 2.0, -- cobre a queda e a carga do Supreme Wave
+	reaction = "Launch",
+	push = 8,
+	lift = 66,
+}))
+
+local limitlessMotion: { Types.MotionSpec } = {
+	{ at = 0.04, duration = 0.13, speed = 92, lift = 0, stopAtTarget = true },
+}
+local limitlessCues: { Types.CueSpec } = { { at = 0.02, cue = "Burst" } }
+for index = 1, 8 do
+	local at = limitlessHits[index].at
+	table.insert(limitlessCues, { at = at - 0.03, cue = "Swing" })
+	if index > 1 then
+		table.insert(limitlessMotion, { at = at - 0.03, duration = 0.08, speed = 26, lift = 0, stopAtTarget = true })
+	end
+end
+table.insert(limitlessMotion, { at = 1.14, duration = 0.12, speed = 36, lift = 0, stopAtTarget = true })
+table.insert(limitlessCues, { at = 1.10, cue = "Gather" })
+table.insert(limitlessCues, { at = 1.22, cue = "HeavySwing" })
+table.insert(limitlessCues, { at = 1.26, cue = "Rise" })
+
+local limitlessRush = AttackBuilder.attack({
+	id = `{PREFIX}.LimitlessRush`,
+	category = "Ability",
+	role = "Extender",
+	clip = "LimitlessRush",
+	duration = 1.70,
+	cooldown = 14,
+	canTurn = true,
+	hits = limitlessHits,
+	motion = limitlessMotion,
+	cues = limitlessCues,
+	cancels = {
+		-- Espera a vítima descer: antes disso o Dragon Impact passa por baixo dela.
+		Ability = { at = 1.62, requires = "Hit" },
+		Dash = { at = 1.40, requires = "Hit" },
+	},
+})
+
+local supremeHits = wave(0.70, 0.11, 8, 72, 10, 2.2)
+table.insert(supremeHits, hit({
+	at = 1.62,
+	active = 0.10,
+	size = Vector3.new(13, 14, 74),
+	offset = Vector3.new(0, 0, -38),
+	damage = 14,
+	reaction = "Knockdown",
+	push = 96,
+	lift = 36,
+}))
+
+local supremeWave = AttackBuilder.attack({
+	id = `{PREFIX}.SupremeWave`,
+	category = "Ability",
+	role = "Finisher",
+	clip = "SupremeWave",
+	duration = 2.05,
+	cooldown = 20,
+	canTurn = true,
+	hits = supremeHits,
+	motion = {},
+	cues = {
+		{ at = 0.02, cue = "GreatCharge" },
+		{ at = 0.70, cue = "GreatBeam" },
+		{ at = 1.62, cue = "GreatBeamBurst" },
+	},
+	cancels = {},
+})
 
 local kit: Types.Kit = {
-	id = "InstinctiveWarrior",
+	id = PREFIX,
 	maxHealth = 100,
 	basics = Basics.build({
-		prefix = "InstinctiveWarrior",
+		prefix = PREFIX,
 		damageScale = 1,
 		reachBonus = 0,
 	}),
-	abilities = {},
-	ultimate = {},
+	abilities = { impactRush, risingStrike, phantomStep, blueBurst },
+	ultimate = { dragonImpact, divineCounter, limitlessRush, supremeWave },
 }
 
 return kit
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="10">
+        <Item class="ModuleScript" referent="11">
           <Properties>
             <string name="Name">Kits</string>
             <string name="Source"><![CDATA[--!strict
@@ -655,6 +1210,9 @@ local function register(attack: Types.AttackSpec)
 	assert(numberOf[attack.id] == nil, `golpe repetido: {attack.id}`)
 	table.insert(attacks, attack)
 	numberOf[attack.id] = #attacks
+	if attack.counter then
+		register(attack.counter.answer)
+	end
 end
 
 -- Ordem fixa: servidor e cliente chegam aos mesmos números.
@@ -699,7 +1257,7 @@ return Kits
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="11">
+        <Item class="ModuleScript" referent="12">
           <Properties>
             <string name="Name">Roster</string>
             <string name="Source"><![CDATA[--!strict
@@ -746,11 +1304,11 @@ return table.freeze(Roster)
           </Properties>
         </Item>
       </Item>
-      <Item class="Folder" referent="12">
+      <Item class="Folder" referent="13">
         <Properties>
           <string name="Name">Combat</string>
         </Properties>
-        <Item class="ModuleScript" referent="13">
+        <Item class="ModuleScript" referent="14">
           <Properties>
             <string name="Name">AttackBuilder</string>
             <string name="Source"><![CDATA[--!strict
@@ -797,7 +1355,15 @@ function AttackBuilder.attack(spec: Types.AttackSpec): Types.AttackSpec
 	local where = `golpe {spec.id}`
 	assert(spec.duration > 0, `{where}: duração precisa ser positiva`)
 	assert(spec.cooldown >= 0, `{where}: cooldown negativo`)
-	assert(#spec.hits > 0, `{where}: sem janela de acerto`)
+	assert(#spec.hits > 0 or spec.counter, `{where}: sem janela de acerto`)
+	local blink, counter = spec.blink, spec.counter
+	if blink then
+		assert(blink.range > 0, `{where}: teletransporte sem alcance`)
+		assert(blink.at < spec.hits[1].at, `{where}: acerta antes de chegar`)
+	end
+	if counter then
+		assert(counter.active > 0 and counter.at + counter.active <= spec.duration, `{where}: postura passa do fim`)
+	end
 	for index, hit in spec.hits do
 		assert(hit.at >= 0 and hit.active > 0, `{where}: janela {index} inválida`)
 		assert(hit.at + hit.active <= spec.duration, `{where}: janela {index} passa do fim da ação`)
@@ -822,7 +1388,7 @@ return AttackBuilder
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="14">
+        <Item class="ModuleScript" referent="15">
           <Properties>
             <string name="Name">CombatCore</string>
             <string name="Source"><![CDATA[--!strict
@@ -851,6 +1417,8 @@ export type ActiveAction = {
 	connected: boolean, -- algum golpe acertou (libera cancelamentos "Hit")
 	struck: { { [number]: boolean } }, -- por golpe, quem já foi atingido
 	motionIndex: number, -- próxima investida a disparar
+	blinked: boolean, -- já se teletransportou
+	target: number?, -- alvo certo do teletransporte (contra-ataque)
 }
 
 export type Fighter = {
@@ -867,6 +1435,7 @@ export type Fighter = {
 	cooldowns: { [string]: number },
 	blockHeld: boolean,
 	invulnerableUntil: number,
+	counteredAt: number, -- instante do último contra-ataque
 	combo: ComboGuard.ComboState,
 	meter: number,
 	ultimateEnds: number, -- 0 = inativo
@@ -926,6 +1495,7 @@ function CombatCore.add(core: Core, id: number, kit: Types.Kit, now: number): Fi
 		cooldowns = {},
 		blockHeld = false,
 		invulnerableUntil = 0,
+		counteredAt = -math.huge,
 		combo = ComboGuard.new(),
 		meter = 0,
 		ultimateEnds = 0,
@@ -1030,6 +1600,8 @@ local function beginAction(core: Core, f: Fighter, attack: AttackSpec, startedAt
 		connected = false,
 		struck = struck,
 		motionIndex = 1,
+		blinked = false,
+		target = nil,
 	}
 	setState(core, f, "Attacking", startedAt, startedAt + attack.duration)
 	core.emit({ kind = "Action", id = f.id, attack = attack, startedAt = startedAt })
@@ -1238,6 +1810,21 @@ local function resolveHit(core: Core, pending: PendingHit, now: number)
 		return
 	end
 	struck[victim.id] = true
+	if victim.counteredAt == now then
+		return -- já desviou de outro golpe neste mesmo instante
+	end
+	local stance = victim.action
+	local counter = stance and stance.attack.counter
+	if stance and counter then
+		local since = now - stance.startedAt
+		if since >= counter.at and since < counter.at + counter.active then
+			victim.counteredAt = now
+			core.emit({ kind = "Countered", id = victim.id, attacker = attacker.id })
+			beginAction(core, victim, counter.answer, now);
+			(victim.action :: ActiveAction).target = attacker.id
+			return
+		end
+	end
 	action.connected = true
 
 	local guarding = victim.state == "Blocking" and now >= victim.stateStart + Config.BlockStartup
@@ -1331,10 +1918,16 @@ local function collectHits(core: Core, f: Fighter, now: number)
 	end
 end
 
+-- Teletransporte e investidas mudam a posição: rodam antes de colher acertos.
 local function fireMotions(core: Core, f: Fighter, now: number)
 	local action = f.action
 	if not action then
 		return
+	end
+	local blink = action.attack.blink
+	if blink and not action.blinked and now >= action.startedAt + blink.at then
+		action.blinked = true
+		core.emit({ kind = "Blink", id = f.id, range = blink.range, target = action.target })
 	end
 	while true do
 		local motion = action.attack.motion[action.motionIndex]
@@ -1384,12 +1977,24 @@ local function flushBuffer(core: Core, f: Fighter, now: number)
 	end
 end
 
+-- A fila guarda só o número do slot, e o conjunto acabou de trocar: executar
+-- agora daria uma habilidade que o jogador não pediu.
+local function dropBufferedAbility(f: Fighter)
+	if f.buffered and f.buffered.kind == "Ability" then
+		f.buffered = nil
+	end
+end
+
 local function advance(core: Core, now: number)
 	table.clear(core.pending)
 	for _, id in core.order do
 		local f = core.fighters[id]
 		fireMotions(core, f, now)
-		collectHits(core, f, now)
+	end
+	-- Em laço separado: quem se teletransporta neste tick já saiu do lugar para
+	-- todos, não só para quem entrou na luta depois dele.
+	for _, id in core.order do
+		collectHits(core, core.fighters[id], now)
 	end
 	for _, pending in core.pending do
 		resolveHit(core, pending, now)
@@ -1398,6 +2003,7 @@ local function advance(core: Core, now: number)
 		local f = core.fighters[id]
 		if f.ultimateEnds > 0 and now >= f.ultimateEnds then
 			f.ultimateEnds = 0
+			dropBufferedAbility(f)
 			setMeter(core, f, 0)
 			core.emit({ kind = "Ultimate", id = f.id, active = false, ends = 0 })
 		end
@@ -1436,6 +2042,21 @@ function CombatCore.setMeter(core: Core, id: number, value: number)
 	local f = core.fighters[id]
 	if f then
 		setMeter(core, f, value)
+	end
+end
+
+-- Usado no cliente: prazo da Ultimate segundo o servidor (0 = inativa). Só avisa
+-- quando liga ou desliga; acertar o prazo não repete a transformação.
+function CombatCore.setUltimate(core: Core, id: number, ends: number)
+	local f = core.fighters[id]
+	if not f then
+		return
+	end
+	local wasActive = CombatCore.isUltimateActive(f)
+	f.ultimateEnds = ends
+	if wasActive ~= CombatCore.isUltimateActive(f) then
+		dropBufferedAbility(f)
+		core.emit({ kind = "Ultimate", id = id, active = not wasActive, ends = ends })
 	end
 end
 
@@ -1519,7 +2140,7 @@ function CombatCore.applySnapshot(core: Core, id: number, snapshot: Types.Snapsh
 	f.chainExpires = snapshot.chainExpires
 	f.basicReadyAt = snapshot.basicReadyAt
 	f.meter = snapshot.meter
-	f.ultimateEnds = snapshot.ultimateEnds
+	CombatCore.setUltimate(core, id, snapshot.ultimateEnds)
 	f.cooldowns = table.clone(snapshot.cooldowns)
 	endAction(core, f, true)
 
@@ -1540,7 +2161,7 @@ return CombatCore
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="15">
+        <Item class="ModuleScript" referent="16">
           <Properties>
             <string name="Name">ComboGuard</string>
             <string name="Source"><![CDATA[--!strict
@@ -1631,7 +2252,7 @@ return ComboGuard
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="16">
+        <Item class="ModuleScript" referent="17">
           <Properties>
             <string name="Name">Hitbox</string>
             <string name="Source"><![CDATA[--!strict
@@ -1684,7 +2305,7 @@ return Hitbox
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="17">
+        <Item class="ModuleScript" referent="18">
           <Properties>
             <string name="Name">MovementBudget</string>
             <string name="Source"><![CDATA[--!strict
@@ -1818,7 +2439,7 @@ return MovementBudget
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="18">
+        <Item class="ModuleScript" referent="19">
           <Properties>
             <string name="Name">PositionHistory</string>
             <string name="Source"><![CDATA[--!strict
@@ -1882,11 +2503,11 @@ return PositionHistory
           </Properties>
         </Item>
       </Item>
-      <Item class="Folder" referent="19">
+      <Item class="Folder" referent="20">
         <Properties>
           <string name="Name">Config</string>
         </Properties>
-        <Item class="ModuleScript" referent="20">
+        <Item class="ModuleScript" referent="21">
           <Properties>
             <string name="Name">Combat</string>
             <string name="Source"><![CDATA[--!strict
@@ -1977,11 +2598,11 @@ return table.freeze(Combat)
           </Properties>
         </Item>
       </Item>
-      <Item class="Folder" referent="21">
+      <Item class="Folder" referent="22">
         <Properties>
           <string name="Name">Movement</string>
         </Properties>
-        <Item class="ModuleScript" referent="22">
+        <Item class="ModuleScript" referent="23">
           <Properties>
             <string name="Name">Ground</string>
             <string name="Source"><![CDATA[--!strict
@@ -2007,7 +2628,7 @@ return Ground
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="23">
+        <Item class="ModuleScript" referent="24">
           <Properties>
             <string name="Name">Mover</string>
             <string name="Source"><![CDATA[--!strict
@@ -2099,11 +2720,11 @@ return Mover
           </Properties>
         </Item>
       </Item>
-      <Item class="Folder" referent="24">
+      <Item class="Folder" referent="25">
         <Properties>
           <string name="Name">Network</string>
         </Properties>
-        <Item class="ModuleScript" referent="25">
+        <Item class="ModuleScript" referent="26">
           <Properties>
             <string name="Name">IntentCodec</string>
             <string name="Source"><![CDATA[--!strict
@@ -2179,7 +2800,7 @@ return IntentCodec
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="26">
+        <Item class="ModuleScript" referent="27">
           <Properties>
             <string name="Name">Net</string>
             <string name="Source"><![CDATA[--!strict
@@ -2201,7 +2822,7 @@ local FOLDER = "Remotes"
 local Net = {}
 
 -- Códigos do canal Combat.
-Net.Code = table.freeze({ Action = 1, Interrupt = 2, Dash = 3, Hit = 4, Ultimate = 5 })
+Net.Code = table.freeze({ Action = 1, Interrupt = 2, Dash = 3, Hit = 4, Ultimate = 5, Blink = 6, Counter = 7 })
 
 function Net.createAll()
 	assert(RunService:IsServer(), "só o servidor cria remotes")
@@ -2224,7 +2845,7 @@ return Net
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="27">
+        <Item class="ModuleScript" referent="28">
           <Properties>
             <string name="Name">RateLimiter</string>
             <string name="Source"><![CDATA[--!strict
@@ -2266,11 +2887,11 @@ return RateLimiter
           </Properties>
         </Item>
       </Item>
-      <Item class="Folder" referent="28">
+      <Item class="Folder" referent="29">
         <Properties>
           <string name="Name">Rig</string>
         </Properties>
-        <Item class="ModuleScript" referent="29">
+        <Item class="ModuleScript" referent="30">
           <Properties>
             <string name="Name">Joints</string>
             <string name="Source"><![CDATA[--!strict
@@ -2349,7 +2970,7 @@ return Joints
           </Properties>
         </Item>
       </Item>
-      <Item class="ModuleScript" referent="30">
+      <Item class="ModuleScript" referent="31">
         <Properties>
           <string name="Name">Types</string>
           <string name="Source"><![CDATA[--!strict
@@ -2412,6 +3033,20 @@ export type CueSpec = {
 	cue: string,
 }
 
+-- Teletransporte: o servidor escolhe o alvo e o ponto de chegada.
+export type BlinkSpec = {
+	at: number,
+	range: number, -- studs
+}
+
+-- Postura de contra-ataque: um golpe recebido na janela não causa nada e
+-- dispara "answer" contra quem bateu.
+export type CounterSpec = {
+	at: number,
+	active: number,
+	answer: AttackSpec,
+}
+
 export type AttackSpec = {
 	id: string,
 	category: "Basic" | "Ability",
@@ -2424,6 +3059,8 @@ export type AttackSpec = {
 	motion: { MotionSpec },
 	cues: { CueSpec },
 	cancels: { [CancelInto]: CancelRule },
+	blink: BlinkSpec?,
+	counter: CounterSpec?,
 }
 
 export type BasicSet = {
@@ -2476,6 +3113,8 @@ export type CombatEvent =
 	| { kind: "ActionEnd", id: number, attack: AttackSpec, interrupted: boolean }
 	| { kind: "Dash", id: number, direction: DashDirection, startedAt: number }
 	| { kind: "Motion", id: number, motion: MotionSpec }
+	| { kind: "Blink", id: number, range: number, target: number? }
+	| { kind: "Countered", id: number, attacker: number }
 	| {
 		kind: "Hit",
 		attacker: number,
@@ -2499,11 +3138,11 @@ return nil
       </Item>
     </Item>
   </Item>
-  <Item class="ServerScriptService" referent="31">
+  <Item class="ServerScriptService" referent="32">
     <Properties>
       <string name="Name">ServerScriptService</string>
     </Properties>
-    <Item class="Script" referent="32">
+    <Item class="Script" referent="33">
       <Properties>
         <string name="Name">Server</string>
         <token name="RunContext">0</token>
@@ -2530,7 +3169,7 @@ CharacterService.start()
 task.spawn(DummyService.start)
 ]]></string>
       </Properties>
-      <Item class="ModuleScript" referent="33">
+      <Item class="ModuleScript" referent="34">
         <Properties>
           <string name="Name">Collision</string>
           <string name="Source"><![CDATA[--!strict
@@ -2560,7 +3199,7 @@ return Collision
 ]]></string>
         </Properties>
       </Item>
-      <Item class="ModuleScript" referent="34">
+      <Item class="ModuleScript" referent="35">
         <Properties>
           <string name="Name">FighterRegistry</string>
           <string name="Source"><![CDATA[--!strict
@@ -2594,6 +3233,8 @@ export type Record = {
 	previousSpeed: number,
 	previousSpeedUntil: number,
 	graceUntil: number,
+	anchor: CFrame?, -- chegada do último teletransporte, até o dono confirmar
+	anchorUntil: number,
 }
 
 local FighterRegistry = {}
@@ -2627,6 +3268,8 @@ function FighterRegistry.create(model: Model, player: Player?): Record
 		previousSpeed = 0,
 		previousSpeedUntil = 0,
 		graceUntil = 0,
+		anchor = nil,
+		anchorUntil = 0,
 	}
 	records[record.id] = record
 	byModel[model] = record
@@ -2652,6 +3295,12 @@ function FighterRegistry.fromPlayer(player: Player): Record?
 	return if character then byModel[character] else nil
 end
 
+-- Onde o lutador está para o combate. Logo após um teletransporte o corpo, que é
+-- do cliente, ainda aparece no lugar antigo: vale a chegada decidida aqui.
+function FighterRegistry.frame(record: Record): CFrame
+	return record.anchor or record.root.CFrame
+end
+
 function FighterRegistry.all(): { [number]: Record }
 	return records
 end
@@ -2660,11 +3309,11 @@ return FighterRegistry
 ]]></string>
         </Properties>
       </Item>
-      <Item class="Folder" referent="35">
+      <Item class="Folder" referent="36">
         <Properties>
           <string name="Name">Rig</string>
         </Properties>
-        <Item class="ModuleScript" referent="36">
+        <Item class="ModuleScript" referent="37">
           <Properties>
             <string name="Name">RigBuilder</string>
             <string name="Source"><![CDATA[--!strict
@@ -2837,11 +3486,140 @@ return RigBuilder
           </Properties>
         </Item>
       </Item>
-      <Item class="Folder" referent="37">
+      <Item class="Folder" referent="38">
         <Properties>
           <string name="Name">Systems</string>
         </Properties>
-        <Item class="ModuleScript" referent="38">
+        <Item class="ModuleScript" referent="39">
+          <Properties>
+            <string name="Name">BlinkService</string>
+            <string name="Source"><![CDATA[--!strict
+-- Teletransporte das habilidades. O cliente só pede a habilidade: alvo, ponto de
+-- chegada e validade são decididos aqui.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Workspace = game:GetService("Workspace")
+
+local FighterRegistry = require(script.Parent.Parent.FighterRegistry)
+local MovementGuard = require(script.Parent.MovementGuard)
+local PositionHistory = require(ReplicatedStorage.Shared.Combat.PositionHistory)
+
+type Record = FighterRegistry.Record
+
+local BlinkService = {}
+
+local BEHIND = 3.4 -- distância do alvo na chegada
+local EMPTY_DISTANCE = 14 -- sem alvo: avança isto
+local WALL_MARGIN = 2
+local STAND_HEIGHT = 3 -- centro do HumanoidRootPart acima do chão, em pé
+local MIN_AIM = 0.35 -- cosseno: ~70 graus para cada lado
+local ANCHOR_TIME = 0.15 -- somado ao ping do jogador
+
+local params = RaycastParams.new()
+params.CollisionGroup = "Fighters"
+
+local function flat(v: Vector3): Vector3
+	return Vector3.new(v.X, 0, v.Z)
+end
+
+local function lookOf(frame: CFrame): Vector3
+	local look = flat(frame.LookVector)
+	return if look.Magnitude > 1e-3 then look.Unit else -Vector3.zAxis
+end
+
+local function isBlocked(from: Vector3, to: Vector3): boolean
+	return Workspace:Raycast(from, to - from, params) ~= nil
+end
+
+-- Quem está na mira: perto e à frente, com o ângulo pesando mais que a distância.
+-- Quem está caído fica de fora: o golpe da chegada não acerta quem está no chão.
+local function findTarget(record: Record, range: number): Record?
+	local frame = FighterRegistry.frame(record)
+	local origin = frame.Position
+	local look = lookOf(frame)
+	local best: Record?, bestScore = nil, math.huge
+	for _, other in FighterRegistry.all() do
+		if other ~= record and other.humanoid.Health > 0 and not other.isRagdolled then
+			local position = FighterRegistry.frame(other).Position
+			local offset = position - origin
+			local distance = offset.Magnitude
+			local toward = flat(offset)
+			local aim = if toward.Magnitude > 1e-3 then toward.Unit:Dot(look) else 1
+			local score = distance * (2 - aim)
+			if distance <= range and aim >= MIN_AIM and score < bestScore and not isBlocked(origin, position) then
+				best, bestScore = other, score
+			end
+		end
+	end
+	return best
+end
+
+-- Sobe o ponto se o chão ali for mais alto que o do alvo (rampa, degrau).
+local function aboveGround(spot: Vector3): Vector3
+	local ground = Workspace:Raycast(spot + Vector3.new(0, 2, 0), Vector3.new(0, -5.5, 0), params)
+	return if ground then Vector3.new(spot.X, math.max(spot.Y, ground.Position.Y + STAND_HEIGHT), spot.Z) else spot
+end
+
+local function arrivalAt(record: Record, target: Record): CFrame
+	local frame = FighterRegistry.frame(target)
+	local center = frame.Position
+	local back = -lookOf(frame)
+	local offset = back * BEHIND
+	if isBlocked(center, center + back * (BEHIND + WALL_MARGIN)) then
+		-- Costas na parede: chega pelo lado de onde veio, que está livre até o alvo.
+		local side = flat(FighterRegistry.frame(record).Position - center)
+		if side.Magnitude > 1e-3 then
+			offset = side.Unit * math.min(BEHIND, side.Magnitude)
+		else
+			offset = -back * BEHIND
+		end
+	end
+	return CFrame.lookAlong(aboveGround(center + offset), -offset.Unit)
+end
+
+local function arrivalAhead(record: Record): CFrame
+	local frame = FighterRegistry.frame(record)
+	local origin = frame.Position
+	local look = lookOf(frame)
+	local distance = EMPTY_DISTANCE
+	local wall = Workspace:Raycast(origin, look * (EMPTY_DISTANCE + WALL_MARGIN), params)
+	if wall then
+		distance = math.max(0, (wall.Position - origin).Magnitude - WALL_MARGIN)
+	end
+	return CFrame.lookAlong(aboveGround(origin + look * distance), look)
+end
+
+-- "seek" procura alguém na mira. Sem ele vale só "certain", o alvo já definido
+-- pelo contra-ataque: se ele saiu ou está longe demais, ninguém o substitui.
+function BlinkService.perform(record: Record, range: number, certain: Record?, seek: boolean): CFrame
+	local target = if seek then findTarget(record, range) else certain
+	if target then
+		local distance = (FighterRegistry.frame(target).Position - FighterRegistry.frame(record).Position).Magnitude
+		if target.humanoid.Health <= 0 or distance > range then
+			target = nil
+		end
+	end
+	local arrival = if target then arrivalAt(record, target) else arrivalAhead(record)
+
+	local root = record.root
+	root.CFrame = arrival
+	root.AssemblyLinearVelocity = Vector3.zero
+	-- Ninguém pode ser atingido no meio do caminho entre a saída e a chegada.
+	PositionHistory.clear(record.history)
+	local player = record.player
+	if player then
+		local ping = player:GetNetworkPing()
+		local wait = if ping == ping then math.clamp(ping, 0, 0.35) else 0
+		MovementGuard.anchor(record, arrival, Workspace:GetServerTimeNow() + wait + ANCHOR_TIME)
+	end
+	return arrival
+end
+
+return BlinkService
+]]></string>
+          </Properties>
+        </Item>
+        <Item class="ModuleScript" referent="40">
           <Properties>
             <string name="Name">CharacterService</string>
             <string name="Source"><![CDATA[--!strict
@@ -2929,7 +3707,7 @@ return CharacterService
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="39">
+        <Item class="ModuleScript" referent="41">
           <Properties>
             <string name="Name">CombatService</string>
             <string name="Source"><![CDATA[--!strict
@@ -2955,6 +3733,7 @@ local Net = require(Shared.Network.Net)
 local Ground = require(Shared.Movement.Ground)
 local RateLimiter = require(Shared.Network.RateLimiter)
 local FighterRegistry = require(script.Parent.Parent.FighterRegistry)
+local BlinkService = require(script.Parent.BlinkService)
 local MovementGuard = require(script.Parent.MovementGuard)
 local ReactionService = require(script.Parent.ReactionService)
 local ServerConfig = require(ServerStorage.ServerConfig)
@@ -2964,7 +3743,7 @@ type Record = FighterRegistry.Record
 local CombatService = {}
 
 local BROADCAST_RADIUS = 350
-local BROADPHASE = 30 -- nenhum golpe corpo a corpo passa disso
+local BROADPHASE_MARGIN = 24 -- corpo da vítima mais o que ela anda durante o rewind
 local VOID_HEIGHT = -60
 
 local REACTIONS: { Types.Reaction } = { "Flinch", "Launch", "Knockdown", "Slam" }
@@ -3030,21 +3809,23 @@ local function findTargets(attackerId: number, hit: Types.HitSpec): { Types.Targ
 	if not attacker then
 		return targets
 	end
-	local origin = attacker.root.CFrame
+	local origin = FighterRegistry.frame(attacker)
+	local reach = hit.offset.Magnitude + hit.size.Magnitude / 2 + BROADPHASE_MARGIN
 	local box = Hitbox.boxCFrame(origin, hit.offset)
 	local seenAt = Workspace:GetServerTimeNow() - rewindFor(attacker)
 	for id, victim in FighterRegistry.all() do
-		if id ~= attackerId and (victim.root.Position - origin.Position).Magnitude <= BROADPHASE then
+		local current = FighterRegistry.frame(victim)
+		if id ~= attackerId and (current.Position - origin.Position).Magnitude <= reach then
 			-- Sob custódia a posição é do servidor: não há atraso a compensar.
 			local frame = if victim.inCustody then nil else PositionHistory.at(victim.history, seenAt)
-			local seen = frame or victim.root.CFrame
+			local seen = frame or current
 			if
 				Hitbox.capsuleOverlaps(box, hit.size, seen.Position)
 				and hasClearPath(origin.Position, seen.Position, attacker, victim)
 			then
 				table.insert(targets, {
 					id = id,
-					facingAttacker = Hitbox.isFacing(victim.root.CFrame, origin.Position, Config.BlockFacingDot),
+					facingAttacker = Hitbox.isFacing(current, origin.Position, Config.BlockFacingDot),
 				})
 			end
 		end
@@ -3108,11 +3889,23 @@ local function onEvent(event: Types.CombatEvent)
 		if not record.player then
 			ReactionService.lunge(record, event.motion)
 		end
+	elseif event.kind == "Blink" then
+		local target = if event.target then FighterRegistry.get(event.target) else nil
+		local from = FighterRegistry.frame(record).Position
+		local arrival = BlinkService.perform(record, event.range, target, event.target == nil)
+		broadcast(arrival.Position, Net.Code.Blink, record.model, from, arrival)
+	elseif event.kind == "Countered" then
+		local attacker = FighterRegistry.get(event.attacker)
+		if attacker then
+			broadcast(record.root.Position, Net.Code.Counter, record.model, attacker.model)
+		end
 	elseif event.kind == "Meter" then
-		record.model:SetAttribute("Meter", math.floor(event.value * 10 + 0.5) / 10)
+		-- Para baixo: 99,97 mostrado como 100 faria o cliente ativar uma Ultimate que
+		-- o servidor recusa.
+		record.model:SetAttribute("Meter", math.floor(event.value * 10) / 10)
 	elseif event.kind == "Ultimate" then
 		record.model:SetAttribute("UltimateEnds", event.ends)
-		broadcast(record.root.Position, Net.Code.Ultimate, record.model, event.active)
+		broadcast(record.root.Position, Net.Code.Ultimate, record.model, event.ends)
 	elseif event.kind == "Death" then
 		record.humanoid.Health = 0
 		needsSync[record.id] = true
@@ -3197,7 +3990,7 @@ local function step(dt: number)
 	local now = Workspace:GetServerTimeNow()
 	MovementGuard.step(dt, now)
 	for _, record in FighterRegistry.all() do
-		PositionHistory.push(record.history, now, record.root.CFrame)
+		PositionHistory.push(record.history, now, FighterRegistry.frame(record))
 		-- Caiu no vazio, ou apagou o próprio corpo para não ser atingido.
 		if record.root.Position.Y < VOID_HEIGHT or not record.root:IsDescendantOf(Workspace) then
 			CombatCore.kill(core, record.id, now)
@@ -3239,7 +4032,7 @@ return CombatService
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="40">
+        <Item class="ModuleScript" referent="42">
           <Properties>
             <string name="Name">DevTools</string>
             <string name="Source"><![CDATA[--!strict
@@ -3287,7 +4080,7 @@ return DevTools
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="41">
+        <Item class="ModuleScript" referent="43">
           <Properties>
             <string name="Name">DummyService</string>
             <string name="Source"><![CDATA[--!strict
@@ -3407,7 +4200,7 @@ return DummyService
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="42">
+        <Item class="ModuleScript" referent="44">
           <Properties>
             <string name="Name">MovementGuard</string>
             <string name="Source"><![CDATA[--!strict
@@ -3417,6 +4210,7 @@ return DummyService
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
+local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config.Combat)
 local MovementBudget = require(ReplicatedStorage.Shared.Combat.MovementBudget)
@@ -3430,14 +4224,35 @@ type Record = FighterRegistry.Record
 local MovementGuard = {}
 
 local GRANT_TOLERANCE = 1.35
+-- Quanto dá para sair do ponto de chegada enquanto o dono o confirma.
+local ANCHOR_RADIUS = 14 -- cabe um dash
+local ANCHOR_RISE = 4
+local ANCHOR_FALL = 30 -- chegar ao lado de quem foi lançado e cair é normal
+
+local wallParams = RaycastParams.new()
+wallParams.CollisionGroup = "Fighters"
 
 -- Esquece o passado: a próxima amostra parte da posição atual.
 function MovementGuard.rebase(record: Record)
 	MovementBudget.reset(record.budget)
 	record.travelled = 0
 	record.climbed = 0
-	record.lastPosition = record.root.Position
-	record.lastGood = record.root.CFrame
+	record.anchor = nil
+	local position = record.root.Position
+	record.lastPosition = position
+	-- Um NaN guardado aqui voltaria a cada correção, para sempre.
+	if position.Magnitude == position.Magnitude then
+		record.lastGood = record.root.CFrame
+	end
+end
+
+-- Escrito para NaN dar falso: nenhuma comparação com ele é verdadeira.
+local function isNearAnchor(anchor: Vector3, position: Vector3): boolean
+	local offset = position - anchor
+	local near = math.sqrt(offset.X * offset.X + offset.Z * offset.Z) <= ANCHOR_RADIUS
+		and offset.Y <= ANCHOR_RISE
+		and offset.Y >= -ANCHOR_FALL
+	return near and Workspace:Raycast(anchor, offset, wallParams) == nil
 end
 
 -- Bater e defender deixam mais lento, e o servidor cobra isso. A velocidade
@@ -3467,6 +4282,15 @@ function MovementGuard.grantMotion(record: Record, motion: Types.MotionSpec)
 	)
 end
 
+-- O servidor moveu o jogador. O corpo é do cliente dele, que ainda manda a
+-- posição antiga até receber a nova: nesse intervalo vale a âncora.
+function MovementGuard.anchor(record: Record, frame: CFrame, untilTime: number)
+	MovementGuard.rebase(record)
+	record.anchor = frame
+	record.anchorUntil = untilTime
+	record.lastGood = frame
+end
+
 local function pullBack(record: Record)
 	record.root.CFrame = record.lastGood
 	record.root.AssemblyLinearVelocity = Vector3.zero
@@ -3492,7 +4316,18 @@ function MovementGuard.step(dt: number, now: number)
 			if now < record.previousSpeedUntil then
 				speed = math.max(speed, record.previousSpeed)
 			end
-			if now < record.graceUntil then
+			local anchor = record.anchor
+			if anchor then
+				if now >= record.anchorUntil then
+					-- A tolerância não vale como passe livre para outro lugar.
+					record.lastGood = anchor
+					if isNearAnchor(anchor.Position, position) then
+						MovementGuard.rebase(record)
+					else
+						pullBack(record)
+					end
+				end
+			elseif now < record.graceUntil then
 				-- Acabou de nascer: o Roblox ainda está posicionando o corpo.
 				MovementGuard.rebase(record)
 			elseif
@@ -3530,7 +4365,7 @@ return MovementGuard
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="43">
+        <Item class="ModuleScript" referent="45">
           <Properties>
             <string name="Name">ReactionService</string>
             <string name="Source"><![CDATA[--!strict
@@ -3578,6 +4413,13 @@ local function takeCustody(record: Record)
 	record.inCustody = true
 	if record.root:CanSetNetworkOwnership() then
 		record.root:SetNetworkOwner(nil)
+	end
+	-- Atingido logo após se teletransportar: a posição que o servidor recebeu ainda
+	-- é a antiga, e o corpo voltaria para onde saiu.
+	local anchor = record.anchor
+	if anchor then
+		record.root.CFrame = anchor
+		record.anchor = nil
 	end
 end
 
@@ -3675,8 +4517,10 @@ function ReactionService.queueHit(attacker: Record, victim: Record, reaction: Ty
 end
 
 local function applyHit(attacker: Record, victim: Record, reaction: Types.Reaction, push: number, lift: number)
-	local away = flat(victim.root.Position - attacker.root.Position)
-	local direction = if away.Magnitude > 0.1 then away.Unit else flat(attacker.root.CFrame.LookVector).Unit
+	-- Quem acabou de se teletransportar bate de onde chegou, não de onde saiu.
+	local from = FighterRegistry.frame(attacker)
+	local away = flat(victim.root.Position - from.Position)
+	local direction = if away.Magnitude > 0.1 then away.Unit else flat(from.LookVector).Unit
 	local root = victim.root
 
 	if reaction == "Flinch" then
@@ -3731,11 +4575,11 @@ return ReactionService
       </Item>
     </Item>
   </Item>
-  <Item class="ServerStorage" referent="44">
+  <Item class="ServerStorage" referent="46">
     <Properties>
       <string name="Name">ServerStorage</string>
     </Properties>
-    <Item class="ModuleScript" referent="45">
+    <Item class="ModuleScript" referent="47">
       <Properties>
         <string name="Name">ServerConfig</string>
         <string name="Source"><![CDATA[--!strict
@@ -3766,18 +4610,18 @@ return table.freeze({
       </Properties>
     </Item>
   </Item>
-  <Item class="StarterGui" referent="46">
+  <Item class="StarterGui" referent="48">
     <Properties>
       <string name="Name">StarterGui</string>
     </Properties>
-    <Item class="ScreenGui" referent="47">
+    <Item class="ScreenGui" referent="49">
       <Properties>
         <string name="Name">DevOverlay</string>
         <bool name="Enabled">false</bool>
         <token name="ScreenInsets">2</token>
         <bool name="ResetOnSpawn">false</bool>
       </Properties>
-      <Item class="TextLabel" referent="48">
+      <Item class="TextLabel" referent="50">
         <Properties>
           <string name="Name">Readout</string>
           <Vector2 name="AnchorPoint">
@@ -3820,7 +4664,7 @@ return table.freeze({
           <token name="TextXAlignment">0</token>
           <token name="TextYAlignment">1</token>
         </Properties>
-        <Item class="UIPadding" referent="49">
+        <Item class="UIPadding" referent="51">
           <Properties>
             <string name="Name">Padding</string>
             <UDim name="PaddingLeft">
@@ -3836,7 +4680,7 @@ return table.freeze({
       </Item>
     </Item>
   </Item>
-  <Item class="StarterPlayer" referent="50">
+  <Item class="StarterPlayer" referent="52">
     <Properties>
       <string name="Name">StarterPlayer</string>
       <float name="CharacterJumpPower">50</float>
@@ -3844,11 +4688,11 @@ return table.freeze({
       <float name="CharacterWalkSpeed">20</float>
       <bool name="EnableMouseLockOption">true</bool>
     </Properties>
-    <Item class="StarterCharacterScripts" referent="51">
+    <Item class="StarterCharacterScripts" referent="53">
       <Properties>
         <string name="Name">StarterCharacterScripts</string>
       </Properties>
-      <Item class="LocalScript" referent="52">
+      <Item class="LocalScript" referent="54">
         <Properties>
           <string name="Name">Animate</string>
           <string name="Source"><![CDATA[-- Vazio de propósito: o nome "Animate" impede o Roblox de inserir o script de
@@ -3856,7 +4700,7 @@ return table.freeze({
 ]]></string>
         </Properties>
       </Item>
-      <Item class="Script" referent="53">
+      <Item class="Script" referent="55">
         <Properties>
           <string name="Name">Health</string>
           <token name="RunContext">0</token>
@@ -3866,11 +4710,11 @@ return table.freeze({
         </Properties>
       </Item>
     </Item>
-    <Item class="StarterPlayerScripts" referent="54">
+    <Item class="StarterPlayerScripts" referent="56">
       <Properties>
         <string name="Name">StarterPlayerScripts</string>
       </Properties>
-      <Item class="LocalScript" referent="55">
+      <Item class="LocalScript" referent="57">
         <Properties>
           <string name="Name">Client</string>
           <string name="Source"><![CDATA[--!strict
@@ -3893,11 +4737,756 @@ LocalFighter.start()
 task.spawn(DevOverlayController.start)
 ]]></string>
         </Properties>
-        <Item class="Folder" referent="56">
+        <Item class="Folder" referent="58">
           <Properties>
             <string name="Name">Controllers</string>
           </Properties>
-          <Item class="ModuleScript" referent="57">
+          <Item class="ModuleScript" referent="59">
+            <Properties>
+              <string name="Name">AbilityEffects</string>
+              <string name="Source"><![CDATA[--!strict
+-- Efeitos das habilidades, montados só com geometria e Beams: nenhuma textura
+-- ou malha externa. Tudo sai de reservas reaproveitadas, e o laço por quadro só
+-- existe enquanto há efeito na tela.
+--
+-- Quem chama é o EffectsController, pelos marcadores (cues) de cada golpe.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local Workspace = game:GetService("Workspace")
+
+local Types = require(ReplicatedStorage.Shared.Types)
+
+export type Context = {
+	model: Model,
+	root: BasePart,
+	attack: Types.AttackSpec?,
+	color: Color3,
+	quality: number, -- 1 a 3
+	alive: () -> boolean, -- falso quando o golpe foi interrompido
+}
+
+type Effect = {
+	elapsed: number,
+	duration: number,
+	step: (alpha: number, elapsed: number, dt: number) -> (),
+	finish: () -> (),
+	alive: (() -> boolean)?,
+}
+type Ribbon = { beam: Beam, a0: Attachment, a1: Attachment }
+
+local AbilityEffects = {}
+
+local WHITE = Color3.new(1, 1, 1)
+local UP = Vector3.yAxis
+local ARC = 4 / 3 -- alça de Bézier que faz um semicírculo
+local LIMBS = { "Torso", "Head", "Right Arm", "Left Arm", "Right Leg", "Left Leg" }
+local MAX_RIBBONS = 90
+local MAX_PARTS = 70
+local RESERVED_PARTS = 16 -- só para raio, carga e dragão: um golpe nunca fica invisível
+
+-- Transparências prontas em 33 degraus: criar uma por faixa e por quadro geraria
+-- lixo sem parar.
+local VEIL_STEPS = 32
+local veils: { NumberSequence } = {}
+for step = 0, VEIL_STEPS do
+	veils[step + 1] = NumberSequence.new(step / VEIL_STEPS)
+end
+
+local function veil(transparency: number): NumberSequence
+	return veils[math.floor(math.clamp(transparency, 0, 1) * VEIL_STEPS + 0.5) + 1]
+end
+
+local stage: Part -- fica na origem: attachment local = posição no mundo
+local ribbonPool: { Ribbon } = {}
+local partPool: { Part } = {}
+local ribbonCount, partCount = 0, 0
+local effects: { Effect } = {}
+local connection: RBXScriptConnection? = nil
+local auras: { [Model]: { Instance } } = {}
+
+local wallParams = RaycastParams.new()
+wallParams.CollisionGroup = "Fighters"
+
+-------------------------------------------------------------------------------
+-- Reservas
+-------------------------------------------------------------------------------
+
+-- Acima do teto devolve nil: numa briga cheia some enfeite, não FPS.
+local function takeRibbon(color: Color3, width0: number, width1: number): Ribbon?
+	local ribbon = table.remove(ribbonPool)
+	if not ribbon then
+		if ribbonCount >= MAX_RIBBONS then
+			return nil
+		end
+		ribbonCount += 1
+		local a0, a1 = Instance.new("Attachment"), Instance.new("Attachment")
+		a0.Parent = stage
+		a1.Parent = stage
+		local beam = Instance.new("Beam")
+		beam.Attachment0 = a0
+		beam.Attachment1 = a1
+		beam.FaceCamera = true
+		beam.LightEmission = 1
+		beam.LightInfluence = 0
+		beam.Segments = 14
+		beam.Parent = stage
+		ribbon = { beam = beam, a0 = a0, a1 = a1 }
+	end
+	local result = ribbon :: Ribbon
+	result.beam.Color = ColorSequence.new(color)
+	result.beam.Width0 = width0
+	result.beam.Width1 = width1
+	result.beam.CurveSize0 = 0
+	result.beam.CurveSize1 = 0
+	result.beam.Transparency = veil(0)
+	result.beam.Enabled = true
+	return result
+end
+
+local function giveRibbon(ribbon: Ribbon?)
+	if ribbon then
+		ribbon.beam.Enabled = false
+		table.insert(ribbonPool, ribbon)
+	end
+end
+
+local function takePart(shape: Enum.PartType, color: Color3, isExtra: boolean?): Part?
+	if isExtra and partCount - #partPool >= MAX_PARTS - RESERVED_PARTS then
+		return nil
+	end
+	local part = table.remove(partPool)
+	if not part then
+		if partCount >= MAX_PARTS then
+			return nil
+		end
+		partCount += 1
+		part = Instance.new("Part")
+		part.Anchored = true
+		part.CanCollide = false
+		part.CanQuery = false
+		part.CanTouch = false
+		part.CastShadow = false
+		part.Material = Enum.Material.Neon
+	end
+	local result = part :: Part
+	result.Shape = shape
+	result.Color = color
+	result.Transparency = 0
+	result.Parent = Workspace.CurrentCamera
+	return result
+end
+
+local function givePart(part: Part?)
+	if part then
+		part.Parent = nil
+		table.insert(partPool, part)
+	end
+end
+
+local function onFrame(dt: number)
+	for index = #effects, 1, -1 do
+		local effect = effects[index]
+		effect.elapsed += dt
+		local alive = effect.alive
+		if effect.elapsed >= effect.duration or (alive and not alive()) then
+			effects[index] = effects[#effects]
+			effects[#effects] = nil
+			effect.finish()
+		else
+			effect.step(effect.elapsed / effect.duration, effect.elapsed, dt)
+		end
+	end
+	if #effects == 0 and connection then
+		connection:Disconnect()
+		connection = nil
+	end
+end
+
+local function run(
+	duration: number,
+	step: (number, number, number) -> (),
+	finish: () -> (),
+	alive: (() -> boolean)?
+)
+	table.insert(effects, { elapsed = 0, duration = duration, step = step, finish = finish, alive = alive })
+	step(0, 0, 0)
+	if not connection then
+		connection = RunService.PreRender:Connect(onFrame)
+	end
+end
+
+-------------------------------------------------------------------------------
+-- Peças básicas
+-------------------------------------------------------------------------------
+
+local function place(ribbon: Ribbon, from: Vector3, to: Vector3, tangent0: Vector3, tangent1: Vector3, handle: number)
+	-- O eixo X do attachment é a tangente da curva.
+	local function frame(position: Vector3, tangent: Vector3): CFrame
+		local other = if math.abs(tangent.Y) > 0.9 then Vector3.xAxis else UP
+		local z = tangent:Cross(other).Unit
+		return CFrame.fromMatrix(position, tangent, z:Cross(tangent), z)
+	end
+	ribbon.a0.CFrame = frame(from, tangent0)
+	ribbon.a1.CFrame = frame(to, tangent1)
+	ribbon.beam.CurveSize0 = handle
+	ribbon.beam.CurveSize1 = handle
+end
+
+local function setRing(halves: { Ribbon }, center: Vector3, u: Vector3, v: Vector3, radius: number)
+	for index, half in halves do
+		local side = if index == 1 then v else -v
+		place(half, center - u * radius, center + u * radius, side, -side, radius * ARC)
+	end
+end
+
+local function easeOut(x: number): number
+	return 1 - (1 - x) ^ 3
+end
+
+-- Anel que se expande (ou recolhe) no plano perpendicular a "normal".
+local function ring(center: Vector3, normal: Vector3, from: number, to: number, width: number, color: Color3, duration: number)
+	local first, second = takeRibbon(color, width, width), takeRibbon(color, width, width)
+	if not first or not second then
+		giveRibbon(first)
+		giveRibbon(second)
+		return
+	end
+	local halves = { first, second }
+	local u = normal:Cross(if math.abs(normal.Y) > 0.9 then Vector3.xAxis else UP).Unit
+	local v = normal:Cross(u).Unit
+	run(duration, function(alpha)
+		setRing(halves, center, u, v, from + (to - from) * easeOut(alpha))
+		for _, half in halves do
+			half.beam.Width0 = width * (1 - alpha)
+			half.beam.Width1 = width * (1 - alpha)
+			half.beam.Transparency = veil(alpha * alpha)
+		end
+	end, function()
+		giveRibbon(first)
+		giveRibbon(second)
+	end)
+end
+
+-- Riscos retos que nascem num ponto e correm numa direção.
+local function streaks(count: number, color: Color3, duration: number, path: (index: number) -> (Vector3, Vector3))
+	for index = 1, count do
+		local streak = takeRibbon(if index % 3 == 0 then WHITE else color, 0.05, 0.42)
+		if not streak then
+			return
+		end
+		local origin, travel = path(index)
+		local direction = travel.Unit
+		run(duration * (0.75 + 0.5 * math.random()), function(alpha)
+			local head = origin + travel * easeOut(alpha)
+			local tail = origin + travel * easeOut(math.max(0, alpha - 0.28))
+			place(streak, tail, head, direction, direction, 0)
+			streak.beam.Transparency = veil(alpha * alpha)
+		end, function()
+			giveRibbon(streak)
+		end)
+	end
+end
+
+local function randomAround(radius: number): Vector3
+	local angle = math.random() * math.pi * 2
+	return Vector3.new(math.cos(angle) * radius, 0, math.sin(angle) * radius)
+end
+
+-- Cópia luminosa do corpo na pose exata em que ele estava.
+local function afterimage(context: Context, duration: number, opacity: number)
+	if context.quality < 2 then
+		return
+	end
+	local copies: { Part } = {}
+	for _, name in LIMBS do
+		local limb = context.model:FindFirstChild(name)
+		local copy = if limb then takePart(Enum.PartType.Block, context.color, true) else nil
+		if limb and copy then
+			copy.Size = (limb :: BasePart).Size * 0.98
+			copy.CFrame = (limb :: BasePart).CFrame
+			table.insert(copies, copy)
+		end
+	end
+	run(duration, function(alpha)
+		for _, copy in copies do
+			copy.Transparency = 1 - opacity * (1 - alpha)
+		end
+	end, function()
+		for _, copy in copies do
+			givePart(copy)
+		end
+	end)
+end
+
+local function flatLook(root: BasePart): Vector3
+	local look = root.CFrame.LookVector
+	local flat = Vector3.new(look.X, 0, look.Z)
+	return if flat.Magnitude > 1e-3 then flat.Unit else -Vector3.zAxis
+end
+
+-- Ponto entre as mãos estendidas.
+local function handsOf(root: BasePart): Vector3
+	return root.Position + flatLook(root) * 2.4 + UP * 0.4
+end
+
+local function feetOf(root: BasePart): Vector3
+	return root.Position - UP * 2.8
+end
+
+-------------------------------------------------------------------------------
+-- Energia sendo reunida
+-------------------------------------------------------------------------------
+
+local function charge(context: Context, scale: number)
+	local attack = context.attack
+	if not attack then
+		return
+	end
+	local root = context.root
+	local duration = attack.hits[1].at
+	-- Núcleo facetado girando, com arcos que se fecham sobre ele.
+	local core = takePart(Enum.PartType.Block, WHITE)
+	local arcs: { Ribbon } = {}
+	for _ = 1, context.quality + 1 do
+		local arc = takeRibbon(context.color, 0.14 * scale, 0.5 * scale)
+		if arc then
+			table.insert(arcs, arc)
+		end
+	end
+	run(duration, function(alpha, elapsed)
+		local center = handsOf(root) - flatLook(root) * 0.6
+		if core then
+			local size = (0.25 + 0.95 * alpha) * scale * (0.9 + 0.1 * math.sin(elapsed * 60))
+			core.Size = Vector3.one * size
+			core.CFrame = CFrame.new(center) * CFrame.Angles(elapsed * 9, elapsed * 13, elapsed * 7)
+		end
+		for index, arc in arcs do
+			local spin = elapsed * (7 + index) + index * 2.1
+			local radius = ((1 - (elapsed * 2.6 + index / #arcs) % 1) * 3.2 + 0.3) * scale
+			local tilt = CFrame.Angles(index * 1.1, spin, index * 0.7)
+			local u, v = tilt.XVector, tilt.ZVector
+			place(arc, center - u * radius, center + u * radius, v, -v, radius * ARC)
+			arc.beam.Transparency = veil(1 - alpha * 0.9)
+		end
+	end, function()
+		givePart(core)
+		for _, arc in arcs do
+			giveRibbon(arc)
+		end
+	end, context.alive)
+
+	-- O chão responde: anéis correm para dentro.
+	for pulse = 0, if scale > 1 then 2 else 0 do
+		task.delay(pulse * 0.2, function()
+			if context.alive() then
+				ring(feetOf(root), UP, 9 * scale, 1.5, 0.35, context.color, 0.32)
+			end
+		end)
+	end
+end
+
+-------------------------------------------------------------------------------
+-- Feixe contínuo
+-------------------------------------------------------------------------------
+
+local function wave(context: Context)
+	local attack = context.attack
+	if not attack then
+		return
+	end
+	local root = context.root
+	local first, last = attack.hits[1], attack.hits[#attack.hits]
+	local reach, width = first.size.Z, first.size.X
+	local duration = last.at + last.active - first.at + 0.14
+	local burstAt = last.at - first.at
+
+	local core, shell = takePart(Enum.PartType.Cylinder, WHITE), takePart(Enum.PartType.Cylinder, context.color)
+	local strands: { Ribbon } = {}
+	for _ = 1, (context.quality - 1) * 2 do
+		local strand = takeRibbon(context.color, width * 0.10, width * 0.22)
+		if strand then
+			table.insert(strands, strand)
+		end
+	end
+	local nextRing = 0
+	run(duration, function(_, elapsed)
+		local direction = flatLook(root)
+		local origin = handsOf(root)
+		local hit = Workspace:Raycast(origin, direction * reach, wallParams)
+		local limit = if hit then (hit.Position - origin).Magnitude else reach
+		local length = math.max(1, math.min(limit, elapsed * 340))
+		-- Engrossa no estouro final e afina ao sumir.
+		local swell = if elapsed >= burstAt then 1.45 else 1
+		local fade = math.clamp((duration - elapsed) / 0.14, 0, 1)
+		local flicker = 0.92 + 0.08 * math.sin(elapsed * 85)
+		local diameter = width * swell * fade * flicker
+		local middle = CFrame.lookAlong(origin + direction * length / 2, direction) * CFrame.Angles(0, math.pi / 2, 0)
+		if core then
+			core.Size = Vector3.new(length, diameter * 0.42, diameter * 0.42)
+			core.CFrame = middle
+		end
+		if shell then
+			shell.Size = Vector3.new(length * 0.995, diameter * 0.86, diameter * 0.86)
+			shell.CFrame = middle
+			shell.Transparency = 0.55
+		end
+		local right = direction:Cross(UP)
+		for index, strand in strands do
+			local angle = elapsed * 24 + index * math.pi * 2 / #strands
+			local side = right * math.cos(angle) + UP * math.sin(angle)
+			local tangent0 = (direction + side * 0.55).Unit
+			local tangent1 = (direction - side * 0.55).Unit
+			place(strand, origin + side * diameter * 0.25, origin + direction * length, tangent0, tangent1, length * 0.4)
+			strand.beam.Transparency = veil(1 - 0.7 * fade)
+		end
+		if elapsed >= nextRing and fade == 1 then
+			nextRing = elapsed + (if context.quality == 3 then 0.07 else 0.14)
+			ring(origin + direction * math.random() * length * 0.8, direction, diameter * 0.5, diameter * 0.95, 0.3, WHITE, 0.2)
+			ring(origin + direction * length, direction, diameter * 0.4, diameter * 1.5, 0.6, context.color, 0.24)
+		end
+	end, function()
+		givePart(core)
+		givePart(shell)
+		for _, strand in strands do
+			giveRibbon(strand)
+		end
+	end, context.alive)
+
+	ring(handsOf(root), flatLook(root), width * 0.3, width * 1.3, 0.8, WHITE, 0.22)
+	ring(feetOf(root), UP, 1, width * 1.8, 0.5, context.color, 0.35)
+end
+
+local function waveBurst(context: Context)
+	local attack = context.attack
+	if not attack then
+		return
+	end
+	local first = attack.hits[1]
+	local direction = flatLook(context.root)
+	local origin = handsOf(context.root)
+	local width = first.size.X
+	for step = 1, 3 do
+		ring(origin + direction * first.size.Z * step / 3.4, direction, width * 0.5, width * (1.1 + step * 0.35), 0.9, WHITE, 0.3)
+	end
+	streaks(4 * context.quality, context.color, 0.34, function()
+		local side = CFrame.fromAxisAngle(direction, math.random() * math.pi * 2) * UP
+		return origin + side * width * 0.4, direction * (first.size.Z * 0.6) + side * width * 0.9
+	end)
+end
+
+-------------------------------------------------------------------------------
+-- Dragão
+-------------------------------------------------------------------------------
+
+local NODES = 13
+local SPACING = 1.75
+
+local function dragon(context: Context)
+	local root = context.root
+	local bones: { Ribbon } = {}
+	for index = 1, NODES - 1 do
+		local thickness = 2.5 * (1 - (index - 1) / NODES)
+		local bone = takeRibbon(if index % 2 == 0 then WHITE else context.color, thickness, thickness * 0.92)
+		if not bone then
+			break
+		end
+		table.insert(bones, bone)
+	end
+	local skull = takePart(Enum.PartType.Block, WHITE)
+	local snout = takePart(Enum.PartType.Wedge, context.color)
+	local jaw = takePart(Enum.PartType.Wedge, context.color)
+	local hornL, hornR = takePart(Enum.PartType.Wedge, WHITE), takePart(Enum.PartType.Wedge, WHITE)
+	local whiskerL, whiskerR = takeRibbon(WHITE, 0.22, 0.02), takeRibbon(WHITE, 0.22, 0.02)
+
+	local start = root.Position - flatLook(root) * 3
+	local trail: { Vector3 } = { start } -- do mais novo para o mais antigo
+	local heading = flatLook(root)
+	local riseAt = 0.42 -- o corpo acompanha a investida e sobe com o gancho
+	local duration = 0.95
+
+	-- Peças da cabeça e onde cada uma encaixa; só a mandíbula se mexe.
+	type Piece = { part: Part, rest: CFrame }
+	local pieces: { Piece } = {}
+	local function attach(part: Part?, size: Vector3, rest: CFrame)
+		if part then
+			part.Size = size
+			table.insert(pieces, { part = part, rest = rest })
+		end
+	end
+	attach(skull, Vector3.new(2.1, 1.5, 2), CFrame.new(0, 0.1, 0))
+	attach(snout, Vector3.new(1.5, 0.9, 2.2), CFrame.new(0, 0.25, -1.9) * CFrame.Angles(0.1, 0, 0))
+	attach(jaw, Vector3.new(1.3, 0.6, 1.9), CFrame.new(0, -0.55, -1.5))
+	attach(hornL, Vector3.new(0.3, 0.5, 2.2), CFrame.new(-0.7, 1.1, 1.3) * CFrame.Angles(-0.5, 0.25, 0))
+	attach(hornR, Vector3.new(0.3, 0.5, 2.2), CFrame.new(0.7, 1.1, 1.3) * CFrame.Angles(-0.5, -0.25, 0))
+	local nodes: { Vector3 } = {}
+
+	local function placeWhisker(whisker: Ribbon?, side: number, frame: CFrame, elapsed: number, fade: number)
+		if whisker then
+			local base = frame * Vector3.new(side * 0.8, 0, -2.6)
+			local tip = frame * Vector3.new(side * 2.6, 0.6 + 0.6 * math.sin(elapsed * 14 + side), 2.4)
+			place(whisker, base, tip, frame.RightVector * side, -heading, 1.6)
+			whisker.beam.Transparency = veil(1 - fade)
+		end
+	end
+
+	run(duration, function(_, elapsed, dt)
+		local forward = flatLook(root)
+		local right = forward:Cross(UP)
+		local spin = elapsed * 17
+		local head: Vector3
+		if elapsed < riseAt then
+			local radius = 2.1
+			head = root.Position + forward * 4.5 + (right * math.cos(spin) + UP * math.sin(spin)) * radius
+		else
+			local climb = elapsed - riseAt
+			head = trail[1] + (UP * 52 + forward * 20 + right * math.cos(climb * 13) * 22) * dt
+		end
+		local previous = trail[1]
+		if (head - previous).Magnitude > 0.05 then
+			heading = (head - previous).Unit
+			table.insert(trail, 1, head)
+			if #trail > 60 then
+				trail[#trail] = nil
+			end
+		end
+
+		-- Vértebras a distâncias iguais ao longo do caminho já percorrido.
+		local fade = math.clamp((duration - elapsed) / 0.25, 0, 1)
+		table.clear(nodes)
+		nodes[1] = trail[1]
+		local walked, target = 0, SPACING
+		for index = 2, #trail do
+			local a, b = trail[index - 1], trail[index]
+			local span = (b - a).Magnitude
+			while #nodes < NODES and span > 1e-3 and walked + span >= target do
+				table.insert(nodes, a + (b - a) * ((target - walked) / span))
+				target += SPACING
+			end
+			walked += span
+		end
+		for index, bone in bones do
+			local a, b = nodes[index], nodes[index + 1]
+			bone.beam.Enabled = b ~= nil
+			if a and b then
+				local before, after = nodes[index - 1] or a, nodes[index + 2] or b
+				place(bone, a, b, (b - before).Unit, (after - a).Unit, SPACING / 3)
+				bone.beam.Transparency = veil(1 - 0.92 * fade)
+			end
+		end
+
+		local frame = CFrame.lookAlong(head, heading, if math.abs(heading.Y) > 0.95 then right else UP)
+		local open = 0.35 + 0.15 * math.sin(elapsed * 30)
+		for _, piece in pieces do
+			local rest = piece.rest
+			if piece.part == jaw then
+				rest *= CFrame.Angles(-open, 0, math.pi)
+			end
+			piece.part.CFrame = frame * rest
+			piece.part.Transparency = 1 - fade
+		end
+		placeWhisker(whiskerL, -1, frame, elapsed, fade)
+		placeWhisker(whiskerR, 1, frame, elapsed, fade)
+	end, function()
+		for _, bone in bones do
+			giveRibbon(bone)
+		end
+		for _, piece in pieces do
+			givePart(piece.part)
+		end
+		giveRibbon(whiskerL)
+		giveRibbon(whiskerR)
+	end, context.alive)
+	ring(root.Position, flatLook(root), 1, 7, 1, WHITE, 0.3)
+end
+
+-------------------------------------------------------------------------------
+-- Marcadores
+-------------------------------------------------------------------------------
+
+local CUES: { [string]: (Context) -> () } = {
+	-- Arranque: riscos de velocidade e o corpo que fica para trás.
+	Burst = function(context)
+		local root = context.root
+		local back = -flatLook(root)
+		afterimage(context, 0.22, 0.55)
+		streaks(3 * context.quality, context.color, 0.26, function()
+			local origin = root.Position + randomAround(1.6) + UP * (math.random() * 4 - 2)
+			return origin, back * (7 + math.random() * 4)
+		end)
+	end,
+
+	Gather = function(context)
+		ring(feetOf(context.root), UP, 6, 1, 0.4, context.color, 0.16)
+	end,
+
+	-- Coluna que sobe com quem foi lançado.
+	Rise = function(context)
+		local base = feetOf(context.root) + flatLook(context.root) * 2.5
+		ring(base, UP, 1, 7, 0.9, WHITE, 0.3)
+		ring(base + UP * 4, UP, 0.6, 3.6, 0.6, context.color, 0.36)
+		streaks(4 * context.quality, context.color, 0.4, function()
+			return base + randomAround(1 + math.random() * 1.6), UP * (11 + math.random() * 8)
+		end)
+	end,
+
+	Vanish = function(context)
+		afterimage(context, 0.34, 0.75)
+		ring(context.root.Position, UP, 3.4, 0.4, 0.5, WHITE, 0.14)
+	end,
+
+	-- Postura de contra-ataque: um aro calmo e o corpo levemente desdobrado.
+	Stance = function(context)
+		ring(feetOf(context.root), UP, 1, 5.5, 0.3, WHITE, 0.5)
+		for index = 0, 3 do
+			task.delay(index * 0.15, function()
+				if context.alive() then
+					afterimage(context, 0.3, 0.32)
+				end
+			end)
+		end
+	end,
+
+	Charge = function(context)
+		charge(context, 1)
+	end,
+	GreatCharge = function(context)
+		charge(context, 1.8)
+	end,
+	Beam = wave,
+	GreatBeam = wave,
+	BeamBurst = waveBurst,
+	GreatBeamBurst = waveBurst,
+	Dragon = dragon,
+}
+
+function AbilityEffects.has(cue: string): boolean
+	return CUES[cue] ~= nil
+end
+
+function AbilityEffects.play(cue: string, context: Context)
+	CUES[cue](context)
+end
+
+-- Chegada do teletransporte: um risco liga os dois pontos.
+function AbilityEffects.blink(context: Context, from: Vector3, to: Vector3)
+	local travel = to - from
+	if travel.Magnitude > 1 then
+		streaks(2 + context.quality, context.color, 0.2, function(index)
+			return from + UP * (index * 0.9 - 2.4), travel
+		end)
+	end
+	ring(to, UP, 0.4, 4, 0.5, context.color, 0.2)
+end
+
+function AbilityEffects.counter(context: Context, attacker: BasePart)
+	local toward = attacker.Position - context.root.Position
+	local normal = if toward.Magnitude > 0.1 then toward.Unit else UP
+	afterimage(context, 0.45, 0.8)
+	ring(context.root.Position + normal * 1.5, normal, 0.5, 6, 1, WHITE, 0.26)
+	ring(context.root.Position + normal * 1.5, normal, 0.3, 3.6, 0.6, context.color, 0.34)
+end
+
+-------------------------------------------------------------------------------
+-- Ultimate
+-------------------------------------------------------------------------------
+
+function AbilityEffects.awaken(context: Context)
+	local base = feetOf(context.root)
+	ring(base, UP, 10, 1, 0.5, context.color, 0.36)
+	task.delay(0.38, function()
+		if not context.root.Parent then
+			return
+		end
+		local center = feetOf(context.root)
+		ring(center, UP, 1, 18, 1.6, WHITE, 0.5)
+		ring(center + UP * 2.5, UP, 1, 11, 0.9, context.color, 0.55)
+		afterimage(context, 0.6, 0.8)
+		streaks(7 * context.quality, context.color, 0.6, function()
+			return center + randomAround(1.5 + math.random() * 4), UP * (14 + math.random() * 14)
+		end)
+	end)
+end
+
+local function removeAura(model: Model)
+	for _, instance in auras[model] or {} do
+		instance:Destroy()
+	end
+	auras[model] = nil
+end
+
+function AbilityEffects.setAura(context: Context, active: boolean)
+	local model = context.model
+	removeAura(model)
+	local torso = model:FindFirstChild("Torso")
+	if not active or not torso then
+		return
+	end
+	local flame = Instance.new("ParticleEmitter")
+	flame.Name = "AuraFlame"
+	flame.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+	flame.Rate = 9 * context.quality
+	flame.Lifetime = NumberRange.new(0.45, 0.8)
+	flame.Speed = NumberRange.new(3.5, 7)
+	flame.EmissionDirection = Enum.NormalId.Top
+	flame.SpreadAngle = Vector2.new(12, 12)
+	flame.Orientation = Enum.ParticleOrientation.VelocityParallel
+	flame.Squash = NumberSequence.new(1.8)
+	flame.LightEmission = 1
+	flame.LockedToPart = true
+	flame.Color = ColorSequence.new(WHITE, context.color)
+	flame.Size = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 0.4),
+		NumberSequenceKeypoint.new(0.3, 1.5),
+		NumberSequenceKeypoint.new(1, 0.1),
+	})
+	flame.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 1),
+		NumberSequenceKeypoint.new(0.25, 0.35),
+		NumberSequenceKeypoint.new(1, 1),
+	})
+	flame.Parent = torso
+	local parts: { Instance } = { flame }
+	if context.quality >= 2 then
+		local light = Instance.new("PointLight")
+		light.Name = "AuraLight"
+		light.Color = context.color
+		light.Brightness = 1.6
+		light.Range = 13
+		light.Shadows = false
+		light.Parent = torso
+		table.insert(parts, light)
+	end
+	auras[model] = parts
+end
+
+function AbilityEffects.forget(model: Model)
+	removeAura(model)
+end
+
+function AbilityEffects.start()
+	stage = Instance.new("Part")
+	stage.Name = "AbilityStage"
+	stage.Anchored = true
+	stage.CanCollide = false
+	stage.CanQuery = false
+	stage.CanTouch = false
+	stage.Transparency = 1
+	stage.Size = Vector3.one * 0.1
+	stage.CFrame = CFrame.identity
+	stage.Parent = Workspace.CurrentCamera
+end
+
+-- Usado nos testes: nada pode ficar preso depois que os efeitos acabam.
+function AbilityEffects.usage(): (number, number, number)
+	return #effects, ribbonCount - #ribbonPool, partCount - #partPool
+end
+
+return AbilityEffects
+]]></string>
+            </Properties>
+          </Item>
+          <Item class="ModuleScript" referent="60">
             <Properties>
               <string name="Name">AnimationController</string>
               <string name="Source"><![CDATA[--!strict
@@ -4031,6 +5620,11 @@ function AnimationController.playDash(model: Model, direction: Types.DashDirecti
 	play(model, `Dash{direction}`)
 end
 
+-- Transformação: só visual. Qualquer ação do lutador toma o lugar dela.
+function AnimationController.playAwaken(model: Model)
+	play(model, "Awaken", nil, 0.06, 0.15)
+end
+
 function AnimationController.interrupt(model: Model)
 	local animator = animators[model]
 	if animator then
@@ -4134,10 +5728,8 @@ end
 
 local function update(animator: Animator, dt: number, now: number)
 	if now < animator.frozenUntil then
-		local playing = animator.playing
-		if playing then
-			playing.startedAt += dt -- segura o clipe no mesmo quadro
-		end
+		-- Só segura a pose: o clipe segue no relógio do servidor. Adiá-lo a cada
+		-- acerto atrasaria os golpes seguintes de uma habilidade com vários.
 		return
 	end
 
@@ -4207,7 +5799,7 @@ return AnimationController
 ]]></string>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="58">
+          <Item class="ModuleScript" referent="61">
             <Properties>
               <string name="Name">CameraController</string>
               <string name="Source"><![CDATA[--!strict
@@ -4269,7 +5861,7 @@ return CameraController
 ]]></string>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="59">
+          <Item class="ModuleScript" referent="62">
             <Properties>
               <string name="Name">CombatController</string>
               <string name="Source"><![CDATA[--!strict
@@ -4309,6 +5901,8 @@ local basicHeld = false
 -- Golpes e dashes já mostrados que o servidor ainda não confirmou, do mais antigo ao novo.
 local unconfirmed: { string } = {}
 local isForcing = false
+local AWAKEN_ECHO = 2 -- a Ultimate dura muito mais que isso
+local lastAwaken = -math.huge
 
 local function onLocalEvent(event: Types.CombatEvent)
 	local body = LocalFighter.get()
@@ -4326,9 +5920,11 @@ local function onLocalEvent(event: Types.CombatEvent)
 		end
 		AnimationController.playAttack(body.model, event.attack, event.startedAt)
 		EffectsController.scheduleCues(body.model, event.attack, event.startedAt)
-	elseif event.kind == "ActionEnd" and event.interrupted then
-		MovementController.stop()
-		EffectsController.cancelCues(body.model)
+	elseif event.kind == "ActionEnd" then
+		if event.interrupted then
+			MovementController.stop()
+			EffectsController.cancelCues(body.model)
+		end
 	elseif event.kind == "Dash" then
 		if not isForcing then
 			table.insert(unconfirmed, event.direction)
@@ -4338,7 +5934,17 @@ local function onLocalEvent(event: Types.CombatEvent)
 		EffectsController.dash(body.model)
 	elseif event.kind == "Motion" then
 		MovementController.lunge(event.motion)
+	elseif event.kind == "Ultimate" then
+		-- Uma correção que cruzou com o pedido pode desligar e religar a Ultimate:
+		-- a transformação toca uma vez só.
+		local now = Workspace:GetServerTimeNow()
+		if event.active and now - lastAwaken > AWAKEN_ECHO then
+			lastAwaken = now
+			AnimationController.playAwaken(body.model)
+			EffectsController.awaken(body.model)
+		end
 	end
+	-- "Blink" não é previsto: só o servidor sabe onde o teletransporte termina.
 end
 
 local function send(intent: Types.Intent)
@@ -4442,6 +6048,27 @@ local function onCombat(code: number, model: Model?, ...: any)
 		EffectsController.impact(model, victim, attack, REACTIONS[reactionNumber], blocked)
 		return
 	end
+	if code == Net.Code.Blink then
+		local from, arrival = ...
+		if isLocal then
+			MovementController.arrive(arrival)
+		end
+		EffectsController.blink(model, from, arrival.Position)
+		return
+	elseif code == Net.Code.Counter then
+		local attacker = ...
+		EffectsController.counter(model, attacker)
+		return
+	elseif code == Net.Code.Ultimate then
+		local ends = ...
+		if isLocal then
+			CombatCore.setUltimate(core, LOCAL_ID, ends)
+		elseif ends > 0 then
+			AnimationController.playAwaken(model)
+			EffectsController.awaken(model)
+		end
+		return
+	end
 	if isLocal then
 		confirmOwn(code, ...)
 		return -- o resto já foi previsto
@@ -4516,7 +6143,7 @@ return CombatController
 ]]></string>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="60">
+          <Item class="ModuleScript" referent="63">
             <Properties>
               <string name="Name">DevOverlayController</string>
               <string name="Source"><![CDATA[--!strict
@@ -4620,15 +6247,17 @@ return DevOverlayController
 ]]></string>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="61">
+          <Item class="ModuleScript" referent="64">
             <Properties>
               <string name="Name">EffectsController</string>
               <string name="Source"><![CDATA[--!strict
--- Efeitos sincronizados da Fase 1: rastro do membro que golpeia, faísca de
--- impacto, poeira, clarão na vítima, tremor e som.
+-- Efeitos sincronizados: rastro do membro que golpeia, faísca de impacto, poeira,
+-- clarão na vítima, tremor e som. Os visuais próprios das habilidades ficam em
+-- AbilityEffects; daqui saem o momento, o som e o corte por distância.
 -- Tudo sai de um conjunto fixo de instâncias reaproveitadas. As texturas são as
 -- embutidas no cliente do Roblox (rbxasset://); os efeitos finais são da Fase 4.
 
+local CollectionService = game:GetService("CollectionService")
 local Debris = game:GetService("Debris")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -4637,6 +6266,7 @@ local Workspace = game:GetService("Workspace")
 local Shared = ReplicatedStorage.Shared
 local Types = require(Shared.Types)
 local Identity = require(Shared.Characters.Identity)
+local AbilityEffects = require(script.Parent.AbilityEffects)
 local CameraController = require(script.Parent.CameraController)
 
 local EffectsController = {}
@@ -4653,6 +6283,12 @@ local STRIKING_LIMBS: { [string]: { string } } = {
 	M1_4 = { "Right Leg" },
 	Uppercut = { "Right Arm" },
 	Downslam = { "Right Arm", "Left Arm" },
+	ImpactRush = { "Right Arm", "Left Arm", "Right Leg" },
+	RisingStrike = { "Right Leg" },
+	PhantomStep = { "Right Arm" },
+	DragonImpact = { "Right Arm" },
+	DivineCounterStrike = { "Left Arm" },
+	LimitlessRush = { "Right Arm", "Left Arm", "Right Leg", "Left Leg" },
 }
 
 -- Sons provisórios embutidos no cliente; a Fase 4 traz áudio original.
@@ -4662,6 +6298,29 @@ local SOUNDS = {
 	Hit = { id = "rbxasset://sounds/action_jump_land.mp3", pitch = 1.5, volume = 0.9 },
 	HeavyHit = { id = "rbxasset://sounds/action_jump_land.mp3", pitch = 0.85, volume = 1.2 },
 	Block = { id = "rbxasset://sounds/action_jump_land.mp3", pitch = 2.3, volume = 0.5 },
+	-- Marcadores das habilidades. Os que faltam aqui são mudos de propósito.
+	Burst = { id = "rbxasset://sounds/action_jump.mp3", pitch = 0.9, volume = 0.45 },
+	Rise = { id = "rbxasset://sounds/action_jump_land.mp3", pitch = 0.7, volume = 0.8 },
+	Vanish = { id = "rbxasset://sounds/action_jump.mp3", pitch = 2.2, volume = 0.5 },
+	Charge = { id = "rbxasset://sounds/action_jump.mp3", pitch = 0.5, volume = 0.5 },
+	GreatCharge = { id = "rbxasset://sounds/action_jump.mp3", pitch = 0.32, volume = 0.8 },
+	Beam = { id = "rbxasset://sounds/action_jump_land.mp3", pitch = 0.55, volume = 1.1 },
+	GreatBeam = { id = "rbxasset://sounds/action_jump_land.mp3", pitch = 0.38, volume = 1.5 },
+	BeamBurst = { id = "rbxasset://sounds/action_jump_land.mp3", pitch = 0.45, volume = 1.3 },
+	GreatBeamBurst = { id = "rbxasset://sounds/action_jump_land.mp3", pitch = 0.3, volume = 1.7 },
+	Dragon = { id = "rbxasset://sounds/action_jump_land.mp3", pitch = 0.42, volume = 1.4 },
+	Counter = { id = "rbxasset://sounds/action_jump_land.mp3", pitch = 1.9, volume = 1 },
+	Awaken = { id = "rbxasset://sounds/action_jump_land.mp3", pitch = 0.35, volume = 1.5 },
+}
+
+-- Tremor de quem usa a habilidade, no momento do marcador.
+local CUE_SHAKE: { [string]: number } = {
+	Rise = 0.25,
+	Beam = 0.35,
+	BeamBurst = 0.5,
+	GreatBeam = 0.55,
+	GreatBeamBurst = 0.8,
+	Dragon = 0.45,
 }
 
 type Burst = {
@@ -4833,6 +6492,104 @@ local function swing(model: Model, attack: Types.AttackSpec, cue: string, token:
 	end
 end
 
+-------------------------------------------------------------------------------
+-- Habilidades
+-------------------------------------------------------------------------------
+
+-- nil quando o lutador está longe demais para valer o custo.
+local function contextFor(model: Model, attack: Types.AttackSpec?): AbilityEffects.Context?
+	local root = rootOf(model)
+	if not root or not isNear(root.Position) then
+		return nil
+	end
+	local token = cueTokens[model]
+	return {
+		model = model,
+		root = root,
+		attack = attack,
+		color = energyColor(model),
+		quality = quality(),
+		alive = function()
+			return cueTokens[model] == token and root.Parent ~= nil
+		end,
+	}
+end
+
+local function shakeFor(model: Model, amount: number?)
+	if amount and player.Character == model then
+		CameraController.shake(amount)
+	end
+end
+
+local function playAbilityCue(model: Model, attack: Types.AttackSpec, cue: string)
+	local context = contextFor(model, attack)
+	if context then
+		playSound(takeBurst(context.root.Position).sound, cue)
+		shakeFor(model, CUE_SHAKE[cue])
+		AbilityEffects.play(cue, context)
+	end
+end
+
+function EffectsController.blink(model: Model, from: Vector3, to: Vector3)
+	local context = contextFor(model)
+	if context then
+		AbilityEffects.blink(context, from, to)
+	end
+end
+
+function EffectsController.counter(model: Model, attacker: Model?)
+	local context = contextFor(model)
+	local other = attacker and rootOf(attacker)
+	if context and other then
+		playSound(takeBurst(context.root.Position).sound, "Counter")
+		shakeFor(model, 0.4)
+		AbilityEffects.counter(context, other)
+	end
+end
+
+function EffectsController.awaken(model: Model)
+	local context = contextFor(model)
+	if context then
+		playSound(takeBurst(context.root.Position).sound, "Awaken")
+		shakeFor(model, 0.6)
+		AbilityEffects.awaken(context)
+	end
+end
+
+-- A aura segue o atributo, não um evento: quem chega no meio da Ultimate, ou
+-- volta a ver o lutador pelo streaming, também a enxerga.
+local auraWatchers: { [Model]: RBXScriptConnection } = {}
+
+local function unwatchAura(model: Model)
+	local watcher = auraWatchers[model]
+	if watcher then
+		watcher:Disconnect()
+		auraWatchers[model] = nil
+	end
+	AbilityEffects.forget(model)
+end
+
+local function watchAura(model: Model)
+	unwatchAura(model)
+	local function refresh()
+		local root = rootOf(model)
+		if root then
+			AbilityEffects.setAura({
+				model = model,
+				root = root,
+				attack = nil,
+				color = energyColor(model),
+				quality = quality(),
+				alive = function()
+					return true
+				end,
+			}, ((model:GetAttribute("UltimateEnds") or 0) :: number) > 0)
+		end
+	end
+	auraWatchers[model] = model:GetAttributeChangedSignal("UltimateEnds"):Connect(refresh)
+	refresh()
+end
+
 -- Agenda os marcadores do golpe na linha do tempo do servidor.
 function EffectsController.scheduleCues(model: Model, attack: Types.AttackSpec, startedAt: number)
 	EffectsController.cancelCues(model)
@@ -4840,7 +6597,11 @@ function EffectsController.scheduleCues(model: Model, attack: Types.AttackSpec, 
 	for _, cue in attack.cues do
 		local wait = math.max(0, startedAt + cue.at - Workspace:GetServerTimeNow())
 		task.delay(wait, function()
-			if cueTokens[model] == token then
+			if cueTokens[model] ~= token then
+				return
+			elseif AbilityEffects.has(cue.cue) then
+				playAbilityCue(model, attack, cue.cue)
+			else
 				swing(model, attack, cue.cue, token)
 			end
 		end)
@@ -4849,7 +6610,7 @@ end
 
 function EffectsController.cancelCues(model: Model)
 	cueTokens[model] = (cueTokens[model] or 0) + 1
-	for _, limb in { "Right Arm", "Left Arm", "Right Leg" } do
+	for _, limb in { "Right Arm", "Left Arm", "Right Leg", "Left Leg" } do
 		local part = model:FindFirstChild(limb)
 		local trail = part and part:FindFirstChild("SwingTrail")
 		if trail then
@@ -4957,13 +6718,24 @@ function EffectsController.start()
 	highlight.DepthMode = Enum.HighlightDepthMode.Occluded
 	highlight.Enabled = false
 	highlight.Parent = Workspace.CurrentCamera -- o PlayerGui é esvaziado a cada nascimento
+
+	AbilityEffects.start()
+	CollectionService:GetInstanceAddedSignal("Fighter"):Connect(function(model)
+		watchAura(model :: Model)
+	end)
+	CollectionService:GetInstanceRemovedSignal("Fighter"):Connect(function(model)
+		unwatchAura(model :: Model)
+	end)
+	for _, model in CollectionService:GetTagged("Fighter") do
+		watchAura(model :: Model)
+	end
 end
 
 return EffectsController
 ]]></string>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="62">
+          <Item class="ModuleScript" referent="65">
             <Properties>
               <string name="Name">InputController</string>
               <string name="Source"><![CDATA[--!strict
@@ -5034,7 +6806,7 @@ local bindings: { Binding } = {
 	},
 }
 
--- Slots 1 a 4 já ligados; passam a responder quando o kit tiver habilidades.
+-- Slots 1 a 4: as normais ou, durante a Ultimate, as quatro dela.
 local slotInputs: { { Enum.KeyCode } } = {
 	{ Enum.KeyCode.One, Enum.KeyCode.ButtonX },
 	{ Enum.KeyCode.Two, Enum.KeyCode.ButtonY },
@@ -5096,7 +6868,7 @@ return InputController
 ]]></string>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="63">
+          <Item class="ModuleScript" referent="66">
             <Properties>
               <string name="Name">MovementController</string>
               <string name="Source"><![CDATA[--!strict
@@ -5209,6 +6981,16 @@ function MovementController.lunge(motion: Types.MotionSpec)
 	})
 end
 
+-- O servidor escolheu onde o teletransporte termina; o corpo é deste cliente.
+function MovementController.arrive(frame: CFrame)
+	local body = LocalFighter.get()
+	if body then
+		Mover.stop(body.mover)
+		body.root.CFrame = frame
+		body.root.AssemblyLinearVelocity = Vector3.zero
+	end
+end
+
 function MovementController.stop()
 	local body = LocalFighter.get()
 	if body then
@@ -5256,7 +7038,7 @@ return MovementController
             </Properties>
           </Item>
         </Item>
-        <Item class="ModuleScript" referent="64">
+        <Item class="ModuleScript" referent="67">
           <Properties>
             <string name="Name">LocalFighter</string>
             <string name="Source"><![CDATA[--!strict
@@ -5330,7 +7112,7 @@ return LocalFighter
       </Item>
     </Item>
   </Item>
-  <Item class="Workspace" referent="65">
+  <Item class="Workspace" referent="68">
     <Properties>
       <string name="Name">Workspace</string>
       <float name="FallenPartsDestroyHeight">-120</float>
@@ -5339,11 +7121,11 @@ return LocalFighter
       <token name="SignalBehavior2">2</token>
       <bool name="StreamingEnabled">true</bool>
     </Properties>
-    <Item class="Folder" referent="66">
+    <Item class="Folder" referent="69">
       <Properties>
         <string name="Name">TestArena</string>
       </Properties>
-      <Item class="Part" referent="67">
+      <Item class="Part" referent="70">
         <Properties>
           <string name="Name">Ground</string>
           <bool name="Anchored">true</bool>
@@ -5372,7 +7154,7 @@ return LocalFighter
           <token name="TopSurface">0</token>
         </Properties>
       </Item>
-      <Item class="Part" referent="68">
+      <Item class="Part" referent="71">
         <Properties>
           <string name="Name">Ring</string>
           <bool name="Anchored">true</bool>
@@ -5401,7 +7183,7 @@ return LocalFighter
           <token name="TopSurface">0</token>
         </Properties>
       </Item>
-      <Item class="Part" referent="69">
+      <Item class="Part" referent="72">
         <Properties>
           <string name="Name">Pillar1</string>
           <bool name="Anchored">true</bool>
@@ -5430,7 +7212,7 @@ return LocalFighter
           <token name="TopSurface">0</token>
         </Properties>
       </Item>
-      <Item class="Part" referent="70">
+      <Item class="Part" referent="73">
         <Properties>
           <string name="Name">Pillar2</string>
           <bool name="Anchored">true</bool>
@@ -5459,7 +7241,7 @@ return LocalFighter
           <token name="TopSurface">0</token>
         </Properties>
       </Item>
-      <Item class="Part" referent="71">
+      <Item class="Part" referent="74">
         <Properties>
           <string name="Name">Pillar3</string>
           <bool name="Anchored">true</bool>
@@ -5488,7 +7270,7 @@ return LocalFighter
           <token name="TopSurface">0</token>
         </Properties>
       </Item>
-      <Item class="Part" referent="72">
+      <Item class="Part" referent="75">
         <Properties>
           <string name="Name">Pillar4</string>
           <bool name="Anchored">true</bool>
@@ -5517,7 +7299,7 @@ return LocalFighter
           <token name="TopSurface">0</token>
         </Properties>
       </Item>
-      <Item class="Part" referent="73">
+      <Item class="Part" referent="76">
         <Properties>
           <string name="Name">Wall</string>
           <bool name="Anchored">true</bool>
@@ -5546,7 +7328,7 @@ return LocalFighter
           <token name="TopSurface">0</token>
         </Properties>
       </Item>
-      <Item class="Part" referent="74">
+      <Item class="Part" referent="77">
         <Properties>
           <string name="Name">Ramp</string>
           <bool name="Anchored">true</bool>
@@ -5575,7 +7357,7 @@ return LocalFighter
           <token name="TopSurface">0</token>
         </Properties>
       </Item>
-      <Item class="Part" referent="75">
+      <Item class="Part" referent="78">
         <Properties>
           <string name="Name">Platform</string>
           <bool name="Anchored">true</bool>
@@ -5604,7 +7386,7 @@ return LocalFighter
           <token name="TopSurface">0</token>
         </Properties>
       </Item>
-      <Item class="SpawnLocation" referent="76">
+      <Item class="SpawnLocation" referent="79">
         <Properties>
           <string name="Name">Spawn</string>
           <bool name="Anchored">true</bool>

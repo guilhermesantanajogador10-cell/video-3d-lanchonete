@@ -21,6 +21,7 @@ local Net = require(Shared.Network.Net)
 local Ground = require(Shared.Movement.Ground)
 local RateLimiter = require(Shared.Network.RateLimiter)
 local FighterRegistry = require(script.Parent.Parent.FighterRegistry)
+local BlinkService = require(script.Parent.BlinkService)
 local MovementGuard = require(script.Parent.MovementGuard)
 local ReactionService = require(script.Parent.ReactionService)
 local ServerConfig = require(ServerStorage.ServerConfig)
@@ -30,7 +31,7 @@ type Record = FighterRegistry.Record
 local CombatService = {}
 
 local BROADCAST_RADIUS = 350
-local BROADPHASE = 30 -- nenhum golpe corpo a corpo passa disso
+local BROADPHASE_MARGIN = 24 -- corpo da vítima mais o que ela anda durante o rewind
 local VOID_HEIGHT = -60
 
 local REACTIONS: { Types.Reaction } = { "Flinch", "Launch", "Knockdown", "Slam" }
@@ -96,21 +97,23 @@ local function findTargets(attackerId: number, hit: Types.HitSpec): { Types.Targ
 	if not attacker then
 		return targets
 	end
-	local origin = attacker.root.CFrame
+	local origin = FighterRegistry.frame(attacker)
+	local reach = hit.offset.Magnitude + hit.size.Magnitude / 2 + BROADPHASE_MARGIN
 	local box = Hitbox.boxCFrame(origin, hit.offset)
 	local seenAt = Workspace:GetServerTimeNow() - rewindFor(attacker)
 	for id, victim in FighterRegistry.all() do
-		if id ~= attackerId and (victim.root.Position - origin.Position).Magnitude <= BROADPHASE then
+		local current = FighterRegistry.frame(victim)
+		if id ~= attackerId and (current.Position - origin.Position).Magnitude <= reach then
 			-- Sob custódia a posição é do servidor: não há atraso a compensar.
 			local frame = if victim.inCustody then nil else PositionHistory.at(victim.history, seenAt)
-			local seen = frame or victim.root.CFrame
+			local seen = frame or current
 			if
 				Hitbox.capsuleOverlaps(box, hit.size, seen.Position)
 				and hasClearPath(origin.Position, seen.Position, attacker, victim)
 			then
 				table.insert(targets, {
 					id = id,
-					facingAttacker = Hitbox.isFacing(victim.root.CFrame, origin.Position, Config.BlockFacingDot),
+					facingAttacker = Hitbox.isFacing(current, origin.Position, Config.BlockFacingDot),
 				})
 			end
 		end
@@ -174,11 +177,23 @@ local function onEvent(event: Types.CombatEvent)
 		if not record.player then
 			ReactionService.lunge(record, event.motion)
 		end
+	elseif event.kind == "Blink" then
+		local target = if event.target then FighterRegistry.get(event.target) else nil
+		local from = FighterRegistry.frame(record).Position
+		local arrival = BlinkService.perform(record, event.range, target, event.target == nil)
+		broadcast(arrival.Position, Net.Code.Blink, record.model, from, arrival)
+	elseif event.kind == "Countered" then
+		local attacker = FighterRegistry.get(event.attacker)
+		if attacker then
+			broadcast(record.root.Position, Net.Code.Counter, record.model, attacker.model)
+		end
 	elseif event.kind == "Meter" then
-		record.model:SetAttribute("Meter", math.floor(event.value * 10 + 0.5) / 10)
+		-- Para baixo: 99,97 mostrado como 100 faria o cliente ativar uma Ultimate que
+		-- o servidor recusa.
+		record.model:SetAttribute("Meter", math.floor(event.value * 10) / 10)
 	elseif event.kind == "Ultimate" then
 		record.model:SetAttribute("UltimateEnds", event.ends)
-		broadcast(record.root.Position, Net.Code.Ultimate, record.model, event.active)
+		broadcast(record.root.Position, Net.Code.Ultimate, record.model, event.ends)
 	elseif event.kind == "Death" then
 		record.humanoid.Health = 0
 		needsSync[record.id] = true
@@ -263,7 +278,7 @@ local function step(dt: number)
 	local now = Workspace:GetServerTimeNow()
 	MovementGuard.step(dt, now)
 	for _, record in FighterRegistry.all() do
-		PositionHistory.push(record.history, now, record.root.CFrame)
+		PositionHistory.push(record.history, now, FighterRegistry.frame(record))
 		-- Caiu no vazio, ou apagou o próprio corpo para não ser atingido.
 		if record.root.Position.Y < VOID_HEIGHT or not record.root:IsDescendantOf(Workspace) then
 			CombatCore.kill(core, record.id, now)

@@ -44,7 +44,7 @@ levantada, o servidor assume a simulação. Sem isso, bastaria um exploit ignora
 para ser imune a combos. O custo é que a vítima vê o próprio empurrão com o atraso da rede.
 
 **Animações por código.** As poses são escritas em `Motor6D.Transform`. Não existe
-AnimationId, portanto nada precisa ser publicado para a Fase 1 funcionar.
+AnimationId, portanto nada precisa ser publicado para o jogo funcionar.
 
 **Proteção contra combo infinito** (`ComboGuard`). A partir do 5º acerto, stun e dano caem.
 Há teto de 7 s e de 22 acertos, e só um lançamento por combo. Ao atingir o teto, a vítima é
@@ -53,6 +53,17 @@ derrubada e levanta com invulnerabilidade curta.
 **Movimento.** O servidor soma o caminho percorrido a cada quadro, conforme a velocidade
 permitida no estado atual, e dá crédito extra para dash e investida. Salto grande é desfeito na
 hora. Excesso leve só é punido se repetir, porque atraso de rede acontece.
+
+**Teletransporte.** O cliente só pede a habilidade. O servidor escolhe o alvo (perto, à frente e
+sem parede no meio), calcula a chegada e move o corpo. Como o corpo é do cliente, que ainda
+manda a posição antiga por um instante, os golpes saem da posição de chegada até ele confirmar.
+
+**Contra-ataque.** É regra do núcleo: na janela da postura, o acerto é anulado e a resposta
+começa contra quem bateu. O cliente não prevê isso, apenas adota a ação do servidor.
+
+**Efeitos das habilidades** (`AbilityEffects`). São feitos só com peças e `Beam`, tirados de
+reservas com teto. Há três níveis em `EffectsQuality`, e o laço por quadro só existe enquanto
+há efeito na tela.
 
 **Server Authority do Roblox: avaliado e adiado.** O recurso faz o motor simular o movimento
 no servidor, com previsão no cliente. Ele exige reescrever o movimento com `BindToSimulation`
@@ -73,8 +84,8 @@ Os testes conferem os nomes das habilidades com `Roster.luau`.
 
 | Fase | Entrega | Critério para avançar |
 |---|---|---|
-| **1** | Arquitetura e combate | Esta entrega, mais o roteiro do Studio aprovado |
-| 2 | Guerreiro Instintivo: 4 habilidades e Ultimate com 4 | Kit completo, sem combo infinito |
+| 1 | Arquitetura e combate | Entregue. Falta passar o roteiro do Studio |
+| **2** | Guerreiro Instintivo: 4 habilidades e Ultimate com 4 | Kit completo, sem combo infinito |
 | 3 | Voo, combate aéreo e Lock-on só durante o voo | Lock-on some e solta o alvo ao pousar |
 | 4 | Animações, VFX e áudio finais | Impacto legível, com qualidade ajustável |
 | 5 | HUD, seleção e controles móveis personalizáveis | Tudo jogável por toque |

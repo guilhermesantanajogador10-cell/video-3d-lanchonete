@@ -1,14 +1,14 @@
 # Aurabreak
 
 Battlegrounds para Roblox, com combate inspirado no Jujutsu Shenanigans.
-Esta é a **Fase 1 de 8: arquitetura e sistema de combate**.
+Esta é a **Fase 2 de 8: Guerreiro Instintivo completo**, sobre a arquitetura e o combate da Fase 1.
 
 "Aurabreak" é um título provisório. Para trocá-lo, edite `name` em `default.project.json`.
 
 ## Abrir sem instalar nada
 
 1. Abra `Battlegrounds.rbxlx` no Roblox Studio.
-2. Aperte **Play** (F5). A Fase 1 não precisa de upload nem de IDs.
+2. Aperte **Play** (F5). Nada precisa de upload nem de IDs.
 
 Editar scripts direto no `.rbxlx` funciona, mas o arquivo é regerado a partir de `src/` e as
 edições se perdem. Para trabalhar no projeto, use o Rojo.
@@ -32,10 +32,21 @@ edições se perdem. Para trabalhar no projeto, use o Rojo.
 | Downslam | 4º golpe no ar | igual | igual |
 | Defesa | F, segurar | L2 | Botão "Defesa" |
 | Dash, na direção do movimento | Q | B | Botão "Dash" |
-| Habilidades 1 a 4 (Fase 2) | 1, 2, 3, 4 | X, Y, L1, R1 | Fase 5 |
-| Ultimate (Fase 2) | G | Direcional para cima | Fase 5 |
+| Habilidades 1 a 4 | 1, 2, 3, 4 | X, Y, L1, R1 | Fase 5 |
+| Ultimate, com a barra cheia | G | Direcional para cima | Fase 5 |
 
 Só no Studio: **H** mostra hitboxes, **K** enche a barra de Ultimate, **L** recria os bonecos.
+
+## Guerreiro Instintivo
+
+| Tecla | Normal | O que faz | Instinto Divino (30 s) | O que faz |
+|---|---|---|---|---|
+| 1 | Impact Rush | Quatro socos e uma joelhada, avançando | Dragon Impact | Investida com o dragão e gancho que derruba |
+| 2 | Rising Strike | Chute que lança para o alto | Divine Counter | Postura: quem bater leva o contra-ataque pelas costas |
+| 3 | Phantom Step | Teletransporte para trás do alvo e golpe | Limitless Rush | Oito golpes e um chute que lança |
+| 4 | Blue Burst | Raio de 44 studs que derruba no fim | Supreme Wave | Raio de 74 studs, mais largo e mais forte |
+
+O combo completo é: três golpes, 1, 2, 3 e 4. Na Ultimate: três golpes, 3 e 1.
 
 ## Documentos
 

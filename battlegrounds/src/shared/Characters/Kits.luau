@@ -20,6 +20,9 @@ local function register(attack: Types.AttackSpec)
 	assert(numberOf[attack.id] == nil, `golpe repetido: {attack.id}`)
 	table.insert(attacks, attack)
 	numberOf[attack.id] = #attacks
+	if attack.counter then
+		register(attack.counter.answer)
+	end
 end
 
 -- Ordem fixa: servidor e cliente chegam aos mesmos números.

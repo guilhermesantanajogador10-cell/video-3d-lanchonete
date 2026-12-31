@@ -129,6 +129,11 @@ function AnimationController.playDash(model: Model, direction: Types.DashDirecti
 	play(model, `Dash{direction}`)
 end
 
+-- Transformação: só visual. Qualquer ação do lutador toma o lugar dela.
+function AnimationController.playAwaken(model: Model)
+	play(model, "Awaken", nil, 0.06, 0.15)
+end
+
 function AnimationController.interrupt(model: Model)
 	local animator = animators[model]
 	if animator then
@@ -232,10 +237,8 @@ end
 
 local function update(animator: Animator, dt: number, now: number)
 	if now < animator.frozenUntil then
-		local playing = animator.playing
-		if playing then
-			playing.startedAt += dt -- segura o clipe no mesmo quadro
-		end
+		-- Só segura a pose: o clipe segue no relógio do servidor. Adiá-lo a cada
+		-- acerto atrasaria os golpes seguintes de uma habilidade com vários.
 		return
 	end
 

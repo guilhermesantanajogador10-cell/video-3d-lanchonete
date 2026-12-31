@@ -17,7 +17,7 @@ local FOLDER = "Remotes"
 local Net = {}
 
 -- Códigos do canal Combat.
-Net.Code = table.freeze({ Action = 1, Interrupt = 2, Dash = 3, Hit = 4, Ultimate = 5 })
+Net.Code = table.freeze({ Action = 1, Interrupt = 2, Dash = 3, Hit = 4, Ultimate = 5, Blink = 6, Counter = 7 })
 
 function Net.createAll()
 	assert(RunService:IsServer(), "só o servidor cria remotes")

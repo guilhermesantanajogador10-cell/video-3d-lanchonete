@@ -12,7 +12,10 @@
 Corpo, animações, arena e código foram feitos para este projeto. Não há modelo, imagem, áudio
 ou script de terceiros, nem IDs de catálogo.
 
-**Publicação manual na Fase 1: nenhuma.** Na Fase 4, sons e texturas finais precisarão ser
+Os raios, anéis e o dragão das habilidades são geometria gerada por código. Os sons delas
+reaproveitam os dois arquivos acima em outros tons.
+
+**Publicação manual nas Fases 1 e 2: nenhuma.** Na Fase 4, sons e texturas finais precisarão ser
 enviados pela sua conta do Roblox, que é quem gera os IDs.
 
 ## Ferramentas de desenvolvimento

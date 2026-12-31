@@ -44,6 +44,13 @@ local function takeCustody(record: Record)
 	if record.root:CanSetNetworkOwnership() then
 		record.root:SetNetworkOwner(nil)
 	end
+	-- Atingido logo após se teletransportar: a posição que o servidor recebeu ainda
+	-- é a antiga, e o corpo voltaria para onde saiu.
+	local anchor = record.anchor
+	if anchor then
+		record.root.CFrame = anchor
+		record.anchor = nil
+	end
 end
 
 local function releaseCustody(record: Record)
@@ -140,8 +147,10 @@ function ReactionService.queueHit(attacker: Record, victim: Record, reaction: Ty
 end
 
 local function applyHit(attacker: Record, victim: Record, reaction: Types.Reaction, push: number, lift: number)
-	local away = flat(victim.root.Position - attacker.root.Position)
-	local direction = if away.Magnitude > 0.1 then away.Unit else flat(attacker.root.CFrame.LookVector).Unit
+	-- Quem acabou de se teletransportar bate de onde chegou, não de onde saiu.
+	local from = FighterRegistry.frame(attacker)
+	local away = flat(victim.root.Position - from.Position)
+	local direction = if away.Magnitude > 0.1 then away.Unit else flat(from.LookVector).Unit
 	local root = victim.root
 
 	if reaction == "Flinch" then

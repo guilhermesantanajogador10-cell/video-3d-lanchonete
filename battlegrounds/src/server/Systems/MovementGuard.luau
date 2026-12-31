@@ -5,6 +5,7 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
+local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config.Combat)
 local MovementBudget = require(ReplicatedStorage.Shared.Combat.MovementBudget)
@@ -18,14 +19,35 @@ type Record = FighterRegistry.Record
 local MovementGuard = {}
 
 local GRANT_TOLERANCE = 1.35
+-- Quanto dá para sair do ponto de chegada enquanto o dono o confirma.
+local ANCHOR_RADIUS = 14 -- cabe um dash
+local ANCHOR_RISE = 4
+local ANCHOR_FALL = 30 -- chegar ao lado de quem foi lançado e cair é normal
+
+local wallParams = RaycastParams.new()
+wallParams.CollisionGroup = "Fighters"
 
 -- Esquece o passado: a próxima amostra parte da posição atual.
 function MovementGuard.rebase(record: Record)
 	MovementBudget.reset(record.budget)
 	record.travelled = 0
 	record.climbed = 0
-	record.lastPosition = record.root.Position
-	record.lastGood = record.root.CFrame
+	record.anchor = nil
+	local position = record.root.Position
+	record.lastPosition = position
+	-- Um NaN guardado aqui voltaria a cada correção, para sempre.
+	if position.Magnitude == position.Magnitude then
+		record.lastGood = record.root.CFrame
+	end
+end
+
+-- Escrito para NaN dar falso: nenhuma comparação com ele é verdadeira.
+local function isNearAnchor(anchor: Vector3, position: Vector3): boolean
+	local offset = position - anchor
+	local near = math.sqrt(offset.X * offset.X + offset.Z * offset.Z) <= ANCHOR_RADIUS
+		and offset.Y <= ANCHOR_RISE
+		and offset.Y >= -ANCHOR_FALL
+	return near and Workspace:Raycast(anchor, offset, wallParams) == nil
 end
 
 -- Bater e defender deixam mais lento, e o servidor cobra isso. A velocidade
@@ -55,6 +77,15 @@ function MovementGuard.grantMotion(record: Record, motion: Types.MotionSpec)
 	)
 end
 
+-- O servidor moveu o jogador. O corpo é do cliente dele, que ainda manda a
+-- posição antiga até receber a nova: nesse intervalo vale a âncora.
+function MovementGuard.anchor(record: Record, frame: CFrame, untilTime: number)
+	MovementGuard.rebase(record)
+	record.anchor = frame
+	record.anchorUntil = untilTime
+	record.lastGood = frame
+end
+
 local function pullBack(record: Record)
 	record.root.CFrame = record.lastGood
 	record.root.AssemblyLinearVelocity = Vector3.zero
@@ -80,7 +111,18 @@ function MovementGuard.step(dt: number, now: number)
 			if now < record.previousSpeedUntil then
 				speed = math.max(speed, record.previousSpeed)
 			end
-			if now < record.graceUntil then
+			local anchor = record.anchor
+			if anchor then
+				if now >= record.anchorUntil then
+					-- A tolerância não vale como passe livre para outro lugar.
+					record.lastGood = anchor
+					if isNearAnchor(anchor.Position, position) then
+						MovementGuard.rebase(record)
+					else
+						pullBack(record)
+					end
+				end
+			elseif now < record.graceUntil then
 				-- Acabou de nascer: o Roblox ainda está posicionando o corpo.
 				MovementGuard.rebase(record)
 			elseif

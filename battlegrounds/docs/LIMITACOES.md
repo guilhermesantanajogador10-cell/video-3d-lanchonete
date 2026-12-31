@@ -4,7 +4,9 @@
 
 - **O jogo nunca foi aberto no Roblox Studio nem em um celular.** Os testes usam um simulador
   escrito para este projeto, que não reproduz a física real do Roblox. Siga o
-  [roteiro do Studio](ROTEIRO_STUDIO.md) antes da Fase 2.
+  [roteiro do Studio](ROTEIRO_STUDIO.md) antes de publicar.
+- **A aparência dos efeitos das habilidades nunca foi vista.** O simulador só confere que eles
+  aparecem na hora certa e somem no fim.
 - **FPS não foi medido.** A meta de 60 FPS no Android continua sem confirmação.
 - **Sons e texturas embutidos** não foram conferidos em um cliente real. Se algum faltar, o
   efeito fica mudo ou invisível, sem afetar o combate.
@@ -18,12 +20,16 @@
   corrigidos, não impossibilitados: um excesso pequeno e intermitente ainda passa.
 - Escalar treliças (`TrussPart`) seria tratado como voo. O mapa da Fase 6 não deve usá-las sem
   ajustar `MovementGuard`.
+- No teletransporte, o próprio jogador só se vê no destino depois de uma ida e volta da rede,
+  porque quem escolhe o alvo é o servidor.
+- O Phantom Step não escolhe quem está caído, porque o golpe da chegada não acerta quem está no
+  chão.
 - Os números de balanceamento são um ponto de partida e precisam de partidas reais.
 
 ## Ainda não existe
 
-- Habilidades 1 a 4 e Ultimate (Fase 2). As teclas já estão ligadas, mas não fazem nada. A
-  barra enche e permanece cheia.
+- Botões de toque para as habilidades e a Ultimate (Fase 5). **No celular elas ainda não podem
+  ser usadas**, só no teclado e no controle.
 - Voo, combate aéreo e Lock-on (Fase 3). VFX e áudio finais (Fase 4).
 - HUD, seleção de personagem e botões móveis próprios (Fase 5). Hoje há três botões nativos.
 - Mapa (Fase 6). A arena atual é só para teste.
@@ -35,4 +41,7 @@ O briefing não menciona estas mecânicas, então nenhuma foi incluída:
 
 - **Escape ativo de combo**, como gastar um recurso para sair do ragdoll.
 - **Quebra de guarda ou golpes que ignoram a defesa.** Hoje a defesa frontal segura todos os
-  golpes básicos. Cada golpe já tem o campo `blockable`, caso você queira usar.
+  golpes, inclusive os raios e a Ultimate. Cada golpe já tem o campo `blockable`, caso você
+  queira usar.
+- **Transformação invulnerável.** Hoje ativar o Instinto Divino é instantâneo e não protege
+  nem trava o jogador. A animação toca por cima e some se ele agir.

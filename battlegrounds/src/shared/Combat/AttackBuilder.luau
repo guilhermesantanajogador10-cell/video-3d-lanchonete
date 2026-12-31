@@ -42,7 +42,15 @@ function AttackBuilder.attack(spec: Types.AttackSpec): Types.AttackSpec
 	local where = `golpe {spec.id}`
 	assert(spec.duration > 0, `{where}: duração precisa ser positiva`)
 	assert(spec.cooldown >= 0, `{where}: cooldown negativo`)
-	assert(#spec.hits > 0, `{where}: sem janela de acerto`)
+	assert(#spec.hits > 0 or spec.counter, `{where}: sem janela de acerto`)
+	local blink, counter = spec.blink, spec.counter
+	if blink then
+		assert(blink.range > 0, `{where}: teletransporte sem alcance`)
+		assert(blink.at < spec.hits[1].at, `{where}: acerta antes de chegar`)
+	end
+	if counter then
+		assert(counter.active > 0 and counter.at + counter.active <= spec.duration, `{where}: postura passa do fim`)
+	end
 	for index, hit in spec.hits do
 		assert(hit.at >= 0 and hit.active > 0, `{where}: janela {index} inválida`)
 		assert(hit.at + hit.active <= spec.duration, `{where}: janela {index} passa do fim da ação`)

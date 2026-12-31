@@ -24,6 +24,8 @@ export type ActiveAction = {
 	connected: boolean, -- algum golpe acertou (libera cancelamentos "Hit")
 	struck: { { [number]: boolean } }, -- por golpe, quem já foi atingido
 	motionIndex: number, -- próxima investida a disparar
+	blinked: boolean, -- já se teletransportou
+	target: number?, -- alvo certo do teletransporte (contra-ataque)
 }
 
 export type Fighter = {
@@ -40,6 +42,7 @@ export type Fighter = {
 	cooldowns: { [string]: number },
 	blockHeld: boolean,
 	invulnerableUntil: number,
+	counteredAt: number, -- instante do último contra-ataque
 	combo: ComboGuard.ComboState,
 	meter: number,
 	ultimateEnds: number, -- 0 = inativo
@@ -99,6 +102,7 @@ function CombatCore.add(core: Core, id: number, kit: Types.Kit, now: number): Fi
 		cooldowns = {},
 		blockHeld = false,
 		invulnerableUntil = 0,
+		counteredAt = -math.huge,
 		combo = ComboGuard.new(),
 		meter = 0,
 		ultimateEnds = 0,
@@ -203,6 +207,8 @@ local function beginAction(core: Core, f: Fighter, attack: AttackSpec, startedAt
 		connected = false,
 		struck = struck,
 		motionIndex = 1,
+		blinked = false,
+		target = nil,
 	}
 	setState(core, f, "Attacking", startedAt, startedAt + attack.duration)
 	core.emit({ kind = "Action", id = f.id, attack = attack, startedAt = startedAt })
@@ -411,6 +417,21 @@ local function resolveHit(core: Core, pending: PendingHit, now: number)
 		return
 	end
 	struck[victim.id] = true
+	if victim.counteredAt == now then
+		return -- já desviou de outro golpe neste mesmo instante
+	end
+	local stance = victim.action
+	local counter = stance and stance.attack.counter
+	if stance and counter then
+		local since = now - stance.startedAt
+		if since >= counter.at and since < counter.at + counter.active then
+			victim.counteredAt = now
+			core.emit({ kind = "Countered", id = victim.id, attacker = attacker.id })
+			beginAction(core, victim, counter.answer, now);
+			(victim.action :: ActiveAction).target = attacker.id
+			return
+		end
+	end
 	action.connected = true
 
 	local guarding = victim.state == "Blocking" and now >= victim.stateStart + Config.BlockStartup
@@ -504,10 +525,16 @@ local function collectHits(core: Core, f: Fighter, now: number)
 	end
 end
 
+-- Teletransporte e investidas mudam a posição: rodam antes de colher acertos.
 local function fireMotions(core: Core, f: Fighter, now: number)
 	local action = f.action
 	if not action then
 		return
+	end
+	local blink = action.attack.blink
+	if blink and not action.blinked and now >= action.startedAt + blink.at then
+		action.blinked = true
+		core.emit({ kind = "Blink", id = f.id, range = blink.range, target = action.target })
 	end
 	while true do
 		local motion = action.attack.motion[action.motionIndex]
@@ -557,12 +584,24 @@ local function flushBuffer(core: Core, f: Fighter, now: number)
 	end
 end
 
+-- A fila guarda só o número do slot, e o conjunto acabou de trocar: executar
+-- agora daria uma habilidade que o jogador não pediu.
+local function dropBufferedAbility(f: Fighter)
+	if f.buffered and f.buffered.kind == "Ability" then
+		f.buffered = nil
+	end
+end
+
 local function advance(core: Core, now: number)
 	table.clear(core.pending)
 	for _, id in core.order do
 		local f = core.fighters[id]
 		fireMotions(core, f, now)
-		collectHits(core, f, now)
+	end
+	-- Em laço separado: quem se teletransporta neste tick já saiu do lugar para
+	-- todos, não só para quem entrou na luta depois dele.
+	for _, id in core.order do
+		collectHits(core, core.fighters[id], now)
 	end
 	for _, pending in core.pending do
 		resolveHit(core, pending, now)
@@ -571,6 +610,7 @@ local function advance(core: Core, now: number)
 		local f = core.fighters[id]
 		if f.ultimateEnds > 0 and now >= f.ultimateEnds then
 			f.ultimateEnds = 0
+			dropBufferedAbility(f)
 			setMeter(core, f, 0)
 			core.emit({ kind = "Ultimate", id = f.id, active = false, ends = 0 })
 		end
@@ -609,6 +649,21 @@ function CombatCore.setMeter(core: Core, id: number, value: number)
 	local f = core.fighters[id]
 	if f then
 		setMeter(core, f, value)
+	end
+end
+
+-- Usado no cliente: prazo da Ultimate segundo o servidor (0 = inativa). Só avisa
+-- quando liga ou desliga; acertar o prazo não repete a transformação.
+function CombatCore.setUltimate(core: Core, id: number, ends: number)
+	local f = core.fighters[id]
+	if not f then
+		return
+	end
+	local wasActive = CombatCore.isUltimateActive(f)
+	f.ultimateEnds = ends
+	if wasActive ~= CombatCore.isUltimateActive(f) then
+		dropBufferedAbility(f)
+		core.emit({ kind = "Ultimate", id = id, active = not wasActive, ends = ends })
 	end
 end
 
@@ -692,7 +747,7 @@ function CombatCore.applySnapshot(core: Core, id: number, snapshot: Types.Snapsh
 	f.chainExpires = snapshot.chainExpires
 	f.basicReadyAt = snapshot.basicReadyAt
 	f.meter = snapshot.meter
-	f.ultimateEnds = snapshot.ultimateEnds
+	CombatCore.setUltimate(core, id, snapshot.ultimateEnds)
 	f.cooldowns = table.clone(snapshot.cooldowns)
 	endAction(core, f, true)
 

@@ -35,6 +35,8 @@ local basicHeld = false
 -- Golpes e dashes já mostrados que o servidor ainda não confirmou, do mais antigo ao novo.
 local unconfirmed: { string } = {}
 local isForcing = false
+local AWAKEN_ECHO = 2 -- a Ultimate dura muito mais que isso
+local lastAwaken = -math.huge
 
 local function onLocalEvent(event: Types.CombatEvent)
 	local body = LocalFighter.get()
@@ -52,9 +54,11 @@ local function onLocalEvent(event: Types.CombatEvent)
 		end
 		AnimationController.playAttack(body.model, event.attack, event.startedAt)
 		EffectsController.scheduleCues(body.model, event.attack, event.startedAt)
-	elseif event.kind == "ActionEnd" and event.interrupted then
-		MovementController.stop()
-		EffectsController.cancelCues(body.model)
+	elseif event.kind == "ActionEnd" then
+		if event.interrupted then
+			MovementController.stop()
+			EffectsController.cancelCues(body.model)
+		end
 	elseif event.kind == "Dash" then
 		if not isForcing then
 			table.insert(unconfirmed, event.direction)
@@ -64,7 +68,17 @@ local function onLocalEvent(event: Types.CombatEvent)
 		EffectsController.dash(body.model)
 	elseif event.kind == "Motion" then
 		MovementController.lunge(event.motion)
+	elseif event.kind == "Ultimate" then
+		-- Uma correção que cruzou com o pedido pode desligar e religar a Ultimate:
+		-- a transformação toca uma vez só.
+		local now = Workspace:GetServerTimeNow()
+		if event.active and now - lastAwaken > AWAKEN_ECHO then
+			lastAwaken = now
+			AnimationController.playAwaken(body.model)
+			EffectsController.awaken(body.model)
+		end
 	end
+	-- "Blink" não é previsto: só o servidor sabe onde o teletransporte termina.
 end
 
 local function send(intent: Types.Intent)
@@ -166,6 +180,27 @@ local function onCombat(code: number, model: Model?, ...: any)
 		end
 		AnimationController.playHit(model, victim, REACTIONS[reactionNumber], blocked, hitIndex)
 		EffectsController.impact(model, victim, attack, REACTIONS[reactionNumber], blocked)
+		return
+	end
+	if code == Net.Code.Blink then
+		local from, arrival = ...
+		if isLocal then
+			MovementController.arrive(arrival)
+		end
+		EffectsController.blink(model, from, arrival.Position)
+		return
+	elseif code == Net.Code.Counter then
+		local attacker = ...
+		EffectsController.counter(model, attacker)
+		return
+	elseif code == Net.Code.Ultimate then
+		local ends = ...
+		if isLocal then
+			CombatCore.setUltimate(core, LOCAL_ID, ends)
+		elseif ends > 0 then
+			AnimationController.playAwaken(model)
+			EffectsController.awaken(model)
+		end
 		return
 	end
 	if isLocal then

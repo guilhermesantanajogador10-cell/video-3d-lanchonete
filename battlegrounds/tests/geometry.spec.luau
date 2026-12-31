@@ -1,5 +1,5 @@
 --!nocheck
-return function(shared, load, t)
+return function(shared, load, t, _, require_config)
 	local Hitbox = load(shared.Combat.Hitbox)
 	local History = load(shared.Combat.PositionHistory)
 	local Budget = load(shared.Combat.MovementBudget)
@@ -65,49 +65,83 @@ return function(shared, load, t)
 	end)
 
 	print("MovementBudget")
-	local limits = {
-		SampleInterval = 0.2, SpeedTolerance = 1.35, BaseSlack = 2.5, BankSeconds = 0.6,
-		MaxRiseSpeed = 62, ViolationLimit = 3, ViolationDecay = 0.34,
-	}
-	local function simulate(speed, rise, samples)
+	-- Os limites de verdade: testar com uma cópia deixaria os dois divergirem.
+	local limits = require_config().Movement
+	local DT = limits.SampleInterval
+	local function simulate(maxSpeed, speed, seconds, airborne)
 		local b = Budget.new()
-		for index = 1, samples do
-			if Budget.sample(b, limits, 0.2, 20, speed * 0.2, rise * 0.2) then
-				return index
+		for index = 1, math.floor(seconds / DT) do
+			local moved = speed * DT
+			if Budget.isGross(b, limits, DT, maxSpeed, moved, 0) or Budget.sample(b, limits, DT, maxSpeed, moved, 0, not airborne) then
+				return index * DT
 			end
 		end
 		return nil
 	end
 
-	t.test("correr e pular nunca dispara", function()
-		t.equal(simulate(20, 0, 500), nil)
-		t.equal(simulate(20, 50, 500), nil)
+	t.test("correr, pular e cair nunca dispara", function()
+		t.equal(simulate(20, 20, 100), nil)
+		local b = Budget.new()
+		for _ = 1, 100 do -- pulos seguidos: sobe a 50 studs/s, gravidade do Roblox
+			local height, velocity = 0, 50
+			repeat
+				local before = height
+				for _ = 1, 12 do
+					velocity -= 196.2 / 60
+					height = math.max(0, height + velocity / 60)
+				end
+				local grounded = height == 0
+				t.truthy(not Budget.sample(b, limits, DT, 20, 4, height - before, grounded), "pulo legítimo")
+			until height == 0
+		end
+		for _ = 1, 20 do -- queda longa
+			t.truthy(not Budget.sample(b, limits, DT, 20, 4, -20, false), "queda")
+		end
 	end)
-	t.test("speed hack e voo dirigido disparam rápido", function()
-		t.truthy((simulate(60, 0, 50) or 99) <= 4)
-		t.truthy((simulate(0, 90, 50) or 99) <= 4)
+	t.test("velocidade 1,5x acima do permitido é pega em poucos segundos", function()
+		t.truthy((simulate(20, 30, 20) or 99) <= 3, "correndo")
+		t.truthy((simulate(7, 20, 20) or 99) <= 3, "correndo enquanto defende")
+	end)
+	t.test("salto grande é desfeito na hora, mesmo sendo o primeiro", function()
+		local b = Budget.new()
+		t.truthy(Budget.isGross(b, limits, 1 / 60, 20, 300, 0))
+		t.truthy(Budget.isGross(b, limits, 1 / 60, 20, 0, 40), "para cima")
+		t.truthy(not Budget.isGross(b, limits, 1 / 60, 20, 8, 0), "soluço de rede de 0,4 s correndo")
+	end)
+	t.test("voar devagar ou flutuar é pego", function()
+		t.truthy((simulate(20, 0, 20, true) or 99) <= 2, "parado no ar")
+		local b, caught = Budget.new(), nil
+		for index = 1, 50 do
+			if Budget.sample(b, limits, DT, 20, 0, 4, false) then -- sobe a 20 studs/s
+				caught = index * DT
+				break
+			end
+		end
+		t.truthy((caught or 99) <= 2, `subida lenta: {caught}`)
 	end)
 	t.test("pico isolado de lag é perdoado", function()
 		local b = Budget.new()
 		for index = 1, 200 do
 			local spike = index % 20 == 0
-			t.truthy(not Budget.sample(b, limits, 0.2, 20, if spike then 20 else 4, 0))
+			t.truthy(not Budget.sample(b, limits, DT, 20, if spike then 14 else 4, 0, true))
 		end
 	end)
 	t.test("dash aprovado cabe no orçamento; crédito não fica guardado para sempre", function()
 		local b = Budget.new()
 		Budget.grant(b, 21, 0)
-		t.truthy(not Budget.sample(b, limits, 0.2, 0, 17, 0))
+		t.truthy(not Budget.isGross(b, limits, DT, 0, 17, 0))
+		t.truthy(not Budget.sample(b, limits, DT, 0, 17, 0, true))
 		t.equal(b.violations, 0)
 		Budget.reset(b)
 		Budget.grant(b, 200, 0)
 		for _ = 1, 25 do
-			Budget.sample(b, limits, 0.2, 20, 0, 0)
+			Budget.sample(b, limits, DT, 20, 0, 0, true)
 		end
 		t.truthy(b.bank < 20, `sobrou {b.bank}`)
 	end)
 	t.test("NaN é tratado como trapaça", function()
-		t.truthy(Budget.sample(Budget.new(), limits, 0.2, 20, 0 / 0, 0))
+		t.truthy(Budget.sample(Budget.new(), limits, DT, 20, 0 / 0, 0, true))
+		t.truthy(Budget.isGross(Budget.new(), limits, DT, 20, 0, 0 / 0))
 	end)
 
 	print("Dados")

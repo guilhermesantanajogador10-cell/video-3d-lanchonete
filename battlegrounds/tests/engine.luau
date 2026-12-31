@@ -72,10 +72,13 @@ function Engine.new(options)
 		local signal = { listeners = {} }
 		function signal:Connect(callback)
 			local connection = { Connected = true }
-			signal.listeners[connection] = callback
+			local entry = { connection, callback }
+			table.insert(signal.listeners, entry) -- lista: a ordem não pode variar entre execuções
 			function connection:Disconnect()
-				connection.Connected = false
-				signal.listeners[connection] = nil
+				if connection.Connected then
+					connection.Connected = false
+					table.remove(signal.listeners, table.find(signal.listeners, entry))
+				end
 			end
 			return connection
 		end
@@ -95,11 +98,7 @@ function Engine.new(options)
 			return coroutine.yield()
 		end
 		function signal:Fire(...)
-			local snapshot = {}
-			for connection, callback in signal.listeners do
-				table.insert(snapshot, { connection, callback })
-			end
-			for _, entry in snapshot do
+			for _, entry in table.clone(signal.listeners) do
 				if entry[1].Connected then
 					task.spawn(entry[2], ...)
 				end
@@ -207,6 +206,9 @@ function Engine.new(options)
 		end
 		local before = state.properties[key]
 		state.properties[key] = value
+		if state.propertySignals[key] and before ~= value then
+			state.propertySignals[key]:Fire()
+		end
 		if state.class == "Humanoid" and key == "Health" and value <= 0 and before > 0 then
 			state.events.Died:Fire()
 		end
@@ -215,7 +217,7 @@ function Engine.new(options)
 	function Instance.new(class)
 		local self = setmetatable({
 			__state = {
-				class = class, parent = nil, children = {}, attributes = {}, attributeSignals = {},
+				class = class, parent = nil, children = {}, attributes = {}, attributeSignals = {}, propertySignals = {},
 				properties = { Name = class }, events = { AncestryChanged = newSignal() },
 			},
 		}, meta)
@@ -287,6 +289,11 @@ function Engine.new(options)
 	function methods:GetAttribute(name) return raw(self).attributes[name] end
 	function methods:GetAttributeChangedSignal(name)
 		local signals = raw(self).attributeSignals
+		signals[name] = signals[name] or newSignal()
+		return signals[name]
+	end
+	function methods:GetPropertyChangedSignal(name)
+		local signals = raw(self).propertySignals
 		signals[name] = signals[name] or newSignal()
 		return signals[name]
 	end
@@ -404,7 +411,11 @@ function Engine.new(options)
 			return nil
 		end,
 	})
+	rawset(engine.workspace, "Blockcast", function(self, frame, size, direction)
+		return self:Raycast(frame.Position, direction - Vector3.new(0, size.Y / 2, 0))
+	end)
 	local camera = Instance.new("Camera")
+	camera.ViewportSize = roblox.Vector2.new(800, 360)
 	camera.CFrame = RealCFrame.new(0, 10, 20)
 	camera.Parent = engine.workspace
 	engine.workspace.CurrentCamera = camera
@@ -463,7 +474,12 @@ function Engine.new(options)
 	readout.Parent = overlay
 	engine.readout = readout
 
+	local failures = options.failSpawns or 0
 	rawset(player, "LoadCharacterAsync", function()
+		if failures > 0 then
+			failures -= 1
+			error("falha simulada")
+		end
 		local old = player.Character
 		if old then
 			player.CharacterRemoving:Fire(old)
@@ -484,6 +500,7 @@ function Engine.new(options)
 		GetPlayers = function() return { player } end,
 	})
 	player.Parent = services.Players
+	engine.players = services.Players
 
 	---------------------------------------------------------------- contextos
 	local function buildTree(path, name, parent)
@@ -522,6 +539,7 @@ function Engine.new(options)
 				UDim2 = roblox.UDim2, NumberRange = roblox.NumberRange, NumberSequence = roblox.NumberSequence,
 				NumberSequenceKeypoint = roblox.NumberSequenceKeypoint, ColorSequence = roblox.ColorSequence,
 				Enum = Enum, workspace = engine.workspace, typeof = typeof,
+				warn = function(text) table.insert(engine.warnings, text) end,
 				RaycastParams = { new = function() return {} end },
 				os = { clock = function() return engine.now end },
 				game = { GetService = function(_, name)

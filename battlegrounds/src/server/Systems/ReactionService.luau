@@ -20,6 +20,7 @@ local ReactionService = {}
 
 local STAND_HEIGHT = 3 -- centro do HumanoidRootPart acima do chão, em pé
 local PUSH_TIME = 0.16
+local PUSH_STAGES = 3 -- cada mudança de velocidade é replicada; três bastam
 
 local groundParams = RaycastParams.new()
 groundParams.FilterType = Enum.RaycastFilterType.Exclude
@@ -40,7 +41,7 @@ local function takeCustody(record: Record)
 		return
 	end
 	record.inCustody = true
-	if record.player and record.root:CanSetNetworkOwnership() then
+	if record.root:CanSetNetworkOwnership() then
 		record.root:SetNetworkOwner(nil)
 	end
 end
@@ -67,10 +68,18 @@ local function setRagdoll(record: Record, enabled: boolean)
 	for index, motor in rig.motors do
 		motor.Enabled = not enabled
 		rig.sockets[index].Enabled = enabled
-		rig.limbs[index].CanCollide = enabled
+		rig.colliders[index].CanCollide = enabled
+	end
+	if enabled then
+		-- Soltos do tronco, os membros viram corpos separados e perderiam o dono:
+		-- um cliente próximo poderia arrastar a vítima por um braço.
+		for _, limb in rig.limbs do
+			if limb:CanSetNetworkOwnership() then
+				limb:SetNetworkOwner(nil)
+			end
+		end
 	end
 	record.humanoid.PlatformStand = enabled
-	record.humanoid.AutoRotate = not enabled
 end
 
 local function standUp(record: Record)
@@ -93,9 +102,16 @@ end
 
 function ReactionService.onState(record: Record, state: Types.FighterState)
 	local humanoid = record.humanoid
-	local scale = Config.StateSpeed[state]
-	humanoid.WalkSpeed = Config.WalkSpeed * scale
-	humanoid.JumpPower = if state == "Free" then Config.JumpPower else 0
+	local locked = state == "Stunned" or state == "Ragdolled" or state == "Recovering" or state == "Dead"
+	-- Quem controla o próprio corpo ajusta a velocidade pela previsão; escrever
+	-- daqui chegaria atrasado e desfaria o que o cliente já decidiu. O limite de
+	-- cada estado continua valendo: o MovementGuard cobra.
+	if locked or record.inCustody or not record.player then
+		humanoid.WalkSpeed = Config.WalkSpeed * Config.StateSpeed[state]
+		humanoid.JumpPower = if state == "Free" then Config.JumpPower else Config.LockedJumpPower
+		humanoid.AutoRotate = not locked -- atordoado não escolhe para onde olha
+	end
+	MovementGuard.setState(record, state, Workspace:GetServerTimeNow())
 	record.model:SetAttribute("State", state)
 
 	if state == "Stunned" or state == "Dead" then
@@ -134,7 +150,7 @@ local function applyHit(attacker: Record, victim: Record, reaction: Types.Reacti
 		end
 		-- Vira a vítima para o atacante: o próximo golpe da sequência encaixa.
 		root.CFrame = CFrame.lookAlong(root.Position, -direction)
-		Mover.play(victim.mover, { direction = direction, speed = push, exitSpeed = 0, duration = PUSH_TIME })
+		Mover.play(victim.mover, { direction = direction, speed = push, exitSpeed = 0, duration = PUSH_TIME, stages = PUSH_STAGES })
 		return
 	end
 

@@ -295,6 +295,23 @@ return function(shared, load, t)
 		end), 1)
 	end)
 
+	t.test("a interrupção é avisada antes do acerto, para não apagar a reação", function()
+		local s = arena()
+		s.ask(1, BASIC)
+		s.run(0.08)
+		s.ask(2, BASIC)
+		s.run(0.1)
+		local ended, struck
+		for index, event in s.events do
+			if event.kind == "ActionEnd" and event.id == 2 then
+				ended = index
+			elseif event.kind == "Hit" and event.victim == 2 then
+				struck = index
+			end
+		end
+		t.truthy(ended and struck and ended < struck, `{ended} {struck}`)
+	end)
+
 	t.test("golpes simultâneos: os dois acertam", function()
 		local s = arena()
 		s.ask(1, BASIC)
@@ -416,6 +433,122 @@ return function(shared, load, t)
 		t.equal(s.a.state, "Free")
 	end)
 
+	t.test("defesa solta durante a correção não prende o cliente em guarda", function()
+		local s = arena()
+		local truth = Core.snapshot(s.b)
+		truth.state, truth.stateEnds = "Blocking", math.huge
+		Core.applySnapshot(s.core, 1, truth, s.now)
+		t.equal(s.a.state, "Free")
+		s.ask(1, { kind = "Block", held = true })
+		Core.applySnapshot(s.core, 1, truth, s.now)
+		t.equal(s.a.state, "Blocking")
+	end)
+
+	t.test("depois de levantar, um soco volta a ser só um soco", function()
+		local s = arena({ maxHealth = 1e6 })
+		s.ask(1, { kind = "Ability", slot = 3 })
+		s.run(0.3)
+		s.b.combo.startedAt = s.now - 60 -- combo vencido há muito tempo
+		s.run(Config.KnockdownTime + Config.RecoverTime)
+		t.equal(s.b.state, "Free")
+		s.b.invulnerableUntil = 0
+		s.ask(1, BASIC)
+		s.run(0.2)
+		t.equal(s.b.state, "Stunned")
+		t.equal(s.b.combo.hits, 1)
+	end)
+
+	t.test("a janela da sequência vale para a hora do toque, não da chegada", function()
+		local s = arena()
+		s.inRange = false
+		s.ask(1, BASIC)
+		s.run(0.4 + Config.ChainWindow + 0.03)
+		s.ask(1, BASIC, 0.05)
+		t.equal(actionIds(s), "T.M1_1 T.M1_2")
+	end)
+
+	t.test("quadro longo não transforma quem bateu primeiro em empate", function()
+		local s = arena()
+		s.ask(1, BASIC)
+		s.run(0.05)
+		s.ask(2, BASIC)
+		s.now += 0.35
+		Core.tick(s.core, s.now)
+		t.equal(s.a.health, 100)
+		t.truthy(s.b.health < 100)
+	end)
+
+	t.test("atordoado não ataca nem dá dash; em guarda não dá dash", function()
+		local s = arena()
+		s.ask(1, { kind = "Ability", slot = 4 }) -- 1,2 s de stun
+		s.run(0.2)
+		t.equal(s.b.state, "Stunned")
+		for _, intent in { BASIC, { kind = "Ability", slot = 1 }, { kind = "Dash", direction = "Back" } } do
+			t.equal(s.ask(2, intent), "Rejected", intent.kind)
+		end
+		local guard = arena()
+		guard.ask(2, { kind = "Block", held = true })
+		t.equal(guard.ask(2, { kind = "Dash", direction = "Back" }), "Rejected")
+		t.equal(guard.b.state, "Blocking")
+	end)
+
+	t.test("golpe fraco não encurta o stun de um golpe forte", function()
+		local s = arena()
+		s.ask(1, { kind = "Ability", slot = 4 })
+		s.run(0.21)
+		local ends = s.b.stateEnds
+		s.ask(1, BASIC)
+		s.run(0.2)
+		t.equal(s.b.combo.hits, 2)
+		t.equal(s.b.stateEnds, ends)
+	end)
+
+	t.test("quem já caiu não é atingido, salvo por golpe feito para isso", function()
+		local s = arena()
+		s.ask(1, { kind = "Ability", slot = 3 })
+		s.run(0.6)
+		local before = s.b.health
+		s.ask(1, BASIC)
+		s.run(0.3)
+		t.equal(s.b.state, "Ragdolled")
+		t.equal(s.b.health, before)
+		s.a.kit.abilities[1] = ability("chao", { hit = { hitsRagdolled = true } })
+		s.run(0.2)
+		s.ask(1, { kind = "Ability", slot = 1 })
+		s.run(0.25)
+		t.equal(s.b.state, "Ragdolled")
+		t.truthy(s.b.health < before)
+	end)
+
+	t.test("apanhar zera a sequência e a entrada guardada da vítima", function()
+		local s = arena()
+		s.b.chainStep, s.b.chainExpires = 2, s.now + 9
+		s.run(0.41, function()
+			if s.a.chainStep < 2 then
+				s.ask(1, BASIC)
+			end
+		end)
+		t.equal(s.b.state, "Stunned")
+		t.equal(s.b.chainStep, 0)
+		-- Ainda atordoada, a vítima guarda uma entrada; o 2º golpe a descarta.
+		s.b.buffered, s.b.bufferedAt = BASIC, s.now
+		s.run(0.08)
+		t.equal(s.b.combo.hits, 2)
+		t.equal(s.b.buffered, nil)
+	end)
+
+	t.test("dash e golpe impostos pelo servidor entram no lugar da previsão", function()
+		local s = arena()
+		s.ask(1, BASIC)
+		Core.forceDash(s.core, 1, "Left", s.now, s.now)
+		t.equal(s.a.state, "Dashing")
+		t.near(s.a.cooldowns.DashSide, s.now + Config.Dash.Left.cooldown, 1e-6)
+		Core.forceAction(s.core, 1, s.a.kit.basics.downslam, s.now, s.now)
+		t.equal(s.a.action.attack.id, "T.Downslam")
+		t.equal(s.a.chainStep, 0)
+		t.truthy(s.a.basicReadyAt > s.now + 1)
+	end)
+
 	print("ComboGuard")
 
 	t.test("dano e stun decaem até o piso", function()
@@ -432,6 +565,27 @@ return function(shared, load, t)
 			last = verdict.damageScale
 			ComboGuard.lock(combo, now + verdict.stun)
 			now += 0.1
+		end
+	end)
+
+	t.test("limites do combo: tempo, acertos e valor exato do decaimento", function()
+		local C = Config.Combo
+		local long = Builder.hit({ at = 0, size = Vector3.one, offset = Vector3.zero, damage = 1, stun = 2 })
+		local combo = ComboGuard.new()
+		ComboGuard.register(combo, 0, long)
+		ComboGuard.lock(combo, C.MaxDuration)
+		local late = ComboGuard.register(combo, C.MaxDuration - 0.5, long)
+		t.near(late.stun, 0.5, 1e-6, "stun não passa do prazo")
+
+		combo = ComboGuard.new()
+		for index = 1, C.MaxHits do
+			local verdict = ComboGuard.register(combo, index * 0.01, long)
+			ComboGuard.lock(combo, 5)
+			t.equal(verdict.reaction, if index < C.MaxHits then "Flinch" else "Knockdown", `acerto {index}`)
+			if index == C.FreeHits + 3 then
+				t.near(verdict.stun, 2 * C.StunDecay ^ 3, 1e-6)
+				t.near(verdict.damageScale, 1 - 3 * C.DamageDecay, 1e-6)
+			end
 		end
 	end)
 
@@ -487,5 +641,45 @@ return function(shared, load, t)
 		t.truthy(worst <= limit, `preso por {worst}s, limite {limit}s`)
 		t.truthy(worst > 3, `o teste precisa gerar combos longos; pior caso {worst}s`)
 		print(string.format("        pior caso observado: %.2fs (limite %.2fs)", worst, limit))
+	end)
+
+	t.test("propriedade: três atacantes juntos também não prendem além do limite", function()
+		local limit = Config.Combo.MaxDuration + Config.KnockdownTime + Config.RecoverTime + 3 * STEP
+		local worst, state = 0, 7
+		local function random(n)
+			state = (state * 1103515245 + 12345) % 2147483648
+			return (state // 65536) % n + 1
+		end
+		for _ = 1, 60 do
+			local core = Core.new({
+				findTargets = function(attacker)
+					return if attacker == 1 then {} else { { id = 1, facingAttacker = true } }
+				end,
+			}, function() end)
+			local now = 100
+			local victim = Core.add(core, 1, kit({ maxHealth = 1e6 }), now)
+			for id = 2, 4 do
+				Core.add(core, id, kit(), now)
+			end
+			local since = nil
+			for _ = 1, 14 * 60 do
+				now += STEP
+				local id = random(3) + 1
+				if random(2) == 1 then
+					Core.request(core, id, { kind = "Ability", slot = random(4) }, now)
+				else
+					Core.request(core, id, BASIC, now)
+				end
+				Core.tick(core, now)
+				if victim.state == "Free" then
+					since = nil
+				else
+					since = since or now
+					worst = math.max(worst, now - since)
+				end
+			end
+		end
+		t.truthy(worst <= limit, `preso por {worst}s, limite {limit}s`)
+		t.truthy(worst > 2, `combos curtos demais para provar algo: {worst}s`)
 	end)
 end

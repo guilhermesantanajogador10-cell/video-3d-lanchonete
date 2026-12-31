@@ -7,6 +7,7 @@ return function(_, _, t, Engine)
 		engine.start()
 		local registry = engine.server.require(engine.serverTree.FighterRegistry)
 		local service = engine.server.require(engine.serverTree.Systems.CombatService)
+		local guard = engine.server.require(engine.serverTree.Systems.MovementGuard)
 		local function named(text)
 			for _, record in registry.all() do
 				if record.model.Name:find(text, 1, true) then
@@ -21,6 +22,15 @@ return function(_, _, t, Engine)
 			me = function() return registry.fromPlayer(engine.player) end,
 			dummy = named,
 			state = function(record) return service.fighter(record).state end,
+			-- Muda o jogador de lugar como o servidor faria (não é um teleporte do cliente).
+			place = function(frame)
+				local me = registry.fromPlayer(engine.player)
+				me.root.CFrame = frame
+				guard.rebase(me)
+			end,
+			clientFighter = function()
+				return engine.client.require(engine.clientTree.Controllers.CombatController).fighter()
+			end,
 			clientState = function()
 				local controller = engine.client.require(engine.clientTree.Controllers.CombatController)
 				return controller.fighter().state
@@ -107,17 +117,96 @@ return function(_, _, t, Engine)
 	t.test("boneco em guarda não perde vida de frente", function()
 		local s = boot()
 		local target = s.dummy("Bloqueando")
-		s.me().root.CFrame = CFrame.new(0, 3, -19.5)
+		s.place(CFrame.new(0, 3, -19.5))
 		s.engine.press("Basic", true)
 		s.engine.run(1.2)
 		t.equal(target.humanoid.Health, 100)
+	end)
+
+	t.test("a mesma guarda não protege as costas", function()
+		local s = boot()
+		local target = s.dummy("Bloqueando")
+		s.place(target.root.CFrame * CFrame.new(0, 0, 4.5)) -- atrás dele, olhando para as costas
+		s.engine.press("Basic", true)
+		s.engine.run(0.4)
+		t.truthy(target.humanoid.Health < 100)
+	end)
+
+	t.test("compensação de latência: vale onde o atacante via o alvo", function()
+		-- O alvo sai do alcance 0,1 s antes da janela do golpe.
+		for latency, shouldHit in { [0] = false, [0.12] = true } do
+			local s = boot({ latency = latency })
+			local target = s.dummy("Parado")
+			s.engine.press("Basic", true)
+			s.engine.press("Basic", false)
+			s.engine.run(0.6, function()
+				local action = s.service.fighter(s.me()).action
+				if action and s.engine.now - action.startedAt > 0.03 + latency / 4 then
+					target.root.CFrame = CFrame.new(-14, 3, -44)
+				end
+			end)
+			t.equal(target.humanoid.Health < 100, shouldHit, `latência {latency}`)
+		end
+	end)
+
+	t.test("o início do golpe é adiantado pelo atraso da rede, com teto", function()
+		for _, case in { { 0.05, 0.05 }, { 0.2, 0.08 } } do
+			local s = boot({ latency = case[1] })
+			s.engine.press("Basic", true)
+			s.engine.press("Basic", false)
+			local seen
+			s.engine.run(0.5, function()
+				local action = s.service.fighter(s.me()).action
+				seen = seen or (action and s.engine.now - action.startedAt)
+			end)
+			t.near(seen, case[2], 0.035, `latência {case[1]}`)
+		end
+	end)
+
+	t.test("recusa do servidor corrige o cliente", function()
+		local s = boot()
+		local ready = s.engine.now + 50
+		s.service.fighter(s.me()).cooldowns.DashFront = ready
+		s.engine.press("Dash", true)
+		s.engine.run(0.1)
+		t.equal(s.clientFighter().cooldowns.DashFront, ready)
+		t.equal(s.clientState(), "Free")
+	end)
+
+	t.test("acerto confirmado libera o cancelamento no cliente", function()
+		local s = boot()
+		s.engine.press("Basic", true)
+		s.engine.press("Basic", false)
+		s.engine.run(0.26)
+		s.engine.press("Dash", true)
+		t.equal(s.clientState(), "Dashing")
+	end)
+
+	t.test("dash aprovado só pelo servidor aparece no cliente", function()
+		local s = boot({ latency = 0.05 })
+		s.service.request(s.me(), { kind = "Dash", direction = "Left" })
+		s.engine.run(0.1)
+		t.equal(s.clientState(), "Dashing")
+		t.truthy(s.clientFighter().cooldowns.DashSide)
+	end)
+
+	t.test("enxurrada de pedidos não vira enxurrada de respostas", function()
+		local s = boot()
+		s.service.fighter(s.me()).cooldowns.DashFront = s.engine.now + 50
+		local intent = s.engine.client.require(s.engine.client.shared.Network.Net).get("Intent")
+		s.engine.traffic.toClient = 0
+		for _ = 1, 500 do
+			intent:FireServer(3, 1)
+		end
+		s.engine.run(0.1)
+		t.truthy(s.engine.traffic.toClient < 60, `{s.engine.traffic.toClient} respostas`)
 	end)
 
 	t.test("parede impede o acerto", function()
 		local s = boot()
 		local target = s.dummy("Parado")
 		target.root.CFrame = CFrame.new(-14, 3, -22)
-		s.me().root.CFrame = CFrame.new(-18, 3, -22) * CFrame.Angles(0, math.rad(-90), 0)
+		s.place(CFrame.new(-18, 3, -22) * CFrame.Angles(0, math.rad(-90), 0))
 		s.engine.wall = -16
 		s.engine.press("Basic", true)
 		s.engine.run(0.5)
@@ -130,7 +219,7 @@ return function(_, _, t, Engine)
 	t.test("dash desloca, respeita recarga e não é tratado como trapaça", function()
 		local s = boot()
 		local root = s.me().root
-		root.CFrame = CFrame.new(60, 3, 60)
+		s.place(CFrame.new(60, 3, 60))
 		s.engine.run(1)
 		local start = root.Position
 		s.engine.press("Dash", true)
@@ -146,7 +235,7 @@ return function(_, _, t, Engine)
 		local s = boot({ latency = 0.05 })
 		local me = s.me()
 		local attacker = s.dummy("Atacando")
-		me.root.CFrame = attacker.root.CFrame * CFrame.new(0, 0, -5)
+		s.place(attacker.root.CFrame * CFrame.new(0, 0, -5))
 		local sawCustody, sawStun = false, false
 		s.engine.run(1.5, function()
 			sawCustody = sawCustody or me.inCustody
@@ -199,7 +288,127 @@ return function(_, _, t, Engine)
 		end)
 		s.engine.run(0.1)
 		t.truthy((me.root.Position - home).Magnitude < 90, "foi puxado de volta")
-		me.root.CFrame = CFrame.new(0, -70, 0)
+		s.place(CFrame.new(0, -70, 0))
+		s.engine.run(0.1)
+		t.equal(s.state(me), "Dead")
+	end)
+
+	t.test("saltar até a vítima, bater e voltar não rende acerto", function()
+		local s = boot()
+		local me, target = s.me(), s.dummy("Parado")
+		s.place(CFrame.new(200, 3, 200))
+		s.engine.run(0.5)
+		local home = me.root.CFrame
+		s.engine.press("Basic", true)
+		s.engine.press("Basic", false)
+		s.engine.run(0.5, function()
+			local attack = s.service.fighter(me).action
+			local age = attack and s.engine.now - attack.startedAt or 0
+			me.root.CFrame = if age > 0.10 and age < 0.22 then target.root.CFrame * CFrame.new(0, 0, -4) * CFrame.Angles(0, math.pi, 0) else home
+		end)
+		t.equal(target.humanoid.Health, 100)
+	end)
+
+	t.test("andar em velocidade normal enquanto defende é cobrado", function()
+		local s = boot()
+		local me = s.me()
+		s.place(CFrame.new(60, 3, 60))
+		s.engine.run(0.5)
+		s.engine.press("Block", true)
+		s.engine.run(0.5)
+		local start = me.root.Position
+		local furthest = 0
+		s.engine.run(4, function()
+			me.root.CFrame += Vector3.new(20 / 60, 0, 0)
+			furthest = math.max(furthest, (me.root.Position - start).Magnitude)
+		end)
+		t.truthy(furthest < 40, `andou {furthest} de 80 studs`)
+	end)
+
+	for _, latency in { 0, 0.12 } do
+		t.test(`jogar normalmente nunca é puxado de volta ({latency * 2000} ms de ping)`, function()
+			local s = boot({ latency = latency })
+			local me = s.me()
+			s.place(CFrame.new(60, 3, 60))
+			s.engine.run(0.5)
+			local last, frame = me.root.Position, 0
+			s.engine.run(25, function()
+				frame += 1
+				local angle = frame / 90
+				me.humanoid.MoveDirection = Vector3.new(math.cos(angle), 0, math.sin(angle))
+				me.humanoid.Jump = frame % 100 < 10
+				if frame % 70 == 0 then
+					s.engine.press("Dash", true)
+				elseif frame % 130 == 0 then
+					s.engine.press("Basic", true)
+				elseif frame % 130 == 80 then
+					s.engine.press("Basic", false)
+				elseif frame % 300 == 200 then
+					s.engine.press("Block", true)
+				elseif frame % 300 == 230 then
+					s.engine.press("Block", false)
+				end
+				t.truthy((me.root.Position - last).Magnitude < 2.5, `salto no quadro {frame}`)
+				last = me.root.Position
+			end)
+		end)
+	end
+
+	t.test("golpe divergente: o cliente adota o que o servidor começou", function()
+		local s = boot({ latency = 0.05 })
+		-- O cliente jura que está no ar; o servidor vê que não.
+		s.engine.client.require(s.engine.client.shared.Movement.Ground).isAirborne = function() return true end
+		s.engine.press("Basic", true)
+		local serverId, clientId
+		s.engine.run(1.45, function()
+			local server, client = s.service.fighter(s.me()).action, s.clientFighter().action
+			if server and server.attack.id:find("M1_4") then
+				serverId, clientId = server.attack.id, client and client.attack.id
+			end
+		end)
+		t.truthy(serverId, "o servidor chegou ao 4º golpe")
+		t.equal(clientId, serverId)
+	end)
+
+	t.test("quem só bate também sabe quanto tem de barra", function()
+		local s = boot()
+		s.engine.press("Basic", true)
+		s.engine.run(1.3)
+		local meter = s.service.fighter(s.me()).meter
+		t.truthy(meter > 10)
+		t.near(s.clientFighter().meter, meter, 0.1)
+	end)
+
+	t.test("bater mantém o botão de pulo vivo, e escrita atrasada não vence a previsão", function()
+		local s = boot()
+		local humanoid = s.me().humanoid
+		s.engine.press("Basic", true)
+		s.engine.run(0.1)
+		t.truthy(humanoid.JumpPower > 0 and humanoid.JumpPower < 0.1, "pulo travado sem ser zero")
+		humanoid.WalkSpeed = 20 -- chegou tarde do servidor
+		t.near(humanoid.WalkSpeed, 7, 1e-6)
+	end)
+
+	t.test("sair sem CharacterRemoving não deixa registro para trás", function()
+		local s = boot()
+		local id = s.me().id
+		s.engine.players.PlayerRemoving:Fire(s.engine.player)
+		t.equal(s.registry.get(id), nil)
+		s.engine.run(0.5)
+	end)
+
+	t.test("falha ao criar o personagem é tentada de novo", function()
+		local s = boot({ failSpawns = 2 })
+		t.equal(s.me(), nil)
+		s.engine.run(4)
+		t.truthy(s.me(), "nasceu na terceira tentativa")
+		t.equal(#s.engine.warnings, 2)
+	end)
+
+	t.test("apagar o próprio corpo conta como morte", function()
+		local s = boot()
+		local me = s.me()
+		me.root:Destroy()
 		s.engine.run(0.1)
 		t.equal(s.state(me), "Dead")
 	end)

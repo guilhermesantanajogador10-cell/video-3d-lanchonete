@@ -3,6 +3,7 @@
 -- ContextActionService; a HUD própria e personalizável é da Fase 5.
 
 local ContextActionService = game:GetService("ContextActionService")
+local Workspace = game:GetService("Workspace")
 
 local CombatController = require(script.Parent.CombatController)
 
@@ -11,7 +12,8 @@ local InputController = {}
 type Binding = {
 	name: string,
 	title: string,
-	position: UDim2?, -- nil: sem botão de toque
+	small: UDim2?, -- posição do botão em telas pequenas; nil: sem botão de toque
+	large: UDim2?, -- e em tablets, onde o pulo nativo é maior e fica mais alto
 	inputs: { Enum.KeyCode | Enum.UserInputType },
 	began: () -> (),
 	ended: (() -> ())?,
@@ -21,7 +23,8 @@ local bindings: { Binding } = {
 	{
 		name = "Basic",
 		title = "Golpe",
-		position = UDim2.new(1, -150, 1, -90),
+		small = UDim2.new(1, -150, 1, -90),
+		large = UDim2.new(1, -240, 1, -150),
 		inputs = { Enum.UserInputType.MouseButton1, Enum.KeyCode.ButtonR2 },
 		began = function()
 			CombatController.setBasicHeld(true)
@@ -33,7 +36,8 @@ local bindings: { Binding } = {
 	{
 		name = "Block",
 		title = "Defesa",
-		position = UDim2.new(1, -215, 1, -60),
+		small = UDim2.new(1, -215, 1, -60),
+		large = UDim2.new(1, -310, 1, -115),
 		inputs = { Enum.KeyCode.F, Enum.KeyCode.ButtonL2 },
 		began = function()
 			CombatController.setBlockHeld(true)
@@ -45,7 +49,8 @@ local bindings: { Binding } = {
 	{
 		name = "Dash",
 		title = "Dash",
-		position = UDim2.new(1, -150, 1, -155),
+		small = UDim2.new(1, -150, 1, -155),
+		large = UDim2.new(1, -240, 1, -220),
 		inputs = { Enum.KeyCode.Q, Enum.KeyCode.ButtonB },
 		began = CombatController.dash,
 		ended = nil,
@@ -53,7 +58,8 @@ local bindings: { Binding } = {
 	{
 		name = "Ultimate",
 		title = "Ultimate",
-		position = nil,
+		small = nil,
+		large = nil,
 		inputs = { Enum.KeyCode.G, Enum.KeyCode.DPadUp },
 		began = CombatController.ultimate,
 		ended = nil,
@@ -71,13 +77,30 @@ for slot, inputs in slotInputs do
 	table.insert(bindings, {
 		name = `Ability{slot}`,
 		title = tostring(slot),
-		position = nil,
+		small = nil,
+		large = nil,
 		inputs = inputs :: any,
 		began = function()
 			CombatController.ability(slot)
 		end,
 		ended = nil,
 	})
+end
+
+-- Mesmo critério do botão de pulo do Roblox.
+local function isSmallScreen(): boolean
+	local camera = Workspace.CurrentCamera
+	return camera == nil or math.min(camera.ViewportSize.X, camera.ViewportSize.Y) <= 500
+end
+
+local function placeButtons()
+	local small = isSmallScreen()
+	for _, binding in bindings do
+		local position = if small then binding.small else binding.large
+		if position then
+			ContextActionService:SetPosition(binding.name, position)
+		end
+	end
 end
 
 function InputController.start()
@@ -89,11 +112,15 @@ function InputController.start()
 				binding.ended()
 			end
 			return Enum.ContextActionResult.Pass
-		end, binding.position ~= nil, table.unpack(binding.inputs))
-		if binding.position then
+		end, binding.small ~= nil, table.unpack(binding.inputs))
+		if binding.small then
 			ContextActionService:SetTitle(binding.name, binding.title)
-			ContextActionService:SetPosition(binding.name, binding.position)
 		end
+	end
+	placeButtons()
+	local camera = Workspace.CurrentCamera
+	if camera then
+		camera:GetPropertyChangedSignal("ViewportSize"):Connect(placeButtons)
 	end
 end
 

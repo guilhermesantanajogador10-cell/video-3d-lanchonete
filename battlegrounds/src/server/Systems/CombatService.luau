@@ -18,11 +18,12 @@ local PositionHistory = require(Shared.Combat.PositionHistory)
 local Kits = require(Shared.Characters.Kits)
 local IntentCodec = require(Shared.Network.IntentCodec)
 local Net = require(Shared.Network.Net)
+local Ground = require(Shared.Movement.Ground)
 local RateLimiter = require(Shared.Network.RateLimiter)
 local FighterRegistry = require(script.Parent.Parent.FighterRegistry)
 local MovementGuard = require(script.Parent.MovementGuard)
 local ReactionService = require(script.Parent.ReactionService)
-local intentLimits = require(ServerStorage.ServerConfig).Intent
+local ServerConfig = require(ServerStorage.ServerConfig)
 
 type Record = FighterRegistry.Record
 
@@ -37,7 +38,7 @@ local REACTIONS: { Types.Reaction } = { "Flinch", "Launch", "Knockdown", "Slam" 
 local core: CombatCore.Core
 local combatRemote: RemoteEvent
 local syncRemote: RemoteEvent
-local limiter = RateLimiter.new(intentLimits.ratePerSecond, intentLimits.burst)
+local limiter = RateLimiter.new(ServerConfig.Intent.ratePerSecond, ServerConfig.Intent.burst)
 local deathHandlers: { [number]: () -> () } = {}
 -- Correções acumuladas no tick: uma mensagem por jogador, não uma por golpe.
 local needsSync: { [number]: boolean } = {}
@@ -115,11 +116,6 @@ local function findTargets(attackerId: number, hit: Types.HitSpec): { Types.Targ
 		end
 	end
 	return targets
-end
-
-local function isAirborne(record: Record): boolean
-	wallParams.FilterDescendantsInstances = { record.model }
-	return Workspace:Raycast(record.root.Position, Vector3.new(0, -3.9, 0), wallParams) == nil
 end
 
 -------------------------------------------------------------------------------
@@ -200,10 +196,14 @@ end
 function CombatService.register(model: Model, kitId: string, player: Player?, onDeath: () -> ()): Record
 	local record = FighterRegistry.create(model, player)
 	local kit = Kits.get(kitId)
-	local fighter = CombatCore.add(core, record.id, kit, Workspace:GetServerTimeNow())
+	local now = Workspace:GetServerTimeNow()
+	local fighter = CombatCore.add(core, record.id, kit, now)
+	record.graceUntil = now + ServerConfig.Movement.SpawnGrace
 	deathHandlers[record.id] = onDeath
 	record.humanoid.MaxHealth = kit.maxHealth
 	record.humanoid.Health = kit.maxHealth
+	record.humanoid.WalkSpeed = Config.WalkSpeed
+	record.humanoid.JumpPower = Config.JumpPower
 	record.model:SetAttribute("Meter", 0)
 	record.model:SetAttribute("UltimateEnds", 0)
 	ReactionService.onState(record, fighter.state)
@@ -229,7 +229,7 @@ end
 
 function CombatService.request(record: Record, intent: Types.Intent, backdate: number?): CombatCore.RequestResult
 	if intent.kind == "Basic" then
-		intent.airborne = isAirborne(record)
+		intent.airborne = Ground.isAirborne(record.root)
 	end
 	return CombatCore.request(core, record.id, intent, Workspace:GetServerTimeNow(), backdate)
 end
@@ -259,11 +259,13 @@ local function onIntent(player: Player, kind: unknown, argument: unknown)
 	end
 end
 
-local function step()
+local function step(dt: number)
 	local now = Workspace:GetServerTimeNow()
+	MovementGuard.step(dt, now)
 	for _, record in FighterRegistry.all() do
 		PositionHistory.push(record.history, now, record.root.CFrame)
-		if record.root.Position.Y < VOID_HEIGHT then
+		-- Caiu no vazio, ou apagou o próprio corpo para não ser atingido.
+		if record.root.Position.Y < VOID_HEIGHT or not record.root:IsDescendantOf(Workspace) then
 			CombatCore.kill(core, record.id, now)
 		end
 	end
@@ -285,6 +287,13 @@ function CombatService.init()
 	Net.get("Intent").OnServerEvent:Connect(onIntent)
 	Players.PlayerRemoving:Connect(function(player)
 		RateLimiter.forget(limiter, player)
+		-- CharacterRemoving normalmente já limpou; com sinais adiados ele pode não
+		-- chegar a rodar, e o registro ficaria na luta para sempre.
+		for _, record in FighterRegistry.all() do
+			if record.player == player then
+				CombatService.unregister(record)
+			end
+		end
 	end)
 end
 

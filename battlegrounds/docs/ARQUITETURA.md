@@ -8,7 +8,8 @@ que não usa nenhuma API do Roblox.
 - O **servidor** roda uma instância com todos os lutadores. Só ela decide dano, estado,
   recarga, barra e acertos.
 - O **cliente** roda outra instância, só com o próprio lutador e sem alvos, para responder
-  no mesmo quadro do toque. Quando as duas discordam, vale a do servidor.
+  no mesmo quadro do toque. Quando as duas discordam, o cliente adota
+  a do servidor.
 
 Como o núcleo não depende do Roblox, as regras podem ser testadas fora do Studio.
 
@@ -49,8 +50,9 @@ AnimationId, portanto nada precisa ser publicado para a Fase 1 funcionar.
 Há teto de 7 s e de 22 acertos, e só um lançamento por combo. Ao atingir o teto, a vítima é
 derrubada e levanta com invulnerabilidade curta.
 
-**Movimento.** O servidor mede o deslocamento e dá crédito extra para dash e investida. Quem
-excede repetidamente volta para a última posição válida.
+**Movimento.** O servidor soma o caminho percorrido a cada quadro, conforme a velocidade
+permitida no estado atual, e dá crédito extra para dash e investida. Salto grande é desfeito na
+hora. Excesso leve só é punido se repetir, porque atraso de rede acontece.
 
 **Server Authority do Roblox: avaliado e adiado.** O recurso faz o motor simular o movimento
 no servidor, com previsão no cliente. Ele exige reescrever o movimento com `BindToSimulation`

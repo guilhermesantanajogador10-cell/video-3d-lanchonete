@@ -10,6 +10,7 @@ local Identity = require(ReplicatedStorage.Shared.Characters.Identity)
 local RigBuilder = {}
 
 local SOCKET_PREFIX = "Socket_"
+local COLLIDER = "RagdollCollider"
 
 local function makePart(name: string, color: Color3, parent: Instance): Part
 	local part = Instance.new("Part")
@@ -49,6 +50,25 @@ local function addSocket(motor: Motor6D, spec: Joints.JointSpec, part0: BasePart
 	socket.Parent = motor.Parent
 end
 
+-- O Humanoid reescreve CanCollide dos membros do R6 o tempo todo. Quem colide no
+-- ragdoll é esta peça presa ao membro, que o Humanoid não conhece.
+local function addCollider(limb: Part)
+	local collider = Instance.new("Part")
+	collider.Name = COLLIDER
+	collider.Size = limb.Size * 0.8
+	collider.CFrame = limb.CFrame
+	collider.Transparency = 1
+	collider.Massless = true
+	collider.CanCollide = false
+	collider.CanQuery = false
+	collider.CanTouch = false
+	local weld = Instance.new("Weld")
+	weld.Part0 = limb
+	weld.Part1 = collider
+	weld.Parent = collider
+	collider.Parent = limb
+end
+
 function RigBuilder.build(kitId: string): Model
 	local palette = Identity[kitId].palette
 	local colors: { [string]: Color3 } = {
@@ -85,6 +105,7 @@ function RigBuilder.build(kitId: string): Model
 		motor.Parent = part0
 		if spec.socket then
 			addSocket(motor, spec, part0, part1)
+			addCollider(part1)
 		end
 	end
 
@@ -113,21 +134,30 @@ function RigBuilder.build(kitId: string): Model
 	humanoid.Parent = model
 
 	model.PrimaryPart = root
+	-- O modelo entra e sai do streaming inteiro: nunca sobra metade de um lutador.
+	model.ModelStreamingMode = Enum.ModelStreamingMode.Atomic
 	model:SetAttribute("Kit", kitId)
 	return model
 end
 
-export type RagdollRig = { motors: { Motor6D }, sockets: { BallSocketConstraint }, limbs: { BasePart } }
+export type RagdollRig = {
+	motors: { Motor6D },
+	sockets: { BallSocketConstraint },
+	limbs: { BasePart },
+	colliders: { BasePart },
+}
 
 -- Localiza uma vez as peças do ragdoll; ligar e desligar vira só um laço curto.
 function RigBuilder.ragdollRig(model: Model): RagdollRig
-	local rig: RagdollRig = { motors = {}, sockets = {}, limbs = {} }
+	local rig: RagdollRig = { motors = {}, sockets = {}, limbs = {}, colliders = {} }
 	for _, spec in Joints.list do
 		if spec.socket then
 			local part0 = model:FindFirstChild(spec.part0) :: BasePart
 			table.insert(rig.motors, part0:FindFirstChild(spec.name) :: Motor6D)
 			table.insert(rig.sockets, part0:FindFirstChild(SOCKET_PREFIX .. spec.name) :: BallSocketConstraint)
-			table.insert(rig.limbs, model:FindFirstChild(spec.part1) :: BasePart)
+			local limb = model:FindFirstChild(spec.part1) :: BasePart
+			table.insert(rig.limbs, limb)
+			table.insert(rig.colliders, limb:FindFirstChild(COLLIDER) :: BasePart)
 		end
 	end
 	return rig

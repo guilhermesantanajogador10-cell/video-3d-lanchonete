@@ -69,6 +69,8 @@ export type Core = {
 local CombatCore = {}
 
 local FOREVER = math.huge
+local MAX_STEP = 1 / 30
+local MAX_SUBSTEPS = 30
 
 function CombatCore.new(world: Types.World, emit: (Types.CombatEvent) -> ()): Core
 	return {
@@ -206,6 +208,17 @@ local function beginAction(core: Core, f: Fighter, attack: AttackSpec, startedAt
 	core.emit({ kind = "Action", id = f.id, attack = attack, startedAt = startedAt })
 end
 
+-- Avança a sequência de M1; o quarto passo a encerra e cobra a pausa.
+local function advanceChain(f: Fighter, attack: AttackSpec, step: number, startedAt: number)
+	if step == #f.kit.basics.chain then
+		f.chainStep = 0
+		f.basicReadyAt = startedAt + attack.duration + Config.ChainCooldown
+	else
+		f.chainStep = step
+		f.chainExpires = startedAt + attack.duration + Config.ChainWindow
+	end
+end
+
 local function tryBasic(core: Core, f: Fighter, jumpHeld: boolean, airborne: boolean, now: number, backdate: number): boolean
 	local since = allowedSince(f, "Basic", now)
 	if not since or now < f.basicReadyAt then
@@ -213,7 +226,7 @@ local function tryBasic(core: Core, f: Fighter, jumpHeld: boolean, airborne: boo
 	end
 	local startedAt = math.max(now - backdate, since, f.basicReadyAt)
 
-	local step = if f.chainStep > 0 and now <= f.chainExpires then f.chainStep + 1 else 1
+	local step = if f.chainStep > 0 and startedAt <= f.chainExpires then f.chainStep + 1 else 1
 	local basics = f.kit.basics
 	local attack = basics.chain[step]
 	if step == #basics.chain then
@@ -225,13 +238,7 @@ local function tryBasic(core: Core, f: Fighter, jumpHeld: boolean, airborne: boo
 	end
 
 	beginAction(core, f, attack, startedAt)
-	if step == #basics.chain then
-		f.chainStep = 0
-		f.basicReadyAt = startedAt + attack.duration + Config.ChainCooldown
-	else
-		f.chainStep = step
-		f.chainExpires = startedAt + attack.duration + Config.ChainWindow
-	end
+	advanceChain(f, attack, step, startedAt)
 	return true
 end
 
@@ -252,6 +259,14 @@ local function tryAbility(core: Core, f: Fighter, slot: number, now: number, bac
 	return true
 end
 
+local function beginDash(core: Core, f: Fighter, direction: Types.DashDirection, startedAt: number)
+	local spec = Config.Dash[direction]
+	endAction(core, f, true)
+	setState(core, f, "Dashing", startedAt, startedAt + spec.duration)
+	setCooldown(core, f, spec.cooldownKey, startedAt + spec.cooldown)
+	core.emit({ kind = "Dash", id = f.id, direction = direction, startedAt = startedAt })
+end
+
 local function tryDash(core: Core, f: Fighter, direction: Types.DashDirection, now: number, backdate: number): boolean
 	local spec = Config.Dash[direction]
 	local since = allowedSince(f, "Dash", now)
@@ -259,11 +274,7 @@ local function tryDash(core: Core, f: Fighter, direction: Types.DashDirection, n
 	if not since or now < readyAt then
 		return false
 	end
-	local startedAt = math.max(now - backdate, since, readyAt)
-	endAction(core, f, true)
-	setState(core, f, "Dashing", startedAt, startedAt + spec.duration)
-	setCooldown(core, f, spec.cooldownKey, startedAt + spec.cooldown)
-	core.emit({ kind = "Dash", id = f.id, direction = direction, startedAt = startedAt })
+	beginDash(core, f, direction, math.max(now - backdate, since, readyAt))
 	return true
 end
 
@@ -429,6 +440,9 @@ local function resolveHit(core: Core, pending: PendingHit, now: number)
 	gainMeter(core, attacker, damage * Config.Meter.PerDamageDealt)
 	gainMeter(core, victim, damage * Config.Meter.PerDamageTaken)
 
+	-- Antes do aviso de acerto: se a interrupção chegasse depois, apagaria nos
+	-- clientes a animação de reação que o acerto acabou de tocar.
+	endAction(core, victim, true)
 	core.emit({
 		kind = "Hit",
 		attacker = attacker.id,
@@ -450,7 +464,6 @@ local function resolveHit(core: Core, pending: PendingHit, now: number)
 	if victim.state == "Ragdolled" then
 		return -- dano em quem já caiu não prolonga a queda
 	end
-	endAction(core, victim, true)
 	if reaction == "Knockdown" or reaction == "Slam" then
 		knockdown(core, victim, now)
 	else
@@ -521,6 +534,11 @@ local function advanceState(core: Core, f: Fighter, now: number)
 			local ends = endedAt + Config.RecoverTime
 			f.invulnerableUntil = ends + Config.RecoverInvulnerability
 			setState(core, f, "Recovering", endedAt, ends)
+		elseif f.state == "Recovering" then
+			-- Levantou: o combo acabou. Sem isto, um golpe logo após a proteção
+			-- contaria no combo vencido e derrubaria de novo, para sempre.
+			ComboGuard.reset(f.combo)
+			settle(core, f, endedAt)
 		else
 			settle(core, f, endedAt)
 		end
@@ -539,7 +557,7 @@ local function flushBuffer(core: Core, f: Fighter, now: number)
 	end
 end
 
-function CombatCore.tick(core: Core, now: number)
+local function advance(core: Core, now: number)
 	table.clear(core.pending)
 	for _, id in core.order do
 		local f = core.fighters[id]
@@ -560,6 +578,20 @@ function CombatCore.tick(core: Core, now: number)
 		flushBuffer(core, f, now)
 	end
 	core.previousTick = now
+end
+
+-- Um quadro longo é dividido: num travamento do servidor, quem bateu primeiro
+-- continua batendo primeiro, em vez de tudo valer como simultâneo.
+function CombatCore.tick(core: Core, now: number)
+	local gap = now - core.previousTick
+	if gap > MAX_STEP and gap < math.huge then
+		local steps = math.min(math.ceil(gap / MAX_STEP), MAX_SUBSTEPS)
+		local start = core.previousTick
+		for step = 1, steps - 1 do
+			advance(core, start + gap * step / steps)
+		end
+	end
+	advance(core, now)
 end
 
 -------------------------------------------------------------------------------
@@ -586,6 +618,53 @@ function CombatCore.confirmHit(core: Core, id: number, attackId: string)
 	local action = f and f.action
 	if action and action.attack.id == attackId then
 		action.connected = true
+	end
+end
+
+-- Usado no cliente quando o servidor aprovou um dash que a previsão não fez.
+function CombatCore.forceDash(core: Core, id: number, direction: Types.DashDirection, startedAt: number, now: number)
+	local f = core.fighters[id]
+	if not f or f.state == "Dead" then
+		return
+	end
+	local spec = Config.Dash[direction]
+	if now < startedAt + spec.duration then
+		f.buffered = nil
+		beginDash(core, f, direction, startedAt)
+	else
+		setCooldown(core, f, spec.cooldownKey, startedAt + spec.cooldown)
+	end
+end
+
+-- Usado no cliente quando o servidor começou um golpe diferente do previsto.
+function CombatCore.forceAction(core: Core, id: number, attack: AttackSpec, startedAt: number, now: number)
+	local f = core.fighters[id]
+	if not f or f.state == "Dead" then
+		return
+	end
+	if attack.cooldown > 0 then
+		setCooldown(core, f, attack.id, startedAt + attack.cooldown)
+	end
+	if now >= startedAt + attack.duration then
+		return
+	end
+	f.buffered = nil
+	beginAction(core, f, attack, startedAt)
+	local action = f.action :: ActiveAction
+	while true do
+		local motion = attack.motion[action.motionIndex]
+		if not motion or now < startedAt + motion.at + motion.duration then
+			break
+		end
+		action.motionIndex += 1 -- investida que já terminou não é repetida
+	end
+	local basics = f.kit.basics
+	local step = table.find(basics.chain, attack)
+	if attack == basics.uppercut or attack == basics.downslam then
+		step = #basics.chain
+	end
+	if step then
+		advanceChain(f, attack, step, startedAt)
 	end
 end
 
@@ -621,6 +700,10 @@ function CombatCore.applySnapshot(core: Core, id: number, snapshot: Types.Snapsh
 	if state == "Attacking" or state == "Dashing" then
 		-- O servidor ainda termina algo que a previsão já descartou: só espera.
 		setState(core, f, "Attacking", now, snapshot.stateEnds)
+	elseif state == "Free" or state == "Blocking" then
+		-- O botão de defesa é do jogador: se ele já soltou enquanto a correção
+		-- viajava, copiar "Blocking" prenderia o cliente numa guarda sem fim.
+		settle(core, f, now)
 	else
 		setState(core, f, state, now, snapshot.stateEnds)
 	end

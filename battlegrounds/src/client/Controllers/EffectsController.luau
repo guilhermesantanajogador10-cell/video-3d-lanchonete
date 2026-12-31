@@ -331,7 +331,7 @@ function EffectsController.start()
 	highlight.OutlineTransparency = 1
 	highlight.DepthMode = Enum.HighlightDepthMode.Occluded
 	highlight.Enabled = false
-	highlight.Parent = player:WaitForChild("PlayerGui")
+	highlight.Parent = Workspace.CurrentCamera -- o PlayerGui é esvaziado a cada nascimento
 end
 
 return EffectsController

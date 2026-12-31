@@ -17,6 +17,7 @@ local CombatCore = require(Shared.Combat.CombatCore)
 local Kits = require(Shared.Characters.Kits)
 local IntentCodec = require(Shared.Network.IntentCodec)
 local Net = require(Shared.Network.Net)
+local Ground = require(Shared.Movement.Ground)
 local LocalFighter = require(script.Parent.Parent.LocalFighter)
 local MovementController = require(script.Parent.MovementController)
 local AnimationController = require(script.Parent.AnimationController)
@@ -31,6 +32,9 @@ local player = Players.LocalPlayer
 local core: CombatCore.Core
 local intentRemote: RemoteEvent
 local basicHeld = false
+-- Golpes e dashes já mostrados que o servidor ainda não confirmou, do mais antigo ao novo.
+local unconfirmed: { string } = {}
+local isForcing = false
 
 local function onLocalEvent(event: Types.CombatEvent)
 	local body = LocalFighter.get()
@@ -43,12 +47,18 @@ local function onLocalEvent(event: Types.CombatEvent)
 		MovementController.applyState(event.state, action ~= nil and action.attack.canTurn)
 		AnimationController.setState(body.model, event.state)
 	elseif event.kind == "Action" then
+		if not isForcing then
+			table.insert(unconfirmed, event.attack.id)
+		end
 		AnimationController.playAttack(body.model, event.attack, event.startedAt)
 		EffectsController.scheduleCues(body.model, event.attack, event.startedAt)
 	elseif event.kind == "ActionEnd" and event.interrupted then
 		MovementController.stop()
 		EffectsController.cancelCues(body.model)
 	elseif event.kind == "Dash" then
+		if not isForcing then
+			table.insert(unconfirmed, event.direction)
+		end
 		MovementController.dash(event.direction)
 		AnimationController.playDash(body.model, event.direction)
 		EffectsController.dash(body.model)
@@ -79,7 +89,7 @@ local function requestBasic()
 		send({
 			kind = "Basic",
 			jumpHeld = isJumpHeld(body.humanoid),
-			airborne = body.humanoid.FloorMaterial == Enum.Material.Air,
+			airborne = Ground.isAirborne(body.root),
 		})
 	end
 end
@@ -111,6 +121,34 @@ function CombatController.fighter(): CombatCore.Fighter?
 	return core.fighters[LOCAL_ID]
 end
 
+local function wasPredicted(name: string): boolean
+	local index = table.find(unconfirmed, name)
+	if not index then
+		table.clear(unconfirmed)
+		return false
+	end
+	for _ = 1, index do
+		table.remove(unconfirmed, 1)
+	end
+	return true
+end
+
+-- O servidor começou uma ação do próprio jogador. Quase sempre é a prevista. Se
+-- não for (ele viu "no ar" onde o cliente viu "no chão", ou o acerto que libera
+-- o cancelamento chegou tarde aqui), vale a do servidor.
+local function confirmOwn(code: number, number: number, startedAt: number)
+	local now = Workspace:GetServerTimeNow()
+	local attack = if code == Net.Code.Action then Kits.attackFromNumber(number) else nil
+	local direction = if code == Net.Code.Dash then IntentCodec.directionFromNumber(number) else nil
+	isForcing = true
+	if attack and not wasPredicted(attack.id) then
+		CombatCore.forceAction(core, LOCAL_ID, attack, startedAt, now)
+	elseif direction and not wasPredicted(direction) then
+		CombatCore.forceDash(core, LOCAL_ID, direction, startedAt, now)
+	end
+	isForcing = false
+end
+
 local function onCombat(code: number, model: Model?, ...: any)
 	-- Com StreamingEnabled o modelo pode não existir neste cliente.
 	if not model then
@@ -131,7 +169,8 @@ local function onCombat(code: number, model: Model?, ...: any)
 		return
 	end
 	if isLocal then
-		return -- já previsto
+		confirmOwn(code, ...)
+		return -- o resto já foi previsto
 	end
 	if code == Net.Code.Action then
 		local attackNumber, startedAt = ...
@@ -155,6 +194,7 @@ end
 
 local function onSync(snapshot: Types.Snapshot)
 	local now = Workspace:GetServerTimeNow()
+	table.clear(unconfirmed)
 	if core.fighters[LOCAL_ID] then
 		CombatCore.applySnapshot(core, LOCAL_ID, snapshot, now)
 	end
@@ -174,7 +214,15 @@ function CombatController.start()
 		end
 		local kitId = (body.model:GetAttribute("Kit") :: string?) or Kits.DEFAULT
 		CombatCore.add(core, LOCAL_ID, Kits.get(kitId), Workspace:GetServerTimeNow())
+		table.clear(unconfirmed)
 		MovementController.applyState("Free", true)
+		-- Quem acerta não recebe Sync; sem isto a previsão não saberia que a barra
+		-- encheu e recusaria a Ultimate.
+		body.model:GetAttributeChangedSignal("Meter"):Connect(function()
+			if LocalFighter.get() == body then
+				CombatCore.setMeter(core, LOCAL_ID, (body.model:GetAttribute("Meter") :: number?) or 0)
+			end
+		end)
 	end)
 
 	Net.get("Combat").OnClientEvent:Connect(onCombat)

@@ -15,7 +15,9 @@ for _, name in fs.readDir("tests") do
 end
 table.sort(specs)
 for _, name in specs do
-	loadSpec(`tests/{name}`)(shared, load, harness, Engine)
+	loadSpec(`tests/{name}`)(shared, load, harness, Engine, function()
+		return load({ __path = "src/serverStorage/ServerConfig.luau" })
+	end)
 end
 
 local failed = #harness.results.failures

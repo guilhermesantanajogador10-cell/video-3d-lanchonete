@@ -14,9 +14,22 @@ local CombatService = require(script.Parent.CombatService)
 
 local CharacterService = {}
 
+local SPAWN_ATTEMPTS = 5
+
 local function spawnPlayer(player: Player)
-	if player.Parent == Players then
-		player:LoadCharacterAsync()
+	-- CharacterAutoLoads está desligado: se esta chamada falhar, ninguém tenta de novo.
+	for attempt = 1, SPAWN_ATTEMPTS do
+		if player.Parent ~= Players then
+			return
+		end
+		local ok, message = pcall(function()
+			player:LoadCharacterAsync()
+		end)
+		if ok then
+			return
+		end
+		warn(`não foi possível criar o personagem ({attempt}/{SPAWN_ATTEMPTS}): {message}`)
+		task.wait(attempt)
 	end
 end
 

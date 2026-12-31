@@ -16,6 +16,9 @@ local MovementController = {}
 local STOP_DISTANCE = 3.6
 local INPUT_DEADZONE = 0.15
 
+local walkSpeed = Config.WalkSpeed
+local jumpPower = Config.JumpPower
+
 local function flatUnit(v: Vector3): Vector3?
 	local flat = Vector3.new(v.X, 0, v.Z)
 	return if flat.Magnitude > 1e-3 then flat.Unit else nil
@@ -118,12 +121,33 @@ function MovementController.applyState(state: Types.FighterState, canTurn: boole
 		return
 	end
 	local humanoid = body.humanoid
-	humanoid.WalkSpeed = Config.WalkSpeed * Config.StateSpeed[state]
-	humanoid.JumpPower = if state == "Free" then Config.JumpPower else 0
+	walkSpeed = Config.WalkSpeed * Config.StateSpeed[state]
+	jumpPower = if state == "Free" then Config.JumpPower else Config.LockedJumpPower
+	humanoid.WalkSpeed = walkSpeed
+	humanoid.JumpPower = jumpPower
 	humanoid.AutoRotate = state == "Free" or state == "Blocking" or (state == "Attacking" and canTurn)
 	if state ~= "Dashing" and state ~= "Attacking" then
 		Mover.stop(body.mover)
 	end
+end
+
+-- O servidor escreve essas propriedades ao tomar e devolver o controle. O valor
+-- chega atrasado e pode cair em cima de uma ação já prevista: vale a previsão.
+function MovementController.start()
+	LocalFighter.onSpawn(function(body)
+		local humanoid = body.humanoid
+		humanoid:GetPropertyChangedSignal("WalkSpeed"):Connect(function()
+			if humanoid.WalkSpeed ~= walkSpeed then
+				humanoid.WalkSpeed = walkSpeed
+			end
+		end)
+		humanoid:GetPropertyChangedSignal("JumpPower"):Connect(function()
+			-- Propriedade de 32 bits: 0,01 volta um pouco diferente.
+			if math.abs(humanoid.JumpPower - jumpPower) > 1e-3 then
+				humanoid.JumpPower = jumpPower
+			end
+		end)
+	end)
 end
 
 return MovementController

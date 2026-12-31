@@ -64,6 +64,9 @@ local Combat = {
 	-- Movimento por estado
 	WalkSpeed = 20,
 	JumpPower = 50,
+	-- Pulo travado. Com zero, o botão de pulo do celular some e solta o toque,
+	-- e o uppercut (pulo segurado) ficaria impossível no Android.
+	LockedJumpPower = 0.01,
 	StateSpeed = {
 		Free = 1,
 		Attacking = 0.35,

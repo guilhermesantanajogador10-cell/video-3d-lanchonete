@@ -12,6 +12,7 @@ export type Drive = {
 	duration: number,
 	lift: number?, -- nil deixa a gravidade agir
 	shouldStop: (() -> boolean)?,
+	stages: number?, -- velocidade em degraus: menos tráfego quando o servidor move
 }
 
 export type Mover = {
@@ -52,8 +53,12 @@ function Mover.play(mover: Mover, drive: Drive)
 	constraint.MaxAxesForce = Vector3.new(FORCE, if lift then FORCE else 0, FORCE)
 
 	local elapsed = 0
+	local stages = drive.stages
 	local function apply()
 		local alpha = math.clamp(elapsed / drive.duration, 0, 1)
+		if stages then
+			alpha = math.floor(alpha * stages) / stages
+		end
 		local speed = drive.speed + (drive.exitSpeed - drive.speed) * alpha
 		if drive.shouldStop and drive.shouldStop() then
 			speed = 0

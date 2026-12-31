@@ -23,6 +23,12 @@ export type Record = {
 	budget: MovementBudget.Budget,
 	lastPosition: Vector3,
 	lastGood: CFrame,
+	travelled: number, -- caminho percorrido desde a última amostra
+	climbed: number,
+	speedLimit: number, -- velocidade permitida no estado atual
+	previousSpeed: number,
+	previousSpeedUntil: number,
+	graceUntil: number,
 }
 
 local FighterRegistry = {}
@@ -50,6 +56,12 @@ function FighterRegistry.create(model: Model, player: Player?): Record
 		budget = MovementBudget.new(),
 		lastPosition = root.Position,
 		lastGood = root.CFrame,
+		travelled = 0,
+		climbed = 0,
+		speedLimit = 0,
+		previousSpeed = 0,
+		previousSpeedUntil = 0,
+		graceUntil = 0,
 	}
 	records[record.id] = record
 	byModel[model] = record

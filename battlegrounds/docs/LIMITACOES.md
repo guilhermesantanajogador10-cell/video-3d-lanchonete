@@ -15,7 +15,9 @@
 
 - A vítima vê o próprio empurrão com o atraso da rede (ver "Custódia" na arquitetura).
 - O cliente ainda simula o próprio movimento. Exploits de velocidade são limitados e
-  corrigidos, não impossibilitados.
+  corrigidos, não impossibilitados: um excesso pequeno e intermitente ainda passa.
+- Escalar treliças (`TrussPart`) seria tratado como voo. O mapa da Fase 6 não deve usá-las sem
+  ajustar `MovementGuard`.
 - Os números de balanceamento são um ponto de partida e precisam de partidas reais.
 
 ## Ainda não existe

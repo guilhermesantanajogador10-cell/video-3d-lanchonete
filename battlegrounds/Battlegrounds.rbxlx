@@ -896,6 +896,8 @@ export type Core = {
 local CombatCore = {}
 
 local FOREVER = math.huge
+local MAX_STEP = 1 / 30
+local MAX_SUBSTEPS = 30
 
 function CombatCore.new(world: Types.World, emit: (Types.CombatEvent) -> ()): Core
 	return {
@@ -1033,6 +1035,17 @@ local function beginAction(core: Core, f: Fighter, attack: AttackSpec, startedAt
 	core.emit({ kind = "Action", id = f.id, attack = attack, startedAt = startedAt })
 end
 
+-- Avança a sequência de M1; o quarto passo a encerra e cobra a pausa.
+local function advanceChain(f: Fighter, attack: AttackSpec, step: number, startedAt: number)
+	if step == #f.kit.basics.chain then
+		f.chainStep = 0
+		f.basicReadyAt = startedAt + attack.duration + Config.ChainCooldown
+	else
+		f.chainStep = step
+		f.chainExpires = startedAt + attack.duration + Config.ChainWindow
+	end
+end
+
 local function tryBasic(core: Core, f: Fighter, jumpHeld: boolean, airborne: boolean, now: number, backdate: number): boolean
 	local since = allowedSince(f, "Basic", now)
 	if not since or now < f.basicReadyAt then
@@ -1040,7 +1053,7 @@ local function tryBasic(core: Core, f: Fighter, jumpHeld: boolean, airborne: boo
 	end
 	local startedAt = math.max(now - backdate, since, f.basicReadyAt)
 
-	local step = if f.chainStep > 0 and now <= f.chainExpires then f.chainStep + 1 else 1
+	local step = if f.chainStep > 0 and startedAt <= f.chainExpires then f.chainStep + 1 else 1
 	local basics = f.kit.basics
 	local attack = basics.chain[step]
 	if step == #basics.chain then
@@ -1052,13 +1065,7 @@ local function tryBasic(core: Core, f: Fighter, jumpHeld: boolean, airborne: boo
 	end
 
 	beginAction(core, f, attack, startedAt)
-	if step == #basics.chain then
-		f.chainStep = 0
-		f.basicReadyAt = startedAt + attack.duration + Config.ChainCooldown
-	else
-		f.chainStep = step
-		f.chainExpires = startedAt + attack.duration + Config.ChainWindow
-	end
+	advanceChain(f, attack, step, startedAt)
 	return true
 end
 
@@ -1079,6 +1086,14 @@ local function tryAbility(core: Core, f: Fighter, slot: number, now: number, bac
 	return true
 end
 
+local function beginDash(core: Core, f: Fighter, direction: Types.DashDirection, startedAt: number)
+	local spec = Config.Dash[direction]
+	endAction(core, f, true)
+	setState(core, f, "Dashing", startedAt, startedAt + spec.duration)
+	setCooldown(core, f, spec.cooldownKey, startedAt + spec.cooldown)
+	core.emit({ kind = "Dash", id = f.id, direction = direction, startedAt = startedAt })
+end
+
 local function tryDash(core: Core, f: Fighter, direction: Types.DashDirection, now: number, backdate: number): boolean
 	local spec = Config.Dash[direction]
 	local since = allowedSince(f, "Dash", now)
@@ -1086,11 +1101,7 @@ local function tryDash(core: Core, f: Fighter, direction: Types.DashDirection, n
 	if not since or now < readyAt then
 		return false
 	end
-	local startedAt = math.max(now - backdate, since, readyAt)
-	endAction(core, f, true)
-	setState(core, f, "Dashing", startedAt, startedAt + spec.duration)
-	setCooldown(core, f, spec.cooldownKey, startedAt + spec.cooldown)
-	core.emit({ kind = "Dash", id = f.id, direction = direction, startedAt = startedAt })
+	beginDash(core, f, direction, math.max(now - backdate, since, readyAt))
 	return true
 end
 
@@ -1256,6 +1267,9 @@ local function resolveHit(core: Core, pending: PendingHit, now: number)
 	gainMeter(core, attacker, damage * Config.Meter.PerDamageDealt)
 	gainMeter(core, victim, damage * Config.Meter.PerDamageTaken)
 
+	-- Antes do aviso de acerto: se a interrupção chegasse depois, apagaria nos
+	-- clientes a animação de reação que o acerto acabou de tocar.
+	endAction(core, victim, true)
 	core.emit({
 		kind = "Hit",
 		attacker = attacker.id,
@@ -1277,7 +1291,6 @@ local function resolveHit(core: Core, pending: PendingHit, now: number)
 	if victim.state == "Ragdolled" then
 		return -- dano em quem já caiu não prolonga a queda
 	end
-	endAction(core, victim, true)
 	if reaction == "Knockdown" or reaction == "Slam" then
 		knockdown(core, victim, now)
 	else
@@ -1348,6 +1361,11 @@ local function advanceState(core: Core, f: Fighter, now: number)
 			local ends = endedAt + Config.RecoverTime
 			f.invulnerableUntil = ends + Config.RecoverInvulnerability
 			setState(core, f, "Recovering", endedAt, ends)
+		elseif f.state == "Recovering" then
+			-- Levantou: o combo acabou. Sem isto, um golpe logo após a proteção
+			-- contaria no combo vencido e derrubaria de novo, para sempre.
+			ComboGuard.reset(f.combo)
+			settle(core, f, endedAt)
 		else
 			settle(core, f, endedAt)
 		end
@@ -1366,7 +1384,7 @@ local function flushBuffer(core: Core, f: Fighter, now: number)
 	end
 end
 
-function CombatCore.tick(core: Core, now: number)
+local function advance(core: Core, now: number)
 	table.clear(core.pending)
 	for _, id in core.order do
 		local f = core.fighters[id]
@@ -1387,6 +1405,20 @@ function CombatCore.tick(core: Core, now: number)
 		flushBuffer(core, f, now)
 	end
 	core.previousTick = now
+end
+
+-- Um quadro longo é dividido: num travamento do servidor, quem bateu primeiro
+-- continua batendo primeiro, em vez de tudo valer como simultâneo.
+function CombatCore.tick(core: Core, now: number)
+	local gap = now - core.previousTick
+	if gap > MAX_STEP and gap < math.huge then
+		local steps = math.min(math.ceil(gap / MAX_STEP), MAX_SUBSTEPS)
+		local start = core.previousTick
+		for step = 1, steps - 1 do
+			advance(core, start + gap * step / steps)
+		end
+	end
+	advance(core, now)
 end
 
 -------------------------------------------------------------------------------
@@ -1413,6 +1445,53 @@ function CombatCore.confirmHit(core: Core, id: number, attackId: string)
 	local action = f and f.action
 	if action and action.attack.id == attackId then
 		action.connected = true
+	end
+end
+
+-- Usado no cliente quando o servidor aprovou um dash que a previsão não fez.
+function CombatCore.forceDash(core: Core, id: number, direction: Types.DashDirection, startedAt: number, now: number)
+	local f = core.fighters[id]
+	if not f or f.state == "Dead" then
+		return
+	end
+	local spec = Config.Dash[direction]
+	if now < startedAt + spec.duration then
+		f.buffered = nil
+		beginDash(core, f, direction, startedAt)
+	else
+		setCooldown(core, f, spec.cooldownKey, startedAt + spec.cooldown)
+	end
+end
+
+-- Usado no cliente quando o servidor começou um golpe diferente do previsto.
+function CombatCore.forceAction(core: Core, id: number, attack: AttackSpec, startedAt: number, now: number)
+	local f = core.fighters[id]
+	if not f or f.state == "Dead" then
+		return
+	end
+	if attack.cooldown > 0 then
+		setCooldown(core, f, attack.id, startedAt + attack.cooldown)
+	end
+	if now >= startedAt + attack.duration then
+		return
+	end
+	f.buffered = nil
+	beginAction(core, f, attack, startedAt)
+	local action = f.action :: ActiveAction
+	while true do
+		local motion = attack.motion[action.motionIndex]
+		if not motion or now < startedAt + motion.at + motion.duration then
+			break
+		end
+		action.motionIndex += 1 -- investida que já terminou não é repetida
+	end
+	local basics = f.kit.basics
+	local step = table.find(basics.chain, attack)
+	if attack == basics.uppercut or attack == basics.downslam then
+		step = #basics.chain
+	end
+	if step then
+		advanceChain(f, attack, step, startedAt)
 	end
 end
 
@@ -1448,6 +1527,10 @@ function CombatCore.applySnapshot(core: Core, id: number, snapshot: Types.Snapsh
 	if state == "Attacking" or state == "Dashing" then
 		-- O servidor ainda termina algo que a previsão já descartou: só espera.
 		setState(core, f, "Attacking", now, snapshot.stateEnds)
+	elseif state == "Free" or state == "Blocking" then
+		-- O botão de defesa é do jogador: se ele já soltou enquanto a correção
+		-- viajava, copiar "Blocking" prenderia o cliente numa guarda sem fim.
+		settle(core, f, now)
 	else
 		setState(core, f, state, now, snapshot.stateEnds)
 	end
@@ -1606,34 +1689,50 @@ return Hitbox
             <string name="Name">MovementBudget</string>
             <string name="Source"><![CDATA[--!strict
 -- Orçamento de deslocamento. O cliente simula o próprio personagem, então o
--- servidor não impede a trapaça: ele mede e puxa de volta quem acumula excesso.
+-- servidor não impede a trapaça: ele mede e puxa de volta quem se excede.
 -- Dashes e investidas concedem orçamento extra no momento em que são aprovados.
+--
+-- São três verificações:
+--   isGross  a cada quadro: um salto grande é desfeito antes de render um golpe;
+--   sample   por amostra: excesso leve só é punido se repetir (lag acontece);
+--   altura e tempo no ar contados desde o último apoio, contra voo e flutuação.
 
 export type Limits = {
 	SampleInterval: number,
 	SpeedTolerance: number,
 	BaseSlack: number,
+	SlackRefill: number,
+	GrossExcess: number,
 	BankSeconds: number,
 	MaxRiseSpeed: number,
+	MaxAirHeight: number,
+	MaxHoverTime: number,
+	HoverFallSpeed: number,
 	ViolationLimit: number,
 	ViolationDecay: number,
 }
 
 export type Budget = {
 	bank: number, -- studs horizontais acumulados
-	riseBank: number, -- studs verticais concedidos
+	slack: number, -- folga de reserva; é gasta e volta devagar
+	riseBank: number, -- altura extra concedida
+	height: number, -- altura ganha desde o último apoio
+	hover: number, -- segundos no ar sem cair
 	violations: number,
 }
 
 local MovementBudget = {}
 
 function MovementBudget.new(): Budget
-	return { bank = 0, riseBank = 0, violations = 0 }
+	return { bank = 0, slack = 0, riseBank = 0, height = 0, hover = 0, violations = 0 }
 end
 
 function MovementBudget.reset(budget: Budget)
 	budget.bank = 0
+	budget.slack = 0
 	budget.riseBank = 0
+	budget.height = 0
+	budget.hover = 0
 	budget.violations = 0
 end
 
@@ -1642,8 +1741,8 @@ function MovementBudget.grant(budget: Budget, horizontal: number, rise: number)
 	budget.riseBank += rise
 end
 
--- Devolve true quando o jogador precisa ser puxado de volta.
-function MovementBudget.sample(
+-- Salto que nenhum lag explica. dt é o tempo desde a última amostra.
+function MovementBudget.isGross(
 	budget: Budget,
 	limits: Limits,
 	dt: number,
@@ -1653,21 +1752,54 @@ function MovementBudget.sample(
 ): boolean
 	-- NaN nunca é um deslocamento legítimo e passaria por qualquer comparação.
 	if horizontal ~= horizontal or rise ~= rise then
+		return true
+	end
+	local margin = limits.BaseSlack + limits.GrossExcess
+	return horizontal > budget.bank + maxSpeed * limits.SpeedTolerance * dt + margin
+		or rise > budget.riseBank + limits.MaxRiseSpeed * dt + margin
+end
+
+-- Devolve true quando o jogador precisa ser puxado de volta.
+function MovementBudget.sample(
+	budget: Budget,
+	limits: Limits,
+	dt: number,
+	maxSpeed: number,
+	horizontal: number,
+	rise: number,
+	grounded: boolean
+): boolean
+	if horizontal ~= horizontal or rise ~= rise then
 		budget.violations = limits.ViolationLimit
 		return true
 	end
 
+	if grounded then
+		budget.height = 0
+		budget.hover = 0
+	else
+		budget.height += rise
+		if rise > -limits.HoverFallSpeed * dt then
+			budget.hover += dt
+		else
+			budget.hover = math.max(0, budget.hover - dt)
+		end
+	end
+
+	budget.slack = math.min(limits.BaseSlack, budget.slack + limits.SlackRefill * dt)
 	local allowance = maxSpeed * limits.SpeedTolerance * dt
-	local available = budget.bank + allowance + limits.BaseSlack
-	local riseAvailable = budget.riseBank + limits.MaxRiseSpeed * dt + limits.BaseSlack
-	local bad = horizontal > available or rise > riseAvailable
+	local excess = math.max(0, horizontal - budget.bank - allowance)
+	local bad = excess > budget.slack
+		or rise > budget.riseBank + limits.MaxRiseSpeed * dt + limits.BaseSlack
+		or budget.height > budget.riseBank + limits.MaxAirHeight
+		or budget.hover > limits.MaxHoverTime
 
 	if bad then
 		budget.violations += 1
 		budget.bank = 0
-		budget.riseBank = 0
 	else
 		budget.violations = math.max(0, budget.violations - limits.ViolationDecay)
+		budget.slack -= excess
 		local bankCap = maxSpeed * limits.SpeedTolerance * limits.BankSeconds
 		local bank = math.max(0, budget.bank + allowance - horizontal)
 		if bank > bankCap then
@@ -1675,8 +1807,9 @@ function MovementBudget.sample(
 			bank = bankCap + math.max(0, bank - allowance - bankCap) * 0.7
 		end
 		budget.bank = bank
-		-- Só consome o crédito vertical com o que passou do pulo normal.
-		budget.riseBank = math.max(0, budget.riseBank - math.max(0, rise - limits.MaxRiseSpeed * dt))
+	end
+	if grounded then
+		budget.riseBank *= 0.5
 	end
 	return budget.violations >= limits.ViolationLimit
 end
@@ -1822,6 +1955,9 @@ local Combat = {
 	-- Movimento por estado
 	WalkSpeed = 20,
 	JumpPower = 50,
+	-- Pulo travado. Com zero, o botão de pulo do celular some e solta o toque,
+	-- e o uppercut (pulo segurado) ficaria impossível no Android.
+	LockedJumpPower = 0.01,
 	StateSpeed = {
 		Free = 1,
 		Attacking = 0.35,
@@ -1847,6 +1983,32 @@ return table.freeze(Combat)
         </Properties>
         <Item class="ModuleScript" referent="22">
           <Properties>
+            <string name="Name">Ground</string>
+            <string name="Source"><![CDATA[--!strict
+-- "Está no ar?" medido do mesmo jeito no servidor e no cliente. Se cada lado
+-- usasse um critério, o 4º golpe seria downslam em um e M1 no outro.
+-- Usa uma caixa, não um raio: na beirada o centro do corpo já passou do apoio.
+
+local Workspace = game:GetService("Workspace")
+
+local SIZE = Vector3.new(1.6, 1, 1.6)
+local REACH = Vector3.new(0, -3.4, 0) -- a caixa termina 3,9 studs abaixo do centro
+
+local params = RaycastParams.new()
+params.CollisionGroup = "Fighters" -- lutadores não servem de chão
+
+local Ground = {}
+
+function Ground.isAirborne(root: BasePart): boolean
+	return Workspace:Blockcast(CFrame.new(root.Position), SIZE, REACH, params) == nil
+end
+
+return Ground
+]]></string>
+          </Properties>
+        </Item>
+        <Item class="ModuleScript" referent="23">
+          <Properties>
             <string name="Name">Mover</string>
             <string name="Source"><![CDATA[--!strict
 -- Deslocamentos curtos e controlados (dash, investida, empurrão).
@@ -1862,6 +2024,7 @@ export type Drive = {
 	duration: number,
 	lift: number?, -- nil deixa a gravidade agir
 	shouldStop: (() -> boolean)?,
+	stages: number?, -- velocidade em degraus: menos tráfego quando o servidor move
 }
 
 export type Mover = {
@@ -1902,8 +2065,12 @@ function Mover.play(mover: Mover, drive: Drive)
 	constraint.MaxAxesForce = Vector3.new(FORCE, if lift then FORCE else 0, FORCE)
 
 	local elapsed = 0
+	local stages = drive.stages
 	local function apply()
 		local alpha = math.clamp(elapsed / drive.duration, 0, 1)
+		if stages then
+			alpha = math.floor(alpha * stages) / stages
+		end
 		local speed = drive.speed + (drive.exitSpeed - drive.speed) * alpha
 		if drive.shouldStop and drive.shouldStop() then
 			speed = 0
@@ -1932,11 +2099,11 @@ return Mover
           </Properties>
         </Item>
       </Item>
-      <Item class="Folder" referent="23">
+      <Item class="Folder" referent="24">
         <Properties>
           <string name="Name">Network</string>
         </Properties>
-        <Item class="ModuleScript" referent="24">
+        <Item class="ModuleScript" referent="25">
           <Properties>
             <string name="Name">IntentCodec</string>
             <string name="Source"><![CDATA[--!strict
@@ -2012,7 +2179,7 @@ return IntentCodec
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="25">
+        <Item class="ModuleScript" referent="26">
           <Properties>
             <string name="Name">Net</string>
             <string name="Source"><![CDATA[--!strict
@@ -2057,7 +2224,7 @@ return Net
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="26">
+        <Item class="ModuleScript" referent="27">
           <Properties>
             <string name="Name">RateLimiter</string>
             <string name="Source"><![CDATA[--!strict
@@ -2099,11 +2266,11 @@ return RateLimiter
           </Properties>
         </Item>
       </Item>
-      <Item class="Folder" referent="27">
+      <Item class="Folder" referent="28">
         <Properties>
           <string name="Name">Rig</string>
         </Properties>
-        <Item class="ModuleScript" referent="28">
+        <Item class="ModuleScript" referent="29">
           <Properties>
             <string name="Name">Joints</string>
             <string name="Source"><![CDATA[--!strict
@@ -2182,7 +2349,7 @@ return Joints
           </Properties>
         </Item>
       </Item>
-      <Item class="ModuleScript" referent="29">
+      <Item class="ModuleScript" referent="30">
         <Properties>
           <string name="Name">Types</string>
           <string name="Source"><![CDATA[--!strict
@@ -2332,11 +2499,11 @@ return nil
       </Item>
     </Item>
   </Item>
-  <Item class="ServerScriptService" referent="30">
+  <Item class="ServerScriptService" referent="31">
     <Properties>
       <string name="Name">ServerScriptService</string>
     </Properties>
-    <Item class="Script" referent="31">
+    <Item class="Script" referent="32">
       <Properties>
         <string name="Name">Server</string>
         <token name="RunContext">0</token>
@@ -2347,7 +2514,6 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Net = require(ReplicatedStorage.Shared.Network.Net)
 local Collision = require(script.Collision)
-local MovementGuard = require(script.Systems.MovementGuard)
 local CombatService = require(script.Systems.CombatService)
 local CharacterService = require(script.Systems.CharacterService)
 local DummyService = require(script.Systems.DummyService)
@@ -2360,12 +2526,11 @@ CharacterService.init()
 DevTools.init()
 
 CombatService.start()
-MovementGuard.start()
 CharacterService.start()
 task.spawn(DummyService.start)
 ]]></string>
       </Properties>
-      <Item class="ModuleScript" referent="32">
+      <Item class="ModuleScript" referent="33">
         <Properties>
           <string name="Name">Collision</string>
           <string name="Source"><![CDATA[--!strict
@@ -2395,7 +2560,7 @@ return Collision
 ]]></string>
         </Properties>
       </Item>
-      <Item class="ModuleScript" referent="33">
+      <Item class="ModuleScript" referent="34">
         <Properties>
           <string name="Name">FighterRegistry</string>
           <string name="Source"><![CDATA[--!strict
@@ -2423,6 +2588,12 @@ export type Record = {
 	budget: MovementBudget.Budget,
 	lastPosition: Vector3,
 	lastGood: CFrame,
+	travelled: number, -- caminho percorrido desde a última amostra
+	climbed: number,
+	speedLimit: number, -- velocidade permitida no estado atual
+	previousSpeed: number,
+	previousSpeedUntil: number,
+	graceUntil: number,
 }
 
 local FighterRegistry = {}
@@ -2450,6 +2621,12 @@ function FighterRegistry.create(model: Model, player: Player?): Record
 		budget = MovementBudget.new(),
 		lastPosition = root.Position,
 		lastGood = root.CFrame,
+		travelled = 0,
+		climbed = 0,
+		speedLimit = 0,
+		previousSpeed = 0,
+		previousSpeedUntil = 0,
+		graceUntil = 0,
 	}
 	records[record.id] = record
 	byModel[model] = record
@@ -2483,11 +2660,11 @@ return FighterRegistry
 ]]></string>
         </Properties>
       </Item>
-      <Item class="Folder" referent="34">
+      <Item class="Folder" referent="35">
         <Properties>
           <string name="Name">Rig</string>
         </Properties>
-        <Item class="ModuleScript" referent="35">
+        <Item class="ModuleScript" referent="36">
           <Properties>
             <string name="Name">RigBuilder</string>
             <string name="Source"><![CDATA[--!strict
@@ -2502,6 +2679,7 @@ local Identity = require(ReplicatedStorage.Shared.Characters.Identity)
 local RigBuilder = {}
 
 local SOCKET_PREFIX = "Socket_"
+local COLLIDER = "RagdollCollider"
 
 local function makePart(name: string, color: Color3, parent: Instance): Part
 	local part = Instance.new("Part")
@@ -2541,6 +2719,25 @@ local function addSocket(motor: Motor6D, spec: Joints.JointSpec, part0: BasePart
 	socket.Parent = motor.Parent
 end
 
+-- O Humanoid reescreve CanCollide dos membros do R6 o tempo todo. Quem colide no
+-- ragdoll é esta peça presa ao membro, que o Humanoid não conhece.
+local function addCollider(limb: Part)
+	local collider = Instance.new("Part")
+	collider.Name = COLLIDER
+	collider.Size = limb.Size * 0.8
+	collider.CFrame = limb.CFrame
+	collider.Transparency = 1
+	collider.Massless = true
+	collider.CanCollide = false
+	collider.CanQuery = false
+	collider.CanTouch = false
+	local weld = Instance.new("Weld")
+	weld.Part0 = limb
+	weld.Part1 = collider
+	weld.Parent = collider
+	collider.Parent = limb
+end
+
 function RigBuilder.build(kitId: string): Model
 	local palette = Identity[kitId].palette
 	local colors: { [string]: Color3 } = {
@@ -2577,6 +2774,7 @@ function RigBuilder.build(kitId: string): Model
 		motor.Parent = part0
 		if spec.socket then
 			addSocket(motor, spec, part0, part1)
+			addCollider(part1)
 		end
 	end
 
@@ -2605,21 +2803,30 @@ function RigBuilder.build(kitId: string): Model
 	humanoid.Parent = model
 
 	model.PrimaryPart = root
+	-- O modelo entra e sai do streaming inteiro: nunca sobra metade de um lutador.
+	model.ModelStreamingMode = Enum.ModelStreamingMode.Atomic
 	model:SetAttribute("Kit", kitId)
 	return model
 end
 
-export type RagdollRig = { motors: { Motor6D }, sockets: { BallSocketConstraint }, limbs: { BasePart } }
+export type RagdollRig = {
+	motors: { Motor6D },
+	sockets: { BallSocketConstraint },
+	limbs: { BasePart },
+	colliders: { BasePart },
+}
 
 -- Localiza uma vez as peças do ragdoll; ligar e desligar vira só um laço curto.
 function RigBuilder.ragdollRig(model: Model): RagdollRig
-	local rig: RagdollRig = { motors = {}, sockets = {}, limbs = {} }
+	local rig: RagdollRig = { motors = {}, sockets = {}, limbs = {}, colliders = {} }
 	for _, spec in Joints.list do
 		if spec.socket then
 			local part0 = model:FindFirstChild(spec.part0) :: BasePart
 			table.insert(rig.motors, part0:FindFirstChild(spec.name) :: Motor6D)
 			table.insert(rig.sockets, part0:FindFirstChild(SOCKET_PREFIX .. spec.name) :: BallSocketConstraint)
-			table.insert(rig.limbs, model:FindFirstChild(spec.part1) :: BasePart)
+			local limb = model:FindFirstChild(spec.part1) :: BasePart
+			table.insert(rig.limbs, limb)
+			table.insert(rig.colliders, limb:FindFirstChild(COLLIDER) :: BasePart)
 		end
 	end
 	return rig
@@ -2630,11 +2837,11 @@ return RigBuilder
           </Properties>
         </Item>
       </Item>
-      <Item class="Folder" referent="36">
+      <Item class="Folder" referent="37">
         <Properties>
           <string name="Name">Systems</string>
         </Properties>
-        <Item class="ModuleScript" referent="37">
+        <Item class="ModuleScript" referent="38">
           <Properties>
             <string name="Name">CharacterService</string>
             <string name="Source"><![CDATA[--!strict
@@ -2653,9 +2860,22 @@ local CombatService = require(script.Parent.CombatService)
 
 local CharacterService = {}
 
+local SPAWN_ATTEMPTS = 5
+
 local function spawnPlayer(player: Player)
-	if player.Parent == Players then
-		player:LoadCharacterAsync()
+	-- CharacterAutoLoads está desligado: se esta chamada falhar, ninguém tenta de novo.
+	for attempt = 1, SPAWN_ATTEMPTS do
+		if player.Parent ~= Players then
+			return
+		end
+		local ok, message = pcall(function()
+			player:LoadCharacterAsync()
+		end)
+		if ok then
+			return
+		end
+		warn(`não foi possível criar o personagem ({attempt}/{SPAWN_ATTEMPTS}): {message}`)
+		task.wait(attempt)
 	end
 end
 
@@ -2709,7 +2929,7 @@ return CharacterService
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="38">
+        <Item class="ModuleScript" referent="39">
           <Properties>
             <string name="Name">CombatService</string>
             <string name="Source"><![CDATA[--!strict
@@ -2732,11 +2952,12 @@ local PositionHistory = require(Shared.Combat.PositionHistory)
 local Kits = require(Shared.Characters.Kits)
 local IntentCodec = require(Shared.Network.IntentCodec)
 local Net = require(Shared.Network.Net)
+local Ground = require(Shared.Movement.Ground)
 local RateLimiter = require(Shared.Network.RateLimiter)
 local FighterRegistry = require(script.Parent.Parent.FighterRegistry)
 local MovementGuard = require(script.Parent.MovementGuard)
 local ReactionService = require(script.Parent.ReactionService)
-local intentLimits = require(ServerStorage.ServerConfig).Intent
+local ServerConfig = require(ServerStorage.ServerConfig)
 
 type Record = FighterRegistry.Record
 
@@ -2751,7 +2972,7 @@ local REACTIONS: { Types.Reaction } = { "Flinch", "Launch", "Knockdown", "Slam" 
 local core: CombatCore.Core
 local combatRemote: RemoteEvent
 local syncRemote: RemoteEvent
-local limiter = RateLimiter.new(intentLimits.ratePerSecond, intentLimits.burst)
+local limiter = RateLimiter.new(ServerConfig.Intent.ratePerSecond, ServerConfig.Intent.burst)
 local deathHandlers: { [number]: () -> () } = {}
 -- Correções acumuladas no tick: uma mensagem por jogador, não uma por golpe.
 local needsSync: { [number]: boolean } = {}
@@ -2829,11 +3050,6 @@ local function findTargets(attackerId: number, hit: Types.HitSpec): { Types.Targ
 		end
 	end
 	return targets
-end
-
-local function isAirborne(record: Record): boolean
-	wallParams.FilterDescendantsInstances = { record.model }
-	return Workspace:Raycast(record.root.Position, Vector3.new(0, -3.9, 0), wallParams) == nil
 end
 
 -------------------------------------------------------------------------------
@@ -2914,10 +3130,14 @@ end
 function CombatService.register(model: Model, kitId: string, player: Player?, onDeath: () -> ()): Record
 	local record = FighterRegistry.create(model, player)
 	local kit = Kits.get(kitId)
-	local fighter = CombatCore.add(core, record.id, kit, Workspace:GetServerTimeNow())
+	local now = Workspace:GetServerTimeNow()
+	local fighter = CombatCore.add(core, record.id, kit, now)
+	record.graceUntil = now + ServerConfig.Movement.SpawnGrace
 	deathHandlers[record.id] = onDeath
 	record.humanoid.MaxHealth = kit.maxHealth
 	record.humanoid.Health = kit.maxHealth
+	record.humanoid.WalkSpeed = Config.WalkSpeed
+	record.humanoid.JumpPower = Config.JumpPower
 	record.model:SetAttribute("Meter", 0)
 	record.model:SetAttribute("UltimateEnds", 0)
 	ReactionService.onState(record, fighter.state)
@@ -2943,7 +3163,7 @@ end
 
 function CombatService.request(record: Record, intent: Types.Intent, backdate: number?): CombatCore.RequestResult
 	if intent.kind == "Basic" then
-		intent.airborne = isAirborne(record)
+		intent.airborne = Ground.isAirborne(record.root)
 	end
 	return CombatCore.request(core, record.id, intent, Workspace:GetServerTimeNow(), backdate)
 end
@@ -2973,11 +3193,13 @@ local function onIntent(player: Player, kind: unknown, argument: unknown)
 	end
 end
 
-local function step()
+local function step(dt: number)
 	local now = Workspace:GetServerTimeNow()
+	MovementGuard.step(dt, now)
 	for _, record in FighterRegistry.all() do
 		PositionHistory.push(record.history, now, record.root.CFrame)
-		if record.root.Position.Y < VOID_HEIGHT then
+		-- Caiu no vazio, ou apagou o próprio corpo para não ser atingido.
+		if record.root.Position.Y < VOID_HEIGHT or not record.root:IsDescendantOf(Workspace) then
 			CombatCore.kill(core, record.id, now)
 		end
 	end
@@ -2999,6 +3221,13 @@ function CombatService.init()
 	Net.get("Intent").OnServerEvent:Connect(onIntent)
 	Players.PlayerRemoving:Connect(function(player)
 		RateLimiter.forget(limiter, player)
+		-- CharacterRemoving normalmente já limpou; com sinais adiados ele pode não
+		-- chegar a rodar, e o registro ficaria na luta para sempre.
+		for _, record in FighterRegistry.all() do
+			if record.player == player then
+				CombatService.unregister(record)
+			end
+		end
 	end)
 end
 
@@ -3010,7 +3239,7 @@ return CombatService
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="39">
+        <Item class="ModuleScript" referent="40">
           <Properties>
             <string name="Name">DevTools</string>
             <string name="Source"><![CDATA[--!strict
@@ -3058,7 +3287,7 @@ return DevTools
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="40">
+        <Item class="ModuleScript" referent="41">
           <Properties>
             <string name="Name">DummyService</string>
             <string name="Source"><![CDATA[--!strict
@@ -3178,19 +3407,20 @@ return DummyService
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="41">
+        <Item class="ModuleScript" referent="42">
           <Properties>
             <string name="Name">MovementGuard</string>
             <string name="Source"><![CDATA[--!strict
 -- Validação de movimento dos jogadores (ver Shared/Combat/MovementBudget).
--- Mede deslocamento por amostra e puxa de volta quem acumula excesso.
+-- Soma o caminho percorrido quadro a quadro: ir e voltar dentro da mesma amostra
+-- conta como dois deslocamentos, não como zero.
 
-local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config.Combat)
 local MovementBudget = require(ReplicatedStorage.Shared.Combat.MovementBudget)
+local Ground = require(ReplicatedStorage.Shared.Movement.Ground)
 local Types = require(ReplicatedStorage.Shared.Types)
 local FighterRegistry = require(script.Parent.Parent.FighterRegistry)
 local limits = require(ServerStorage.ServerConfig).Movement
@@ -3204,8 +3434,23 @@ local GRANT_TOLERANCE = 1.35
 -- Esquece o passado: a próxima amostra parte da posição atual.
 function MovementGuard.rebase(record: Record)
 	MovementBudget.reset(record.budget)
+	record.travelled = 0
+	record.climbed = 0
 	record.lastPosition = record.root.Position
 	record.lastGood = record.root.CFrame
+end
+
+-- Bater e defender deixam mais lento, e o servidor cobra isso. A velocidade
+-- anterior vale mais um instante, porque o corpo ainda está freando.
+function MovementGuard.setState(record: Record, state: Types.FighterState, now: number)
+	local speed = Config.WalkSpeed * Config.StateSpeed[state]
+	if speed < record.speedLimit then
+		record.previousSpeed = if now < record.previousSpeedUntil
+			then math.max(record.previousSpeed, record.speedLimit)
+			else record.speedLimit
+		record.previousSpeedUntil = now + limits.StateGrace
+	end
+	record.speedLimit = speed
 end
 
 function MovementGuard.grantDash(record: Record, direction: Types.DashDirection)
@@ -3222,45 +3467,70 @@ function MovementGuard.grantMotion(record: Record, motion: Types.MotionSpec)
 	)
 end
 
-local function check(record: Record, dt: number)
-	local root = record.root
-	local position = root.Position
-	local moved = position - record.lastPosition
-	record.lastPosition = position
-	-- Morto ou sob custódia: quem move é o servidor.
-	if record.inCustody or not record.player then
-		return
-	end
-	local horizontal = math.sqrt(moved.X * moved.X + moved.Z * moved.Z)
-	local pullBack = MovementBudget.sample(record.budget, limits, dt, Config.WalkSpeed, horizontal, moved.Y)
-	if pullBack then
-		root.CFrame = record.lastGood
-		root.AssemblyLinearVelocity = Vector3.zero
-		MovementGuard.rebase(record)
-	elseif record.budget.violations == 0 then
-		record.lastGood = root.CFrame
-	end
+local function pullBack(record: Record)
+	record.root.CFrame = record.lastGood
+	record.root.AssemblyLinearVelocity = Vector3.zero
+	MovementGuard.rebase(record)
 end
 
-function MovementGuard.start()
-	local accumulated = 0
-	RunService.Heartbeat:Connect(function(dt)
-		accumulated += dt
-		if accumulated < limits.SampleInterval then
-			return
+local sinceSample = 0
+
+-- Chamado pelo CombatService no começo do quadro, antes de qualquer acerto:
+-- quem saltou até a vítima já voltou quando a hitbox é avaliada.
+function MovementGuard.step(dt: number, now: number)
+	sinceSample += dt
+	local isSample = sinceSample >= limits.SampleInterval
+	for _, record in FighterRegistry.all() do
+		-- Bonecos, mortos e quem está sob custódia são movidos pelo servidor.
+		if record.player and not record.inCustody then
+			local position = record.root.Position
+			local moved = position - record.lastPosition
+			record.lastPosition = position
+			record.travelled += math.sqrt(moved.X * moved.X + moved.Z * moved.Z)
+			record.climbed += moved.Y
+			local speed = record.speedLimit
+			if now < record.previousSpeedUntil then
+				speed = math.max(speed, record.previousSpeed)
+			end
+			if now < record.graceUntil then
+				-- Acabou de nascer: o Roblox ainda está posicionando o corpo.
+				MovementGuard.rebase(record)
+			elseif
+				MovementBudget.isGross(record.budget, limits, sinceSample, speed, record.travelled, record.climbed)
+			then
+				pullBack(record)
+			elseif isSample then
+				local grounded = not Ground.isAirborne(record.root)
+				if
+					MovementBudget.sample(
+						record.budget,
+						limits,
+						sinceSample,
+						speed,
+						record.travelled,
+						record.climbed,
+						grounded
+					)
+				then
+					pullBack(record)
+				elseif record.budget.violations == 0 and grounded then
+					record.lastGood = record.root.CFrame
+				end
+				record.travelled = 0
+				record.climbed = 0
+			end
 		end
-		for _, record in FighterRegistry.all() do
-			check(record, accumulated)
-		end
-		accumulated = 0
-	end)
+	end
+	if isSample then
+		sinceSample = 0
+	end
 end
 
 return MovementGuard
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="42">
+        <Item class="ModuleScript" referent="43">
           <Properties>
             <string name="Name">ReactionService</string>
             <string name="Source"><![CDATA[--!strict
@@ -3285,6 +3555,7 @@ local ReactionService = {}
 
 local STAND_HEIGHT = 3 -- centro do HumanoidRootPart acima do chão, em pé
 local PUSH_TIME = 0.16
+local PUSH_STAGES = 3 -- cada mudança de velocidade é replicada; três bastam
 
 local groundParams = RaycastParams.new()
 groundParams.FilterType = Enum.RaycastFilterType.Exclude
@@ -3305,7 +3576,7 @@ local function takeCustody(record: Record)
 		return
 	end
 	record.inCustody = true
-	if record.player and record.root:CanSetNetworkOwnership() then
+	if record.root:CanSetNetworkOwnership() then
 		record.root:SetNetworkOwner(nil)
 	end
 end
@@ -3332,10 +3603,18 @@ local function setRagdoll(record: Record, enabled: boolean)
 	for index, motor in rig.motors do
 		motor.Enabled = not enabled
 		rig.sockets[index].Enabled = enabled
-		rig.limbs[index].CanCollide = enabled
+		rig.colliders[index].CanCollide = enabled
+	end
+	if enabled then
+		-- Soltos do tronco, os membros viram corpos separados e perderiam o dono:
+		-- um cliente próximo poderia arrastar a vítima por um braço.
+		for _, limb in rig.limbs do
+			if limb:CanSetNetworkOwnership() then
+				limb:SetNetworkOwner(nil)
+			end
+		end
 	end
 	record.humanoid.PlatformStand = enabled
-	record.humanoid.AutoRotate = not enabled
 end
 
 local function standUp(record: Record)
@@ -3358,9 +3637,16 @@ end
 
 function ReactionService.onState(record: Record, state: Types.FighterState)
 	local humanoid = record.humanoid
-	local scale = Config.StateSpeed[state]
-	humanoid.WalkSpeed = Config.WalkSpeed * scale
-	humanoid.JumpPower = if state == "Free" then Config.JumpPower else 0
+	local locked = state == "Stunned" or state == "Ragdolled" or state == "Recovering" or state == "Dead"
+	-- Quem controla o próprio corpo ajusta a velocidade pela previsão; escrever
+	-- daqui chegaria atrasado e desfaria o que o cliente já decidiu. O limite de
+	-- cada estado continua valendo: o MovementGuard cobra.
+	if locked or record.inCustody or not record.player then
+		humanoid.WalkSpeed = Config.WalkSpeed * Config.StateSpeed[state]
+		humanoid.JumpPower = if state == "Free" then Config.JumpPower else Config.LockedJumpPower
+		humanoid.AutoRotate = not locked -- atordoado não escolhe para onde olha
+	end
+	MovementGuard.setState(record, state, Workspace:GetServerTimeNow())
 	record.model:SetAttribute("State", state)
 
 	if state == "Stunned" or state == "Dead" then
@@ -3399,7 +3685,7 @@ local function applyHit(attacker: Record, victim: Record, reaction: Types.Reacti
 		end
 		-- Vira a vítima para o atacante: o próximo golpe da sequência encaixa.
 		root.CFrame = CFrame.lookAlong(root.Position, -direction)
-		Mover.play(victim.mover, { direction = direction, speed = push, exitSpeed = 0, duration = PUSH_TIME })
+		Mover.play(victim.mover, { direction = direction, speed = push, exitSpeed = 0, duration = PUSH_TIME, stages = PUSH_STAGES })
 		return
 	end
 
@@ -3445,11 +3731,11 @@ return ReactionService
       </Item>
     </Item>
   </Item>
-  <Item class="ServerStorage" referent="43">
+  <Item class="ServerStorage" referent="44">
     <Properties>
       <string name="Name">ServerStorage</string>
     </Properties>
-    <Item class="ModuleScript" referent="44">
+    <Item class="ModuleScript" referent="45">
       <Properties>
         <string name="Name">ServerConfig</string>
         <string name="Source"><![CDATA[--!strict
@@ -3461,30 +3747,37 @@ return table.freeze({
 
 	Movement = {
 		SampleInterval = 0.2,
-		SpeedTolerance = 1.35, -- folga sobre a velocidade permitida
-		BaseSlack = 2.5, -- studs de folga por amostra
-		BankSeconds = 0.6, -- quanto de deslocamento não usado pode acumular
+		SpeedTolerance = 1.25, -- folga sobre a velocidade permitida
+		BaseSlack = 4, -- studs de reserva para variação de rede
+		SlackRefill = 1.5, -- studs de reserva recuperados por segundo
+		GrossExcess = 8, -- acima da folga, desfaz na hora
+		BankSeconds = 0.4, -- quanto de deslocamento não usado pode acumular
+		StateGrace = 0.35, -- tempo para o corpo perder a velocidade anterior
+		SpawnGrace = 0.5,
 		MaxRiseSpeed = 62, -- pulo legítimo sai a 50 studs/s
+		MaxAirHeight = 11, -- o pulo sobe 6,4 studs
+		MaxHoverTime = 0.9, -- segundos no ar sem cair
+		HoverFallSpeed = 6, -- studs/s; abaixo disso não é queda
 		ViolationLimit = 3, -- amostras ruins antes de puxar de volta
-		ViolationDecay = 0.34, -- por amostra boa
+		ViolationDecay = 0.2, -- por amostra boa
 	},
 })
 ]]></string>
       </Properties>
     </Item>
   </Item>
-  <Item class="StarterGui" referent="45">
+  <Item class="StarterGui" referent="46">
     <Properties>
       <string name="Name">StarterGui</string>
     </Properties>
-    <Item class="ScreenGui" referent="46">
+    <Item class="ScreenGui" referent="47">
       <Properties>
         <string name="Name">DevOverlay</string>
         <bool name="Enabled">false</bool>
         <token name="ScreenInsets">2</token>
         <bool name="ResetOnSpawn">false</bool>
       </Properties>
-      <Item class="TextLabel" referent="47">
+      <Item class="TextLabel" referent="48">
         <Properties>
           <string name="Name">Readout</string>
           <Vector2 name="AnchorPoint">
@@ -3527,7 +3820,7 @@ return table.freeze({
           <token name="TextXAlignment">0</token>
           <token name="TextYAlignment">1</token>
         </Properties>
-        <Item class="UIPadding" referent="48">
+        <Item class="UIPadding" referent="49">
           <Properties>
             <string name="Name">Padding</string>
             <UDim name="PaddingLeft">
@@ -3543,7 +3836,7 @@ return table.freeze({
       </Item>
     </Item>
   </Item>
-  <Item class="StarterPlayer" referent="49">
+  <Item class="StarterPlayer" referent="50">
     <Properties>
       <string name="Name">StarterPlayer</string>
       <float name="CharacterJumpPower">50</float>
@@ -3551,11 +3844,11 @@ return table.freeze({
       <float name="CharacterWalkSpeed">20</float>
       <bool name="EnableMouseLockOption">true</bool>
     </Properties>
-    <Item class="StarterCharacterScripts" referent="50">
+    <Item class="StarterCharacterScripts" referent="51">
       <Properties>
         <string name="Name">StarterCharacterScripts</string>
       </Properties>
-      <Item class="LocalScript" referent="51">
+      <Item class="LocalScript" referent="52">
         <Properties>
           <string name="Name">Animate</string>
           <string name="Source"><![CDATA[-- Vazio de propósito: o nome "Animate" impede o Roblox de inserir o script de
@@ -3563,7 +3856,7 @@ return table.freeze({
 ]]></string>
         </Properties>
       </Item>
-      <Item class="Script" referent="52">
+      <Item class="Script" referent="53">
         <Properties>
           <string name="Name">Health</string>
           <token name="RunContext">0</token>
@@ -3573,11 +3866,11 @@ return table.freeze({
         </Properties>
       </Item>
     </Item>
-    <Item class="StarterPlayerScripts" referent="53">
+    <Item class="StarterPlayerScripts" referent="54">
       <Properties>
         <string name="Name">StarterPlayerScripts</string>
       </Properties>
-      <Item class="LocalScript" referent="54">
+      <Item class="LocalScript" referent="55">
         <Properties>
           <string name="Name">Client</string>
           <string name="Source"><![CDATA[--!strict
@@ -3586,23 +3879,25 @@ return table.freeze({
 local LocalFighter = require(script.LocalFighter)
 local AnimationController = require(script.Controllers.AnimationController)
 local EffectsController = require(script.Controllers.EffectsController)
+local MovementController = require(script.Controllers.MovementController)
 local CombatController = require(script.Controllers.CombatController)
 local InputController = require(script.Controllers.InputController)
 local DevOverlayController = require(script.Controllers.DevOverlayController)
 
 AnimationController.start()
 EffectsController.start()
+MovementController.start()
 CombatController.start()
 InputController.start()
 LocalFighter.start()
 task.spawn(DevOverlayController.start)
 ]]></string>
         </Properties>
-        <Item class="Folder" referent="55">
+        <Item class="Folder" referent="56">
           <Properties>
             <string name="Name">Controllers</string>
           </Properties>
-          <Item class="ModuleScript" referent="56">
+          <Item class="ModuleScript" referent="57">
             <Properties>
               <string name="Name">AnimationController</string>
               <string name="Source"><![CDATA[--!strict
@@ -3912,7 +4207,7 @@ return AnimationController
 ]]></string>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="57">
+          <Item class="ModuleScript" referent="58">
             <Properties>
               <string name="Name">CameraController</string>
               <string name="Source"><![CDATA[--!strict
@@ -3974,7 +4269,7 @@ return CameraController
 ]]></string>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="58">
+          <Item class="ModuleScript" referent="59">
             <Properties>
               <string name="Name">CombatController</string>
               <string name="Source"><![CDATA[--!strict
@@ -3996,6 +4291,7 @@ local CombatCore = require(Shared.Combat.CombatCore)
 local Kits = require(Shared.Characters.Kits)
 local IntentCodec = require(Shared.Network.IntentCodec)
 local Net = require(Shared.Network.Net)
+local Ground = require(Shared.Movement.Ground)
 local LocalFighter = require(script.Parent.Parent.LocalFighter)
 local MovementController = require(script.Parent.MovementController)
 local AnimationController = require(script.Parent.AnimationController)
@@ -4010,6 +4306,9 @@ local player = Players.LocalPlayer
 local core: CombatCore.Core
 local intentRemote: RemoteEvent
 local basicHeld = false
+-- Golpes e dashes já mostrados que o servidor ainda não confirmou, do mais antigo ao novo.
+local unconfirmed: { string } = {}
+local isForcing = false
 
 local function onLocalEvent(event: Types.CombatEvent)
 	local body = LocalFighter.get()
@@ -4022,12 +4321,18 @@ local function onLocalEvent(event: Types.CombatEvent)
 		MovementController.applyState(event.state, action ~= nil and action.attack.canTurn)
 		AnimationController.setState(body.model, event.state)
 	elseif event.kind == "Action" then
+		if not isForcing then
+			table.insert(unconfirmed, event.attack.id)
+		end
 		AnimationController.playAttack(body.model, event.attack, event.startedAt)
 		EffectsController.scheduleCues(body.model, event.attack, event.startedAt)
 	elseif event.kind == "ActionEnd" and event.interrupted then
 		MovementController.stop()
 		EffectsController.cancelCues(body.model)
 	elseif event.kind == "Dash" then
+		if not isForcing then
+			table.insert(unconfirmed, event.direction)
+		end
 		MovementController.dash(event.direction)
 		AnimationController.playDash(body.model, event.direction)
 		EffectsController.dash(body.model)
@@ -4058,7 +4363,7 @@ local function requestBasic()
 		send({
 			kind = "Basic",
 			jumpHeld = isJumpHeld(body.humanoid),
-			airborne = body.humanoid.FloorMaterial == Enum.Material.Air,
+			airborne = Ground.isAirborne(body.root),
 		})
 	end
 end
@@ -4090,6 +4395,34 @@ function CombatController.fighter(): CombatCore.Fighter?
 	return core.fighters[LOCAL_ID]
 end
 
+local function wasPredicted(name: string): boolean
+	local index = table.find(unconfirmed, name)
+	if not index then
+		table.clear(unconfirmed)
+		return false
+	end
+	for _ = 1, index do
+		table.remove(unconfirmed, 1)
+	end
+	return true
+end
+
+-- O servidor começou uma ação do próprio jogador. Quase sempre é a prevista. Se
+-- não for (ele viu "no ar" onde o cliente viu "no chão", ou o acerto que libera
+-- o cancelamento chegou tarde aqui), vale a do servidor.
+local function confirmOwn(code: number, number: number, startedAt: number)
+	local now = Workspace:GetServerTimeNow()
+	local attack = if code == Net.Code.Action then Kits.attackFromNumber(number) else nil
+	local direction = if code == Net.Code.Dash then IntentCodec.directionFromNumber(number) else nil
+	isForcing = true
+	if attack and not wasPredicted(attack.id) then
+		CombatCore.forceAction(core, LOCAL_ID, attack, startedAt, now)
+	elseif direction and not wasPredicted(direction) then
+		CombatCore.forceDash(core, LOCAL_ID, direction, startedAt, now)
+	end
+	isForcing = false
+end
+
 local function onCombat(code: number, model: Model?, ...: any)
 	-- Com StreamingEnabled o modelo pode não existir neste cliente.
 	if not model then
@@ -4110,7 +4443,8 @@ local function onCombat(code: number, model: Model?, ...: any)
 		return
 	end
 	if isLocal then
-		return -- já previsto
+		confirmOwn(code, ...)
+		return -- o resto já foi previsto
 	end
 	if code == Net.Code.Action then
 		local attackNumber, startedAt = ...
@@ -4134,6 +4468,7 @@ end
 
 local function onSync(snapshot: Types.Snapshot)
 	local now = Workspace:GetServerTimeNow()
+	table.clear(unconfirmed)
 	if core.fighters[LOCAL_ID] then
 		CombatCore.applySnapshot(core, LOCAL_ID, snapshot, now)
 	end
@@ -4153,7 +4488,15 @@ function CombatController.start()
 		end
 		local kitId = (body.model:GetAttribute("Kit") :: string?) or Kits.DEFAULT
 		CombatCore.add(core, LOCAL_ID, Kits.get(kitId), Workspace:GetServerTimeNow())
+		table.clear(unconfirmed)
 		MovementController.applyState("Free", true)
+		-- Quem acerta não recebe Sync; sem isto a previsão não saberia que a barra
+		-- encheu e recusaria a Ultimate.
+		body.model:GetAttributeChangedSignal("Meter"):Connect(function()
+			if LocalFighter.get() == body then
+				CombatCore.setMeter(core, LOCAL_ID, (body.model:GetAttribute("Meter") :: number?) or 0)
+			end
+		end)
 	end)
 
 	Net.get("Combat").OnClientEvent:Connect(onCombat)
@@ -4173,7 +4516,7 @@ return CombatController
 ]]></string>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="59">
+          <Item class="ModuleScript" referent="60">
             <Properties>
               <string name="Name">DevOverlayController</string>
               <string name="Source"><![CDATA[--!strict
@@ -4277,7 +4620,7 @@ return DevOverlayController
 ]]></string>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="60">
+          <Item class="ModuleScript" referent="61">
             <Properties>
               <string name="Name">EffectsController</string>
               <string name="Source"><![CDATA[--!strict
@@ -4613,14 +4956,14 @@ function EffectsController.start()
 	highlight.OutlineTransparency = 1
 	highlight.DepthMode = Enum.HighlightDepthMode.Occluded
 	highlight.Enabled = false
-	highlight.Parent = player:WaitForChild("PlayerGui")
+	highlight.Parent = Workspace.CurrentCamera -- o PlayerGui é esvaziado a cada nascimento
 end
 
 return EffectsController
 ]]></string>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="61">
+          <Item class="ModuleScript" referent="62">
             <Properties>
               <string name="Name">InputController</string>
               <string name="Source"><![CDATA[--!strict
@@ -4628,6 +4971,7 @@ return EffectsController
 -- ContextActionService; a HUD própria e personalizável é da Fase 5.
 
 local ContextActionService = game:GetService("ContextActionService")
+local Workspace = game:GetService("Workspace")
 
 local CombatController = require(script.Parent.CombatController)
 
@@ -4636,7 +4980,8 @@ local InputController = {}
 type Binding = {
 	name: string,
 	title: string,
-	position: UDim2?, -- nil: sem botão de toque
+	small: UDim2?, -- posição do botão em telas pequenas; nil: sem botão de toque
+	large: UDim2?, -- e em tablets, onde o pulo nativo é maior e fica mais alto
 	inputs: { Enum.KeyCode | Enum.UserInputType },
 	began: () -> (),
 	ended: (() -> ())?,
@@ -4646,7 +4991,8 @@ local bindings: { Binding } = {
 	{
 		name = "Basic",
 		title = "Golpe",
-		position = UDim2.new(1, -150, 1, -90),
+		small = UDim2.new(1, -150, 1, -90),
+		large = UDim2.new(1, -240, 1, -150),
 		inputs = { Enum.UserInputType.MouseButton1, Enum.KeyCode.ButtonR2 },
 		began = function()
 			CombatController.setBasicHeld(true)
@@ -4658,7 +5004,8 @@ local bindings: { Binding } = {
 	{
 		name = "Block",
 		title = "Defesa",
-		position = UDim2.new(1, -215, 1, -60),
+		small = UDim2.new(1, -215, 1, -60),
+		large = UDim2.new(1, -310, 1, -115),
 		inputs = { Enum.KeyCode.F, Enum.KeyCode.ButtonL2 },
 		began = function()
 			CombatController.setBlockHeld(true)
@@ -4670,7 +5017,8 @@ local bindings: { Binding } = {
 	{
 		name = "Dash",
 		title = "Dash",
-		position = UDim2.new(1, -150, 1, -155),
+		small = UDim2.new(1, -150, 1, -155),
+		large = UDim2.new(1, -240, 1, -220),
 		inputs = { Enum.KeyCode.Q, Enum.KeyCode.ButtonB },
 		began = CombatController.dash,
 		ended = nil,
@@ -4678,7 +5026,8 @@ local bindings: { Binding } = {
 	{
 		name = "Ultimate",
 		title = "Ultimate",
-		position = nil,
+		small = nil,
+		large = nil,
 		inputs = { Enum.KeyCode.G, Enum.KeyCode.DPadUp },
 		began = CombatController.ultimate,
 		ended = nil,
@@ -4696,13 +5045,30 @@ for slot, inputs in slotInputs do
 	table.insert(bindings, {
 		name = `Ability{slot}`,
 		title = tostring(slot),
-		position = nil,
+		small = nil,
+		large = nil,
 		inputs = inputs :: any,
 		began = function()
 			CombatController.ability(slot)
 		end,
 		ended = nil,
 	})
+end
+
+-- Mesmo critério do botão de pulo do Roblox.
+local function isSmallScreen(): boolean
+	local camera = Workspace.CurrentCamera
+	return camera == nil or math.min(camera.ViewportSize.X, camera.ViewportSize.Y) <= 500
+end
+
+local function placeButtons()
+	local small = isSmallScreen()
+	for _, binding in bindings do
+		local position = if small then binding.small else binding.large
+		if position then
+			ContextActionService:SetPosition(binding.name, position)
+		end
+	end
 end
 
 function InputController.start()
@@ -4714,11 +5080,15 @@ function InputController.start()
 				binding.ended()
 			end
 			return Enum.ContextActionResult.Pass
-		end, binding.position ~= nil, table.unpack(binding.inputs))
-		if binding.position then
+		end, binding.small ~= nil, table.unpack(binding.inputs))
+		if binding.small then
 			ContextActionService:SetTitle(binding.name, binding.title)
-			ContextActionService:SetPosition(binding.name, binding.position)
 		end
+	end
+	placeButtons()
+	local camera = Workspace.CurrentCamera
+	if camera then
+		camera:GetPropertyChangedSignal("ViewportSize"):Connect(placeButtons)
 	end
 end
 
@@ -4726,7 +5096,7 @@ return InputController
 ]]></string>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="62">
+          <Item class="ModuleScript" referent="63">
             <Properties>
               <string name="Name">MovementController</string>
               <string name="Source"><![CDATA[--!strict
@@ -4746,6 +5116,9 @@ local MovementController = {}
 
 local STOP_DISTANCE = 3.6
 local INPUT_DEADZONE = 0.15
+
+local walkSpeed = Config.WalkSpeed
+local jumpPower = Config.JumpPower
 
 local function flatUnit(v: Vector3): Vector3?
 	local flat = Vector3.new(v.X, 0, v.Z)
@@ -4849,12 +5222,33 @@ function MovementController.applyState(state: Types.FighterState, canTurn: boole
 		return
 	end
 	local humanoid = body.humanoid
-	humanoid.WalkSpeed = Config.WalkSpeed * Config.StateSpeed[state]
-	humanoid.JumpPower = if state == "Free" then Config.JumpPower else 0
+	walkSpeed = Config.WalkSpeed * Config.StateSpeed[state]
+	jumpPower = if state == "Free" then Config.JumpPower else Config.LockedJumpPower
+	humanoid.WalkSpeed = walkSpeed
+	humanoid.JumpPower = jumpPower
 	humanoid.AutoRotate = state == "Free" or state == "Blocking" or (state == "Attacking" and canTurn)
 	if state ~= "Dashing" and state ~= "Attacking" then
 		Mover.stop(body.mover)
 	end
+end
+
+-- O servidor escreve essas propriedades ao tomar e devolver o controle. O valor
+-- chega atrasado e pode cair em cima de uma ação já prevista: vale a previsão.
+function MovementController.start()
+	LocalFighter.onSpawn(function(body)
+		local humanoid = body.humanoid
+		humanoid:GetPropertyChangedSignal("WalkSpeed"):Connect(function()
+			if humanoid.WalkSpeed ~= walkSpeed then
+				humanoid.WalkSpeed = walkSpeed
+			end
+		end)
+		humanoid:GetPropertyChangedSignal("JumpPower"):Connect(function()
+			-- Propriedade de 32 bits: 0,01 volta um pouco diferente.
+			if math.abs(humanoid.JumpPower - jumpPower) > 1e-3 then
+				humanoid.JumpPower = jumpPower
+			end
+		end)
+	end)
 end
 
 return MovementController
@@ -4862,7 +5256,7 @@ return MovementController
             </Properties>
           </Item>
         </Item>
-        <Item class="ModuleScript" referent="63">
+        <Item class="ModuleScript" referent="64">
           <Properties>
             <string name="Name">LocalFighter</string>
             <string name="Source"><![CDATA[--!strict
@@ -4936,19 +5330,20 @@ return LocalFighter
       </Item>
     </Item>
   </Item>
-  <Item class="Workspace" referent="64">
+  <Item class="Workspace" referent="65">
     <Properties>
       <string name="Name">Workspace</string>
       <float name="FallenPartsDestroyHeight">-120</float>
       <bool name="NeedsPivotMigration">false</bool>
+      <token name="RejectCharacterDeletions">2</token>
       <token name="SignalBehavior2">2</token>
       <bool name="StreamingEnabled">true</bool>
     </Properties>
-    <Item class="Folder" referent="65">
+    <Item class="Folder" referent="66">
       <Properties>
         <string name="Name">TestArena</string>
       </Properties>
-      <Item class="Part" referent="66">
+      <Item class="Part" referent="67">
         <Properties>
           <string name="Name">Ground</string>
           <bool name="Anchored">true</bool>
@@ -4977,7 +5372,7 @@ return LocalFighter
           <token name="TopSurface">0</token>
         </Properties>
       </Item>
-      <Item class="Part" referent="67">
+      <Item class="Part" referent="68">
         <Properties>
           <string name="Name">Ring</string>
           <bool name="Anchored">true</bool>
@@ -5006,7 +5401,7 @@ return LocalFighter
           <token name="TopSurface">0</token>
         </Properties>
       </Item>
-      <Item class="Part" referent="68">
+      <Item class="Part" referent="69">
         <Properties>
           <string name="Name">Pillar1</string>
           <bool name="Anchored">true</bool>
@@ -5035,7 +5430,7 @@ return LocalFighter
           <token name="TopSurface">0</token>
         </Properties>
       </Item>
-      <Item class="Part" referent="69">
+      <Item class="Part" referent="70">
         <Properties>
           <string name="Name">Pillar2</string>
           <bool name="Anchored">true</bool>
@@ -5064,7 +5459,7 @@ return LocalFighter
           <token name="TopSurface">0</token>
         </Properties>
       </Item>
-      <Item class="Part" referent="70">
+      <Item class="Part" referent="71">
         <Properties>
           <string name="Name">Pillar3</string>
           <bool name="Anchored">true</bool>
@@ -5093,7 +5488,7 @@ return LocalFighter
           <token name="TopSurface">0</token>
         </Properties>
       </Item>
-      <Item class="Part" referent="71">
+      <Item class="Part" referent="72">
         <Properties>
           <string name="Name">Pillar4</string>
           <bool name="Anchored">true</bool>
@@ -5122,7 +5517,7 @@ return LocalFighter
           <token name="TopSurface">0</token>
         </Properties>
       </Item>
-      <Item class="Part" referent="72">
+      <Item class="Part" referent="73">
         <Properties>
           <string name="Name">Wall</string>
           <bool name="Anchored">true</bool>
@@ -5151,7 +5546,7 @@ return LocalFighter
           <token name="TopSurface">0</token>
         </Properties>
       </Item>
-      <Item class="Part" referent="73">
+      <Item class="Part" referent="74">
         <Properties>
           <string name="Name">Ramp</string>
           <bool name="Anchored">true</bool>
@@ -5180,7 +5575,7 @@ return LocalFighter
           <token name="TopSurface">0</token>
         </Properties>
       </Item>
-      <Item class="Part" referent="74">
+      <Item class="Part" referent="75">
         <Properties>
           <string name="Name">Platform</string>
           <bool name="Anchored">true</bool>
@@ -5209,7 +5604,7 @@ return LocalFighter
           <token name="TopSurface">0</token>
         </Properties>
       </Item>
-      <Item class="SpawnLocation" referent="75">
+      <Item class="SpawnLocation" referent="76">
         <Properties>
           <string name="Name">Spawn</string>
           <bool name="Anchored">true</bool>

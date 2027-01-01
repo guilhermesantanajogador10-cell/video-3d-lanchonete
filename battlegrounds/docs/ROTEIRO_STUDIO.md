@@ -13,9 +13,22 @@ Marque cada item. Se algum falhar, anote o que aconteceu e copie as mensagens da
 - [ ] O boneco que ataca acerta você. Segurar F bloqueia.
 - [ ] Dash para os quatro lados. O lateral tem recarga separada do frontal e do traseiro.
 - [ ] Braços e pernas do boneco caído encostam no chão, sem afundar.
-- [ ] Pular, correr e cair da borda da arena nunca puxam você de volta.
+- [ ] Pular, correr e descer a cratera nunca puxam você de volta.
 - [ ] H mostra as hitboxes na posição do golpe.
 - [ ] Resetar o personagem: ele renasce e o combate continua normal.
+
+## Mapa
+
+- [ ] Você nasce em pé na chegada, de frente para a cratera, sem cair no vazio.
+- [ ] Dá para ir andando da chegada ao treino e ao centro da arena, sem tropeçar nos degraus.
+- [ ] Não há buracos nem linhas claras ou escuras nas emendas do terreno.
+- [ ] Subir cada encosta com dash não puxa você de volta.
+- [ ] Voar até a borda em várias alturas: a parede invisível segura, sem tremer.
+- [ ] Pousar em duas ilhas e lutar em cima delas.
+- [ ] Lutar encostado nas lâminas e nas rochas: a câmera não entra nelas.
+- [ ] Downslam na arena, na grama e na rocha levanta pedaços da cor de cada chão.
+- [ ] Efeitos em Baixa: a grama alta some. Em Alta: o sol tem brilho e raios.
+- [ ] Voar até o outro lado do mapa: rochas e árvores aparecem antes de você chegar.
 
 ## Habilidades (1 jogador, com teclado)
 
@@ -35,7 +48,7 @@ K enche a barra e G ativa o Instinto Divino.
 
 ## Voo e Lock-on
 
-Há um boneco pairando no canto da arena, a 26 studs de altura.
+Há um boneco pairando sobre a área de treino, a 26 studs de altura.
 
 - [ ] No chão não há botão de Lock-on, e T não faz nada.
 - [ ] V decola. O botão de Lock-on aparece.

@@ -2,8 +2,10 @@
 -- Uso, na pasta do projeto:  lune run tests/run
 local fs = require("@lune/fs")
 local process = require("@lune/process")
+local roblox = require("@lune/roblox")
 local harness = require("./harness")
 local Engine = require("./engine")
+local layout = require("../tools/map/layout")
 
 local shared, load, loadSpec = harness.load("src/shared")
 
@@ -14,10 +16,16 @@ for _, name in fs.readDir("tests") do
 	end
 end
 table.sort(specs)
+local world = {
+	layout = layout,
+	map = function()
+		return roblox.deserializeModel(fs.readFile("src/world/Map.rbxm"))[1]
+	end,
+}
 for _, name in specs do
 	loadSpec(`tests/{name}`)(shared, load, harness, Engine, function()
 		return load({ __path = "src/serverStorage/ServerConfig.luau" })
-	end)
+	end, world)
 end
 
 local failed = #harness.results.failures

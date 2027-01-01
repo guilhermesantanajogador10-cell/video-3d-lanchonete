@@ -11,8 +11,8 @@
 | `rbxasset://textures/particles/smoke_main.dds` | Embutido no Roblox | Poeira | Em uso |
 | `rbxasset://fonts/families/Oswald.json` | Embutido no Roblox | Letra de toda a interface | Em uso |
 
-Corpo, animações, arena e código foram feitos para este projeto. Não há modelo, imagem, áudio
-ou script de terceiros, nem IDs de catálogo.
+Corpo, animações, mapa e código foram feitos para este projeto. Não há modelo, imagem, áudio
+ou script de terceiros, nem IDs de catálogo. O mapa usa só peças e materiais embutidos no Roblox.
 
 Raios, ondas, estilhaços, pedras e o dragão são geometria gerada por código.
 

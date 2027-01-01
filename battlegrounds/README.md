@@ -67,6 +67,21 @@ O combo completo é: três golpes, 1, 2, 3 e 4. Na Ultimate: três golpes, 3 e 1
   A câmera gira até o alvo, e o corpo se volta para ele no começo de cada golpe. Os golpes não
   perseguem ninguém.
 
+## Mapa: a Bacia
+
+Um impacto antigo abriu uma cratera, e tudo em volta ainda se inclina para longe dela.
+
+| Lugar | O que tem |
+|---|---|
+| Chegada | Onde você nasce, de frente para a cratera, com degraus até o treino |
+| Área de treino | Piso marcado, quatro bonecos, parede, mureta e plataforma com rampa |
+| Arena | O fundo da cratera: piso plano e aberto, cercado por doze lâminas de pedra |
+| Desfiladeiro | A oeste, com arcos de rocha e passagem estreita |
+| Mata, lago e planalto | Árvores inclinadas, água rasa e terreno alto para luta aberta |
+| Ilhas | Oito, flutuando, onde dá para pousar e lutar |
+
+O céu é livre até a altura 180. Montanhas e uma parede invisível fecham o mapa em volta.
+
 ## Interface e menu
 
 A vida e a Ultimate ficam no alto no celular e embaixo no computador e no console. Cada uma das
@@ -79,7 +94,7 @@ quatro habilidades mostra nome e recarga: no celular, dentro do próprio botão.
 
 | Ajuste | Opções | Efeito |
 |---|---|---|
-| Efeitos | Baixa, Média, Alta | Quantidade de efeitos. Na Baixa não há luz nem cópias do corpo. No toque começa na Média |
+| Efeitos | Baixa, Média, Alta | Quantidade de efeitos. Na Baixa não há luz, cópias do corpo nem grama alta. Brilho e raios de sol, só na Alta. No toque começa na Média |
 | Sombras | Não, Sim | Sombras do mapa, só na sua tela |
 | Tremor da câmera | Sem, Metade, Total | Vale também para o zoom de impacto e velocidade |
 | Clarões de impacto | Não, Sim | Clarão da tela e do corpo atingido. No máximo três por segundo |

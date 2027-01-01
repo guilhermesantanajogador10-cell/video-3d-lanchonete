@@ -12,6 +12,8 @@
   tamanho e momento. Brilho, luz, partículas, rastros e o clarão de impacto nunca foram vistos.
 - **A interface só foi vista em desenhos** (`tools/ui-sheet.luau`), feitos a partir do código. Falta
   ver em aparelho, arrastar botões com o dedo e navegar pelo menu com um controle.
+- **O mapa só foi visto em desenhos**, sem a luz, a névoa e os materiais do Roblox. Falta ver se
+  aparecem linhas finas nas emendas do terreno e quanto ele pesa em um celular.
 - **Guardar os ajustes** depende do DataStore, que só funciona com o jogo publicado, e ainda não foi
   testado de verdade. Sem ele, os ajustes valem até você sair.
 - **Ninguém ouviu os sons.** Eles foram conferidos por gráfico e medida: volume, duração, estalos
@@ -29,8 +31,10 @@
 - A vítima vê o próprio empurrão com o atraso da rede (ver "Custódia" na arquitetura).
 - O cliente ainda simula o próprio movimento. Exploits de velocidade são limitados e
   corrigidos, não impossibilitados: um excesso pequeno e intermitente ainda passa.
-- Escalar treliças (`TrussPart`) seria tratado como voo. O mapa da Fase 6 não deve usá-las sem
-  ajustar `MovementGuard`.
+- Escalar treliças (`TrussPart`) seria tratado como voo. O mapa não tem nenhuma; para usá-las, ajuste
+  antes o `MovementGuard`.
+- A água do lago é só visual: o lutador anda no fundo, não nada.
+- Quem voa muito rápido para longe pode ver rochas e árvores aparecerem de repente. O chão não.
 - No teletransporte, o próprio jogador só se vê no destino depois de uma ida e volta da rede,
   porque quem escolhe o alvo é o servidor.
 - O Phantom Step não escolhe quem está caído, porque o golpe da chegada não acerta quem está no
@@ -44,7 +48,6 @@
 
 ## Ainda não existe
 
-- Mapa (Fase 6). A arena atual é só para teste.
 - Príncipe Orgulhoso e Fúria Incontrolável (Fase 7).
 
 ## Decisões que dependem de você

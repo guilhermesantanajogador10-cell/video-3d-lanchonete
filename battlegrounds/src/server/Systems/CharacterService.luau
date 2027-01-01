@@ -4,6 +4,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local StarterPlayer = game:GetService("StarterPlayer")
+local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config.Combat)
 local Kits = require(ReplicatedStorage.Shared.Characters.Kits)
@@ -17,6 +18,17 @@ local CharacterService = {}
 
 local SPAWN_ATTEMPTS = 5
 local LOAD_PATIENCE = 3 -- segundos: sem resposta do DataStore, nasce com o padrão
+-- O chão é Persistent: chega inteiro, mas só depois de o jogador entrar. Nascer antes
+-- seria cair no vazio. Sem o aviso neste prazo, nasce assim mesmo.
+local MAP_PATIENCE = 4
+
+local hasMap: { [Player]: boolean } = {}
+
+local function waitForMap(player: Player, deadline: number)
+	while not hasMap[player] and player.Parent == Players and os.clock() < deadline do
+		task.wait(0.1)
+	end
+end
 
 local function spawnPlayer(player: Player)
 	-- CharacterAutoLoads está desligado: se esta chamada falhar, ninguém tenta de novo.
@@ -41,7 +53,7 @@ local function onCharacter(player: Player, character: Model)
 	RigBuilder.dress(character, kitId)
 	Collision.apply(character)
 	-- A física só pode ser atribuída com o modelo já no Workspace.
-	if not character:IsDescendantOf(workspace) then
+	if not character:IsDescendantOf(Workspace) then
 		character.AncestryChanged:Wait()
 	end
 	if player.Character ~= character or not character:FindFirstChild("HumanoidRootPart") then
@@ -67,8 +79,10 @@ local function onPlayer(player: Player)
 		onCharacter(player, character)
 	end)
 	player.CharacterRemoving:Connect(onCharacterRemoving)
+	local deadline = os.clock() + MAP_PATIENCE
 	task.spawn(SettingsService.load, player)
 	SettingsService.waitFor(player, LOAD_PATIENCE)
+	waitForMap(player, deadline)
 	spawnPlayer(player)
 end
 
@@ -80,6 +94,14 @@ function CharacterService.init()
 end
 
 function CharacterService.start()
+	Workspace.PersistentLoaded:Connect(function(player)
+		if player.Parent == Players then -- quem já saiu não volta para a tabela
+			hasMap[player] = true
+		end
+	end)
+	Players.PlayerRemoving:Connect(function(player)
+		hasMap[player] = nil
+	end)
 	Players.PlayerAdded:Connect(onPlayer)
 	for _, player in Players:GetPlayers() do
 		task.spawn(onPlayer, player)

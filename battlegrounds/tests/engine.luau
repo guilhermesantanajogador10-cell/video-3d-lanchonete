@@ -157,7 +157,12 @@ function Engine.new(options)
 	}
 
 	local Instance = {}
-	local tagSignals, tagged = {}, {}
+	local tagSignals, tagged = { added = {}, removed = {} }, {}
+	-- Como no Roblox, cada etiqueta tem o seu sinal.
+	local function tagSignal(kind, tag)
+		tagSignals[kind][tag] = tagSignals[kind][tag] or newSignal()
+		return tagSignals[kind][tag]
+	end
 	local methods = {}
 	local meta = {}
 
@@ -274,6 +279,7 @@ function Engine.new(options)
 		return self
 	end
 
+	engine.make = Instance.new
 	function methods:IsA(class) return isA(raw(self).class, class) end
 	function methods:GetChildren() return table.clone(raw(self).children) end
 	function methods:GetDescendants()
@@ -337,10 +343,10 @@ function Engine.new(options)
 		return signals[name]
 	end
 	function methods:Destroy()
-		for _, tagList in tagged do
+		for tag, tagList in tagged do
 			if tagList[self] then
 				tagList[self] = nil
-				tagSignals.removed:Fire(self)
+				tagSignal("removed", tag):Fire(self)
 			end
 		end
 		for _, child in methods.GetChildren(self) do
@@ -457,6 +463,7 @@ function Engine.new(options)
 	end
 
 	engine.workspace = service("Workspace", {
+		PersistentLoaded = newSignal(),
 		GetServerTimeNow = function() return engine.now end,
 		Raycast = function(_, origin, direction)
 			-- Só o chão em y = 0 (e a parede opcional em x = engine.wall).
@@ -507,16 +514,15 @@ function Engine.new(options)
 	service("Debris", { AddItem = function(_, item, seconds)
 		task.delay(seconds, function() item:Destroy() end)
 	end })
-	tagSignals.added, tagSignals.removed = newSignal(), newSignal()
 	service("CollectionService", {
 		AddTag = function(_, instance, tag)
 			tagged[tag] = tagged[tag] or {}
 			tagged[tag][instance] = true
-			tagSignals.added:Fire(instance)
+			tagSignal("added", tag):Fire(instance)
 		end,
 		RemoveTag = function(_, instance, tag)
 			tagged[tag][instance] = nil
-			tagSignals.removed:Fire(instance)
+			tagSignal("removed", tag):Fire(instance)
 		end,
 		GetTagged = function(_, tag)
 			local list = {}
@@ -525,8 +531,8 @@ function Engine.new(options)
 			end
 			return list
 		end,
-		GetInstanceAddedSignal = function() return tagSignals.added end,
-		GetInstanceRemovedSignal = function() return tagSignals.removed end,
+		GetInstanceAddedSignal = function(_, tag) return tagSignal("added", tag) end,
+		GetInstanceRemovedSignal = function(_, tag) return tagSignal("removed", tag) end,
 	})
 	engine.actions = {}
 	service("ContextActionService", {
@@ -825,6 +831,12 @@ function Engine.new(options)
 
 	function engine.start()
 		engine.serverTree = engine.server.boot("src/server", "init.server.luau")
+		-- options.mapDelay: segundos até o chão chegar ao cliente; false = o aviso nunca vem.
+		if options.mapDelay ~= false then
+			task.delay(options.mapDelay or 0, function()
+				engine.workspace.PersistentLoaded:Fire(player)
+			end)
+		end
 		engine.clientTree = engine.client.boot("src/client", "init.client.luau")
 		engine.run(0.5)
 	end

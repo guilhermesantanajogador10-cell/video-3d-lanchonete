@@ -23,7 +23,7 @@ Como o núcleo não depende do Roblox, as regras podem ser testadas fora do Stud
 | `src/client` | StarterPlayerScripts/Client | Um script de entrada e os controladores |
 | `src/starterCharacter` | StarterCharacterScripts | Desliga animação e regeneração padrão |
 | `src/gui` | StarterGui | Painel de desenvolvimento |
-| `src/world` | Workspace | Arena cinza de teste |
+| `src/world` | Workspace | O mapa, gerado por `tools/map` |
 
 ## Caminho de um golpe
 
@@ -96,6 +96,18 @@ servidor valida, junta ao que estava salvo e grava no DataStore quando o jogador
 falha, ele tenta três vezes e, sem conseguir, não grava, para não apagar o que não viu. Qualidade e
 sombras são guardadas à parte nos aparelhos de toque.
 
+**Mapa** (`tools/map`). É código, não modelo: `layout.luau` decide cada peça a partir de uma semente
+fixa e `build.luau` grava `src/world/Map.rbxm`. Para mudar o mapa, edite o `layout.luau` e rode
+`lune run tools/map/build`. Uma alteração feita à mão no arquivo se perde na próxima geração. A ideia
+que une tudo é a Bacia: um impacto antigo abriu a cratera, e por isso rochas e árvores se inclinam
+para longe dela. As doze lâminas da borda são as mesmas da barra de Ultimate. São cerca de 2.300
+peças simples, sem malha nem textura externa.
+
+**Chão e streaming.** O terreno, a arena, o treino e a parede do limite são modelos `Persistent`, que
+o Roblox nunca tira da memória. Rochas, árvores e ilhas entram e saem conforme a distância. Como esse
+chão chega depois do jogador, o servidor espera o aviso `PersistentLoaded` para criar o corpo, por até
+4 s. O `MapController` tira os enfeites na qualidade Baixa e o brilho na Baixa e na Média.
+
 **Troca de personagem.** O servidor só aceita quem tem kit, e a escolha vale no próximo nascimento:
 trocar no meio da luta encheria a vida.
 
@@ -122,8 +134,8 @@ Os testes conferem os nomes das habilidades com `Roster.luau`.
 | 2 | Guerreiro Instintivo: 4 habilidades e Ultimate com 4 | Entregue. Falta passar o roteiro do Studio |
 | 3 | Voo, combate aéreo e Lock-on só durante o voo | Entregue. Falta passar o roteiro do Studio |
 | 4 | Animações, VFX e áudio | Entregue. Falta passar o roteiro do Studio |
-| **5** | HUD, seleção e controles móveis personalizáveis | Tudo jogável por toque |
-| 6 | Mapa profissional | StreamingEnabled e meta de FPS no Android |
+| 5 | HUD, seleção e controles móveis personalizáveis | Entregue. Falta testar em aparelho |
+| 6 | Mapa profissional | Entregue com StreamingEnabled. Falta medir o FPS no Android |
 | 7 | Príncipe Orgulhoso e Fúria Incontrolável | Os dois kits completos |
 | 8 | Testes, balanceamento e otimização | Sessões reais em aparelho Android |
 

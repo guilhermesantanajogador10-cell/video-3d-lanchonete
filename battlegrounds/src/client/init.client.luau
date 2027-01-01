@@ -10,6 +10,7 @@ local MovementController = require(script.Controllers.MovementController)
 local CombatController = require(script.Controllers.CombatController)
 local InputController = require(script.Controllers.InputController)
 local HudController = require(script.Controllers.HudController)
+local MapController = require(script.Controllers.MapController)
 local DevOverlayController = require(script.Controllers.DevOverlayController)
 
 Settings.start()
@@ -20,6 +21,7 @@ MovementController.start()
 CombatController.start()
 InputController.start()
 LocalFighter.start()
--- Só leem o lutador. À parte: um erro na tela não pode impedir o combate.
+-- Não mexem no lutador. À parte: um erro na tela não pode impedir o combate.
+task.spawn(MapController.start)
 task.spawn(HudController.start)
 task.spawn(DevOverlayController.start)

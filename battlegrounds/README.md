@@ -1,7 +1,7 @@
 # Aurabreak
 
 Battlegrounds para Roblox, com combate inspirado no Jujutsu Shenanigans.
-Esta é a **Fase 2 de 8: Guerreiro Instintivo completo**, sobre a arquitetura e o combate da Fase 1.
+Esta é a **Fase 3 de 8: voo, combate aéreo e Lock-on**, com o Guerreiro Instintivo da Fase 2.
 
 "Aurabreak" é um título provisório. Para trocá-lo, edite `name` em `default.project.json`.
 
@@ -34,6 +34,10 @@ edições se perdem. Para trabalhar no projeto, use o Rojo.
 | Dash, na direção do movimento | Q | B | Botão "Dash" |
 | Habilidades 1 a 4 | 1, 2, 3, 4 | X, Y, L1, R1 | Fase 5 |
 | Ultimate, com a barra cheia | G | Direcional para cima | Fase 5 |
+| Voar e parar de voar | V | Direcional para baixo | Botão "Voar" |
+| Subir, em voo | Espaço | A | Botão de pulo |
+| Descer, em voo | C ou Ctrl esquerdo | L3 | Botão "Descer" |
+| Lock-on, só em voo | T ou o botão na tela | Direcional para a esquerda | Botão "Lock-on" |
 
 Só no Studio: **H** mostra hitboxes, **K** enche a barra de Ultimate, **L** recria os bonecos.
 
@@ -47,6 +51,17 @@ Só no Studio: **H** mostra hitboxes, **K** enche a barra de Ultimate, **L** rec
 | 4 | Blue Burst | Raio de 44 studs que derruba no fim | Supreme Wave | Raio de 74 studs, mais largo e mais forte |
 
 O combo completo é: três golpes, 1, 2, 3 e 4. Na Ultimate: três golpes, 3 e 1.
+
+## Voo e Lock-on
+
+- O direcional leva para onde a câmera olha, inclusive para cima e para baixo.
+- Em voo, a sequência de M1 tem três golpes aéreos e termina no downslam. Dash, defesa e as oito
+  habilidades também funcionam no ar e seguem a mira, com até 60 graus de inclinação.
+- O voo termina ao apertar de novo, ao tocar o chão, ao ser derrubado ou ao morrer. Ser atordoado
+  não o encerra: a vítima fica parada no ar, e o combo pode continuar.
+- O botão de Lock-on só existe durante o voo. Ele trava em quem está mais perto do centro da tela.
+  A câmera gira até o alvo, e o corpo se volta para ele no começo de cada golpe. Os golpes não
+  perseguem ninguém.
 
 ## Documentos
 

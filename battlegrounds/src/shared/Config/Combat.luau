@@ -78,6 +78,18 @@ local Combat = {
 		Dead = 0,
 	} :: { [string]: number },
 
+	LungeStopDistance = 3.6, -- a investida para a esta distância de quem está à frente
+
+	-- Voo. Os estados freiam como no chão (StateSpeed).
+	Flight = {
+		Speed = 44,
+		TakeoffSpeed = 30, -- impulso para cima ao decolar
+		TakeoffTime = 0.22,
+		LiftTimeout = 1, -- sem sair do chão neste tempo (teto baixo), desliga
+		Ceiling = 180, -- altura máxima, em coordenada Y do mapa
+		MaxPitch = 60, -- graus: inclinação máxima de um golpe
+	},
+
 	RespawnTime = 3,
 }
 

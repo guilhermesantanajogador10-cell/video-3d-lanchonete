@@ -1,24 +1,29 @@
 --!strict
--- Deslocamentos curtos e controlados (dash, investida, empurrão).
--- Roda em quem simula a física do personagem: o cliente no próprio lutador, o
--- servidor em quem está sob custódia. Um movimento por vez; o novo substitui.
+-- Deslocamentos curtos e controlados (dash, investida, empurrão) e a sustentação
+-- do voo. Roda em quem simula a física do personagem: o cliente no próprio
+-- lutador, o servidor em quem está sob custódia. Um movimento por vez; o novo
+-- substitui, e quando ele acaba o corpo volta a pairar, se estiver voando.
 
 local RunService = game:GetService("RunService")
 
 export type Drive = {
-	direction: Vector3, -- horizontal, unitário
+	direction: Vector3, -- unitário; horizontal no chão
 	speed: number,
 	exitSpeed: number,
 	duration: number,
-	lift: number?, -- nil deixa a gravidade agir
+	lift: number?, -- nil deixa a gravidade agir (ou, em voo, mantém a altura)
 	shouldStop: (() -> boolean)?,
+	maxHeight: number?, -- a partir daqui o movimento só segue na horizontal ou para baixo
 	stages: number?, -- velocidade em degraus: menos tráfego quando o servidor move
 }
 
 export type Mover = {
 	root: BasePart,
 	constraint: LinearVelocity,
+	align: AlignOrientation,
 	connection: RBXScriptConnection?,
+	hovering: Vector3?, -- velocidade de voo; nil: a gravidade age
+	drivesHeight: boolean, -- o movimento atual controla também a altura
 }
 
 local FORCE = 1e6
@@ -35,7 +40,29 @@ function Mover.new(root: BasePart, attachment: Attachment, name: string): Mover
 	constraint.ForceLimitMode = Enum.ForceLimitMode.PerAxis
 	constraint.Enabled = false
 	constraint.Parent = root
-	return { root = root, constraint = constraint, connection = nil }
+
+	-- Voando, o Humanoid não segura o corpo em pé: isto segura.
+	local align = Instance.new("AlignOrientation")
+	align.Name = `{name}Align`
+	align.Mode = Enum.OrientationAlignmentMode.OneAttachment
+	align.Attachment0 = attachment
+	align.MaxTorque = FORCE
+	align.Responsiveness = 40
+	align.Enabled = false
+	align.Parent = root
+	return {
+		root = root,
+		constraint = constraint,
+		align = align,
+		connection = nil,
+		hovering = nil,
+		drivesHeight = false,
+	}
+end
+
+local function setForces(mover: Mover)
+	local holdsHeight = mover.drivesHeight or mover.hovering ~= nil
+	mover.constraint.MaxAxesForce = Vector3.new(FORCE, if holdsHeight then FORCE else 0, FORCE)
 end
 
 function Mover.stop(mover: Mover)
@@ -43,14 +70,40 @@ function Mover.stop(mover: Mover)
 		mover.connection:Disconnect()
 		mover.connection = nil
 	end
-	mover.constraint.Enabled = false
+	mover.drivesHeight = false
+	local velocity = mover.hovering
+	if velocity then
+		setForces(mover)
+		mover.constraint.VectorVelocity = velocity
+	end
+	mover.constraint.Enabled = velocity ~= nil
+end
+
+function Mover.isPlaying(mover: Mover): boolean
+	return mover.connection ~= nil
+end
+
+-- Sustenta o corpo no ar com esta velocidade e orientação; nil devolve o corpo à
+-- gravidade. Um dash ou investida em curso termina antes.
+function Mover.hover(mover: Mover, velocity: Vector3?, facing: CFrame?)
+	mover.hovering = velocity
+	if velocity and facing then
+		mover.align.CFrame = facing
+	end
+	mover.align.Enabled = velocity ~= nil and facing ~= nil
+	if mover.connection then
+		setForces(mover)
+	else
+		Mover.stop(mover)
+	end
 end
 
 function Mover.play(mover: Mover, drive: Drive)
 	Mover.stop(mover)
 	local constraint = mover.constraint
 	local lift = drive.lift
-	constraint.MaxAxesForce = Vector3.new(FORCE, if lift then FORCE else 0, FORCE)
+	mover.drivesHeight = lift ~= nil
+	setForces(mover)
 
 	local elapsed = 0
 	local stages = drive.stages
@@ -63,7 +116,11 @@ function Mover.play(mover: Mover, drive: Drive)
 		if drive.shouldStop and drive.shouldStop() then
 			speed = 0
 		end
-		constraint.VectorVelocity = drive.direction * speed + Vector3.new(0, lift or 0, 0)
+		local velocity = drive.direction * speed + Vector3.new(0, lift or 0, 0)
+		if drive.maxHeight and velocity.Y > 0 and mover.root.Position.Y >= drive.maxHeight then
+			velocity = Vector3.new(velocity.X, 0, velocity.Z)
+		end
+		constraint.VectorVelocity = velocity
 	end
 	apply()
 	constraint.Enabled = true
@@ -78,8 +135,10 @@ function Mover.play(mover: Mover, drive: Drive)
 end
 
 function Mover.destroy(mover: Mover)
+	mover.hovering = nil
 	Mover.stop(mover)
 	mover.constraint:Destroy()
+	mover.align:Destroy()
 end
 
 return Mover

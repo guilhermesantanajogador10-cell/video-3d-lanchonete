@@ -10,6 +10,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config.Combat)
 local Types = require(ReplicatedStorage.Shared.Types)
+local Aim = require(ReplicatedStorage.Shared.Combat.Aim)
 local Mover = require(ReplicatedStorage.Shared.Movement.Mover)
 local FighterRegistry = require(script.Parent.Parent.FighterRegistry)
 local MovementGuard = require(script.Parent.MovementGuard)
@@ -34,6 +35,46 @@ local function groundHeight(record: Record): number?
 	groundParams.CollisionGroup = "Fighters" -- ignora outros lutadores
 	local hit = Workspace:Raycast(record.root.Position + Vector3.yAxis, Vector3.new(0, -8, 0), groundParams)
 	return if hit then hit.Position.Y else nil
+end
+
+-- Quem voa e está nas mãos do servidor (vítima atordoada ou boneco) paira: é o
+-- que permite continuar um combo no ar. Caído ou lançado, a gravidade age.
+local function updateHover(record: Record)
+	local isMine = record.inCustody or not record.player
+	local mover = record.mover
+	if isMine and record.flying and not record.isRagdolled and not record.launched then
+		if not mover.hovering then
+			record.humanoid:ChangeState(Enum.HumanoidStateType.Physics)
+		end
+		local facing = Aim.direction(record.root.CFrame, false)
+		Mover.hover(mover, record.drift, CFrame.lookAlong(Vector3.zero, facing))
+		return
+	end
+	if mover.hovering then
+		Mover.hover(mover, nil)
+	end
+	-- Physics não sai sozinho: um stun no chão depois de um stun no ar deixaria o
+	-- corpo mole.
+	if isMine and not record.isRagdolled and record.humanoid:GetState() == Enum.HumanoidStateType.Physics then
+		record.humanoid:ChangeState(Enum.HumanoidStateType.Freefall)
+	end
+end
+
+function ReactionService.setFlying(record: Record, active: boolean)
+	record.flying = active
+	record.launched = false
+	record.drift = Vector3.zero
+	record.model:SetAttribute("Flying", active)
+	MovementGuard.setFlying(record, Workspace:GetServerTimeNow())
+	updateHover(record)
+end
+
+-- Voo dos bonecos de treino; o dos jogadores roda no cliente deles.
+function ReactionService.setDrift(record: Record, velocity: Vector3)
+	if record.drift ~= velocity then
+		record.drift = velocity
+		updateHover(record)
+	end
 end
 
 local function takeCustody(record: Record)
@@ -135,6 +176,14 @@ function ReactionService.onState(record: Record, state: Types.FighterState)
 		setRagdoll(record, false)
 		releaseCustody(record)
 	end
+
+	if state ~= "Stunned" then
+		record.launched = false
+	end
+	if state ~= "Free" then
+		record.drift = Vector3.zero
+	end
+	updateHover(record)
 end
 
 type QueuedHit = { attacker: Record, victim: Record, reaction: Types.Reaction, push: number, lift: number }
@@ -149,7 +198,8 @@ end
 local function applyHit(attacker: Record, victim: Record, reaction: Types.Reaction, push: number, lift: number)
 	-- Quem acabou de se teletransportar bate de onde chegou, não de onde saiu.
 	local from = FighterRegistry.frame(attacker)
-	local away = flat(victim.root.Position - from.Position)
+	local offset = victim.root.Position - from.Position
+	local away = flat(offset)
 	local direction = if away.Magnitude > 0.1 then away.Unit else flat(from.LookVector).Unit
 	local root = victim.root
 
@@ -159,6 +209,12 @@ local function applyHit(attacker: Record, victim: Record, reaction: Types.Reacti
 		end
 		-- Vira a vítima para o atacante: o próximo golpe da sequência encaixa.
 		root.CFrame = CFrame.lookAlong(root.Position, -direction)
+		victim.launched = false -- o golpe segura quem estava caindo
+		updateHover(victim)
+		-- Em voo o empurrão segue a linha entre os dois, também para cima e para baixo.
+		if victim.flying and offset.Magnitude > 0.1 then
+			direction = offset.Unit
+		end
 		Mover.play(victim.mover, { direction = direction, speed = push, exitSpeed = 0, duration = PUSH_TIME, stages = PUSH_STAGES })
 		return
 	end
@@ -166,6 +222,8 @@ local function applyHit(attacker: Record, victim: Record, reaction: Types.Reacti
 	Mover.stop(victim.mover)
 	if reaction == "Launch" then
 		root.CFrame = CFrame.lookAlong(root.Position, -direction)
+		victim.launched = victim.flying
+		updateHover(victim)
 		victim.humanoid:ChangeState(Enum.HumanoidStateType.Freefall)
 	end
 	root.AssemblyLinearVelocity = direction * push + Vector3.new(0, lift, 0)
@@ -185,15 +243,33 @@ function ReactionService.flush()
 	table.clear(queue)
 end
 
+local function somethingInFront(record: Record): boolean
+	local frame = record.root.CFrame
+	for _, other in FighterRegistry.all() do
+		if other ~= record then
+			local offset = other.root.Position - frame.Position
+			if offset.Magnitude < Config.LungeStopDistance and offset:Dot(frame.LookVector) > 0 then
+				return true
+			end
+		end
+	end
+	return false
+end
+
 -- Investida dos bonecos de treino; a dos jogadores roda no cliente deles.
 function ReactionService.lunge(record: Record, motion: Types.MotionSpec)
 	if motion.speed > 0 or motion.lift ~= 0 then
 		Mover.play(record.mover, {
-			direction = flat(record.root.CFrame.LookVector).Unit,
+			direction = Aim.direction(record.root.CFrame, record.flying),
 			speed = motion.speed,
 			exitSpeed = motion.speed,
 			duration = motion.duration,
 			lift = if motion.lift ~= 0 then motion.lift else nil,
+			shouldStop = if motion.stopAtTarget
+				then function()
+					return somethingInFront(record)
+				end
+				else nil,
 		})
 	end
 end

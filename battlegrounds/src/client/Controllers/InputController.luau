@@ -5,7 +5,10 @@
 local ContextActionService = game:GetService("ContextActionService")
 local Workspace = game:GetService("Workspace")
 
+local Screen = require(script.Parent.Parent.Screen)
 local CombatController = require(script.Parent.CombatController)
+local LockOnController = require(script.Parent.LockOnController)
+local MovementController = require(script.Parent.MovementController)
 
 local InputController = {}
 
@@ -56,6 +59,39 @@ local bindings: { Binding } = {
 		ended = nil,
 	},
 	{
+		name = "Flight",
+		title = "Voar",
+		small = UDim2.new(1, -215, 1, -125),
+		large = UDim2.new(1, -310, 1, -185),
+		inputs = { Enum.KeyCode.V, Enum.KeyCode.DPadDown },
+		began = CombatController.toggleFlight,
+		ended = nil,
+	},
+	-- Os dois abaixo só têm efeito em voo. Os botões deles na tela são do FlightHud,
+	-- que os cria ao decolar e destrói ao pousar.
+	{
+		name = "Descend",
+		title = "Descer",
+		small = nil,
+		large = nil,
+		inputs = { Enum.KeyCode.LeftControl, Enum.KeyCode.C, Enum.KeyCode.ButtonL3 },
+		began = function()
+			MovementController.setDescending(true)
+		end,
+		ended = function()
+			MovementController.setDescending(false)
+		end,
+	},
+	{
+		name = "LockOn",
+		title = "Lock-on",
+		small = nil,
+		large = nil,
+		inputs = { Enum.KeyCode.T, Enum.KeyCode.ButtonR3 },
+		began = LockOnController.toggle,
+		ended = nil,
+	},
+	{
 		name = "Ultimate",
 		title = "Ultimate",
 		small = nil,
@@ -87,14 +123,8 @@ for slot, inputs in slotInputs do
 	})
 end
 
--- Mesmo critério do botão de pulo do Roblox.
-local function isSmallScreen(): boolean
-	local camera = Workspace.CurrentCamera
-	return camera == nil or math.min(camera.ViewportSize.X, camera.ViewportSize.Y) <= 500
-end
-
 local function placeButtons()
-	local small = isSmallScreen()
+	local small = Screen.isSmall()
 	for _, binding in bindings do
 		local position = if small then binding.small else binding.large
 		if position then
@@ -111,7 +141,9 @@ function InputController.start()
 			elseif binding.ended and (state == Enum.UserInputState.End or state == Enum.UserInputState.Cancel) then
 				binding.ended()
 			end
-			return Enum.ContextActionResult.Pass
+			-- R3 também muda o zoom da câmera padrão: em voo ele é só do Lock-on.
+			local isTaken = binding.name == "LockOn" and LockOnController.isAvailable()
+			return if isTaken then Enum.ContextActionResult.Sink else Enum.ContextActionResult.Pass
 		end, binding.small ~= nil, table.unpack(binding.inputs))
 		if binding.small then
 			ContextActionService:SetTitle(binding.name, binding.title)

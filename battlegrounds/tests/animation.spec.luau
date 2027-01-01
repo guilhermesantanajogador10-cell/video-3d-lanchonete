@@ -12,6 +12,7 @@ return function(shared, load, t)
 
 	local function attacks(kit)
 		local list = table.clone(kit.basics.chain)
+		table.move(kit.basics.air, 1, #kit.basics.air, #list + 1, list)
 		table.insert(list, kit.basics.uppercut)
 		table.insert(list, kit.basics.downslam)
 		return list
@@ -95,6 +96,8 @@ return function(shared, load, t)
 			{ kind = "Dash", direction = "Left" },
 			{ kind = "Block", held = false },
 			{ kind = "Ultimate" },
+			{ kind = "Flight", on = true },
+			{ kind = "Flight", on = false },
 		} do
 			local decoded = Codec.decode(Codec.encode(intent))
 			for key, value in intent do
@@ -108,6 +111,10 @@ return function(shared, load, t)
 			t.equal(Codec.decode(2, value), nil, tostring(value))
 			t.equal(Codec.decode(3, value), nil, tostring(value))
 		end
+		for _, value in { 0, 1, "true", {} } do
+			t.equal(Codec.decode(6, value), nil, tostring(value))
+		end
+		t.equal(Codec.decode(6, nil), nil)
 		t.equal(Codec.decode(1, nil), nil)
 		t.equal(Codec.decode(99, 1), nil)
 		t.equal(Codec.decode(nil, nil), nil)

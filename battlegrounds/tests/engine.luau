@@ -126,12 +126,13 @@ function Engine.new(options)
 	---------------------------------------------------------------- instâncias
 	local PARENT_CLASS = {
 		Part = "BasePart", BasePart = "PVInstance", Model = "PVInstance", SpawnLocation = "Part",
-		LinearVelocity = "Constraint", BallSocketConstraint = "Constraint", Motor6D = "JointInstance",
+		LinearVelocity = "Constraint", AlignOrientation = "Constraint", BallSocketConstraint = "Constraint", Motor6D = "JointInstance",
 	}
 	local EVENTS = {
 		RemoteEvent = { "OnServerEvent", "OnClientEvent" },
 		Humanoid = { "Died" },
 		Player = { "CharacterAdded", "CharacterRemoving" },
+		TextButton = { "Activated", "InputBegan", "InputEnded" },
 	}
 	local DEFAULTS = {
 		Part = function(p)
@@ -398,6 +399,7 @@ function Engine.new(options)
 	end
 	-- Humanoid
 	function methods:ChangeState(state) raw(self).humanoidState = state end
+	function methods:GetState() return raw(self).humanoidState or Enum.HumanoidStateType.Running end
 	function methods:MoveTo(target) raw(self).moveTarget = target end
 	-- Efeitos
 	function methods:Emit() end
@@ -463,6 +465,22 @@ function Engine.new(options)
 	local camera = Instance.new("Camera")
 	camera.ViewportSize = roblox.Vector2.new(800, 360)
 	camera.CFrame = RealCFrame.new(0, 10, 20)
+	camera.Focus = RealCFrame.new()
+	camera.CameraType = Enum.CameraType.Custom
+	-- A câmera padrão: segue o personagem e parte da direção em que já estava.
+	local renderSteps = {}
+	local function updateCamera(dt)
+		local character = engine.player.Character
+		local root = character and character:FindFirstChild("HumanoidRootPart")
+		if root then
+			local focus = root.Position + Vector3.new(0, 1.5, 0)
+			camera.Focus = RealCFrame.new(focus)
+			camera.CFrame = RealCFrame.new(focus) * camera.CFrame.Rotation * RealCFrame.new(0, 0, 12.5)
+		end
+		for _, callback in table.clone(renderSteps) do
+			callback(dt)
+		end
+	end
 	camera.Parent = engine.workspace
 	engine.workspace.CurrentCamera = camera
 
@@ -502,9 +520,12 @@ function Engine.new(options)
 	engine.keys = {}
 	service("UserInputService", {
 		InputBegan = newSignal(),
+		InputEnded = newSignal(),
+		TouchEnabled = options.touch ~= false,
 		IsKeyDown = function(_, key) return engine.keys[key.Name] == true end,
 		IsGamepadButtonDown = function() return false end,
 	})
+	engine.touchEnded = services.UserInputService.InputEnded
 
 	local player = Instance.new("Player")
 	player.Name = "Tester"
@@ -574,6 +595,15 @@ function Engine.new(options)
 		end
 		localServices.RunService = {
 			Heartbeat = heartbeat, PreSimulation = preSimulation, PreRender = preRender,
+			BindToRenderStep = function(_, name, priority, callback)
+				assert(priority > 200, "tem de rodar depois da câmera padrão")
+				assert(renderSteps[name] == nil, `{name} ligado duas vezes`)
+				renderSteps[name] = callback
+			end,
+			UnbindFromRenderStep = function(_, name)
+				assert(renderSteps[name], `{name} não estava ligado`)
+				renderSteps[name] = nil
+			end,
 			IsServer = function() return isServer end,
 			IsStudio = function() return options.studio ~= false end,
 		}
@@ -582,7 +612,7 @@ function Engine.new(options)
 			local environment = {
 				script = node, require = requireNode, task = task, Instance = Instance,
 				Vector3 = Vector3, Vector2 = roblox.Vector2, CFrame = CFrameApi, Color3 = roblox.Color3,
-				UDim2 = roblox.UDim2, NumberRange = roblox.NumberRange, NumberSequence = roblox.NumberSequence,
+				UDim = roblox.UDim, UDim2 = roblox.UDim2, NumberRange = roblox.NumberRange, NumberSequence = roblox.NumberSequence,
 				NumberSequenceKeypoint = roblox.NumberSequenceKeypoint, ColorSequence = roblox.ColorSequence,
 				Enum = Enum, workspace = engine.workspace, typeof = typeof,
 				warn = function(text) table.insert(engine.warnings, text) end,
@@ -625,7 +655,10 @@ function Engine.new(options)
 				local position = root.CFrame.Position
 				local grounded = position.Y <= 3.001 and position.Y > 0
 				local vx, vy, vz = velocity.X, velocity.Y - GRAVITY * dt, velocity.Z
-				if grounded and not humanoid.PlatformStand then
+				-- Em Physics o Humanoid não anda, não pula e não sai sozinho do estado.
+				local passive = humanoid:GetState() == Enum.HumanoidStateType.Physics
+				local rotation = root.CFrame.Rotation
+				if grounded and not humanoid.PlatformStand and not passive then
 					local move = humanoid.MoveDirection
 					local target = raw(humanoid).moveTarget
 					if target then
@@ -638,7 +671,11 @@ function Engine.new(options)
 					end
 				end
 				for _, child in root:GetChildren() do
-					if raw(child).class == "LinearVelocity" and child.Enabled then
+					-- O que o cliente cria só age enquanto ele é dono do corpo.
+					local acts = child.Enabled and (raw(root).owner ~= "server" or not child.Name:find("^ClientMover"))
+					if acts and raw(child).class == "AlignOrientation" then
+						rotation = child.CFrame.Rotation
+					elseif acts and raw(child).class == "LinearVelocity" then
 						local drive, force = child.VectorVelocity, child.MaxAxesForce
 						vx, vz = drive.X, drive.Z
 						if force.Y > 0 then
@@ -651,7 +688,7 @@ function Engine.new(options)
 					y, vy = 3, math.max(vy, 0)
 				end
 				root.AssemblyLinearVelocity = Vector3.new(vx, vy, vz)
-				root.CFrame = RealCFrame.new(position.X + vx * dt, y, position.Z + vz * dt) * root.CFrame.Rotation
+				root.CFrame = RealCFrame.new(position.X + vx * dt, y, position.Z + vz * dt) * rotation
 				humanoid.FloorMaterial = if y <= 3.001 then Enum.Material.Grass else Enum.Material.Air
 			end
 		end
@@ -675,6 +712,7 @@ function Engine.new(options)
 				each()
 			end
 			engine.side = "client"
+			updateCamera(dt)
 			preRender:Fire(dt)
 			preSimulation:Fire(dt)
 			engine.side = nil

@@ -37,7 +37,7 @@ local function readout(fps: number): string
 	return table.concat({
 		string.format("FPS %d   ping %d ms", fps, player:GetNetworkPing() * 1000),
 		`estado (previsto) {fighter.state}   servidor {character:GetAttribute("State")}`,
-		`M1 {fighter.chainStep}/4   barra {meter}%`,
+		`M1 {fighter.chainStep}/4   barra {meter}%   voo {if fighter.flying then "ligado" else "desligado"}`,
 		`dash frente/trás {cooldownText(fighter.cooldowns, "DashFront", now)}   lados {cooldownText(fighter.cooldowns, "DashSide", now)}`,
 		`H hitboxes [{if showHitboxes then "x" else " "}]   K barra cheia   L reinicia bonecos`,
 	}, "\n")
@@ -55,7 +55,8 @@ local function onAction(code: number, model: Model?, attackNumber: number, start
 		task.delay(math.max(0, startedAt + hit.at - Workspace:GetServerTimeNow()), function()
 			local root = model:FindFirstChild("HumanoidRootPart") :: BasePart?
 			if root then
-				EffectsController.showBox(Hitbox.boxCFrame(root.CFrame, hit.offset), hit.size, hit.active + 0.1)
+				local flying = model:GetAttribute("Flying") == true
+				EffectsController.showBox(Hitbox.boxCFrame(root.CFrame, hit.offset, flying), hit.size, hit.active + 0.1)
 			end
 		end)
 	end

@@ -33,6 +33,25 @@ K enche a barra e G ativa o Instinto Divino.
 - [ ] Nenhum efeito fica preso na tela depois de usar tudo.
 - [ ] Repetir com `EffectsQuality` 1, 2 e 3 (atributo do seu jogador em Players).
 
+## Voo e Lock-on
+
+Há um boneco pairando no canto da arena, a 26 studs de altura.
+
+- [ ] No chão não há botão de Lock-on, e T não faz nada.
+- [ ] V decola. O botão de Lock-on aparece.
+- [ ] Voar para a frente, para os lados, para cima e para baixo é suave, sem tremer.
+- [ ] Soltar tudo faz pairar parado, em pé, sem cair nem girar.
+- [ ] Pousar faz o botão sumir e solta o alvo. O personagem anda normalmente em seguida.
+- [ ] Desligar o voo no alto: ele cai em pé e pousa sem tombar.
+- [ ] Lock-on: a câmera gira até o boneco sem solavanco, inclusive passando por cima dele.
+- [ ] Apertar de novo solta o alvo, e a câmera não salta.
+- [ ] Quatro golpes no boneco voador: ele não cai durante a sequência e é derrubado no fim.
+- [ ] Dash nas quatro direções e defesa no ar.
+- [ ] Blue Burst mirando para baixo: o raio desenhado passa por onde acerta (use H).
+- [ ] Rising Strike seguido de Phantom Step no ar.
+- [ ] Com 2 jogadores: ser atordoado no ar deixa parado, e o controle volta voando.
+- [ ] Com 2 jogadores: depois de ser derrubado do ar e levantar, dá para andar e voar de novo.
+
 ## Rede (2 jogadores, teste com servidor local)
 
 - [ ] As oito habilidades aparecem iguais para quem usa e para quem assiste.
@@ -52,6 +71,8 @@ K enche a barra e G ativa o Instinto Divino.
 - [ ] Os botões Golpe, Defesa e Dash aparecem e não cobrem o pulo nem o direcional.
 - [ ] O botão de pulo **não some** durante os golpes, e segurá-lo no 4º golpe faz o uppercut.
 - [ ] Em um tablet, os três botões também ficam livres do pulo.
+- [ ] Voar fica livre dos outros botões. Lock-on e Descer só aparecem em voo.
+- [ ] Descer para assim que o dedo sai da tela, mesmo se ele deslizar para fora do botão.
 - [ ] Dá para andar e atacar ao mesmo tempo.
 - [ ] Todos os sons e faíscas aparecem.
 - [ ] Anotar o modelo do aparelho e o FPS, parado e lutando com os três bonecos.

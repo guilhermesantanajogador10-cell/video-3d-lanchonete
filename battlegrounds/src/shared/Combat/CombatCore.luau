@@ -46,6 +46,9 @@ export type Fighter = {
 	combo: ComboGuard.ComboState,
 	meter: number,
 	ultimateEnds: number, -- 0 = inativo
+	flying: boolean, -- vale junto com qualquer estado
+	liftedOff: boolean, -- já saiu do chão desde que ativou o voo
+	flightStart: number,
 	buffered: Intent?,
 	bufferedAt: number,
 }
@@ -106,6 +109,9 @@ function CombatCore.add(core: Core, id: number, kit: Types.Kit, now: number): Fi
 		combo = ComboGuard.new(),
 		meter = 0,
 		ultimateEnds = 0,
+		flying = false,
+		liftedOff = false,
+		flightStart = 0,
 		buffered = nil,
 		bufferedAt = 0,
 	}
@@ -156,6 +162,16 @@ local function setMeter(core: Core, f: Fighter, value: number)
 		f.meter = clamped
 		core.emit({ kind = "Meter", id = f.id, value = clamped })
 	end
+end
+
+local function setFlying(core: Core, f: Fighter, active: boolean, now: number)
+	if f.flying == active then
+		return
+	end
+	f.flying = active
+	f.liftedOff = false
+	f.flightStart = now
+	core.emit({ kind = "Flight", id = f.id, active = active })
 end
 
 local function setCooldown(core: Core, f: Fighter, key: string, readyAt: number)
@@ -236,11 +252,13 @@ local function tryBasic(core: Core, f: Fighter, jumpHeld: boolean, airborne: boo
 	local basics = f.kit.basics
 	local attack = basics.chain[step]
 	if step == #basics.chain then
-		if airborne then
+		if airborne or f.flying then
 			attack = basics.downslam
 		elseif jumpHeld then
 			attack = basics.uppercut
 		end
+	elseif f.flying then
+		attack = basics.air[step]
 	end
 
 	beginAction(core, f, attack, startedAt)
@@ -299,6 +317,28 @@ local function tryUltimate(core: Core, f: Fighter, now: number): boolean
 	return true
 end
 
+-- Pedir o que já vale é aceito: quem pousa e decola em seguida pede o voo antes de
+-- o servidor ter visto o pouso, e não pode perder a decolagem por isso.
+local function tryFlight(core: Core, f: Fighter, on: boolean, now: number): boolean
+	if on then
+		if f.flying then
+			-- Sem ter saído do chão o prazo não recomeça: repetir o pedido não segura
+			-- ninguém voando parado no chão.
+			if f.liftedOff then
+				f.liftedOff = false
+				f.flightStart = now
+			end
+			return true
+		elseif f.state ~= "Free" then
+			return false
+		end
+	elseif f.flying and (f.state == "Stunned" or f.state == "Ragdolled" or f.state == "Recovering") then
+		return false -- desligar o voo não serve de fuga de combo
+	end
+	setFlying(core, f, on, now)
+	return true
+end
+
 local function try(core: Core, f: Fighter, intent: Intent, now: number, backdate: number): boolean
 	if intent.kind == "Basic" then
 		return tryBasic(core, f, intent.jumpHeld, intent.airborne, now, backdate)
@@ -308,6 +348,8 @@ local function try(core: Core, f: Fighter, intent: Intent, now: number, backdate
 		return tryDash(core, f, intent.direction, now, backdate)
 	elseif intent.kind == "Ultimate" then
 		return tryUltimate(core, f, now)
+	elseif intent.kind == "Flight" then
+		return tryFlight(core, f, intent.on, now)
 	end
 	return false
 end
@@ -383,6 +425,7 @@ end
 
 local function knockdown(core: Core, victim: Fighter, now: number)
 	local ends = now + Config.KnockdownTime
+	setFlying(core, victim, false, now)
 	setState(core, victim, "Ragdolled", now, ends)
 	ComboGuard.lock(victim.combo, ends + Config.RecoverTime)
 end
@@ -400,6 +443,7 @@ local function kill(core: Core, victim: Fighter, killer: number?, now: number)
 	victim.health = 0
 	victim.buffered = nil
 	endAction(core, victim, true)
+	setFlying(core, victim, false, now)
 	setState(core, victim, "Dead", now, FOREVER)
 	core.emit({ kind = "Death", id = victim.id, killer = killer })
 end
@@ -667,6 +711,27 @@ function CombatCore.setUltimate(core: Core, id: number, ends: number)
 	end
 end
 
+-- Quem mede o mundo conta se o lutador está no ar. Tocar o chão depois de ter
+-- decolado encerra o voo.
+function CombatCore.reportAirborne(core: Core, id: number, airborne: boolean, now: number)
+	local f = core.fighters[id]
+	if not f or not f.flying then
+		return
+	elseif airborne then
+		f.liftedOff = true
+	elseif f.liftedOff or now >= f.flightStart + Config.Flight.LiftTimeout then
+		setFlying(core, f, false, now)
+	end
+end
+
+-- Usado no cliente: o servidor ligou ou desligou o voo sem a previsão saber.
+function CombatCore.setFlying(core: Core, id: number, active: boolean, now: number)
+	local f = core.fighters[id]
+	if f then
+		setFlying(core, f, active, now)
+	end
+end
+
 -- Usado no cliente quando o servidor confirma um acerto da ação em curso.
 function CombatCore.confirmHit(core: Core, id: number, attackId: string)
 	local f = core.fighters[id]
@@ -714,7 +779,7 @@ function CombatCore.forceAction(core: Core, id: number, attack: AttackSpec, star
 		action.motionIndex += 1 -- investida que já terminou não é repetida
 	end
 	local basics = f.kit.basics
-	local step = table.find(basics.chain, attack)
+	local step = table.find(basics.chain, attack) or table.find(basics.air, attack)
 	if attack == basics.uppercut or attack == basics.downslam then
 		step = #basics.chain
 	end
@@ -732,6 +797,7 @@ function CombatCore.snapshot(f: Fighter): Types.Snapshot
 		basicReadyAt = f.basicReadyAt,
 		meter = f.meter,
 		ultimateEnds = f.ultimateEnds,
+		flying = f.flying,
 		cooldowns = table.clone(f.cooldowns),
 	}
 end
@@ -748,6 +814,7 @@ function CombatCore.applySnapshot(core: Core, id: number, snapshot: Types.Snapsh
 	f.basicReadyAt = snapshot.basicReadyAt
 	f.meter = snapshot.meter
 	CombatCore.setUltimate(core, id, snapshot.ultimateEnds)
+	setFlying(core, f, snapshot.flying, now)
 	f.cooldowns = table.clone(snapshot.cooldowns)
 	endAction(core, f, true)
 

@@ -18,6 +18,7 @@ local LocalFighter = {}
 local player = Players.LocalPlayer
 local current: Body? = nil
 local listeners: { (Body) -> () } = {}
+local despawnListeners: { () -> () } = {}
 
 function LocalFighter.get(): Body?
 	return current
@@ -27,6 +28,21 @@ function LocalFighter.onSpawn(listener: (Body) -> ())
 	table.insert(listeners, listener)
 	if current then
 		listener(current)
+	end
+end
+
+-- Avisa antes de o corpo deixar de valer.
+function LocalFighter.onDespawn(listener: () -> ())
+	table.insert(despawnListeners, listener)
+end
+
+local function clear()
+	if current then
+		for _, listener in despawnListeners do
+			listener()
+		end
+		Mover.destroy(current.mover)
+		current = nil
 	end
 end
 
@@ -43,6 +59,7 @@ local function onCharacter(model: Model)
 		humanoid = humanoid :: Humanoid,
 		mover = Mover.new(root :: BasePart, attachment :: Attachment, "ClientMover"),
 	}
+	clear()
 	current = body
 	for _, listener in listeners do
 		listener(body)
@@ -53,8 +70,7 @@ function LocalFighter.start()
 	player.CharacterAdded:Connect(onCharacter)
 	player.CharacterRemoving:Connect(function(model)
 		if current and current.model == model then
-			Mover.destroy(current.mover)
-			current = nil
+			clear()
 		end
 	end)
 	if player.Character then

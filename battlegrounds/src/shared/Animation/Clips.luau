@@ -233,9 +233,119 @@ clip("Idle", 2.4, true, {
 	{ 2.4, "InOut", "GUARD" },
 })
 
+-------------------------------------------------------------------------------
+-- Voo
+-------------------------------------------------------------------------------
+
+-- Pairar: joelho direito recolhido, braços abertos e soltos, olhar no adversário.
+local HOVER: NamedPose = {
+	Root = { -7, -16, 0 }, Position = { 0, 0, 0 }, Neck = { -3, 0, 0 }, RightArm = { 34, 0, 24 },
+	LeftArm = { 46, 0, -18 }, RightLeg = { 34, 0, 6 }, LeftLeg = { -14, 0, -6 },
+}
+clip("Hover", 2.6, true, {
+	{ 0, "Linear", HOVER },
+	{ 1.3, "InOut", {
+		Root = { -9, -14, 0 }, Position = { 0, 0.22, 0 }, RightArm = { 28, 0, 31 }, LeftArm = { 40, 0, -25 },
+		RightLeg = { 27, 0, 6 }, LeftLeg = { -20, 0, -6 },
+	} },
+	{ 2.6, "InOut", HOVER },
+})
+
+-- Voo rápido: corpo deitado no rumo, braços para trás, cabeça erguida.
+local CRUISE: NamedPose = {
+	Root = { -66, 0, 0 }, Position = { 0, 0, 0 }, Neck = { -14, 0, 0 }, RightArm = { -74, 0, 16 },
+	LeftArm = { -74, 0, -16 }, RightLeg = { -70, 0, 5 }, LeftLeg = { -58, 0, -5 },
+}
+clip("Cruise", 0.9, true, {
+	{ 0, "Linear", CRUISE },
+	{ 0.45, "InOut", { Root = { -63, 0, 3 }, RightArm = { -70, 0, 20 }, LeftArm = { -78, 0, -13 }, RightLeg = { -60, 0, 5 }, LeftLeg = { -69, 0, -5 } } },
+	{ 0.9, "InOut", CRUISE },
+})
+
+-- Decolagem: encolhe e estica para cima.
+clip("TakeOff", 0.38, false, {
+	{ 0, "Linear", "GUARD" },
+	{ 0.07, "Out", {
+		Root = { -26, 0, 0 }, Position = { 0, -0.6, 0 }, Neck = { 8, 0, 0 }, RightArm = { -40, 0, 26 },
+		LeftArm = { -40, 0, -26 }, RightLeg = { 46, 0, 8 }, LeftLeg = { -40, 0, -8 },
+	} },
+	{ 0.18, "Snap", {
+		Root = { 6, 0, 0 }, Position = { 0, 0.3, 0 }, Neck = { 16, 0, 0 }, RightArm = { -16, 0, 22 },
+		LeftArm = { -16, 0, -22 }, RightLeg = { -10, 0, 4 }, LeftLeg = { -22, 0, -4 },
+	} },
+	{ 0.38, "InOut", HOVER },
+})
+
+-- Pouso: absorve no joelho, uma mão perto do chão, e volta à guarda.
+clip("Land", 0.34, false, {
+	{ 0, "Linear", HOVER },
+	{ 0.08, "Out", {
+		Root = { -40, -12, 0 }, Position = { 0, -0.95, 0 }, Neck = { 0, 0, 0 }, RightArm = { 18, 0, 10 },
+		LeftArm = { -30, 0, -46 }, RightLeg = { 62, 0, 10 }, LeftLeg = { -52, 0, -8 },
+	} },
+	{ 0.34, "InOut", "GUARD" },
+})
+
+-- 1. Direto mergulhado: o corpo inteiro vira uma linha atrás do punho.
+clip("M1Air_1", 0.40, false, {
+	{ 0, "Linear", HOVER },
+	{ 0.06, "Out", { Root = { 6, -52, 0 }, RightArm = { -34, 0, 20 }, LeftArm = { 84, 0, 6 }, RightLeg = { 44, 0, 8 }, LeftLeg = { 10, 0, -6 } } },
+	{ 0.13, "Snap", {
+		Root = { -44, 40, 0 }, Position = { 0, 0, -0.6 }, Neck = { 4, 0, 0 }, RightArm = { 94, 0, -2 },
+		LeftArm = { -46, 0, -24 }, RightLeg = { -56, 0, 6 }, LeftLeg = { -30, 0, -8 },
+	} },
+	{ 0.21, "Linear", { Root = { -46, 45, 0 }, RightArm = { 92, 0, -5 } } },
+	{ 0.40, "InOut", HOVER },
+})
+
+-- 2. Joelhada subindo, com os braços puxando para baixo.
+clip("M1Air_2", 0.40, false, {
+	{ 0, "Linear", HOVER },
+	{ 0.06, "Out", { Root = { -20, 18, 0 }, RightArm = { 112, 0, -14 }, LeftArm = { 112, 0, 14 }, RightLeg = { -26, 0, 4 }, LeftLeg = { -48, 0, -4 } } },
+	{ 0.13, "Snap", {
+		Root = { 26, -22, 0 }, Position = { 0, 0.3, -0.55 }, Neck = { 10, 0, 0 }, RightArm = { 10, 0, 18 },
+		LeftArm = { 4, 0, -20 }, RightLeg = { -28, 0, 6 }, LeftLeg = { 112, 0, 4 },
+	} },
+	{ 0.21, "Linear", { Root = { 28, -26, 0 }, LeftLeg = { 106, 0, 4 } } },
+	{ 0.40, "InOut", HOVER },
+})
+
+-- 3. Chute lateral com o corpo tombado: sem chão, o quadril abre inteiro.
+clip("M1Air_3", 0.40, false, {
+	{ 0, "Linear", HOVER },
+	{ 0.06, "Out", { Root = { 0, -40, 24 }, RightLeg = { 58, 0, 44 }, LeftLeg = { -10, 0, 8 }, RightArm = { 40, 0, 48 }, LeftArm = { 60, 0, -14 } } },
+	{ 0.13, "Snap", {
+		Root = { 10, 62, 44 }, Position = { 0, 0.1, -0.5 }, Neck = { 0, 0, 10 }, RightLeg = { 94, 0, 4 },
+		LeftLeg = { 12, 0, 34 }, RightArm = { -36, 0, 52 }, LeftArm = { 42, 0, -52 },
+	} },
+	{ 0.21, "Linear", { Root = { 10, 72, 42 }, RightLeg = { 90, 0, -8 } } },
+	{ 0.40, "InOut", HOVER },
+})
+
+-- Guarda no ar: antebraços fechados e joelhos recolhidos.
+clip("AirBlock", 0.5, true, {
+	{ 0, "Linear", {
+		Root = { -16, 0, 0 }, Position = { 0, 0, 0 }, Neck = { -12, 0, 0 }, RightArm = { 118, 0, -36 },
+		LeftArm = { 108, 0, 36 }, RightLeg = { 58, 0, 8 }, LeftLeg = { 34, 0, -8 },
+	} },
+})
+
 addInstinctiveWarrior(clip :: any)
 
 local Locomotion = {}
+
+local cruise = PoseMath.newPose()
+
+-- Mistura pairar e voo rápido conforme a velocidade vista pelo corpo; de lado e
+-- para trás ele só se inclina, sem deitar.
+function Locomotion.fly(relative: Vector3, now: number, out: PoseMath.Pose)
+	PoseMath.sample(Clips.Hover, now, out)
+	PoseMath.sample(Clips.Cruise, now, cruise)
+	local ahead = math.clamp((-relative.Z - 8) / 26, 0, 1)
+	PoseMath.blend(out, cruise, ahead)
+	out[1] += 16 * math.clamp(relative.Z / 40, 0, 1)
+	out[3] -= 24 * math.clamp(relative.X / 40, -1, 1)
+end
 
 -- Passada procedural: a fase avança com a distância percorrida, então o pé não
 -- desliza em nenhuma velocidade. run vai de 0 (caminhada) a 1 (corrida).
@@ -257,4 +367,4 @@ function Locomotion.stride(phase: number, run: number, out: PoseMath.Pose)
 	out[19], out[20], out[21] = -swing * legs, 0, -1
 end
 
-return { clips = Clips, stride = Locomotion.stride }
+return { clips = Clips, stride = Locomotion.stride, fly = Locomotion.fly }

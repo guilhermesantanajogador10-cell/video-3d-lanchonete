@@ -14,6 +14,7 @@ local Workspace = game:GetService("Workspace")
 local Shared = ReplicatedStorage.Shared
 local Types = require(Shared.Types)
 local Identity = require(Shared.Characters.Identity)
+local Ground = require(Shared.Movement.Ground)
 local AbilityEffects = require(script.Parent.AbilityEffects)
 local CameraController = require(script.Parent.CameraController)
 
@@ -29,6 +30,9 @@ local STRIKING_LIMBS: { [string]: { string } } = {
 	M1_2 = { "Left Arm" },
 	M1_3 = { "Right Leg" },
 	M1_4 = { "Right Leg" },
+	M1Air_1 = { "Right Arm" },
+	M1Air_2 = { "Left Leg" },
+	M1Air_3 = { "Right Leg" },
 	Uppercut = { "Right Arm" },
 	Downslam = { "Right Arm", "Left Arm" },
 	ImpactRush = { "Right Arm", "Left Arm", "Right Leg" },
@@ -304,21 +308,40 @@ function EffectsController.awaken(model: Model)
 	end
 end
 
--- A aura segue o atributo, não um evento: quem chega no meio da Ultimate, ou
--- volta a ver o lutador pelo streaming, também a enxerga.
-local auraWatchers: { [Model]: RBXScriptConnection } = {}
-
-local function unwatchAura(model: Model)
-	local watcher = auraWatchers[model]
-	if watcher then
-		watcher:Disconnect()
-		auraWatchers[model] = nil
+-- Decolagem e pouso. Desligar o voo no alto não faz barulho: o corpo só cai.
+function EffectsController.flight(model: Model, active: boolean)
+	local context = contextFor(model)
+	if not context then
+		return
 	end
+	local feet = context.root.Position - Vector3.new(0, 2.7, 0)
+	local nearGround = not Ground.isAirborne(context.root)
+	if active or nearGround then
+		local burst = takeBurst(feet)
+		playSound(burst.sound, if active then "Burst" else "Hit")
+		if nearGround then
+			burst.dust:Emit(count(12))
+		end
+	end
+	if active then
+		AbilityEffects.takeOff(context)
+	end
+end
+
+-- Aura e voo seguem atributos, não eventos: quem chega no meio da Ultimate, ou
+-- volta a ver o lutador pelo streaming, também enxerga.
+local watchers: { [Model]: { RBXScriptConnection } } = {}
+
+local function unwatch(model: Model)
+	for _, connection in watchers[model] or {} do
+		connection:Disconnect()
+	end
+	watchers[model] = nil
 	AbilityEffects.forget(model)
 end
 
-local function watchAura(model: Model)
-	unwatchAura(model)
+local function watch(model: Model)
+	unwatch(model)
 	local function refresh()
 		local root = rootOf(model)
 		if root then
@@ -334,7 +357,14 @@ local function watchAura(model: Model)
 			}, ((model:GetAttribute("UltimateEnds") or 0) :: number) > 0)
 		end
 	end
-	auraWatchers[model] = model:GetAttributeChangedSignal("UltimateEnds"):Connect(refresh)
+	watchers[model] = {
+		model:GetAttributeChangedSignal("UltimateEnds"):Connect(refresh),
+		model:GetAttributeChangedSignal("Flying"):Connect(function()
+			if player.Character ~= model then -- o próprio já foi mostrado pela previsão
+				EffectsController.flight(model, model:GetAttribute("Flying") == true)
+			end
+		end),
+	}
 	refresh()
 end
 
@@ -469,13 +499,13 @@ function EffectsController.start()
 
 	AbilityEffects.start()
 	CollectionService:GetInstanceAddedSignal("Fighter"):Connect(function(model)
-		watchAura(model :: Model)
+		watch(model :: Model)
 	end)
 	CollectionService:GetInstanceRemovedSignal("Fighter"):Connect(function(model)
-		unwatchAura(model :: Model)
+		unwatch(model :: Model)
 	end)
 	for _, model in CollectionService:GetTagged("Fighter") do
-		watchAura(model :: Model)
+		watch(model :: Model)
 	end
 end
 

@@ -4,29 +4,54 @@
 -- máquina, custo desprezível para dezenas de lutadores e possível de voltar no
 -- tempo (rewind), já que só precisa de posições.
 
+local Aim = require(script.Parent.Aim)
+
 local Hitbox = {}
 
 Hitbox.BODY_RADIUS = 1.3 -- cobre tronco e braços do rig R6
 Hitbox.BODY_HALF_HEIGHT = 1.5 -- meia-altura do segmento da cápsula
 
-function Hitbox.boxCFrame(root: CFrame, offset: Vector3): CFrame
-	-- Usa só a rotação horizontal: inclinar o corpo não inclina o golpe.
-	local look = root.LookVector
-	local flat = Vector3.new(look.X, 0, look.Z)
-	if flat.Magnitude < 1e-3 then
-		flat = Vector3.new(0, 0, -1)
-	end
-	local back = -flat.Unit
-	local right = Vector3.new(back.Z, 0, -back.X)
-	return CFrame.fromMatrix(root.Position, right, Vector3.new(0, 1, 0), back) * CFrame.new(offset)
+-- No chão, inclinar o corpo não inclina o golpe; em voo, inclina (ver Aim).
+function Hitbox.boxCFrame(root: CFrame, offset: Vector3, flying: boolean?): CFrame
+	local back = -Aim.direction(root, flying == true)
+	local right = Vector3.new(back.Z, 0, -back.X).Unit
+	return CFrame.fromMatrix(root.Position, right, back:Cross(right), back) * CFrame.new(offset)
 end
 
--- Distância ao quadrado entre um segmento vertical e uma caixa orientada só em Y.
--- Com a caixa girando apenas em Y, a vertical continua vertical no espaço dela,
--- então cada eixo se resolve sozinho e o resultado é exato.
+local function squaredDistance(p: Vector3, half: Vector3): number
+	local dx = math.max(math.abs(p.X) - half.X, 0)
+	local dy = math.max(math.abs(p.Y) - half.Y, 0)
+	local dz = math.max(math.abs(p.Z) - half.Z, 0)
+	return dx * dx + dy * dy + dz * dz
+end
+
+-- Caixa inclinada: a distância ao longo do segmento é uma função convexa, então
+-- a busca ternária acha o mínimo sem casos especiais.
+local function tiltedOverlaps(box: CFrame, half: Vector3, center: Vector3): boolean
+	local middle = box:PointToObjectSpace(center)
+	local axis = box:VectorToObjectSpace(Vector3.new(0, Hitbox.BODY_HALF_HEIGHT, 0))
+	local low, high = -1, 1
+	for _ = 1, 16 do
+		local a, b = low + (high - low) / 3, high - (high - low) / 3
+		if squaredDistance(middle + axis * a, half) < squaredDistance(middle + axis * b, half) then
+			high = b
+		else
+			low = a
+		end
+	end
+	local best = squaredDistance(middle + axis * ((low + high) / 2), half)
+	return best <= Hitbox.BODY_RADIUS * Hitbox.BODY_RADIUS
+end
+
+-- A cápsula da vítima está sempre em pé. Se a caixa também está, a vertical
+-- continua vertical no espaço dela, cada eixo se resolve sozinho e o resultado
+-- é exato.
 function Hitbox.capsuleOverlaps(box: CFrame, size: Vector3, center: Vector3): boolean
-	local p = box:PointToObjectSpace(center)
 	local half = size / 2
+	if box.UpVector.Y < 0.9999 then
+		return tiltedOverlaps(box, half, center)
+	end
+	local p = box:PointToObjectSpace(center)
 	local dx = math.max(math.abs(p.X) - half.X, 0)
 	local dz = math.max(math.abs(p.Z) - half.Z, 0)
 	local dy = math.max(math.abs(p.Y) - half.Y - Hitbox.BODY_HALF_HEIGHT, 0)

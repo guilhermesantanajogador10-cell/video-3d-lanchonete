@@ -90,6 +90,7 @@ export type AttackSpec = {
 
 export type BasicSet = {
 	chain: { AttackSpec }, -- exatamente quatro
+	air: { AttackSpec }, -- os três primeiros em voo; o quarto é o downslam
 	uppercut: AttackSpec,
 	downslam: AttackSpec,
 }
@@ -108,6 +109,7 @@ export type Intent =
 	| { kind: "Dash", direction: DashDirection }
 	| { kind: "Block", held: boolean }
 	| { kind: "Ultimate" }
+	| { kind: "Flight", on: boolean }
 
 export type HitResult = "Hit" | "Blocked"
 
@@ -129,6 +131,7 @@ export type Snapshot = {
 	basicReadyAt: number,
 	meter: number,
 	ultimateEnds: number,
+	flying: boolean,
 	cooldowns: { [string]: number },
 }
 
@@ -155,6 +158,7 @@ export type CombatEvent =
 	| { kind: "Cooldown", id: number, key: string, readyAt: number }
 	| { kind: "Meter", id: number, value: number }
 	| { kind: "Ultimate", id: number, active: boolean, ends: number }
+	| { kind: "Flight", id: number, active: boolean }
 	| { kind: "Death", id: number, killer: number? }
 
 return nil

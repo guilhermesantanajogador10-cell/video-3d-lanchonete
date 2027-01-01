@@ -24,14 +24,18 @@
   porque quem escolhe o alvo é o servidor.
 - O Phantom Step não escolhe quem está caído, porque o golpe da chegada não acerta quem está no
   chão.
+- O corpo da vítima conta sempre como em pé para os acertos, mesmo voando deitado.
+- Lock-on e Descer aparecem por um instante se o servidor recusar a decolagem.
+- Os botões nativos usam o `ContextActionService`, que o Roblox planeja aposentar. A HUD da Fase 5
+  deve trocá-lo.
 - Os números de balanceamento são um ponto de partida e precisam de partidas reais.
 
 ## Ainda não existe
 
 - Botões de toque para as habilidades e a Ultimate (Fase 5). **No celular elas ainda não podem
   ser usadas**, só no teclado e no controle.
-- Voo, combate aéreo e Lock-on (Fase 3). VFX e áudio finais (Fase 4).
-- HUD, seleção de personagem e botões móveis próprios (Fase 5). Hoje há três botões nativos.
+- VFX e áudio finais (Fase 4).
+- HUD, seleção de personagem e botões móveis finais (Fase 5). Os de hoje são provisórios.
 - Mapa (Fase 6). A arena atual é só para teste.
 - Príncipe Orgulhoso e Fúria Incontrolável (Fase 7).
 
@@ -43,5 +47,9 @@ O briefing não menciona estas mecânicas, então nenhuma foi incluída:
 - **Quebra de guarda ou golpes que ignoram a defesa.** Hoje a defesa frontal segura todos os
   golpes, inclusive os raios e a Ultimate. Cada golpe já tem o campo `blockable`, caso você
   queira usar.
+- **Energia ou tempo limite de voo.** Hoje dá para voar sem limite.
+- **Dano ou atordoamento de queda.** Hoje cair de qualquer altura não machuca.
+- **Golpes que perseguem o alvo do Lock-on.** Hoje o corpo se volta para o alvo só no começo de
+  cada golpe.
 - **Transformação invulnerável.** Hoje ativar o Instinto Divino é instantâneo e não protege
   nem trava o jogador. A animação toca por cima e some se ele agir.

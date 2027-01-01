@@ -99,7 +99,7 @@ local function findTargets(attackerId: number, hit: Types.HitSpec): { Types.Targ
 	end
 	local origin = FighterRegistry.frame(attacker)
 	local reach = hit.offset.Magnitude + hit.size.Magnitude / 2 + BROADPHASE_MARGIN
-	local box = Hitbox.boxCFrame(origin, hit.offset)
+	local box = Hitbox.boxCFrame(origin, hit.offset, attacker.flying)
 	local seenAt = Workspace:GetServerTimeNow() - rewindFor(attacker)
 	for id, victim in FighterRegistry.all() do
 		local current = FighterRegistry.frame(victim)
@@ -194,6 +194,9 @@ local function onEvent(event: Types.CombatEvent)
 	elseif event.kind == "Ultimate" then
 		record.model:SetAttribute("UltimateEnds", event.ends)
 		broadcast(record.root.Position, Net.Code.Ultimate, record.model, event.ends)
+	elseif event.kind == "Flight" then
+		-- Os clientes acompanham pelo atributo "Flying": quem chega depois também vê.
+		ReactionService.setFlying(record, event.active)
 	elseif event.kind == "Death" then
 		record.humanoid.Health = 0
 		needsSync[record.id] = true
@@ -221,6 +224,7 @@ function CombatService.register(model: Model, kitId: string, player: Player?, on
 	record.humanoid.JumpPower = Config.JumpPower
 	record.model:SetAttribute("Meter", 0)
 	record.model:SetAttribute("UltimateEnds", 0)
+	record.model:SetAttribute("Flying", false)
 	ReactionService.onState(record, fighter.state)
 	CollectionService:AddTag(model, "Fighter")
 
@@ -282,6 +286,8 @@ local function step(dt: number)
 		-- Caiu no vazio, ou apagou o próprio corpo para não ser atingido.
 		if record.root.Position.Y < VOID_HEIGHT or not record.root:IsDescendantOf(Workspace) then
 			CombatCore.kill(core, record.id, now)
+		elseif record.flying and not record.anchor then
+			CombatCore.reportAirborne(core, record.id, Ground.isAirborne(record.root), now)
 		end
 	end
 	CombatCore.tick(core, now)

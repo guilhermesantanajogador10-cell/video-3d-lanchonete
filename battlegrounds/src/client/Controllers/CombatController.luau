@@ -8,7 +8,6 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
-local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage.Shared
@@ -19,6 +18,7 @@ local IntentCodec = require(Shared.Network.IntentCodec)
 local Net = require(Shared.Network.Net)
 local Ground = require(Shared.Movement.Ground)
 local LocalFighter = require(script.Parent.Parent.LocalFighter)
+local LockOnController = require(script.Parent.LockOnController)
 local MovementController = require(script.Parent.MovementController)
 local AnimationController = require(script.Parent.AnimationController)
 local EffectsController = require(script.Parent.EffectsController)
@@ -37,6 +37,13 @@ local unconfirmed: { string } = {}
 local isForcing = false
 local AWAKEN_ECHO = 2 -- a Ultimate dura muito mais que isso
 local lastAwaken = -math.huge
+local FLIGHT_SETTLE = 0.25 -- somado ao ping: tempo para o servidor confirmar o voo
+local flightSettlesAt = 0
+
+local function setFlightShown(active: boolean)
+	MovementController.setFlying(active)
+	LockOnController.setFlying(active, MovementController.setDescending)
+end
 
 local function onLocalEvent(event: Types.CombatEvent)
 	local body = LocalFighter.get()
@@ -52,6 +59,7 @@ local function onLocalEvent(event: Types.CombatEvent)
 		if not isForcing then
 			table.insert(unconfirmed, event.attack.id)
 		end
+		MovementController.aimAtTarget()
 		AnimationController.playAttack(body.model, event.attack, event.startedAt)
 		EffectsController.scheduleCues(body.model, event.attack, event.startedAt)
 	elseif event.kind == "ActionEnd" then
@@ -77,6 +85,11 @@ local function onLocalEvent(event: Types.CombatEvent)
 			AnimationController.playAwaken(body.model)
 			EffectsController.awaken(body.model)
 		end
+	elseif event.kind == "Flight" then
+		flightSettlesAt = Workspace:GetServerTimeNow() + player:GetNetworkPing() + FLIGHT_SETTLE
+		setFlightShown(event.active)
+		AnimationController.setFlying(body.model, event.active)
+		EffectsController.flight(body.model, event.active)
 	end
 	-- "Blink" não é previsto: só o servidor sabe onde o teletransporte termina.
 end
@@ -91,18 +104,12 @@ local function send(intent: Types.Intent)
 	end
 end
 
-local function isJumpHeld(humanoid: Humanoid): boolean
-	return humanoid.Jump -- botão de toque
-		or UserInputService:IsKeyDown(Enum.KeyCode.Space)
-		or UserInputService:IsGamepadButtonDown(Enum.UserInputType.Gamepad1, Enum.KeyCode.ButtonA)
-end
-
 local function requestBasic()
 	local body = LocalFighter.get()
 	if body then
 		send({
 			kind = "Basic",
-			jumpHeld = isJumpHeld(body.humanoid),
+			jumpHeld = MovementController.isJumpHeld(),
 			airborne = Ground.isAirborne(body.root),
 		})
 	end
@@ -129,6 +136,13 @@ end
 
 function CombatController.ultimate()
 	send({ kind = "Ultimate" })
+end
+
+function CombatController.toggleFlight()
+	local fighter = core.fighters[LOCAL_ID]
+	if fighter then
+		send({ kind = "Flight", on = not fighter.flying })
+	end
 end
 
 function CombatController.fighter(): CombatCore.Fighter?
@@ -235,6 +249,18 @@ local function onSync(snapshot: Types.Snapshot)
 	end
 end
 
+-- Pouso visto aqui no mesmo quadro. O servidor vê o dele um pouco depois; se os
+-- dois ainda discordarem passado o tempo de confirmação, vale o do servidor.
+local function updateFlight(fighter: CombatCore.Fighter, body: LocalFighter.Body, now: number)
+	if fighter.flying then
+		CombatCore.reportAirborne(core, LOCAL_ID, Ground.isAirborne(body.root), now)
+	end
+	local confirmed = body.model:GetAttribute("Flying") == true
+	if confirmed ~= fighter.flying and now >= flightSettlesAt then
+		CombatCore.setFlying(core, LOCAL_ID, confirmed, now)
+	end
+end
+
 function CombatController.start()
 	intentRemote = Net.get("Intent")
 	core = CombatCore.new({
@@ -260,13 +286,22 @@ function CombatController.start()
 		end)
 	end)
 
+	-- Renascer sem passar pela morte também encerra o voo e tira o Lock-on da tela.
+	LocalFighter.onDespawn(function()
+		setFlightShown(false)
+	end)
+
 	Net.get("Combat").OnClientEvent:Connect(onCombat)
 	Net.get("Sync").OnClientEvent:Connect(onSync)
 
 	RunService.PreSimulation:Connect(function()
-		CombatCore.tick(core, Workspace:GetServerTimeNow())
+		local now = Workspace:GetServerTimeNow()
+		CombatCore.tick(core, now)
 		-- Segurar o botão emenda a sequência; a fila evita reenviar por quadro.
-		local fighter = core.fighters[LOCAL_ID]
+		local fighter, body = core.fighters[LOCAL_ID], LocalFighter.get()
+		if fighter and body then
+			updateFlight(fighter, body, now)
+		end
 		if basicHeld and fighter and not fighter.buffered then
 			requestBasic()
 		end

@@ -9,6 +9,39 @@ aparência ou som no Roblox**, e o jogo ainda não foi aberto no Studio.
 
 Para repetir: `lune run tests/run`.
 
+## Fase 3: resultado
+
+| Verificação | Resultado |
+|---|---|
+| Testes automatizados (todas as fases) | 226 passaram, 0 falharam, em 8 execuções seguidas |
+| Análise de tipos (`luau-lsp`, modo estrito) | 0 erros |
+| Regras da Fase 3 quebradas de propósito, uma por vez | 71 de 71 detectadas pelos testes |
+| Regras da Fase 2, de novo | 34 de 34 |
+| Poses do voo e dos golpes aéreos | Vistas na folha de poses (`tools/pose-sheet.luau`) |
+| Lint (`selene`) | **Não rodou**, pelo mesmo motivo da Fase 1 |
+| Roblox Studio e celular | **Não testado** |
+
+Na primeira rodada, 49 de 56 regras quebradas foram detectadas. As que escaparam levaram a testes
+novos ou mais rígidos, e a revisão abaixo acrescentou outras 15.
+
+## Revisão da Fase 3
+
+Um revisor independente leu o código do voo. O que ele encontrou e foi corrigido:
+
+| Problema | Correção |
+|---|---|
+| Ligar e desligar o voo sem parar zerava o controle de velocidade | O caminho percorrido e as infrações são mantidos |
+| Quem parasse acima do teto ficava preso lá | Volta para o teto e continua no controle |
+| Dash e investida para cima passavam do teto e eram puxados de volta | Param de subir no teto |
+| Com o alvo quase na vertical, o corpo dava voltas | Vai em linha reta até o alvo e freia antes de chegar |
+| Decolar caindo perto do chão encerrava o voo na hora | A queda é anulada e há um impulso |
+| Repetir o pedido de voo mantinha alguém "voando" parado no chão | O prazo não recomeça |
+| A câmera voltava a girar de repente quando o alvo se afastava | Volta aos poucos |
+| Com Lock-on, um golpe já iniciado acompanhava o alvo | A mira é feita só no começo de cada golpe |
+| O corpo podia ficar sem andar depois de ser derrubado do ar | Cliente e servidor recuperam o estado. Falta confirmar no Studio |
+| O botão Descer podia ficar preso se o dedo deslizasse para fora | O toque é acompanhado na tela inteira. Falta confirmar em aparelho |
+| No controle, R3 também mudava o zoom | Em voo ele é só do Lock-on. Falta confirmar no Studio |
+
 ## Fase 2: resultado
 
 | Verificação | Resultado |

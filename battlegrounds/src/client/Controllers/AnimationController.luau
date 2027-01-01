@@ -22,8 +22,9 @@ type Animator = {
 	model: Model,
 	root: BasePart,
 	motors: { Motor6D },
-	connection: RBXScriptConnection,
+	connections: { RBXScriptConnection },
 	state: Types.FighterState,
+	flying: boolean,
 	pose: PoseMath.Pose, -- pose final
 	base: PoseMath.Pose, -- locomoção suavizada
 	scratch: PoseMath.Pose,
@@ -70,17 +71,28 @@ local function attach(model: Model)
 	if animators[model] or not model:IsDescendantOf(Workspace) then
 		return
 	end
+	local function isRemote(): boolean -- o local usa a previsão
+		local body = LocalFighter.get()
+		return not body or body.model ~= model
+	end
 	local animator: Animator = {
 		model = model,
 		root = model:FindFirstChild("HumanoidRootPart") :: BasePart,
 		motors = motors,
-		connection = model:GetAttributeChangedSignal("State"):Connect(function()
-			local body = LocalFighter.get()
-			if not body or body.model ~= model then -- o local usa a previsão
-				AnimationController.setState(model, model:GetAttribute("State") :: any)
-			end
-		end),
+		connections = {
+			model:GetAttributeChangedSignal("State"):Connect(function()
+				if isRemote() then
+					AnimationController.setState(model, model:GetAttribute("State") :: any)
+				end
+			end),
+			model:GetAttributeChangedSignal("Flying"):Connect(function()
+				if isRemote() then
+					AnimationController.setFlying(model, model:GetAttribute("Flying") == true)
+				end
+			end),
+		},
 		state = ((model:GetAttribute("State") or "Free") :: any) :: Types.FighterState,
+		flying = model:GetAttribute("Flying") == true,
 		pose = PoseMath.newPose(),
 		base = PoseMath.newPose(),
 		scratch = PoseMath.newPose(),
@@ -98,7 +110,9 @@ end
 local function detach(model: Model)
 	local animator = animators[model]
 	if animator then
-		animator.connection:Disconnect()
+		for _, connection in animator.connections do
+			connection:Disconnect()
+		end
 		animators[model] = nil
 	end
 end
@@ -182,19 +196,35 @@ function AnimationController.setState(model: Model, state: Types.FighterState)
 	end
 end
 
--------------------------------------------------------------------------------
--- Quadro
--------------------------------------------------------------------------------
-
 local function isGrounded(animator: Animator): boolean
 	return Workspace:Raycast(animator.root.Position, Vector3.new(0, -3.8, 0), groundParams) ~= nil
 end
+
+function AnimationController.setFlying(model: Model, flying: boolean)
+	local animator = animators[model]
+	if not animator or animator.flying == flying then
+		return
+	end
+	animator.flying = flying
+	-- Um golpe em curso vale mais que a transição.
+	if animator.playing or animator.state ~= "Free" then
+		return
+	elseif flying then
+		play(model, "TakeOff", nil, 0.05, 0.12)
+	elseif isGrounded(animator) then
+		play(model, "Land", nil, 0.03, 0.10)
+	end
+end
+
+-------------------------------------------------------------------------------
+-- Quadro
+-------------------------------------------------------------------------------
 
 local function sampleBase(animator: Animator, dt: number, now: number)
 	local scratch = animator.scratch
 	local state = animator.state
 	if state == "Blocking" then
-		PoseMath.sample(clips.Block, 0, scratch)
+		PoseMath.sample(if animator.flying then clips.AirBlock else clips.Block, 0, scratch)
 		return
 	elseif state == "Stunned" then
 		PoseMath.sample(clips.HitLeft, 1, scratch) -- fim do clipe: cambaleante
@@ -202,6 +232,11 @@ local function sampleBase(animator: Animator, dt: number, now: number)
 	end
 
 	local velocity = animator.root.AssemblyLinearVelocity
+	if animator.flying then
+		animator.airTime = 0
+		Clips.fly(animator.root.CFrame:VectorToObjectSpace(velocity), now, scratch)
+		return
+	end
 	local speed = math.sqrt(velocity.X * velocity.X + velocity.Z * velocity.Z)
 	if isGrounded(animator) then
 		animator.airTime = 0

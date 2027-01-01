@@ -6,14 +6,16 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config.Combat)
+local CombatCore = require(ReplicatedStorage.Shared.Combat.CombatCore)
 local Kits = require(ReplicatedStorage.Shared.Characters.Kits)
 local RigBuilder = require(script.Parent.Parent.Rig.RigBuilder)
 local Collision = require(script.Parent.Parent.Collision)
 local FighterRegistry = require(script.Parent.Parent.FighterRegistry)
 local CombatService = require(script.Parent.CombatService)
+local ReactionService = require(script.Parent.ReactionService)
 
 type Record = FighterRegistry.Record
-type Behavior = "Idle" | "Block" | "Attack"
+type Behavior = "Idle" | "Block" | "Attack" | "Fly"
 type Dummy = { behavior: Behavior, title: string, home: CFrame, record: Record? }
 
 local DummyService = {}
@@ -21,11 +23,13 @@ local DummyService = {}
 local THINK_INTERVAL = 0.12
 local CHASE_RADIUS = 45
 local STRIKE_RADIUS = 5.5
+local FLY_SPEED = 16
 
 local dummies: { Dummy } = {
 	{ behavior = "Idle", title = "Parado", home = CFrame.new(-14, 4, -24) * CFrame.Angles(0, math.pi, 0), record = nil },
 	{ behavior = "Block", title = "Bloqueando", home = CFrame.new(0, 4, -24) * CFrame.Angles(0, math.pi, 0), record = nil },
 	{ behavior = "Attack", title = "Atacando", home = CFrame.new(30, 4, -36) * CFrame.Angles(0, math.pi, 0), record = nil },
+	{ behavior = "Fly", title = "Voando", home = CFrame.new(-50, 26, -40) * CFrame.Angles(0, math.pi, 0), record = nil },
 }
 
 local function spawnDummy(dummy: Dummy)
@@ -66,13 +70,27 @@ local function nearestPlayer(origin: Vector3): (Record?, number)
 	return best, bestDistance
 end
 
+-- Paira no lugar; derrubado, decola e volta para lá.
+local function hoverHome(dummy: Dummy, record: Record, fighter: CombatCore.Fighter)
+	if fighter.state ~= "Free" then
+		return
+	elseif not fighter.flying then
+		CombatService.request(record, { kind = "Flight", on = true })
+	end
+	local offset = dummy.home.Position - record.root.Position
+	local speed = math.min(FLY_SPEED, offset.Magnitude * 2)
+	ReactionService.setDrift(record, if offset.Magnitude > 0.5 then offset.Unit * speed else Vector3.zero)
+end
+
 local function think(dummy: Dummy)
 	local record = dummy.record
 	local fighter = record and CombatService.fighter(record)
 	if not record or not fighter or fighter.state == "Dead" then
 		return
 	end
-	if dummy.behavior == "Block" then
+	if dummy.behavior == "Fly" then
+		hoverHome(dummy, record, fighter)
+	elseif dummy.behavior == "Block" then
 		if not fighter.blockHeld then
 			CombatService.request(record, { kind = "Block", held = true })
 		end

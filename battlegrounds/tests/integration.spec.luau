@@ -40,10 +40,10 @@ return function(_, _, t, Engine)
 
 	print("Integração servidor + cliente (simulador)")
 
-	t.test("inicia, cria personagem e três bonecos, sem regeneração nem autoload", function()
+	t.test("inicia, cria personagem e quatro bonecos, sem regeneração nem autoload", function()
 		local s = boot()
 		t.truthy(s.me(), "jogador registrado")
-		t.truthy(s.dummy("Parado") and s.dummy("Bloqueando") and s.dummy("Atacando"))
+		t.truthy(s.dummy("Parado") and s.dummy("Bloqueando") and s.dummy("Atacando") and s.dummy("Voando"))
 		t.equal(s.me().humanoid.WalkSpeed, 20)
 	end)
 

@@ -31,6 +31,10 @@ export type Record = {
 	graceUntil: number,
 	anchor: CFrame?, -- chegada do último teletransporte, até o dono confirmar
 	anchorUntil: number,
+	flying: boolean, -- cópia do que o núcleo decidiu
+	launched: boolean, -- lançado em voo: a gravidade age até o próximo golpe ou o fim do stun
+	drift: Vector3, -- velocidade de voo dos bonecos
+	stateScale: number, -- fração da velocidade permitida pelo estado
 }
 
 local FighterRegistry = {}
@@ -66,6 +70,10 @@ function FighterRegistry.create(model: Model, player: Player?): Record
 		graceUntil = 0,
 		anchor = nil,
 		anchorUntil = 0,
+		flying = false,
+		launched = false,
+		drift = Vector3.zero,
+		stateScale = 1,
 	}
 	records[record.id] = record
 	byModel[model] = record

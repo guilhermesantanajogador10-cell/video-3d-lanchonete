@@ -10,6 +10,7 @@ local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
 local Types = require(ReplicatedStorage.Shared.Types)
+local Aim = require(ReplicatedStorage.Shared.Combat.Aim)
 
 export type Context = {
 	model: Model,
@@ -273,15 +274,15 @@ local function afterimage(context: Context, duration: number, opacity: number)
 	end)
 end
 
-local function flatLook(root: BasePart): Vector3
-	local look = root.CFrame.LookVector
-	local flat = Vector3.new(look.X, 0, look.Z)
-	return if flat.Magnitude > 1e-3 then flat.Unit else -Vector3.zAxis
+-- A mesma mira da hitbox: o raio desenhado é o raio que acerta.
+local function aimOf(root: BasePart): Vector3
+	local model = root.Parent
+	return Aim.direction(root.CFrame, model ~= nil and model:GetAttribute("Flying") == true)
 end
 
 -- Ponto entre as mãos estendidas.
 local function handsOf(root: BasePart): Vector3
-	return root.Position + flatLook(root) * 2.4 + UP * 0.4
+	return root.Position + aimOf(root) * 2.4 + UP * 0.4
 end
 
 local function feetOf(root: BasePart): Vector3
@@ -309,7 +310,7 @@ local function charge(context: Context, scale: number)
 		end
 	end
 	run(duration, function(alpha, elapsed)
-		local center = handsOf(root) - flatLook(root) * 0.6
+		local center = handsOf(root) - aimOf(root) * 0.6
 		if core then
 			local size = (0.25 + 0.95 * alpha) * scale * (0.9 + 0.1 * math.sin(elapsed * 60))
 			core.Size = Vector3.one * size
@@ -365,7 +366,7 @@ local function wave(context: Context)
 	end
 	local nextRing = 0
 	run(duration, function(_, elapsed)
-		local direction = flatLook(root)
+		local direction = aimOf(root)
 		local origin = handsOf(root)
 		local hit = Workspace:Raycast(origin, direction * reach, wallParams)
 		local limit = if hit then (hit.Position - origin).Magnitude else reach
@@ -385,10 +386,11 @@ local function wave(context: Context)
 			shell.CFrame = middle
 			shell.Transparency = 0.55
 		end
-		local right = direction:Cross(UP)
+		local right = direction:Cross(UP).Unit
+		local above = right:Cross(direction)
 		for index, strand in strands do
 			local angle = elapsed * 24 + index * math.pi * 2 / #strands
-			local side = right * math.cos(angle) + UP * math.sin(angle)
+			local side = right * math.cos(angle) + above * math.sin(angle)
 			local tangent0 = (direction + side * 0.55).Unit
 			local tangent1 = (direction - side * 0.55).Unit
 			place(strand, origin + side * diameter * 0.25, origin + direction * length, tangent0, tangent1, length * 0.4)
@@ -407,7 +409,7 @@ local function wave(context: Context)
 		end
 	end, context.alive)
 
-	ring(handsOf(root), flatLook(root), width * 0.3, width * 1.3, 0.8, WHITE, 0.22)
+	ring(handsOf(root), aimOf(root), width * 0.3, width * 1.3, 0.8, WHITE, 0.22)
 	ring(feetOf(root), UP, 1, width * 1.8, 0.5, context.color, 0.35)
 end
 
@@ -417,14 +419,15 @@ local function waveBurst(context: Context)
 		return
 	end
 	local first = attack.hits[1]
-	local direction = flatLook(context.root)
+	local direction = aimOf(context.root)
 	local origin = handsOf(context.root)
+	local across = direction:Cross(UP).Unit
 	local width = first.size.X
 	for step = 1, 3 do
 		ring(origin + direction * first.size.Z * step / 3.4, direction, width * 0.5, width * (1.1 + step * 0.35), 0.9, WHITE, 0.3)
 	end
 	streaks(4 * context.quality, context.color, 0.34, function()
-		local side = CFrame.fromAxisAngle(direction, math.random() * math.pi * 2) * UP
+		local side = CFrame.fromAxisAngle(direction, math.random() * math.pi * 2) * across
 		return origin + side * width * 0.4, direction * (first.size.Z * 0.6) + side * width * 0.9
 	end)
 end
@@ -453,9 +456,9 @@ local function dragon(context: Context)
 	local hornL, hornR = takePart(Enum.PartType.Wedge, WHITE), takePart(Enum.PartType.Wedge, WHITE)
 	local whiskerL, whiskerR = takeRibbon(WHITE, 0.22, 0.02), takeRibbon(WHITE, 0.22, 0.02)
 
-	local start = root.Position - flatLook(root) * 3
+	local start = root.Position - aimOf(root) * 3
 	local trail: { Vector3 } = { start } -- do mais novo para o mais antigo
-	local heading = flatLook(root)
+	local heading = aimOf(root)
 	local riseAt = 0.42 -- o corpo acompanha a investida e sobe com o gancho
 	local duration = 0.95
 
@@ -485,8 +488,8 @@ local function dragon(context: Context)
 	end
 
 	run(duration, function(_, elapsed, dt)
-		local forward = flatLook(root)
-		local right = forward:Cross(UP)
+		local forward = aimOf(root)
+		local right = forward:Cross(UP).Unit
 		local spin = elapsed * 17
 		local head: Vector3
 		if elapsed < riseAt then
@@ -551,7 +554,7 @@ local function dragon(context: Context)
 		giveRibbon(whiskerL)
 		giveRibbon(whiskerR)
 	end, context.alive)
-	ring(root.Position, flatLook(root), 1, 7, 1, WHITE, 0.3)
+	ring(root.Position, aimOf(root), 1, 7, 1, WHITE, 0.3)
 end
 
 -------------------------------------------------------------------------------
@@ -562,7 +565,7 @@ local CUES: { [string]: (Context) -> () } = {
 	-- Arranque: riscos de velocidade e o corpo que fica para trás.
 	Burst = function(context)
 		local root = context.root
-		local back = -flatLook(root)
+		local back = -aimOf(root)
 		afterimage(context, 0.22, 0.55)
 		streaks(3 * context.quality, context.color, 0.26, function()
 			local origin = root.Position + randomAround(1.6) + UP * (math.random() * 4 - 2)
@@ -576,7 +579,7 @@ local CUES: { [string]: (Context) -> () } = {
 
 	-- Coluna que sobe com quem foi lançado.
 	Rise = function(context)
-		local base = feetOf(context.root) + flatLook(context.root) * 2.5
+		local base = feetOf(context.root) + aimOf(context.root) * 2.5
 		ring(base, UP, 1, 7, 0.9, WHITE, 0.3)
 		ring(base + UP * 4, UP, 0.6, 3.6, 0.6, context.color, 0.36)
 		streaks(4 * context.quality, context.color, 0.4, function()
@@ -613,6 +616,15 @@ local CUES: { [string]: (Context) -> () } = {
 	GreatBeamBurst = waveBurst,
 	Dragon = dragon,
 }
+
+-- Decolagem: um anel que se abre sob os pés e riscos curtos para baixo.
+function AbilityEffects.takeOff(context: Context)
+	local feet = feetOf(context.root)
+	ring(feet, UP, 1, 6.5, 0.5, context.color, 0.3)
+	streaks(2 * context.quality, WHITE, 0.24, function()
+		return feet + randomAround(1.4), -UP * (4 + math.random() * 3)
+	end)
+end
 
 function AbilityEffects.has(cue: string): boolean
 	return CUES[cue] ~= nil

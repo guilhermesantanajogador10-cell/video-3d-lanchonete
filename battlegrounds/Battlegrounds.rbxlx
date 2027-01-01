@@ -267,9 +267,119 @@ clip("Idle", 2.4, true, {
 	{ 2.4, "InOut", "GUARD" },
 })
 
+-------------------------------------------------------------------------------
+-- Voo
+-------------------------------------------------------------------------------
+
+-- Pairar: joelho direito recolhido, braços abertos e soltos, olhar no adversário.
+local HOVER: NamedPose = {
+	Root = { -7, -16, 0 }, Position = { 0, 0, 0 }, Neck = { -3, 0, 0 }, RightArm = { 34, 0, 24 },
+	LeftArm = { 46, 0, -18 }, RightLeg = { 34, 0, 6 }, LeftLeg = { -14, 0, -6 },
+}
+clip("Hover", 2.6, true, {
+	{ 0, "Linear", HOVER },
+	{ 1.3, "InOut", {
+		Root = { -9, -14, 0 }, Position = { 0, 0.22, 0 }, RightArm = { 28, 0, 31 }, LeftArm = { 40, 0, -25 },
+		RightLeg = { 27, 0, 6 }, LeftLeg = { -20, 0, -6 },
+	} },
+	{ 2.6, "InOut", HOVER },
+})
+
+-- Voo rápido: corpo deitado no rumo, braços para trás, cabeça erguida.
+local CRUISE: NamedPose = {
+	Root = { -66, 0, 0 }, Position = { 0, 0, 0 }, Neck = { -14, 0, 0 }, RightArm = { -74, 0, 16 },
+	LeftArm = { -74, 0, -16 }, RightLeg = { -70, 0, 5 }, LeftLeg = { -58, 0, -5 },
+}
+clip("Cruise", 0.9, true, {
+	{ 0, "Linear", CRUISE },
+	{ 0.45, "InOut", { Root = { -63, 0, 3 }, RightArm = { -70, 0, 20 }, LeftArm = { -78, 0, -13 }, RightLeg = { -60, 0, 5 }, LeftLeg = { -69, 0, -5 } } },
+	{ 0.9, "InOut", CRUISE },
+})
+
+-- Decolagem: encolhe e estica para cima.
+clip("TakeOff", 0.38, false, {
+	{ 0, "Linear", "GUARD" },
+	{ 0.07, "Out", {
+		Root = { -26, 0, 0 }, Position = { 0, -0.6, 0 }, Neck = { 8, 0, 0 }, RightArm = { -40, 0, 26 },
+		LeftArm = { -40, 0, -26 }, RightLeg = { 46, 0, 8 }, LeftLeg = { -40, 0, -8 },
+	} },
+	{ 0.18, "Snap", {
+		Root = { 6, 0, 0 }, Position = { 0, 0.3, 0 }, Neck = { 16, 0, 0 }, RightArm = { -16, 0, 22 },
+		LeftArm = { -16, 0, -22 }, RightLeg = { -10, 0, 4 }, LeftLeg = { -22, 0, -4 },
+	} },
+	{ 0.38, "InOut", HOVER },
+})
+
+-- Pouso: absorve no joelho, uma mão perto do chão, e volta à guarda.
+clip("Land", 0.34, false, {
+	{ 0, "Linear", HOVER },
+	{ 0.08, "Out", {
+		Root = { -40, -12, 0 }, Position = { 0, -0.95, 0 }, Neck = { 0, 0, 0 }, RightArm = { 18, 0, 10 },
+		LeftArm = { -30, 0, -46 }, RightLeg = { 62, 0, 10 }, LeftLeg = { -52, 0, -8 },
+	} },
+	{ 0.34, "InOut", "GUARD" },
+})
+
+-- 1. Direto mergulhado: o corpo inteiro vira uma linha atrás do punho.
+clip("M1Air_1", 0.40, false, {
+	{ 0, "Linear", HOVER },
+	{ 0.06, "Out", { Root = { 6, -52, 0 }, RightArm = { -34, 0, 20 }, LeftArm = { 84, 0, 6 }, RightLeg = { 44, 0, 8 }, LeftLeg = { 10, 0, -6 } } },
+	{ 0.13, "Snap", {
+		Root = { -44, 40, 0 }, Position = { 0, 0, -0.6 }, Neck = { 4, 0, 0 }, RightArm = { 94, 0, -2 },
+		LeftArm = { -46, 0, -24 }, RightLeg = { -56, 0, 6 }, LeftLeg = { -30, 0, -8 },
+	} },
+	{ 0.21, "Linear", { Root = { -46, 45, 0 }, RightArm = { 92, 0, -5 } } },
+	{ 0.40, "InOut", HOVER },
+})
+
+-- 2. Joelhada subindo, com os braços puxando para baixo.
+clip("M1Air_2", 0.40, false, {
+	{ 0, "Linear", HOVER },
+	{ 0.06, "Out", { Root = { -20, 18, 0 }, RightArm = { 112, 0, -14 }, LeftArm = { 112, 0, 14 }, RightLeg = { -26, 0, 4 }, LeftLeg = { -48, 0, -4 } } },
+	{ 0.13, "Snap", {
+		Root = { 26, -22, 0 }, Position = { 0, 0.3, -0.55 }, Neck = { 10, 0, 0 }, RightArm = { 10, 0, 18 },
+		LeftArm = { 4, 0, -20 }, RightLeg = { -28, 0, 6 }, LeftLeg = { 112, 0, 4 },
+	} },
+	{ 0.21, "Linear", { Root = { 28, -26, 0 }, LeftLeg = { 106, 0, 4 } } },
+	{ 0.40, "InOut", HOVER },
+})
+
+-- 3. Chute lateral com o corpo tombado: sem chão, o quadril abre inteiro.
+clip("M1Air_3", 0.40, false, {
+	{ 0, "Linear", HOVER },
+	{ 0.06, "Out", { Root = { 0, -40, 24 }, RightLeg = { 58, 0, 44 }, LeftLeg = { -10, 0, 8 }, RightArm = { 40, 0, 48 }, LeftArm = { 60, 0, -14 } } },
+	{ 0.13, "Snap", {
+		Root = { 10, 62, 44 }, Position = { 0, 0.1, -0.5 }, Neck = { 0, 0, 10 }, RightLeg = { 94, 0, 4 },
+		LeftLeg = { 12, 0, 34 }, RightArm = { -36, 0, 52 }, LeftArm = { 42, 0, -52 },
+	} },
+	{ 0.21, "Linear", { Root = { 10, 72, 42 }, RightLeg = { 90, 0, -8 } } },
+	{ 0.40, "InOut", HOVER },
+})
+
+-- Guarda no ar: antebraços fechados e joelhos recolhidos.
+clip("AirBlock", 0.5, true, {
+	{ 0, "Linear", {
+		Root = { -16, 0, 0 }, Position = { 0, 0, 0 }, Neck = { -12, 0, 0 }, RightArm = { 118, 0, -36 },
+		LeftArm = { 108, 0, 36 }, RightLeg = { 58, 0, 8 }, LeftLeg = { 34, 0, -8 },
+	} },
+})
+
 addInstinctiveWarrior(clip :: any)
 
 local Locomotion = {}
+
+local cruise = PoseMath.newPose()
+
+-- Mistura pairar e voo rápido conforme a velocidade vista pelo corpo; de lado e
+-- para trás ele só se inclina, sem deitar.
+function Locomotion.fly(relative: Vector3, now: number, out: PoseMath.Pose)
+	PoseMath.sample(Clips.Hover, now, out)
+	PoseMath.sample(Clips.Cruise, now, cruise)
+	local ahead = math.clamp((-relative.Z - 8) / 26, 0, 1)
+	PoseMath.blend(out, cruise, ahead)
+	out[1] += 16 * math.clamp(relative.Z / 40, 0, 1)
+	out[3] -= 24 * math.clamp(relative.X / 40, -1, 1)
+end
 
 -- Passada procedural: a fase avança com a distância percorrida, então o pé não
 -- desliza em nenhuma velocidade. run vai de 0 (caminhada) a 1 (corrida).
@@ -291,7 +401,7 @@ function Locomotion.stride(phase: number, run: number, out: PoseMath.Pose)
 	out[19], out[20], out[21] = -swing * legs, 0, -1
 end
 
-return { clips = Clips, stride = Locomotion.stride }
+return { clips = Clips, stride = Locomotion.stride, fly = Locomotion.fly }
 ]]></string>
           </Properties>
         </Item>
@@ -663,6 +773,38 @@ local function jab(tuning: Tuning, step: number, damage: number, stun: number, c
 	})
 end
 
+-- Em voo: mesmo ritmo, mais avanço e uma caixa mais alta, porque os dois se
+-- movem nas três direções.
+local function airJab(tuning: Tuning, step: number, damage: number, stun: number): Types.AttackSpec
+	local clip = `M1Air_{step}`
+	return AttackBuilder.attack({
+		id = `{tuning.prefix}.{clip}`,
+		category = "Basic",
+		role = "Starter",
+		clip = clip,
+		duration = 0.40,
+		cooldown = 0,
+		canTurn = true,
+		hits = {
+			AttackBuilder.hit({
+				at = 0.13,
+				size = Vector3.new(6, 7, 6.5 + tuning.reachBonus),
+				offset = Vector3.new(0, 0, -(3.5 + tuning.reachBonus / 2)),
+				damage = damage * tuning.damageScale,
+				stun = stun,
+				push = 11,
+			}),
+		},
+		motion = { { at = 0.04, duration = 0.12, speed = 34, lift = 0, stopAtTarget = true } },
+		cues = { { at = 0.09, cue = "Swing" } },
+		cancels = {
+			Basic = { at = 0.30, requires = "Any" },
+			Ability = { at = 0.20, requires = "Hit" },
+			Dash = { at = 0.22, requires = "Hit" },
+		},
+	})
+end
+
 function Basics.build(tuning: Tuning): Types.BasicSet
 	local reach = tuning.reachBonus
 	local set: Types.BasicSet = {
@@ -695,6 +837,12 @@ function Basics.build(tuning: Tuning): Types.BasicSet
 				cues = { { at = 0.14, cue = "HeavySwing" } },
 				cancels = {},
 			}),
+		},
+
+		air = {
+			airJab(tuning, 1, 3.5, 0.58),
+			airJab(tuning, 2, 3.5, 0.58),
+			airJab(tuning, 3, 4.0, 0.65),
 		},
 
 		-- 4º golpe no chão com o pulo segurado: lança e abre extensão aérea.
@@ -1223,6 +1371,10 @@ for _, kit in kits do
 	for _, attack in kit.basics.chain do
 		register(attack)
 	end
+	assert(#kit.basics.air == 3, `{kit.id}: a sequência em voo tem três golpes e o downslam`)
+	for _, attack in kit.basics.air do
+		register(attack)
+	end
 	register(kit.basics.uppercut)
 	register(kit.basics.downslam)
 	for slot = 1, 4 do
@@ -1310,6 +1462,40 @@ return table.freeze(Roster)
         </Properties>
         <Item class="ModuleScript" referent="14">
           <Properties>
+            <string name="Name">Aim</string>
+            <string name="Source"><![CDATA[--!strict
+-- Para onde um lutador bate. No chão a inclinação do corpo não conta; em voo ela
+-- é a mira, com um limite para nenhum golpe sair reto para cima ou para baixo.
+-- Servidor (hitbox), movimento e efeitos usam a mesma conta.
+
+local Config = require(script.Parent.Parent.Config.Combat)
+
+local Aim = {}
+
+local MAX_PITCH = math.rad(Config.Flight.MaxPitch)
+
+function Aim.fromVector(look: Vector3, flying: boolean): Vector3
+	local flat = Vector3.new(look.X, 0, look.Z)
+	if flat.Magnitude < 1e-3 then
+		return Vector3.new(0, 0, -1)
+	end
+	if not flying then
+		return flat.Unit
+	end
+	local pitch = math.clamp(math.atan2(look.Y, flat.Magnitude), -MAX_PITCH, MAX_PITCH)
+	return flat.Unit * math.cos(pitch) + Vector3.new(0, math.sin(pitch), 0)
+end
+
+function Aim.direction(frame: CFrame, flying: boolean): Vector3
+	return Aim.fromVector(frame.LookVector, flying)
+end
+
+return Aim
+]]></string>
+          </Properties>
+        </Item>
+        <Item class="ModuleScript" referent="15">
+          <Properties>
             <string name="Name">AttackBuilder</string>
             <string name="Source"><![CDATA[--!strict
 -- Monta e valida golpes. Erros de dados aparecem ao carregar, não no meio da luta.
@@ -1388,7 +1574,7 @@ return AttackBuilder
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="15">
+        <Item class="ModuleScript" referent="16">
           <Properties>
             <string name="Name">CombatCore</string>
             <string name="Source"><![CDATA[--!strict
@@ -1439,6 +1625,9 @@ export type Fighter = {
 	combo: ComboGuard.ComboState,
 	meter: number,
 	ultimateEnds: number, -- 0 = inativo
+	flying: boolean, -- vale junto com qualquer estado
+	liftedOff: boolean, -- já saiu do chão desde que ativou o voo
+	flightStart: number,
 	buffered: Intent?,
 	bufferedAt: number,
 }
@@ -1499,6 +1688,9 @@ function CombatCore.add(core: Core, id: number, kit: Types.Kit, now: number): Fi
 		combo = ComboGuard.new(),
 		meter = 0,
 		ultimateEnds = 0,
+		flying = false,
+		liftedOff = false,
+		flightStart = 0,
 		buffered = nil,
 		bufferedAt = 0,
 	}
@@ -1549,6 +1741,16 @@ local function setMeter(core: Core, f: Fighter, value: number)
 		f.meter = clamped
 		core.emit({ kind = "Meter", id = f.id, value = clamped })
 	end
+end
+
+local function setFlying(core: Core, f: Fighter, active: boolean, now: number)
+	if f.flying == active then
+		return
+	end
+	f.flying = active
+	f.liftedOff = false
+	f.flightStart = now
+	core.emit({ kind = "Flight", id = f.id, active = active })
 end
 
 local function setCooldown(core: Core, f: Fighter, key: string, readyAt: number)
@@ -1629,11 +1831,13 @@ local function tryBasic(core: Core, f: Fighter, jumpHeld: boolean, airborne: boo
 	local basics = f.kit.basics
 	local attack = basics.chain[step]
 	if step == #basics.chain then
-		if airborne then
+		if airborne or f.flying then
 			attack = basics.downslam
 		elseif jumpHeld then
 			attack = basics.uppercut
 		end
+	elseif f.flying then
+		attack = basics.air[step]
 	end
 
 	beginAction(core, f, attack, startedAt)
@@ -1692,6 +1896,28 @@ local function tryUltimate(core: Core, f: Fighter, now: number): boolean
 	return true
 end
 
+-- Pedir o que já vale é aceito: quem pousa e decola em seguida pede o voo antes de
+-- o servidor ter visto o pouso, e não pode perder a decolagem por isso.
+local function tryFlight(core: Core, f: Fighter, on: boolean, now: number): boolean
+	if on then
+		if f.flying then
+			-- Sem ter saído do chão o prazo não recomeça: repetir o pedido não segura
+			-- ninguém voando parado no chão.
+			if f.liftedOff then
+				f.liftedOff = false
+				f.flightStart = now
+			end
+			return true
+		elseif f.state ~= "Free" then
+			return false
+		end
+	elseif f.flying and (f.state == "Stunned" or f.state == "Ragdolled" or f.state == "Recovering") then
+		return false -- desligar o voo não serve de fuga de combo
+	end
+	setFlying(core, f, on, now)
+	return true
+end
+
 local function try(core: Core, f: Fighter, intent: Intent, now: number, backdate: number): boolean
 	if intent.kind == "Basic" then
 		return tryBasic(core, f, intent.jumpHeld, intent.airborne, now, backdate)
@@ -1701,6 +1927,8 @@ local function try(core: Core, f: Fighter, intent: Intent, now: number, backdate
 		return tryDash(core, f, intent.direction, now, backdate)
 	elseif intent.kind == "Ultimate" then
 		return tryUltimate(core, f, now)
+	elseif intent.kind == "Flight" then
+		return tryFlight(core, f, intent.on, now)
 	end
 	return false
 end
@@ -1776,6 +2004,7 @@ end
 
 local function knockdown(core: Core, victim: Fighter, now: number)
 	local ends = now + Config.KnockdownTime
+	setFlying(core, victim, false, now)
 	setState(core, victim, "Ragdolled", now, ends)
 	ComboGuard.lock(victim.combo, ends + Config.RecoverTime)
 end
@@ -1793,6 +2022,7 @@ local function kill(core: Core, victim: Fighter, killer: number?, now: number)
 	victim.health = 0
 	victim.buffered = nil
 	endAction(core, victim, true)
+	setFlying(core, victim, false, now)
 	setState(core, victim, "Dead", now, FOREVER)
 	core.emit({ kind = "Death", id = victim.id, killer = killer })
 end
@@ -2060,6 +2290,27 @@ function CombatCore.setUltimate(core: Core, id: number, ends: number)
 	end
 end
 
+-- Quem mede o mundo conta se o lutador está no ar. Tocar o chão depois de ter
+-- decolado encerra o voo.
+function CombatCore.reportAirborne(core: Core, id: number, airborne: boolean, now: number)
+	local f = core.fighters[id]
+	if not f or not f.flying then
+		return
+	elseif airborne then
+		f.liftedOff = true
+	elseif f.liftedOff or now >= f.flightStart + Config.Flight.LiftTimeout then
+		setFlying(core, f, false, now)
+	end
+end
+
+-- Usado no cliente: o servidor ligou ou desligou o voo sem a previsão saber.
+function CombatCore.setFlying(core: Core, id: number, active: boolean, now: number)
+	local f = core.fighters[id]
+	if f then
+		setFlying(core, f, active, now)
+	end
+end
+
 -- Usado no cliente quando o servidor confirma um acerto da ação em curso.
 function CombatCore.confirmHit(core: Core, id: number, attackId: string)
 	local f = core.fighters[id]
@@ -2107,7 +2358,7 @@ function CombatCore.forceAction(core: Core, id: number, attack: AttackSpec, star
 		action.motionIndex += 1 -- investida que já terminou não é repetida
 	end
 	local basics = f.kit.basics
-	local step = table.find(basics.chain, attack)
+	local step = table.find(basics.chain, attack) or table.find(basics.air, attack)
 	if attack == basics.uppercut or attack == basics.downslam then
 		step = #basics.chain
 	end
@@ -2125,6 +2376,7 @@ function CombatCore.snapshot(f: Fighter): Types.Snapshot
 		basicReadyAt = f.basicReadyAt,
 		meter = f.meter,
 		ultimateEnds = f.ultimateEnds,
+		flying = f.flying,
 		cooldowns = table.clone(f.cooldowns),
 	}
 end
@@ -2141,6 +2393,7 @@ function CombatCore.applySnapshot(core: Core, id: number, snapshot: Types.Snapsh
 	f.basicReadyAt = snapshot.basicReadyAt
 	f.meter = snapshot.meter
 	CombatCore.setUltimate(core, id, snapshot.ultimateEnds)
+	setFlying(core, f, snapshot.flying, now)
 	f.cooldowns = table.clone(snapshot.cooldowns)
 	endAction(core, f, true)
 
@@ -2161,7 +2414,7 @@ return CombatCore
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="16">
+        <Item class="ModuleScript" referent="17">
           <Properties>
             <string name="Name">ComboGuard</string>
             <string name="Source"><![CDATA[--!strict
@@ -2252,7 +2505,7 @@ return ComboGuard
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="17">
+        <Item class="ModuleScript" referent="18">
           <Properties>
             <string name="Name">Hitbox</string>
             <string name="Source"><![CDATA[--!strict
@@ -2261,29 +2514,54 @@ return ComboGuard
 -- máquina, custo desprezível para dezenas de lutadores e possível de voltar no
 -- tempo (rewind), já que só precisa de posições.
 
+local Aim = require(script.Parent.Aim)
+
 local Hitbox = {}
 
 Hitbox.BODY_RADIUS = 1.3 -- cobre tronco e braços do rig R6
 Hitbox.BODY_HALF_HEIGHT = 1.5 -- meia-altura do segmento da cápsula
 
-function Hitbox.boxCFrame(root: CFrame, offset: Vector3): CFrame
-	-- Usa só a rotação horizontal: inclinar o corpo não inclina o golpe.
-	local look = root.LookVector
-	local flat = Vector3.new(look.X, 0, look.Z)
-	if flat.Magnitude < 1e-3 then
-		flat = Vector3.new(0, 0, -1)
-	end
-	local back = -flat.Unit
-	local right = Vector3.new(back.Z, 0, -back.X)
-	return CFrame.fromMatrix(root.Position, right, Vector3.new(0, 1, 0), back) * CFrame.new(offset)
+-- No chão, inclinar o corpo não inclina o golpe; em voo, inclina (ver Aim).
+function Hitbox.boxCFrame(root: CFrame, offset: Vector3, flying: boolean?): CFrame
+	local back = -Aim.direction(root, flying == true)
+	local right = Vector3.new(back.Z, 0, -back.X).Unit
+	return CFrame.fromMatrix(root.Position, right, back:Cross(right), back) * CFrame.new(offset)
 end
 
--- Distância ao quadrado entre um segmento vertical e uma caixa orientada só em Y.
--- Com a caixa girando apenas em Y, a vertical continua vertical no espaço dela,
--- então cada eixo se resolve sozinho e o resultado é exato.
+local function squaredDistance(p: Vector3, half: Vector3): number
+	local dx = math.max(math.abs(p.X) - half.X, 0)
+	local dy = math.max(math.abs(p.Y) - half.Y, 0)
+	local dz = math.max(math.abs(p.Z) - half.Z, 0)
+	return dx * dx + dy * dy + dz * dz
+end
+
+-- Caixa inclinada: a distância ao longo do segmento é uma função convexa, então
+-- a busca ternária acha o mínimo sem casos especiais.
+local function tiltedOverlaps(box: CFrame, half: Vector3, center: Vector3): boolean
+	local middle = box:PointToObjectSpace(center)
+	local axis = box:VectorToObjectSpace(Vector3.new(0, Hitbox.BODY_HALF_HEIGHT, 0))
+	local low, high = -1, 1
+	for _ = 1, 16 do
+		local a, b = low + (high - low) / 3, high - (high - low) / 3
+		if squaredDistance(middle + axis * a, half) < squaredDistance(middle + axis * b, half) then
+			high = b
+		else
+			low = a
+		end
+	end
+	local best = squaredDistance(middle + axis * ((low + high) / 2), half)
+	return best <= Hitbox.BODY_RADIUS * Hitbox.BODY_RADIUS
+end
+
+-- A cápsula da vítima está sempre em pé. Se a caixa também está, a vertical
+-- continua vertical no espaço dela, cada eixo se resolve sozinho e o resultado
+-- é exato.
 function Hitbox.capsuleOverlaps(box: CFrame, size: Vector3, center: Vector3): boolean
-	local p = box:PointToObjectSpace(center)
 	local half = size / 2
+	if box.UpVector.Y < 0.9999 then
+		return tiltedOverlaps(box, half, center)
+	end
+	local p = box:PointToObjectSpace(center)
 	local dx = math.max(math.abs(p.X) - half.X, 0)
 	local dz = math.max(math.abs(p.Z) - half.Z, 0)
 	local dy = math.max(math.abs(p.Y) - half.Y - Hitbox.BODY_HALF_HEIGHT, 0)
@@ -2305,7 +2583,7 @@ return Hitbox
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="18">
+        <Item class="ModuleScript" referent="19">
           <Properties>
             <string name="Name">MovementBudget</string>
             <string name="Source"><![CDATA[--!strict
@@ -2439,7 +2717,7 @@ return MovementBudget
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="19">
+        <Item class="ModuleScript" referent="20">
           <Properties>
             <string name="Name">PositionHistory</string>
             <string name="Source"><![CDATA[--!strict
@@ -2503,11 +2781,11 @@ return PositionHistory
           </Properties>
         </Item>
       </Item>
-      <Item class="Folder" referent="20">
+      <Item class="Folder" referent="21">
         <Properties>
           <string name="Name">Config</string>
         </Properties>
-        <Item class="ModuleScript" referent="21">
+        <Item class="ModuleScript" referent="22">
           <Properties>
             <string name="Name">Combat</string>
             <string name="Source"><![CDATA[--!strict
@@ -2590,6 +2868,18 @@ local Combat = {
 		Dead = 0,
 	} :: { [string]: number },
 
+	LungeStopDistance = 3.6, -- a investida para a esta distância de quem está à frente
+
+	-- Voo. Os estados freiam como no chão (StateSpeed).
+	Flight = {
+		Speed = 44,
+		TakeoffSpeed = 30, -- impulso para cima ao decolar
+		TakeoffTime = 0.22,
+		LiftTimeout = 1, -- sem sair do chão neste tempo (teto baixo), desliga
+		Ceiling = 180, -- altura máxima, em coordenada Y do mapa
+		MaxPitch = 60, -- graus: inclinação máxima de um golpe
+	},
+
 	RespawnTime = 3,
 }
 
@@ -2598,11 +2888,11 @@ return table.freeze(Combat)
           </Properties>
         </Item>
       </Item>
-      <Item class="Folder" referent="22">
+      <Item class="Folder" referent="23">
         <Properties>
           <string name="Name">Movement</string>
         </Properties>
-        <Item class="ModuleScript" referent="23">
+        <Item class="ModuleScript" referent="24">
           <Properties>
             <string name="Name">Ground</string>
             <string name="Source"><![CDATA[--!strict
@@ -2628,30 +2918,35 @@ return Ground
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="24">
+        <Item class="ModuleScript" referent="25">
           <Properties>
             <string name="Name">Mover</string>
             <string name="Source"><![CDATA[--!strict
--- Deslocamentos curtos e controlados (dash, investida, empurrão).
--- Roda em quem simula a física do personagem: o cliente no próprio lutador, o
--- servidor em quem está sob custódia. Um movimento por vez; o novo substitui.
+-- Deslocamentos curtos e controlados (dash, investida, empurrão) e a sustentação
+-- do voo. Roda em quem simula a física do personagem: o cliente no próprio
+-- lutador, o servidor em quem está sob custódia. Um movimento por vez; o novo
+-- substitui, e quando ele acaba o corpo volta a pairar, se estiver voando.
 
 local RunService = game:GetService("RunService")
 
 export type Drive = {
-	direction: Vector3, -- horizontal, unitário
+	direction: Vector3, -- unitário; horizontal no chão
 	speed: number,
 	exitSpeed: number,
 	duration: number,
-	lift: number?, -- nil deixa a gravidade agir
+	lift: number?, -- nil deixa a gravidade agir (ou, em voo, mantém a altura)
 	shouldStop: (() -> boolean)?,
+	maxHeight: number?, -- a partir daqui o movimento só segue na horizontal ou para baixo
 	stages: number?, -- velocidade em degraus: menos tráfego quando o servidor move
 }
 
 export type Mover = {
 	root: BasePart,
 	constraint: LinearVelocity,
+	align: AlignOrientation,
 	connection: RBXScriptConnection?,
+	hovering: Vector3?, -- velocidade de voo; nil: a gravidade age
+	drivesHeight: boolean, -- o movimento atual controla também a altura
 }
 
 local FORCE = 1e6
@@ -2668,7 +2963,29 @@ function Mover.new(root: BasePart, attachment: Attachment, name: string): Mover
 	constraint.ForceLimitMode = Enum.ForceLimitMode.PerAxis
 	constraint.Enabled = false
 	constraint.Parent = root
-	return { root = root, constraint = constraint, connection = nil }
+
+	-- Voando, o Humanoid não segura o corpo em pé: isto segura.
+	local align = Instance.new("AlignOrientation")
+	align.Name = `{name}Align`
+	align.Mode = Enum.OrientationAlignmentMode.OneAttachment
+	align.Attachment0 = attachment
+	align.MaxTorque = FORCE
+	align.Responsiveness = 40
+	align.Enabled = false
+	align.Parent = root
+	return {
+		root = root,
+		constraint = constraint,
+		align = align,
+		connection = nil,
+		hovering = nil,
+		drivesHeight = false,
+	}
+end
+
+local function setForces(mover: Mover)
+	local holdsHeight = mover.drivesHeight or mover.hovering ~= nil
+	mover.constraint.MaxAxesForce = Vector3.new(FORCE, if holdsHeight then FORCE else 0, FORCE)
 end
 
 function Mover.stop(mover: Mover)
@@ -2676,14 +2993,40 @@ function Mover.stop(mover: Mover)
 		mover.connection:Disconnect()
 		mover.connection = nil
 	end
-	mover.constraint.Enabled = false
+	mover.drivesHeight = false
+	local velocity = mover.hovering
+	if velocity then
+		setForces(mover)
+		mover.constraint.VectorVelocity = velocity
+	end
+	mover.constraint.Enabled = velocity ~= nil
+end
+
+function Mover.isPlaying(mover: Mover): boolean
+	return mover.connection ~= nil
+end
+
+-- Sustenta o corpo no ar com esta velocidade e orientação; nil devolve o corpo à
+-- gravidade. Um dash ou investida em curso termina antes.
+function Mover.hover(mover: Mover, velocity: Vector3?, facing: CFrame?)
+	mover.hovering = velocity
+	if velocity and facing then
+		mover.align.CFrame = facing
+	end
+	mover.align.Enabled = velocity ~= nil and facing ~= nil
+	if mover.connection then
+		setForces(mover)
+	else
+		Mover.stop(mover)
+	end
 end
 
 function Mover.play(mover: Mover, drive: Drive)
 	Mover.stop(mover)
 	local constraint = mover.constraint
 	local lift = drive.lift
-	constraint.MaxAxesForce = Vector3.new(FORCE, if lift then FORCE else 0, FORCE)
+	mover.drivesHeight = lift ~= nil
+	setForces(mover)
 
 	local elapsed = 0
 	local stages = drive.stages
@@ -2696,7 +3039,11 @@ function Mover.play(mover: Mover, drive: Drive)
 		if drive.shouldStop and drive.shouldStop() then
 			speed = 0
 		end
-		constraint.VectorVelocity = drive.direction * speed + Vector3.new(0, lift or 0, 0)
+		local velocity = drive.direction * speed + Vector3.new(0, lift or 0, 0)
+		if drive.maxHeight and velocity.Y > 0 and mover.root.Position.Y >= drive.maxHeight then
+			velocity = Vector3.new(velocity.X, 0, velocity.Z)
+		end
+		constraint.VectorVelocity = velocity
 	end
 	apply()
 	constraint.Enabled = true
@@ -2711,8 +3058,10 @@ function Mover.play(mover: Mover, drive: Drive)
 end
 
 function Mover.destroy(mover: Mover)
+	mover.hovering = nil
 	Mover.stop(mover)
 	mover.constraint:Destroy()
+	mover.align:Destroy()
 end
 
 return Mover
@@ -2720,11 +3069,11 @@ return Mover
           </Properties>
         </Item>
       </Item>
-      <Item class="Folder" referent="25">
+      <Item class="Folder" referent="26">
         <Properties>
           <string name="Name">Network</string>
         </Properties>
-        <Item class="ModuleScript" referent="26">
+        <Item class="ModuleScript" referent="27">
           <Properties>
             <string name="Name">IntentCodec</string>
             <string name="Source"><![CDATA[--!strict
@@ -2736,7 +3085,7 @@ local Types = require(script.Parent.Parent.Types)
 
 type Intent = Types.Intent
 
-local KIND = table.freeze({ Basic = 1, Ability = 2, Dash = 3, Block = 4, Ultimate = 5 })
+local KIND = table.freeze({ Basic = 1, Ability = 2, Dash = 3, Block = 4, Ultimate = 5, Flight = 6 })
 local DIRECTIONS: { Types.DashDirection } = { "Front", "Back", "Left", "Right" }
 
 local IntentCodec = {}
@@ -2758,6 +3107,8 @@ function IntentCodec.encode(intent: Intent): (number, any)
 		return KIND.Dash, IntentCodec.directionNumber(intent.direction)
 	elseif intent.kind == "Block" then
 		return KIND.Block, intent.held
+	elseif intent.kind == "Flight" then
+		return KIND.Flight, intent.on
 	end
 	return KIND.Ultimate, nil
 end
@@ -2792,6 +3143,10 @@ function IntentCodec.decode(kind: unknown, argument: unknown): Intent?
 		end
 	elseif kind == KIND.Ultimate then
 		return { kind = "Ultimate" }
+	elseif kind == KIND.Flight then
+		if typeof(argument) == "boolean" then
+			return { kind = "Flight", on = argument }
+		end
 	end
 	return nil
 end
@@ -2800,7 +3155,7 @@ return IntentCodec
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="27">
+        <Item class="ModuleScript" referent="28">
           <Properties>
             <string name="Name">Net</string>
             <string name="Source"><![CDATA[--!strict
@@ -2845,7 +3200,7 @@ return Net
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="28">
+        <Item class="ModuleScript" referent="29">
           <Properties>
             <string name="Name">RateLimiter</string>
             <string name="Source"><![CDATA[--!strict
@@ -2887,11 +3242,11 @@ return RateLimiter
           </Properties>
         </Item>
       </Item>
-      <Item class="Folder" referent="29">
+      <Item class="Folder" referent="30">
         <Properties>
           <string name="Name">Rig</string>
         </Properties>
-        <Item class="ModuleScript" referent="30">
+        <Item class="ModuleScript" referent="31">
           <Properties>
             <string name="Name">Joints</string>
             <string name="Source"><![CDATA[--!strict
@@ -2970,7 +3325,7 @@ return Joints
           </Properties>
         </Item>
       </Item>
-      <Item class="ModuleScript" referent="31">
+      <Item class="ModuleScript" referent="32">
         <Properties>
           <string name="Name">Types</string>
           <string name="Source"><![CDATA[--!strict
@@ -3065,6 +3420,7 @@ export type AttackSpec = {
 
 export type BasicSet = {
 	chain: { AttackSpec }, -- exatamente quatro
+	air: { AttackSpec }, -- os três primeiros em voo; o quarto é o downslam
 	uppercut: AttackSpec,
 	downslam: AttackSpec,
 }
@@ -3083,6 +3439,7 @@ export type Intent =
 	| { kind: "Dash", direction: DashDirection }
 	| { kind: "Block", held: boolean }
 	| { kind: "Ultimate" }
+	| { kind: "Flight", on: boolean }
 
 export type HitResult = "Hit" | "Blocked"
 
@@ -3104,6 +3461,7 @@ export type Snapshot = {
 	basicReadyAt: number,
 	meter: number,
 	ultimateEnds: number,
+	flying: boolean,
 	cooldowns: { [string]: number },
 }
 
@@ -3130,6 +3488,7 @@ export type CombatEvent =
 	| { kind: "Cooldown", id: number, key: string, readyAt: number }
 	| { kind: "Meter", id: number, value: number }
 	| { kind: "Ultimate", id: number, active: boolean, ends: number }
+	| { kind: "Flight", id: number, active: boolean }
 	| { kind: "Death", id: number, killer: number? }
 
 return nil
@@ -3138,11 +3497,11 @@ return nil
       </Item>
     </Item>
   </Item>
-  <Item class="ServerScriptService" referent="32">
+  <Item class="ServerScriptService" referent="33">
     <Properties>
       <string name="Name">ServerScriptService</string>
     </Properties>
-    <Item class="Script" referent="33">
+    <Item class="Script" referent="34">
       <Properties>
         <string name="Name">Server</string>
         <token name="RunContext">0</token>
@@ -3169,7 +3528,7 @@ CharacterService.start()
 task.spawn(DummyService.start)
 ]]></string>
       </Properties>
-      <Item class="ModuleScript" referent="34">
+      <Item class="ModuleScript" referent="35">
         <Properties>
           <string name="Name">Collision</string>
           <string name="Source"><![CDATA[--!strict
@@ -3199,7 +3558,7 @@ return Collision
 ]]></string>
         </Properties>
       </Item>
-      <Item class="ModuleScript" referent="35">
+      <Item class="ModuleScript" referent="36">
         <Properties>
           <string name="Name">FighterRegistry</string>
           <string name="Source"><![CDATA[--!strict
@@ -3235,6 +3594,10 @@ export type Record = {
 	graceUntil: number,
 	anchor: CFrame?, -- chegada do último teletransporte, até o dono confirmar
 	anchorUntil: number,
+	flying: boolean, -- cópia do que o núcleo decidiu
+	launched: boolean, -- lançado em voo: a gravidade age até o próximo golpe ou o fim do stun
+	drift: Vector3, -- velocidade de voo dos bonecos
+	stateScale: number, -- fração da velocidade permitida pelo estado
 }
 
 local FighterRegistry = {}
@@ -3270,6 +3633,10 @@ function FighterRegistry.create(model: Model, player: Player?): Record
 		graceUntil = 0,
 		anchor = nil,
 		anchorUntil = 0,
+		flying = false,
+		launched = false,
+		drift = Vector3.zero,
+		stateScale = 1,
 	}
 	records[record.id] = record
 	byModel[model] = record
@@ -3309,11 +3676,11 @@ return FighterRegistry
 ]]></string>
         </Properties>
       </Item>
-      <Item class="Folder" referent="36">
+      <Item class="Folder" referent="37">
         <Properties>
           <string name="Name">Rig</string>
         </Properties>
-        <Item class="ModuleScript" referent="37">
+        <Item class="ModuleScript" referent="38">
           <Properties>
             <string name="Name">RigBuilder</string>
             <string name="Source"><![CDATA[--!strict
@@ -3486,11 +3853,11 @@ return RigBuilder
           </Properties>
         </Item>
       </Item>
-      <Item class="Folder" referent="38">
+      <Item class="Folder" referent="39">
         <Properties>
           <string name="Name">Systems</string>
         </Properties>
-        <Item class="ModuleScript" referent="39">
+        <Item class="ModuleScript" referent="40">
           <Properties>
             <string name="Name">BlinkService</string>
             <string name="Source"><![CDATA[--!strict
@@ -3502,6 +3869,8 @@ local Workspace = game:GetService("Workspace")
 
 local FighterRegistry = require(script.Parent.Parent.FighterRegistry)
 local MovementGuard = require(script.Parent.MovementGuard)
+local Config = require(ReplicatedStorage.Shared.Config.Combat)
+local Aim = require(ReplicatedStorage.Shared.Combat.Aim)
 local PositionHistory = require(ReplicatedStorage.Shared.Combat.PositionHistory)
 
 type Record = FighterRegistry.Record
@@ -3523,8 +3892,7 @@ local function flat(v: Vector3): Vector3
 end
 
 local function lookOf(frame: CFrame): Vector3
-	local look = flat(frame.LookVector)
-	return if look.Magnitude > 1e-3 then look.Unit else -Vector3.zAxis
+	return Aim.direction(frame, false)
 end
 
 local function isBlocked(from: Vector3, to: Vector3): boolean
@@ -3533,17 +3901,18 @@ end
 
 -- Quem está na mira: perto e à frente, com o ângulo pesando mais que a distância.
 -- Quem está caído fica de fora: o golpe da chegada não acerta quem está no chão.
+-- Em voo a mira tem altura; no chão só a direção horizontal conta.
 local function findTarget(record: Record, range: number): Record?
 	local frame = FighterRegistry.frame(record)
 	local origin = frame.Position
-	local look = lookOf(frame)
+	local look = Aim.direction(frame, record.flying)
 	local best: Record?, bestScore = nil, math.huge
 	for _, other in FighterRegistry.all() do
 		if other ~= record and other.humanoid.Health > 0 and not other.isRagdolled then
 			local position = FighterRegistry.frame(other).Position
 			local offset = position - origin
 			local distance = offset.Magnitude
-			local toward = flat(offset)
+			local toward = if record.flying then offset else flat(offset)
 			local aim = if toward.Magnitude > 1e-3 then toward.Unit:Dot(look) else 1
 			local score = distance * (2 - aim)
 			if distance <= range and aim >= MIN_AIM and score < bestScore and not isBlocked(origin, position) then
@@ -3580,13 +3949,16 @@ end
 local function arrivalAhead(record: Record): CFrame
 	local frame = FighterRegistry.frame(record)
 	local origin = frame.Position
-	local look = lookOf(frame)
+	local look = Aim.direction(frame, record.flying)
 	local distance = EMPTY_DISTANCE
 	local wall = Workspace:Raycast(origin, look * (EMPTY_DISTANCE + WALL_MARGIN), params)
 	if wall then
 		distance = math.max(0, (wall.Position - origin).Magnitude - WALL_MARGIN)
 	end
-	return CFrame.lookAlong(aboveGround(origin + look * distance), look)
+	local spot = origin + look * distance
+	local highest = math.max(origin.Y, Config.Flight.Ceiling)
+	spot = Vector3.new(spot.X, math.min(spot.Y, highest), spot.Z)
+	return CFrame.lookAlong(aboveGround(spot), lookOf(frame))
 end
 
 -- "seek" procura alguém na mira. Sem ele vale só "certain", o alvo já definido
@@ -3619,7 +3991,7 @@ return BlinkService
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="40">
+        <Item class="ModuleScript" referent="41">
           <Properties>
             <string name="Name">CharacterService</string>
             <string name="Source"><![CDATA[--!strict
@@ -3707,7 +4079,7 @@ return CharacterService
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="41">
+        <Item class="ModuleScript" referent="42">
           <Properties>
             <string name="Name">CombatService</string>
             <string name="Source"><![CDATA[--!strict
@@ -3811,7 +4183,7 @@ local function findTargets(attackerId: number, hit: Types.HitSpec): { Types.Targ
 	end
 	local origin = FighterRegistry.frame(attacker)
 	local reach = hit.offset.Magnitude + hit.size.Magnitude / 2 + BROADPHASE_MARGIN
-	local box = Hitbox.boxCFrame(origin, hit.offset)
+	local box = Hitbox.boxCFrame(origin, hit.offset, attacker.flying)
 	local seenAt = Workspace:GetServerTimeNow() - rewindFor(attacker)
 	for id, victim in FighterRegistry.all() do
 		local current = FighterRegistry.frame(victim)
@@ -3906,6 +4278,9 @@ local function onEvent(event: Types.CombatEvent)
 	elseif event.kind == "Ultimate" then
 		record.model:SetAttribute("UltimateEnds", event.ends)
 		broadcast(record.root.Position, Net.Code.Ultimate, record.model, event.ends)
+	elseif event.kind == "Flight" then
+		-- Os clientes acompanham pelo atributo "Flying": quem chega depois também vê.
+		ReactionService.setFlying(record, event.active)
 	elseif event.kind == "Death" then
 		record.humanoid.Health = 0
 		needsSync[record.id] = true
@@ -3933,6 +4308,7 @@ function CombatService.register(model: Model, kitId: string, player: Player?, on
 	record.humanoid.JumpPower = Config.JumpPower
 	record.model:SetAttribute("Meter", 0)
 	record.model:SetAttribute("UltimateEnds", 0)
+	record.model:SetAttribute("Flying", false)
 	ReactionService.onState(record, fighter.state)
 	CollectionService:AddTag(model, "Fighter")
 
@@ -3994,6 +4370,8 @@ local function step(dt: number)
 		-- Caiu no vazio, ou apagou o próprio corpo para não ser atingido.
 		if record.root.Position.Y < VOID_HEIGHT or not record.root:IsDescendantOf(Workspace) then
 			CombatCore.kill(core, record.id, now)
+		elseif record.flying and not record.anchor then
+			CombatCore.reportAirborne(core, record.id, Ground.isAirborne(record.root), now)
 		end
 	end
 	CombatCore.tick(core, now)
@@ -4032,7 +4410,7 @@ return CombatService
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="42">
+        <Item class="ModuleScript" referent="43">
           <Properties>
             <string name="Name">DevTools</string>
             <string name="Source"><![CDATA[--!strict
@@ -4080,7 +4458,7 @@ return DevTools
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="43">
+        <Item class="ModuleScript" referent="44">
           <Properties>
             <string name="Name">DummyService</string>
             <string name="Source"><![CDATA[--!strict
@@ -4091,14 +4469,16 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config.Combat)
+local CombatCore = require(ReplicatedStorage.Shared.Combat.CombatCore)
 local Kits = require(ReplicatedStorage.Shared.Characters.Kits)
 local RigBuilder = require(script.Parent.Parent.Rig.RigBuilder)
 local Collision = require(script.Parent.Parent.Collision)
 local FighterRegistry = require(script.Parent.Parent.FighterRegistry)
 local CombatService = require(script.Parent.CombatService)
+local ReactionService = require(script.Parent.ReactionService)
 
 type Record = FighterRegistry.Record
-type Behavior = "Idle" | "Block" | "Attack"
+type Behavior = "Idle" | "Block" | "Attack" | "Fly"
 type Dummy = { behavior: Behavior, title: string, home: CFrame, record: Record? }
 
 local DummyService = {}
@@ -4106,11 +4486,13 @@ local DummyService = {}
 local THINK_INTERVAL = 0.12
 local CHASE_RADIUS = 45
 local STRIKE_RADIUS = 5.5
+local FLY_SPEED = 16
 
 local dummies: { Dummy } = {
 	{ behavior = "Idle", title = "Parado", home = CFrame.new(-14, 4, -24) * CFrame.Angles(0, math.pi, 0), record = nil },
 	{ behavior = "Block", title = "Bloqueando", home = CFrame.new(0, 4, -24) * CFrame.Angles(0, math.pi, 0), record = nil },
 	{ behavior = "Attack", title = "Atacando", home = CFrame.new(30, 4, -36) * CFrame.Angles(0, math.pi, 0), record = nil },
+	{ behavior = "Fly", title = "Voando", home = CFrame.new(-50, 26, -40) * CFrame.Angles(0, math.pi, 0), record = nil },
 }
 
 local function spawnDummy(dummy: Dummy)
@@ -4151,13 +4533,27 @@ local function nearestPlayer(origin: Vector3): (Record?, number)
 	return best, bestDistance
 end
 
+-- Paira no lugar; derrubado, decola e volta para lá.
+local function hoverHome(dummy: Dummy, record: Record, fighter: CombatCore.Fighter)
+	if fighter.state ~= "Free" then
+		return
+	elseif not fighter.flying then
+		CombatService.request(record, { kind = "Flight", on = true })
+	end
+	local offset = dummy.home.Position - record.root.Position
+	local speed = math.min(FLY_SPEED, offset.Magnitude * 2)
+	ReactionService.setDrift(record, if offset.Magnitude > 0.5 then offset.Unit * speed else Vector3.zero)
+end
+
 local function think(dummy: Dummy)
 	local record = dummy.record
 	local fighter = record and CombatService.fighter(record)
 	if not record or not fighter or fighter.state == "Dead" then
 		return
 	end
-	if dummy.behavior == "Block" then
+	if dummy.behavior == "Fly" then
+		hoverHome(dummy, record, fighter)
+	elseif dummy.behavior == "Block" then
 		if not fighter.blockHeld then
 			CombatService.request(record, { kind = "Block", held = true })
 		end
@@ -4200,7 +4596,7 @@ return DummyService
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="44">
+        <Item class="ModuleScript" referent="45">
           <Properties>
             <string name="Name">MovementGuard</string>
             <string name="Source"><![CDATA[--!strict
@@ -4232,11 +4628,19 @@ local ANCHOR_FALL = 30 -- chegar ao lado de quem foi lançado e cair é normal
 local wallParams = RaycastParams.new()
 wallParams.CollisionGroup = "Fighters"
 
--- Esquece o passado: a próxima amostra parte da posição atual.
-function MovementGuard.rebase(record: Record)
+-- O cliente freia no teto. A folga cobre quem foi lançado ou se teletransportou
+-- perto dele: o próprio voo o traz de volta.
+local CEILING_MARGIN = 16
+
+local function forgetPath(record: Record)
 	MovementBudget.reset(record.budget)
 	record.travelled = 0
 	record.climbed = 0
+end
+
+-- Esquece o passado: a próxima amostra parte da posição atual.
+function MovementGuard.rebase(record: Record)
+	forgetPath(record)
 	record.anchor = nil
 	local position = record.root.Position
 	record.lastPosition = position
@@ -4247,18 +4651,18 @@ function MovementGuard.rebase(record: Record)
 end
 
 -- Escrito para NaN dar falso: nenhuma comparação com ele é verdadeira.
-local function isNearAnchor(anchor: Vector3, position: Vector3): boolean
+local function isNearAnchor(anchor: Vector3, position: Vector3, flying: boolean): boolean
 	local offset = position - anchor
 	local near = math.sqrt(offset.X * offset.X + offset.Z * offset.Z) <= ANCHOR_RADIUS
-		and offset.Y <= ANCHOR_RISE
+		and offset.Y <= (if flying then ANCHOR_RADIUS else ANCHOR_RISE)
 		and offset.Y >= -ANCHOR_FALL
 	return near and Workspace:Raycast(anchor, offset, wallParams) == nil
 end
 
 -- Bater e defender deixam mais lento, e o servidor cobra isso. A velocidade
 -- anterior vale mais um instante, porque o corpo ainda está freando.
-function MovementGuard.setState(record: Record, state: Types.FighterState, now: number)
-	local speed = Config.WalkSpeed * Config.StateSpeed[state]
+local function updateLimit(record: Record, now: number)
+	local speed = (if record.flying then Config.Flight.Speed else Config.WalkSpeed) * record.stateScale
 	if speed < record.speedLimit then
 		record.previousSpeed = if now < record.previousSpeedUntil
 			then math.max(record.previousSpeed, record.speedLimit)
@@ -4268,6 +4672,26 @@ function MovementGuard.setState(record: Record, state: Types.FighterState, now: 
 	record.speedLimit = speed
 end
 
+function MovementGuard.setState(record: Record, state: Types.FighterState, now: number)
+	record.stateScale = Config.StateSpeed[state]
+	updateLimit(record, now)
+end
+
+-- Em voo o caminho é medido nas três direções, contra a velocidade de voo. A
+-- altura deixa de contar; ao desligar, conta de novo a partir de onde ele está. O
+-- caminho já percorrido e as infrações ficam: se fossem esquecidos, ligar e
+-- desligar sem parar daria velocidade livre.
+function MovementGuard.setFlying(record: Record, now: number)
+	if record.flying then
+		record.travelled += math.max(0, record.climbed)
+	end
+	record.climbed = 0
+	record.budget.height = 0
+	record.budget.hover = 0
+	record.budget.riseBank = 0
+	updateLimit(record, now)
+end
+
 function MovementGuard.grantDash(record: Record, direction: Types.DashDirection)
 	local spec = Config.Dash[direction]
 	local distance = (spec.speed + spec.exitSpeed) / 2 * spec.duration
@@ -4275,6 +4699,11 @@ function MovementGuard.grantDash(record: Record, direction: Types.DashDirection)
 end
 
 function MovementGuard.grantMotion(record: Record, motion: Types.MotionSpec)
+	if record.flying then
+		local speed = motion.speed + math.abs(motion.lift)
+		MovementBudget.grant(record.budget, speed * motion.duration * GRANT_TOLERANCE, 0)
+		return
+	end
 	MovementBudget.grant(
 		record.budget,
 		motion.speed * motion.duration * GRANT_TOLERANCE,
@@ -4292,7 +4721,13 @@ function MovementGuard.anchor(record: Record, frame: CFrame, untilTime: number)
 end
 
 local function pullBack(record: Record)
-	record.root.CFrame = record.lastGood
+	local good = record.lastGood
+	local excess = good.Position.Y - Config.Flight.Ceiling
+	if record.flying and excess > 0 then
+		-- Voltar para um ponto acima do teto prenderia o jogador lá para sempre.
+		good += Vector3.new(0, -excess, 0)
+	end
+	record.root.CFrame = good
 	record.root.AssemblyLinearVelocity = Vector3.zero
 	MovementGuard.rebase(record)
 end
@@ -4310,8 +4745,12 @@ function MovementGuard.step(dt: number, now: number)
 			local position = record.root.Position
 			local moved = position - record.lastPosition
 			record.lastPosition = position
-			record.travelled += math.sqrt(moved.X * moved.X + moved.Z * moved.Z)
-			record.climbed += moved.Y
+			if record.flying then
+				record.travelled += moved.Magnitude
+			else
+				record.travelled += math.sqrt(moved.X * moved.X + moved.Z * moved.Z)
+				record.climbed += moved.Y
+			end
 			local speed = record.speedLimit
 			if now < record.previousSpeedUntil then
 				speed = math.max(speed, record.previousSpeed)
@@ -4321,7 +4760,7 @@ function MovementGuard.step(dt: number, now: number)
 				if now >= record.anchorUntil then
 					-- A tolerância não vale como passe livre para outro lugar.
 					record.lastGood = anchor
-					if isNearAnchor(anchor.Position, position) then
+					if isNearAnchor(anchor.Position, position, record.flying) then
 						MovementGuard.rebase(record)
 					else
 						pullBack(record)
@@ -4332,10 +4771,12 @@ function MovementGuard.step(dt: number, now: number)
 				MovementGuard.rebase(record)
 			elseif
 				MovementBudget.isGross(record.budget, limits, sinceSample, speed, record.travelled, record.climbed)
+				or (record.flying and position.Y > Config.Flight.Ceiling + CEILING_MARGIN)
 			then
 				pullBack(record)
 			elseif isSample then
-				local grounded = not Ground.isAirborne(record.root)
+				-- Voando, estar no ar é permitido.
+				local grounded = record.flying or not Ground.isAirborne(record.root)
 				if
 					MovementBudget.sample(
 						record.budget,
@@ -4365,7 +4806,7 @@ return MovementGuard
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="45">
+        <Item class="ModuleScript" referent="46">
           <Properties>
             <string name="Name">ReactionService</string>
             <string name="Source"><![CDATA[--!strict
@@ -4380,6 +4821,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config.Combat)
 local Types = require(ReplicatedStorage.Shared.Types)
+local Aim = require(ReplicatedStorage.Shared.Combat.Aim)
 local Mover = require(ReplicatedStorage.Shared.Movement.Mover)
 local FighterRegistry = require(script.Parent.Parent.FighterRegistry)
 local MovementGuard = require(script.Parent.MovementGuard)
@@ -4404,6 +4846,46 @@ local function groundHeight(record: Record): number?
 	groundParams.CollisionGroup = "Fighters" -- ignora outros lutadores
 	local hit = Workspace:Raycast(record.root.Position + Vector3.yAxis, Vector3.new(0, -8, 0), groundParams)
 	return if hit then hit.Position.Y else nil
+end
+
+-- Quem voa e está nas mãos do servidor (vítima atordoada ou boneco) paira: é o
+-- que permite continuar um combo no ar. Caído ou lançado, a gravidade age.
+local function updateHover(record: Record)
+	local isMine = record.inCustody or not record.player
+	local mover = record.mover
+	if isMine and record.flying and not record.isRagdolled and not record.launched then
+		if not mover.hovering then
+			record.humanoid:ChangeState(Enum.HumanoidStateType.Physics)
+		end
+		local facing = Aim.direction(record.root.CFrame, false)
+		Mover.hover(mover, record.drift, CFrame.lookAlong(Vector3.zero, facing))
+		return
+	end
+	if mover.hovering then
+		Mover.hover(mover, nil)
+	end
+	-- Physics não sai sozinho: um stun no chão depois de um stun no ar deixaria o
+	-- corpo mole.
+	if isMine and not record.isRagdolled and record.humanoid:GetState() == Enum.HumanoidStateType.Physics then
+		record.humanoid:ChangeState(Enum.HumanoidStateType.Freefall)
+	end
+end
+
+function ReactionService.setFlying(record: Record, active: boolean)
+	record.flying = active
+	record.launched = false
+	record.drift = Vector3.zero
+	record.model:SetAttribute("Flying", active)
+	MovementGuard.setFlying(record, Workspace:GetServerTimeNow())
+	updateHover(record)
+end
+
+-- Voo dos bonecos de treino; o dos jogadores roda no cliente deles.
+function ReactionService.setDrift(record: Record, velocity: Vector3)
+	if record.drift ~= velocity then
+		record.drift = velocity
+		updateHover(record)
+	end
 end
 
 local function takeCustody(record: Record)
@@ -4505,6 +4987,14 @@ function ReactionService.onState(record: Record, state: Types.FighterState)
 		setRagdoll(record, false)
 		releaseCustody(record)
 	end
+
+	if state ~= "Stunned" then
+		record.launched = false
+	end
+	if state ~= "Free" then
+		record.drift = Vector3.zero
+	end
+	updateHover(record)
 end
 
 type QueuedHit = { attacker: Record, victim: Record, reaction: Types.Reaction, push: number, lift: number }
@@ -4519,7 +5009,8 @@ end
 local function applyHit(attacker: Record, victim: Record, reaction: Types.Reaction, push: number, lift: number)
 	-- Quem acabou de se teletransportar bate de onde chegou, não de onde saiu.
 	local from = FighterRegistry.frame(attacker)
-	local away = flat(victim.root.Position - from.Position)
+	local offset = victim.root.Position - from.Position
+	local away = flat(offset)
 	local direction = if away.Magnitude > 0.1 then away.Unit else flat(from.LookVector).Unit
 	local root = victim.root
 
@@ -4529,6 +5020,12 @@ local function applyHit(attacker: Record, victim: Record, reaction: Types.Reacti
 		end
 		-- Vira a vítima para o atacante: o próximo golpe da sequência encaixa.
 		root.CFrame = CFrame.lookAlong(root.Position, -direction)
+		victim.launched = false -- o golpe segura quem estava caindo
+		updateHover(victim)
+		-- Em voo o empurrão segue a linha entre os dois, também para cima e para baixo.
+		if victim.flying and offset.Magnitude > 0.1 then
+			direction = offset.Unit
+		end
 		Mover.play(victim.mover, { direction = direction, speed = push, exitSpeed = 0, duration = PUSH_TIME, stages = PUSH_STAGES })
 		return
 	end
@@ -4536,6 +5033,8 @@ local function applyHit(attacker: Record, victim: Record, reaction: Types.Reacti
 	Mover.stop(victim.mover)
 	if reaction == "Launch" then
 		root.CFrame = CFrame.lookAlong(root.Position, -direction)
+		victim.launched = victim.flying
+		updateHover(victim)
 		victim.humanoid:ChangeState(Enum.HumanoidStateType.Freefall)
 	end
 	root.AssemblyLinearVelocity = direction * push + Vector3.new(0, lift, 0)
@@ -4555,15 +5054,33 @@ function ReactionService.flush()
 	table.clear(queue)
 end
 
+local function somethingInFront(record: Record): boolean
+	local frame = record.root.CFrame
+	for _, other in FighterRegistry.all() do
+		if other ~= record then
+			local offset = other.root.Position - frame.Position
+			if offset.Magnitude < Config.LungeStopDistance and offset:Dot(frame.LookVector) > 0 then
+				return true
+			end
+		end
+	end
+	return false
+end
+
 -- Investida dos bonecos de treino; a dos jogadores roda no cliente deles.
 function ReactionService.lunge(record: Record, motion: Types.MotionSpec)
 	if motion.speed > 0 or motion.lift ~= 0 then
 		Mover.play(record.mover, {
-			direction = flat(record.root.CFrame.LookVector).Unit,
+			direction = Aim.direction(record.root.CFrame, record.flying),
 			speed = motion.speed,
 			exitSpeed = motion.speed,
 			duration = motion.duration,
 			lift = if motion.lift ~= 0 then motion.lift else nil,
+			shouldStop = if motion.stopAtTarget
+				then function()
+					return somethingInFront(record)
+				end
+				else nil,
 		})
 	end
 end
@@ -4575,11 +5092,11 @@ return ReactionService
       </Item>
     </Item>
   </Item>
-  <Item class="ServerStorage" referent="46">
+  <Item class="ServerStorage" referent="47">
     <Properties>
       <string name="Name">ServerStorage</string>
     </Properties>
-    <Item class="ModuleScript" referent="47">
+    <Item class="ModuleScript" referent="48">
       <Properties>
         <string name="Name">ServerConfig</string>
         <string name="Source"><![CDATA[--!strict
@@ -4610,18 +5127,18 @@ return table.freeze({
       </Properties>
     </Item>
   </Item>
-  <Item class="StarterGui" referent="48">
+  <Item class="StarterGui" referent="49">
     <Properties>
       <string name="Name">StarterGui</string>
     </Properties>
-    <Item class="ScreenGui" referent="49">
+    <Item class="ScreenGui" referent="50">
       <Properties>
         <string name="Name">DevOverlay</string>
         <bool name="Enabled">false</bool>
         <token name="ScreenInsets">2</token>
         <bool name="ResetOnSpawn">false</bool>
       </Properties>
-      <Item class="TextLabel" referent="50">
+      <Item class="TextLabel" referent="51">
         <Properties>
           <string name="Name">Readout</string>
           <Vector2 name="AnchorPoint">
@@ -4664,7 +5181,7 @@ return table.freeze({
           <token name="TextXAlignment">0</token>
           <token name="TextYAlignment">1</token>
         </Properties>
-        <Item class="UIPadding" referent="51">
+        <Item class="UIPadding" referent="52">
           <Properties>
             <string name="Name">Padding</string>
             <UDim name="PaddingLeft">
@@ -4680,7 +5197,7 @@ return table.freeze({
       </Item>
     </Item>
   </Item>
-  <Item class="StarterPlayer" referent="52">
+  <Item class="StarterPlayer" referent="53">
     <Properties>
       <string name="Name">StarterPlayer</string>
       <float name="CharacterJumpPower">50</float>
@@ -4688,11 +5205,11 @@ return table.freeze({
       <float name="CharacterWalkSpeed">20</float>
       <bool name="EnableMouseLockOption">true</bool>
     </Properties>
-    <Item class="StarterCharacterScripts" referent="53">
+    <Item class="StarterCharacterScripts" referent="54">
       <Properties>
         <string name="Name">StarterCharacterScripts</string>
       </Properties>
-      <Item class="LocalScript" referent="54">
+      <Item class="LocalScript" referent="55">
         <Properties>
           <string name="Name">Animate</string>
           <string name="Source"><![CDATA[-- Vazio de propósito: o nome "Animate" impede o Roblox de inserir o script de
@@ -4700,7 +5217,7 @@ return table.freeze({
 ]]></string>
         </Properties>
       </Item>
-      <Item class="Script" referent="55">
+      <Item class="Script" referent="56">
         <Properties>
           <string name="Name">Health</string>
           <token name="RunContext">0</token>
@@ -4710,11 +5227,11 @@ return table.freeze({
         </Properties>
       </Item>
     </Item>
-    <Item class="StarterPlayerScripts" referent="56">
+    <Item class="StarterPlayerScripts" referent="57">
       <Properties>
         <string name="Name">StarterPlayerScripts</string>
       </Properties>
-      <Item class="LocalScript" referent="57">
+      <Item class="LocalScript" referent="58">
         <Properties>
           <string name="Name">Client</string>
           <string name="Source"><![CDATA[--!strict
@@ -4737,11 +5254,11 @@ LocalFighter.start()
 task.spawn(DevOverlayController.start)
 ]]></string>
         </Properties>
-        <Item class="Folder" referent="58">
+        <Item class="Folder" referent="59">
           <Properties>
             <string name="Name">Controllers</string>
           </Properties>
-          <Item class="ModuleScript" referent="59">
+          <Item class="ModuleScript" referent="60">
             <Properties>
               <string name="Name">AbilityEffects</string>
               <string name="Source"><![CDATA[--!strict
@@ -4756,6 +5273,7 @@ local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
 local Types = require(ReplicatedStorage.Shared.Types)
+local Aim = require(ReplicatedStorage.Shared.Combat.Aim)
 
 export type Context = {
 	model: Model,
@@ -5019,15 +5537,15 @@ local function afterimage(context: Context, duration: number, opacity: number)
 	end)
 end
 
-local function flatLook(root: BasePart): Vector3
-	local look = root.CFrame.LookVector
-	local flat = Vector3.new(look.X, 0, look.Z)
-	return if flat.Magnitude > 1e-3 then flat.Unit else -Vector3.zAxis
+-- A mesma mira da hitbox: o raio desenhado é o raio que acerta.
+local function aimOf(root: BasePart): Vector3
+	local model = root.Parent
+	return Aim.direction(root.CFrame, model ~= nil and model:GetAttribute("Flying") == true)
 end
 
 -- Ponto entre as mãos estendidas.
 local function handsOf(root: BasePart): Vector3
-	return root.Position + flatLook(root) * 2.4 + UP * 0.4
+	return root.Position + aimOf(root) * 2.4 + UP * 0.4
 end
 
 local function feetOf(root: BasePart): Vector3
@@ -5055,7 +5573,7 @@ local function charge(context: Context, scale: number)
 		end
 	end
 	run(duration, function(alpha, elapsed)
-		local center = handsOf(root) - flatLook(root) * 0.6
+		local center = handsOf(root) - aimOf(root) * 0.6
 		if core then
 			local size = (0.25 + 0.95 * alpha) * scale * (0.9 + 0.1 * math.sin(elapsed * 60))
 			core.Size = Vector3.one * size
@@ -5111,7 +5629,7 @@ local function wave(context: Context)
 	end
 	local nextRing = 0
 	run(duration, function(_, elapsed)
-		local direction = flatLook(root)
+		local direction = aimOf(root)
 		local origin = handsOf(root)
 		local hit = Workspace:Raycast(origin, direction * reach, wallParams)
 		local limit = if hit then (hit.Position - origin).Magnitude else reach
@@ -5131,10 +5649,11 @@ local function wave(context: Context)
 			shell.CFrame = middle
 			shell.Transparency = 0.55
 		end
-		local right = direction:Cross(UP)
+		local right = direction:Cross(UP).Unit
+		local above = right:Cross(direction)
 		for index, strand in strands do
 			local angle = elapsed * 24 + index * math.pi * 2 / #strands
-			local side = right * math.cos(angle) + UP * math.sin(angle)
+			local side = right * math.cos(angle) + above * math.sin(angle)
 			local tangent0 = (direction + side * 0.55).Unit
 			local tangent1 = (direction - side * 0.55).Unit
 			place(strand, origin + side * diameter * 0.25, origin + direction * length, tangent0, tangent1, length * 0.4)
@@ -5153,7 +5672,7 @@ local function wave(context: Context)
 		end
 	end, context.alive)
 
-	ring(handsOf(root), flatLook(root), width * 0.3, width * 1.3, 0.8, WHITE, 0.22)
+	ring(handsOf(root), aimOf(root), width * 0.3, width * 1.3, 0.8, WHITE, 0.22)
 	ring(feetOf(root), UP, 1, width * 1.8, 0.5, context.color, 0.35)
 end
 
@@ -5163,14 +5682,15 @@ local function waveBurst(context: Context)
 		return
 	end
 	local first = attack.hits[1]
-	local direction = flatLook(context.root)
+	local direction = aimOf(context.root)
 	local origin = handsOf(context.root)
+	local across = direction:Cross(UP).Unit
 	local width = first.size.X
 	for step = 1, 3 do
 		ring(origin + direction * first.size.Z * step / 3.4, direction, width * 0.5, width * (1.1 + step * 0.35), 0.9, WHITE, 0.3)
 	end
 	streaks(4 * context.quality, context.color, 0.34, function()
-		local side = CFrame.fromAxisAngle(direction, math.random() * math.pi * 2) * UP
+		local side = CFrame.fromAxisAngle(direction, math.random() * math.pi * 2) * across
 		return origin + side * width * 0.4, direction * (first.size.Z * 0.6) + side * width * 0.9
 	end)
 end
@@ -5199,9 +5719,9 @@ local function dragon(context: Context)
 	local hornL, hornR = takePart(Enum.PartType.Wedge, WHITE), takePart(Enum.PartType.Wedge, WHITE)
 	local whiskerL, whiskerR = takeRibbon(WHITE, 0.22, 0.02), takeRibbon(WHITE, 0.22, 0.02)
 
-	local start = root.Position - flatLook(root) * 3
+	local start = root.Position - aimOf(root) * 3
 	local trail: { Vector3 } = { start } -- do mais novo para o mais antigo
-	local heading = flatLook(root)
+	local heading = aimOf(root)
 	local riseAt = 0.42 -- o corpo acompanha a investida e sobe com o gancho
 	local duration = 0.95
 
@@ -5231,8 +5751,8 @@ local function dragon(context: Context)
 	end
 
 	run(duration, function(_, elapsed, dt)
-		local forward = flatLook(root)
-		local right = forward:Cross(UP)
+		local forward = aimOf(root)
+		local right = forward:Cross(UP).Unit
 		local spin = elapsed * 17
 		local head: Vector3
 		if elapsed < riseAt then
@@ -5297,7 +5817,7 @@ local function dragon(context: Context)
 		giveRibbon(whiskerL)
 		giveRibbon(whiskerR)
 	end, context.alive)
-	ring(root.Position, flatLook(root), 1, 7, 1, WHITE, 0.3)
+	ring(root.Position, aimOf(root), 1, 7, 1, WHITE, 0.3)
 end
 
 -------------------------------------------------------------------------------
@@ -5308,7 +5828,7 @@ local CUES: { [string]: (Context) -> () } = {
 	-- Arranque: riscos de velocidade e o corpo que fica para trás.
 	Burst = function(context)
 		local root = context.root
-		local back = -flatLook(root)
+		local back = -aimOf(root)
 		afterimage(context, 0.22, 0.55)
 		streaks(3 * context.quality, context.color, 0.26, function()
 			local origin = root.Position + randomAround(1.6) + UP * (math.random() * 4 - 2)
@@ -5322,7 +5842,7 @@ local CUES: { [string]: (Context) -> () } = {
 
 	-- Coluna que sobe com quem foi lançado.
 	Rise = function(context)
-		local base = feetOf(context.root) + flatLook(context.root) * 2.5
+		local base = feetOf(context.root) + aimOf(context.root) * 2.5
 		ring(base, UP, 1, 7, 0.9, WHITE, 0.3)
 		ring(base + UP * 4, UP, 0.6, 3.6, 0.6, context.color, 0.36)
 		streaks(4 * context.quality, context.color, 0.4, function()
@@ -5359,6 +5879,15 @@ local CUES: { [string]: (Context) -> () } = {
 	GreatBeamBurst = waveBurst,
 	Dragon = dragon,
 }
+
+-- Decolagem: um anel que se abre sob os pés e riscos curtos para baixo.
+function AbilityEffects.takeOff(context: Context)
+	local feet = feetOf(context.root)
+	ring(feet, UP, 1, 6.5, 0.5, context.color, 0.3)
+	streaks(2 * context.quality, WHITE, 0.24, function()
+		return feet + randomAround(1.4), -UP * (4 + math.random() * 3)
+	end)
+end
 
 function AbilityEffects.has(cue: string): boolean
 	return CUES[cue] ~= nil
@@ -5486,7 +6015,7 @@ return AbilityEffects
 ]]></string>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="60">
+          <Item class="ModuleScript" referent="61">
             <Properties>
               <string name="Name">AnimationController</string>
               <string name="Source"><![CDATA[--!strict
@@ -5513,8 +6042,9 @@ type Animator = {
 	model: Model,
 	root: BasePart,
 	motors: { Motor6D },
-	connection: RBXScriptConnection,
+	connections: { RBXScriptConnection },
 	state: Types.FighterState,
+	flying: boolean,
 	pose: PoseMath.Pose, -- pose final
 	base: PoseMath.Pose, -- locomoção suavizada
 	scratch: PoseMath.Pose,
@@ -5561,17 +6091,28 @@ local function attach(model: Model)
 	if animators[model] or not model:IsDescendantOf(Workspace) then
 		return
 	end
+	local function isRemote(): boolean -- o local usa a previsão
+		local body = LocalFighter.get()
+		return not body or body.model ~= model
+	end
 	local animator: Animator = {
 		model = model,
 		root = model:FindFirstChild("HumanoidRootPart") :: BasePart,
 		motors = motors,
-		connection = model:GetAttributeChangedSignal("State"):Connect(function()
-			local body = LocalFighter.get()
-			if not body or body.model ~= model then -- o local usa a previsão
-				AnimationController.setState(model, model:GetAttribute("State") :: any)
-			end
-		end),
+		connections = {
+			model:GetAttributeChangedSignal("State"):Connect(function()
+				if isRemote() then
+					AnimationController.setState(model, model:GetAttribute("State") :: any)
+				end
+			end),
+			model:GetAttributeChangedSignal("Flying"):Connect(function()
+				if isRemote() then
+					AnimationController.setFlying(model, model:GetAttribute("Flying") == true)
+				end
+			end),
+		},
 		state = ((model:GetAttribute("State") or "Free") :: any) :: Types.FighterState,
+		flying = model:GetAttribute("Flying") == true,
 		pose = PoseMath.newPose(),
 		base = PoseMath.newPose(),
 		scratch = PoseMath.newPose(),
@@ -5589,7 +6130,9 @@ end
 local function detach(model: Model)
 	local animator = animators[model]
 	if animator then
-		animator.connection:Disconnect()
+		for _, connection in animator.connections do
+			connection:Disconnect()
+		end
 		animators[model] = nil
 	end
 end
@@ -5673,19 +6216,35 @@ function AnimationController.setState(model: Model, state: Types.FighterState)
 	end
 end
 
--------------------------------------------------------------------------------
--- Quadro
--------------------------------------------------------------------------------
-
 local function isGrounded(animator: Animator): boolean
 	return Workspace:Raycast(animator.root.Position, Vector3.new(0, -3.8, 0), groundParams) ~= nil
 end
+
+function AnimationController.setFlying(model: Model, flying: boolean)
+	local animator = animators[model]
+	if not animator or animator.flying == flying then
+		return
+	end
+	animator.flying = flying
+	-- Um golpe em curso vale mais que a transição.
+	if animator.playing or animator.state ~= "Free" then
+		return
+	elseif flying then
+		play(model, "TakeOff", nil, 0.05, 0.12)
+	elseif isGrounded(animator) then
+		play(model, "Land", nil, 0.03, 0.10)
+	end
+end
+
+-------------------------------------------------------------------------------
+-- Quadro
+-------------------------------------------------------------------------------
 
 local function sampleBase(animator: Animator, dt: number, now: number)
 	local scratch = animator.scratch
 	local state = animator.state
 	if state == "Blocking" then
-		PoseMath.sample(clips.Block, 0, scratch)
+		PoseMath.sample(if animator.flying then clips.AirBlock else clips.Block, 0, scratch)
 		return
 	elseif state == "Stunned" then
 		PoseMath.sample(clips.HitLeft, 1, scratch) -- fim do clipe: cambaleante
@@ -5693,6 +6252,11 @@ local function sampleBase(animator: Animator, dt: number, now: number)
 	end
 
 	local velocity = animator.root.AssemblyLinearVelocity
+	if animator.flying then
+		animator.airTime = 0
+		Clips.fly(animator.root.CFrame:VectorToObjectSpace(velocity), now, scratch)
+		return
+	end
 	local speed = math.sqrt(velocity.X * velocity.X + velocity.Z * velocity.Z)
 	if isGrounded(animator) then
 		animator.airTime = 0
@@ -5799,7 +6363,7 @@ return AnimationController
 ]]></string>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="61">
+          <Item class="ModuleScript" referent="62">
             <Properties>
               <string name="Name">CameraController</string>
               <string name="Source"><![CDATA[--!strict
@@ -5861,7 +6425,7 @@ return CameraController
 ]]></string>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="62">
+          <Item class="ModuleScript" referent="63">
             <Properties>
               <string name="Name">CombatController</string>
               <string name="Source"><![CDATA[--!strict
@@ -5874,7 +6438,6 @@ return CameraController
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
-local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage.Shared
@@ -5885,6 +6448,7 @@ local IntentCodec = require(Shared.Network.IntentCodec)
 local Net = require(Shared.Network.Net)
 local Ground = require(Shared.Movement.Ground)
 local LocalFighter = require(script.Parent.Parent.LocalFighter)
+local LockOnController = require(script.Parent.LockOnController)
 local MovementController = require(script.Parent.MovementController)
 local AnimationController = require(script.Parent.AnimationController)
 local EffectsController = require(script.Parent.EffectsController)
@@ -5903,6 +6467,13 @@ local unconfirmed: { string } = {}
 local isForcing = false
 local AWAKEN_ECHO = 2 -- a Ultimate dura muito mais que isso
 local lastAwaken = -math.huge
+local FLIGHT_SETTLE = 0.25 -- somado ao ping: tempo para o servidor confirmar o voo
+local flightSettlesAt = 0
+
+local function setFlightShown(active: boolean)
+	MovementController.setFlying(active)
+	LockOnController.setFlying(active, MovementController.setDescending)
+end
 
 local function onLocalEvent(event: Types.CombatEvent)
 	local body = LocalFighter.get()
@@ -5918,6 +6489,7 @@ local function onLocalEvent(event: Types.CombatEvent)
 		if not isForcing then
 			table.insert(unconfirmed, event.attack.id)
 		end
+		MovementController.aimAtTarget()
 		AnimationController.playAttack(body.model, event.attack, event.startedAt)
 		EffectsController.scheduleCues(body.model, event.attack, event.startedAt)
 	elseif event.kind == "ActionEnd" then
@@ -5943,6 +6515,11 @@ local function onLocalEvent(event: Types.CombatEvent)
 			AnimationController.playAwaken(body.model)
 			EffectsController.awaken(body.model)
 		end
+	elseif event.kind == "Flight" then
+		flightSettlesAt = Workspace:GetServerTimeNow() + player:GetNetworkPing() + FLIGHT_SETTLE
+		setFlightShown(event.active)
+		AnimationController.setFlying(body.model, event.active)
+		EffectsController.flight(body.model, event.active)
 	end
 	-- "Blink" não é previsto: só o servidor sabe onde o teletransporte termina.
 end
@@ -5957,18 +6534,12 @@ local function send(intent: Types.Intent)
 	end
 end
 
-local function isJumpHeld(humanoid: Humanoid): boolean
-	return humanoid.Jump -- botão de toque
-		or UserInputService:IsKeyDown(Enum.KeyCode.Space)
-		or UserInputService:IsGamepadButtonDown(Enum.UserInputType.Gamepad1, Enum.KeyCode.ButtonA)
-end
-
 local function requestBasic()
 	local body = LocalFighter.get()
 	if body then
 		send({
 			kind = "Basic",
-			jumpHeld = isJumpHeld(body.humanoid),
+			jumpHeld = MovementController.isJumpHeld(),
 			airborne = Ground.isAirborne(body.root),
 		})
 	end
@@ -5995,6 +6566,13 @@ end
 
 function CombatController.ultimate()
 	send({ kind = "Ultimate" })
+end
+
+function CombatController.toggleFlight()
+	local fighter = core.fighters[LOCAL_ID]
+	if fighter then
+		send({ kind = "Flight", on = not fighter.flying })
+	end
 end
 
 function CombatController.fighter(): CombatCore.Fighter?
@@ -6101,6 +6679,18 @@ local function onSync(snapshot: Types.Snapshot)
 	end
 end
 
+-- Pouso visto aqui no mesmo quadro. O servidor vê o dele um pouco depois; se os
+-- dois ainda discordarem passado o tempo de confirmação, vale o do servidor.
+local function updateFlight(fighter: CombatCore.Fighter, body: LocalFighter.Body, now: number)
+	if fighter.flying then
+		CombatCore.reportAirborne(core, LOCAL_ID, Ground.isAirborne(body.root), now)
+	end
+	local confirmed = body.model:GetAttribute("Flying") == true
+	if confirmed ~= fighter.flying and now >= flightSettlesAt then
+		CombatCore.setFlying(core, LOCAL_ID, confirmed, now)
+	end
+end
+
 function CombatController.start()
 	intentRemote = Net.get("Intent")
 	core = CombatCore.new({
@@ -6126,13 +6716,22 @@ function CombatController.start()
 		end)
 	end)
 
+	-- Renascer sem passar pela morte também encerra o voo e tira o Lock-on da tela.
+	LocalFighter.onDespawn(function()
+		setFlightShown(false)
+	end)
+
 	Net.get("Combat").OnClientEvent:Connect(onCombat)
 	Net.get("Sync").OnClientEvent:Connect(onSync)
 
 	RunService.PreSimulation:Connect(function()
-		CombatCore.tick(core, Workspace:GetServerTimeNow())
+		local now = Workspace:GetServerTimeNow()
+		CombatCore.tick(core, now)
 		-- Segurar o botão emenda a sequência; a fila evita reenviar por quadro.
-		local fighter = core.fighters[LOCAL_ID]
+		local fighter, body = core.fighters[LOCAL_ID], LocalFighter.get()
+		if fighter and body then
+			updateFlight(fighter, body, now)
+		end
 		if basicHeld and fighter and not fighter.buffered then
 			requestBasic()
 		end
@@ -6143,7 +6742,7 @@ return CombatController
 ]]></string>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="63">
+          <Item class="ModuleScript" referent="64">
             <Properties>
               <string name="Name">DevOverlayController</string>
               <string name="Source"><![CDATA[--!strict
@@ -6185,7 +6784,7 @@ local function readout(fps: number): string
 	return table.concat({
 		string.format("FPS %d   ping %d ms", fps, player:GetNetworkPing() * 1000),
 		`estado (previsto) {fighter.state}   servidor {character:GetAttribute("State")}`,
-		`M1 {fighter.chainStep}/4   barra {meter}%`,
+		`M1 {fighter.chainStep}/4   barra {meter}%   voo {if fighter.flying then "ligado" else "desligado"}`,
 		`dash frente/trás {cooldownText(fighter.cooldowns, "DashFront", now)}   lados {cooldownText(fighter.cooldowns, "DashSide", now)}`,
 		`H hitboxes [{if showHitboxes then "x" else " "}]   K barra cheia   L reinicia bonecos`,
 	}, "\n")
@@ -6203,7 +6802,8 @@ local function onAction(code: number, model: Model?, attackNumber: number, start
 		task.delay(math.max(0, startedAt + hit.at - Workspace:GetServerTimeNow()), function()
 			local root = model:FindFirstChild("HumanoidRootPart") :: BasePart?
 			if root then
-				EffectsController.showBox(Hitbox.boxCFrame(root.CFrame, hit.offset), hit.size, hit.active + 0.1)
+				local flying = model:GetAttribute("Flying") == true
+				EffectsController.showBox(Hitbox.boxCFrame(root.CFrame, hit.offset, flying), hit.size, hit.active + 0.1)
 			end
 		end)
 	end
@@ -6247,7 +6847,7 @@ return DevOverlayController
 ]]></string>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="64">
+          <Item class="ModuleScript" referent="65">
             <Properties>
               <string name="Name">EffectsController</string>
               <string name="Source"><![CDATA[--!strict
@@ -6266,6 +6866,7 @@ local Workspace = game:GetService("Workspace")
 local Shared = ReplicatedStorage.Shared
 local Types = require(Shared.Types)
 local Identity = require(Shared.Characters.Identity)
+local Ground = require(Shared.Movement.Ground)
 local AbilityEffects = require(script.Parent.AbilityEffects)
 local CameraController = require(script.Parent.CameraController)
 
@@ -6281,6 +6882,9 @@ local STRIKING_LIMBS: { [string]: { string } } = {
 	M1_2 = { "Left Arm" },
 	M1_3 = { "Right Leg" },
 	M1_4 = { "Right Leg" },
+	M1Air_1 = { "Right Arm" },
+	M1Air_2 = { "Left Leg" },
+	M1Air_3 = { "Right Leg" },
 	Uppercut = { "Right Arm" },
 	Downslam = { "Right Arm", "Left Arm" },
 	ImpactRush = { "Right Arm", "Left Arm", "Right Leg" },
@@ -6556,21 +7160,40 @@ function EffectsController.awaken(model: Model)
 	end
 end
 
--- A aura segue o atributo, não um evento: quem chega no meio da Ultimate, ou
--- volta a ver o lutador pelo streaming, também a enxerga.
-local auraWatchers: { [Model]: RBXScriptConnection } = {}
-
-local function unwatchAura(model: Model)
-	local watcher = auraWatchers[model]
-	if watcher then
-		watcher:Disconnect()
-		auraWatchers[model] = nil
+-- Decolagem e pouso. Desligar o voo no alto não faz barulho: o corpo só cai.
+function EffectsController.flight(model: Model, active: boolean)
+	local context = contextFor(model)
+	if not context then
+		return
 	end
+	local feet = context.root.Position - Vector3.new(0, 2.7, 0)
+	local nearGround = not Ground.isAirborne(context.root)
+	if active or nearGround then
+		local burst = takeBurst(feet)
+		playSound(burst.sound, if active then "Burst" else "Hit")
+		if nearGround then
+			burst.dust:Emit(count(12))
+		end
+	end
+	if active then
+		AbilityEffects.takeOff(context)
+	end
+end
+
+-- Aura e voo seguem atributos, não eventos: quem chega no meio da Ultimate, ou
+-- volta a ver o lutador pelo streaming, também enxerga.
+local watchers: { [Model]: { RBXScriptConnection } } = {}
+
+local function unwatch(model: Model)
+	for _, connection in watchers[model] or {} do
+		connection:Disconnect()
+	end
+	watchers[model] = nil
 	AbilityEffects.forget(model)
 end
 
-local function watchAura(model: Model)
-	unwatchAura(model)
+local function watch(model: Model)
+	unwatch(model)
 	local function refresh()
 		local root = rootOf(model)
 		if root then
@@ -6586,7 +7209,14 @@ local function watchAura(model: Model)
 			}, ((model:GetAttribute("UltimateEnds") or 0) :: number) > 0)
 		end
 	end
-	auraWatchers[model] = model:GetAttributeChangedSignal("UltimateEnds"):Connect(refresh)
+	watchers[model] = {
+		model:GetAttributeChangedSignal("UltimateEnds"):Connect(refresh),
+		model:GetAttributeChangedSignal("Flying"):Connect(function()
+			if player.Character ~= model then -- o próprio já foi mostrado pela previsão
+				EffectsController.flight(model, model:GetAttribute("Flying") == true)
+			end
+		end),
+	}
 	refresh()
 end
 
@@ -6721,13 +7351,13 @@ function EffectsController.start()
 
 	AbilityEffects.start()
 	CollectionService:GetInstanceAddedSignal("Fighter"):Connect(function(model)
-		watchAura(model :: Model)
+		watch(model :: Model)
 	end)
 	CollectionService:GetInstanceRemovedSignal("Fighter"):Connect(function(model)
-		unwatchAura(model :: Model)
+		unwatch(model :: Model)
 	end)
 	for _, model in CollectionService:GetTagged("Fighter") do
-		watchAura(model :: Model)
+		watch(model :: Model)
 	end
 end
 
@@ -6735,7 +7365,161 @@ return EffectsController
 ]]></string>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="65">
+          <Item class="ModuleScript" referent="66">
+            <Properties>
+              <string name="Name">FlightHud</string>
+              <string name="Source"><![CDATA[--!strict
+-- Botões que só existem durante o voo: Lock-on, em qualquer aparelho, e Descer,
+-- no toque. Eles são criados ao decolar e DESTRUÍDOS ao pousar, não escondidos.
+-- Visual provisório; a HUD final é da Fase 5.
+
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+
+local Screen = require(script.Parent.Parent.Screen)
+
+export type Actions = { lock: () -> (), descend: (held: boolean) -> () }
+
+local FlightHud = {}
+
+local SIZE = 55
+local IDLE = Color3.fromRGB(20, 24, 34)
+local ACTIVE = Color3.fromRGB(196, 62, 62)
+local WHITE = Color3.new(1, 1, 1)
+
+local player = Players.LocalPlayer
+local gui: ScreenGui? = nil
+local lockButton: TextButton? = nil
+local marker: BillboardGui? = nil
+local held: InputObject? = nil -- o toque que está segurando Descer
+local released: RBXScriptConnection? = nil
+
+local function round(target: Instance)
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(1, 0)
+	corner.Parent = target
+end
+
+local function makeButton(name: string, text: string, position: UDim2, parent: Instance): TextButton
+	local button = Instance.new("TextButton")
+	button.Name = name
+	button.Text = text
+	button.Size = UDim2.fromOffset(SIZE, SIZE)
+	button.Position = position
+	button.BackgroundColor3 = IDLE
+	button.BackgroundTransparency = 0.35
+	button.TextColor3 = WHITE
+	button.TextSize = 13
+	button.Font = Enum.Font.GothamBold
+	button.AutoButtonColor = true
+	button.Parent = parent
+	round(button)
+	return button
+end
+
+local function isPress(input: InputObject): boolean
+	return input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1
+end
+
+function FlightHud.show(actions: Actions)
+	if gui then
+		return
+	end
+	local small = Screen.isSmall()
+	local screen = Instance.new("ScreenGui")
+	screen.Name = "FlightHud"
+	screen.ResetOnSpawn = false
+	screen.Parent = player:WaitForChild("PlayerGui")
+	gui = screen
+
+	local lock = makeButton(
+		"LockOn",
+		"Lock-on",
+		if small then UDim2.new(1, -215, 1, -190) else UDim2.new(1, -310, 1, -255),
+		screen
+	)
+	lock.Activated:Connect(function()
+		actions.lock()
+	end)
+	lockButton = lock
+
+	if UserInputService.TouchEnabled then
+		local descend = makeButton(
+			"Descend",
+			"Descer",
+			if small then UDim2.new(1, -85, 1, -155) else UDim2.new(1, -138, 1, -275),
+			screen
+		)
+		descend.InputBegan:Connect(function(input)
+			if isPress(input) and not held then
+				held = input
+				actions.descend(true)
+			end
+		end)
+		-- O dedo pode deslizar para fora antes de levantar, e aí o botão não avisa.
+		released = UserInputService.InputEnded:Connect(function(input)
+			if held and (input == held or input.UserInputType == Enum.UserInputType.MouseButton1) then
+				held = nil
+				actions.descend(false)
+			end
+		end)
+	end
+end
+
+-- Losango sobre quem está travado; nil tira a marca.
+function FlightHud.mark(target: BasePart?)
+	if marker then
+		marker:Destroy()
+		marker = nil
+	end
+	local lock = lockButton
+	if not lock then
+		return
+	end
+	lock.Text = if target then "Soltar" else "Lock-on"
+	lock.BackgroundColor3 = if target then ACTIVE else IDLE
+	if target then
+		local board = Instance.new("BillboardGui")
+		board.Name = "LockMarker"
+		board.Adornee = target
+		board.AlwaysOnTop = true
+		board.Size = UDim2.fromOffset(30, 30)
+		local diamond = Instance.new("Frame")
+		diamond.AnchorPoint = Vector2.new(0.5, 0.5)
+		diamond.Position = UDim2.fromScale(0.5, 0.5)
+		diamond.Size = UDim2.fromOffset(19, 19)
+		diamond.Rotation = 45
+		diamond.BackgroundTransparency = 1
+		diamond.Parent = board
+		local stroke = Instance.new("UIStroke")
+		stroke.Color = ACTIVE
+		stroke.Thickness = 2.5
+		stroke.Parent = diamond
+		board.ResetOnSpawn = false
+		board.Parent = player:WaitForChild("PlayerGui")
+		marker = board
+	end
+end
+
+function FlightHud.hide()
+	FlightHud.mark(nil)
+	if released then
+		released:Disconnect()
+		released = nil
+		held = nil
+	end
+	if gui then
+		gui:Destroy()
+		gui = nil
+		lockButton = nil
+	end
+end
+
+return FlightHud
+]]></string>
+            </Properties>
+          </Item>
+          <Item class="ModuleScript" referent="67">
             <Properties>
               <string name="Name">InputController</string>
               <string name="Source"><![CDATA[--!strict
@@ -6745,7 +7529,10 @@ return EffectsController
 local ContextActionService = game:GetService("ContextActionService")
 local Workspace = game:GetService("Workspace")
 
+local Screen = require(script.Parent.Parent.Screen)
 local CombatController = require(script.Parent.CombatController)
+local LockOnController = require(script.Parent.LockOnController)
+local MovementController = require(script.Parent.MovementController)
 
 local InputController = {}
 
@@ -6796,6 +7583,39 @@ local bindings: { Binding } = {
 		ended = nil,
 	},
 	{
+		name = "Flight",
+		title = "Voar",
+		small = UDim2.new(1, -215, 1, -125),
+		large = UDim2.new(1, -310, 1, -185),
+		inputs = { Enum.KeyCode.V, Enum.KeyCode.DPadDown },
+		began = CombatController.toggleFlight,
+		ended = nil,
+	},
+	-- Os dois abaixo só têm efeito em voo. Os botões deles na tela são do FlightHud,
+	-- que os cria ao decolar e destrói ao pousar.
+	{
+		name = "Descend",
+		title = "Descer",
+		small = nil,
+		large = nil,
+		inputs = { Enum.KeyCode.LeftControl, Enum.KeyCode.C, Enum.KeyCode.ButtonL3 },
+		began = function()
+			MovementController.setDescending(true)
+		end,
+		ended = function()
+			MovementController.setDescending(false)
+		end,
+	},
+	{
+		name = "LockOn",
+		title = "Lock-on",
+		small = nil,
+		large = nil,
+		inputs = { Enum.KeyCode.T, Enum.KeyCode.ButtonR3 },
+		began = LockOnController.toggle,
+		ended = nil,
+	},
+	{
 		name = "Ultimate",
 		title = "Ultimate",
 		small = nil,
@@ -6827,14 +7647,8 @@ for slot, inputs in slotInputs do
 	})
 end
 
--- Mesmo critério do botão de pulo do Roblox.
-local function isSmallScreen(): boolean
-	local camera = Workspace.CurrentCamera
-	return camera == nil or math.min(camera.ViewportSize.X, camera.ViewportSize.Y) <= 500
-end
-
 local function placeButtons()
-	local small = isSmallScreen()
+	local small = Screen.isSmall()
 	for _, binding in bindings do
 		local position = if small then binding.small else binding.large
 		if position then
@@ -6851,7 +7665,9 @@ function InputController.start()
 			elseif binding.ended and (state == Enum.UserInputState.End or state == Enum.UserInputState.Cancel) then
 				binding.ended()
 			end
-			return Enum.ContextActionResult.Pass
+			-- R3 também muda o zoom da câmera padrão: em voo ele é só do Lock-on.
+			local isTaken = binding.name == "LockOn" and LockOnController.isAvailable()
+			return if isTaken then Enum.ContextActionResult.Sink else Enum.ContextActionResult.Pass
 		end, binding.small ~= nil, table.unpack(binding.inputs))
 		if binding.small then
 			ContextActionService:SetTitle(binding.name, binding.title)
@@ -6868,33 +7684,267 @@ return InputController
 ]]></string>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="66">
+          <Item class="ModuleScript" referent="68">
+            <Properties>
+              <string name="Name">LockOnController</string>
+              <string name="Source"><![CDATA[--!strict
+-- Lock-on: escolhe um adversário, gira a câmera até ele com suavidade e diz ao
+-- movimento para onde o corpo olha. Só existe durante o voo. É todo local: o
+-- servidor não sabe do alvo, e nenhum golpe persegue ninguém por causa dele.
+--
+-- A câmera padrão do Roblox parte da direção em que a câmera está. Por isso dá
+-- para girá-la logo depois dela: no quadro seguinte ela continua dali, e soltar
+-- o alvo não provoca salto.
+
+local CollectionService = game:GetService("CollectionService")
+local RunService = game:GetService("RunService")
+local Workspace = game:GetService("Workspace")
+
+local LocalFighter = require(script.Parent.Parent.LocalFighter)
+local FlightHud = require(script.Parent.FlightHud)
+
+local LockOnController = {}
+
+local SELECT_RANGE = 140
+local RELEASE_RANGE = 180 -- folga: na beirada do alcance o alvo não pisca
+local STEP_NAME = "LockOnCamera"
+local RESPONSE = 7 -- por segundo; maior = câmera mais presa ao alvo
+local MAX_TURN = math.rad(260) -- por segundo
+local TILT_DOWN = math.rad(8) -- o alvo aparece acima do próprio personagem
+local MAX_PITCH = math.rad(60)
+local STEADY_DISTANCE = 4 -- colado no alvo a direção oscila: a câmera espera
+
+local flying = false
+local target: Model? = nil
+
+local function rootOf(model: Model): BasePart?
+	return model:FindFirstChild("HumanoidRootPart") :: BasePart?
+end
+
+local function isAlive(model: Model): boolean
+	return model:IsDescendantOf(Workspace) and model:GetAttribute("State") ~= "Dead"
+end
+
+-- Prefere quem está no centro da tela; entre parecidos, o mais perto.
+local function findTarget(body: LocalFighter.Body, look: Vector3): Model?
+	local best: Model?, bestScore = nil, math.huge
+	for _, item in CollectionService:GetTagged("Fighter") do
+		local model = item :: Model
+		local root = rootOf(model)
+		if root and model ~= body.model and isAlive(model) then
+			local offset = root.Position - body.root.Position
+			local distance = offset.Magnitude
+			if distance <= SELECT_RANGE and distance > 1e-3 then
+				local score = (distance + 10) * (1 + 3 * (1 - offset.Unit:Dot(look)))
+				if score < bestScore then
+					best, bestScore = model, score
+				end
+			end
+		end
+	end
+	return best
+end
+
+-- Raiz do alvo, ou nil se ele deixou de valer.
+local function currentRoot(): BasePart?
+	local body, model = LocalFighter.get(), target
+	local root = model and isAlive(model) and rootOf(model) or nil
+	if body and root and (root.Position - body.root.Position).Magnitude <= RELEASE_RANGE then
+		return root
+	end
+	return nil
+end
+
+local function release()
+	if target then
+		target = nil
+		RunService:UnbindFromRenderStep(STEP_NAME)
+		FlightHud.mark(nil)
+	end
+end
+
+-- Diferença entre dois ângulos pelo caminho curto.
+local function gap(from: number, to: number): number
+	return (to - from + math.pi) % (2 * math.pi) - math.pi
+end
+
+local function updateCamera(dt: number)
+	local root = currentRoot()
+	local camera = Workspace.CurrentCamera
+	if not root then
+		release()
+		return
+	elseif not camera or camera.CameraType ~= Enum.CameraType.Custom then
+		return
+	end
+	local focus = camera.Focus.Position
+	local offset = root.Position - focus
+	local flat = math.sqrt(offset.X * offset.X + offset.Z * offset.Z)
+	local look = camera.CFrame.LookVector
+	local yaw = math.atan2(-look.X, -look.Z)
+	local pitch = math.asin(math.clamp(look.Y, -1, 1))
+	local turnYaw = gap(yaw, math.atan2(-offset.X, -offset.Z))
+	local turnPitch = math.clamp(math.atan2(offset.Y, flat) - TILT_DOWN, -MAX_PITCH, MAX_PITCH) - pitch
+	-- O limite vale para o giro total: em diagonal não pode ser mais rápido.
+	local share = 1 - math.exp(-RESPONSE * dt)
+	local total = math.sqrt(turnYaw * turnYaw + turnPitch * turnPitch)
+	if total > 0 then
+		share = math.min(share, MAX_TURN * dt / total)
+	end
+	-- Volta a girar aos poucos quando o alvo se afasta.
+	share *= math.clamp((flat - STEADY_DISTANCE) / STEADY_DISTANCE, 0, 1)
+	yaw += turnYaw * share
+	pitch += turnPitch * share
+	local distance = (camera.CFrame.Position - focus).Magnitude
+	camera.CFrame = CFrame.new(focus)
+		* CFrame.Angles(0, yaw, 0)
+		* CFrame.Angles(pitch, 0, 0)
+		* CFrame.new(0, 0, distance)
+end
+
+function LockOnController.toggle()
+	local body, camera = LocalFighter.get(), Workspace.CurrentCamera
+	if target then
+		release()
+	elseif flying and body and camera then
+		local model = findTarget(body, camera.CFrame.LookVector)
+		if model then
+			target = model
+			FlightHud.mark(rootOf(model))
+			RunService:BindToRenderStep(STEP_NAME, Enum.RenderPriority.Camera.Value + 1, updateCamera)
+		end
+	end
+end
+
+function LockOnController.targetPosition(): Vector3?
+	local root = currentRoot()
+	return if root then root.Position else nil
+end
+
+-- O Lock-on só pode ser usado agora?
+function LockOnController.isAvailable(): boolean
+	return flying
+end
+
+function LockOnController.setFlying(active: boolean, descend: (held: boolean) -> ())
+	flying = active
+	if active then
+		FlightHud.show({ lock = LockOnController.toggle, descend = descend })
+	else
+		release()
+		FlightHud.hide()
+	end
+end
+
+return LockOnController
+]]></string>
+            </Properties>
+          </Item>
+          <Item class="ModuleScript" referent="69">
             <Properties>
               <string name="Name">MovementController</string>
               <string name="Source"><![CDATA[--!strict
--- Movimento do próprio lutador: velocidade por estado, dash e investida.
+-- Movimento do próprio lutador: velocidade por estado, dash, investida e voo.
 -- Responde aos eventos da previsão local, então reage no mesmo quadro do toque.
 
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config.Combat)
 local Types = require(ReplicatedStorage.Shared.Types)
+local Aim = require(ReplicatedStorage.Shared.Combat.Aim)
+local Ground = require(ReplicatedStorage.Shared.Movement.Ground)
 local Mover = require(ReplicatedStorage.Shared.Movement.Mover)
 local LocalFighter = require(script.Parent.Parent.LocalFighter)
+local LockOnController = require(script.Parent.LockOnController)
 
 local MovementController = {}
 
-local STOP_DISTANCE = 3.6
+local STOP_DISTANCE = Config.LungeStopDistance
 local INPUT_DEADZONE = 0.15
+local UP = Vector3.yAxis
+local FLIGHT_RESPONSE = 9 -- por segundo: quão rápido o voo atinge a velocidade pedida
+-- A câmera costuma ficar um pouco acima, olhando para baixo. Sem esta faixa,
+-- voar "para a frente" desceria sempre até o chão.
+local LEVEL_BAND = math.rad(12)
+local APPROACH = 4 -- por segundo: quão cedo freia ao chegar no alvo travado
+local TAKEOFF_CLEARANCE = 6 -- com o chão a menos que isto, decolar dá um impulso
+
+local groundParams = RaycastParams.new()
+groundParams.CollisionGroup = "Fighters"
 
 local walkSpeed = Config.WalkSpeed
 local jumpPower = Config.JumpPower
 
+-- Voo
+local flying = false
+local inControl = true -- falso enquanto o servidor simula o corpo
+local stateScale = 1
+local descending = false
+local attacking = false
+local velocity = Vector3.zero
+local facing = -Vector3.zAxis
+local takeoffUntil = 0
+local flightConnection: RBXScriptConnection? = nil
+
 local function flatUnit(v: Vector3): Vector3?
 	local flat = Vector3.new(v.X, 0, v.Z)
 	return if flat.Magnitude > 1e-3 then flat.Unit else nil
+end
+
+function MovementController.isJumpHeld(): boolean
+	local body = LocalFighter.get()
+	return (body ~= nil and body.humanoid.Jump) -- botão de toque
+		or UserInputService:IsKeyDown(Enum.KeyCode.Space)
+		or UserInputService:IsGamepadButtonDown(Enum.UserInputType.Gamepad1, Enum.KeyCode.ButtonA)
+end
+
+-- "Para a frente" em voo: o alvo do Lock-on ou, sem ele, a direção da câmera.
+local function steerLook(body: LocalFighter.Body, camera: Camera): Vector3
+	local target = LockOnController.targetPosition()
+	if target then
+		local offset = target - body.root.Position
+		local flat = Vector3.new(offset.X, 0, offset.Z)
+		if flat.Magnitude < 1 then
+			-- Bem acima ou abaixo do alvo: mantém o rumo em vez de girar sem parar.
+			flat = flatUnit(facing) or -Vector3.zAxis
+		end
+		return Aim.fromVector(flat + UP * offset.Y, true)
+	end
+	local look = camera.CFrame.LookVector
+	local pitch = math.asin(math.clamp(look.Y, -1, 1))
+	pitch = math.sign(pitch) * math.max(0, math.abs(pitch) - LEVEL_BAND)
+	local flat = flatUnit(look) or flatUnit(facing) or -Vector3.zAxis
+	return flat * math.cos(pitch) + UP * math.sin(pitch)
+end
+
+-- Direcional convertido para as três direções; zero se ele está solto.
+local function steerMove(body: LocalFighter.Body, camera: Camera, steer: Vector3): Vector3
+	local move = body.humanoid.MoveDirection
+	local look = flatUnit(camera.CFrame.LookVector)
+	if move.Magnitude < INPUT_DEADZONE or not look then
+		return Vector3.zero
+	end
+	local forward = move:Dot(look)
+	local side = move:Dot(look:Cross(UP))
+	local along = steer
+	local target = LockOnController.targetPosition()
+	if target and forward > 0 then
+		-- Vai em linha reta até o alvo, mesmo quase na vertical: a mira do corpo tem
+		-- limite de inclinação, e segui-la passaria direto por cima dele.
+		local offset = target - body.root.Position
+		if offset.Magnitude > 1e-3 then
+			along = offset.Unit
+		end
+		-- Freia antes de chegar, para não atravessar o alvo de um lado para o outro.
+		local remaining = math.max(0, offset.Magnitude - STOP_DISTANCE)
+		forward = math.min(forward, remaining * APPROACH / Config.Flight.Speed)
+	end
+	local right = (flatUnit(steer) or look):Cross(UP)
+	return along * forward + right * side
 end
 
 -- Direção do dash a partir do direcional, relativa à câmera. Vale igual para
@@ -6911,7 +7961,7 @@ function MovementController.dashDirection(): Types.DashDirection
 		return "Front"
 	end
 	local forward = move:Dot(look)
-	local side = move:Dot(look:Cross(Vector3.yAxis))
+	local side = move:Dot(look:Cross(UP))
 	if math.abs(side) > math.abs(forward) then
 		return if side > 0 then "Right" else "Left"
 	end
@@ -6925,18 +7975,23 @@ function MovementController.dash(direction: Types.DashDirection)
 		return
 	end
 	local root = body.root
-	local facing = flatUnit(root.CFrame.LookVector) or -Vector3.zAxis
-	local travel = facing
+	local look: Vector3? = if flying then steerLook(body, camera) else flatUnit(camera.CFrame.LookVector)
+	local heading: Vector3 = Aim.direction(root.CFrame, flying)
+	local travel: Vector3 = heading
 	if direction ~= "Front" then
 		-- Lateral e traseiro mantêm o corpo voltado para onde a câmera olha.
-		facing = flatUnit(camera.CFrame.LookVector) or facing
-		local right = facing:Cross(Vector3.yAxis)
-		travel = if direction == "Back" then -facing elseif direction == "Right" then right else -right
+		heading = look or heading
+		local right = (flatUnit(heading) or -Vector3.zAxis):Cross(UP)
+		travel = if direction == "Back" then -heading elseif direction == "Right" then right else -right
 	elseif body.humanoid.MoveDirection.Magnitude >= INPUT_DEADZONE then
-		facing = flatUnit(body.humanoid.MoveDirection) or facing
-		travel = facing
+		local move = if flying and look then steerMove(body, camera, look) else body.humanoid.MoveDirection
+		if move.Magnitude > 1e-3 then
+			heading = Aim.fromVector(move, flying)
+			travel = heading
+		end
 	end
-	root.CFrame = CFrame.lookAlong(root.Position, facing)
+	root.CFrame = CFrame.lookAlong(root.Position, heading)
+	facing = heading
 
 	local spec = Config.Dash[direction]
 	Mover.play(body.mover, {
@@ -6944,6 +7999,7 @@ function MovementController.dash(direction: Types.DashDirection)
 		speed = spec.speed,
 		exitSpeed = spec.exitSpeed,
 		duration = spec.duration,
+		maxHeight = if flying then Config.Flight.Ceiling else nil,
 	})
 end
 
@@ -6968,11 +8024,12 @@ function MovementController.lunge(motion: Types.MotionSpec)
 		return
 	end
 	Mover.play(body.mover, {
-		direction = flatUnit(body.root.CFrame.LookVector) or -Vector3.zAxis,
+		direction = Aim.direction(body.root.CFrame, flying),
 		speed = motion.speed,
 		exitSpeed = motion.speed,
 		duration = motion.duration,
 		lift = if motion.lift ~= 0 then motion.lift else nil,
+		maxHeight = if flying then Config.Flight.Ceiling else nil,
 		shouldStop = if motion.stopAtTarget
 			then function()
 				return somethingInFront(body)
@@ -6988,6 +8045,8 @@ function MovementController.arrive(frame: CFrame)
 		Mover.stop(body.mover)
 		body.root.CFrame = frame
 		body.root.AssemblyLinearVelocity = Vector3.zero
+		facing = frame.LookVector
+		velocity = Vector3.zero
 	end
 end
 
@@ -6998,19 +8057,155 @@ function MovementController.stop()
 	end
 end
 
+-------------------------------------------------------------------------------
+-- Voo
+-------------------------------------------------------------------------------
+
+function MovementController.setDescending(held: boolean)
+	descending = held
+end
+
+-- Cada golpe em voo começa voltado para o alvo travado. Dali em diante o corpo não
+-- acompanha mais o alvo: quem desvia, desviou.
+function MovementController.aimAtTarget()
+	local body = LocalFighter.get()
+	local camera = Workspace.CurrentCamera
+	if flying and body and camera and LockOnController.targetPosition() then
+		facing = steerLook(body, camera)
+		body.root.CFrame = CFrame.lookAlong(body.root.Position, facing)
+	end
+end
+
+local function updateFacing(body: LocalFighter.Body, camera: Camera, steer: Vector3, move: Vector3)
+	if not body.humanoid.AutoRotate then
+		return
+	elseif LockOnController.targetPosition() then
+		if not attacking then
+			facing = steer
+		end
+	elseif move.Magnitude > 1e-3 then
+		facing = Aim.fromVector(move, true)
+	else
+		-- Parado, o corpo mantém o rumo e a câmera ainda mira para cima e para baixo.
+		local flat = flatUnit(facing) or -Vector3.zAxis
+		local ahead = flat:Dot(flatUnit(camera.CFrame.LookVector) or flat)
+		facing = Aim.fromVector(flat + UP * math.tan(math.asin(steer.Y)) * ahead, true)
+	end
+end
+
+local function fly(dt: number)
+	local body = LocalFighter.get()
+	local camera = Workspace.CurrentCamera
+	if not body or not camera or not inControl then
+		return
+	end
+	-- O estado Physics não aplica força nem sai sozinho; quem voa é o Mover. Ao
+	-- devolver o corpo, o servidor pode ter deixado outro estado.
+	if body.humanoid:GetState() ~= Enum.HumanoidStateType.Physics then
+		body.humanoid:ChangeState(Enum.HumanoidStateType.Physics)
+	end
+
+	local steer = steerLook(body, camera)
+	local move = steerMove(body, camera, steer)
+	updateFacing(body, camera, steer, move)
+
+	local climb = (if MovementController.isJumpHeld() then 1 else 0) - (if descending then 1 else 0)
+	local wanted = move + UP * climb
+	if wanted.Magnitude > 1 then
+		wanted = wanted.Unit
+	end
+	local goal = wanted * Config.Flight.Speed * stateScale
+	velocity = velocity:Lerp(goal, 1 - math.exp(-FLIGHT_RESPONSE * dt))
+
+	local vertical = velocity.Y
+	if Workspace:GetServerTimeNow() < takeoffUntil then
+		vertical = math.max(vertical, Config.Flight.TakeoffSpeed)
+	end
+	-- Freia antes do teto em vez de bater nele, e desce quem foi parar acima.
+	vertical = math.min(vertical, (Config.Flight.Ceiling - body.root.Position.Y) * 4)
+	Mover.hover(
+		body.mover,
+		Vector3.new(velocity.X, vertical, velocity.Z),
+		CFrame.lookAlong(Vector3.zero, facing)
+	)
+end
+
+local function leaveAir(body: LocalFighter.Body)
+	Mover.hover(body.mover, nil)
+	if not inControl then
+		return
+	end
+	-- Em pé e sem o embalo do voo: inclinado, o Humanoid tombaria; rápido demais,
+	-- o servidor veria uma queda impossível.
+	local root = body.root
+	root.CFrame = CFrame.lookAlong(root.Position, flatUnit(facing) or -Vector3.zAxis)
+	local current = root.AssemblyLinearVelocity
+	local flat = Vector3.new(current.X, 0, current.Z)
+	if flat.Magnitude > Config.WalkSpeed then
+		flat = flat.Unit * Config.WalkSpeed
+	end
+	root.AssemblyLinearVelocity = flat + UP * math.min(current.Y, 0)
+	root.AssemblyAngularVelocity = Vector3.zero
+	body.humanoid:ChangeState(Enum.HumanoidStateType.Freefall)
+end
+
+function MovementController.setFlying(active: boolean)
+	local body = LocalFighter.get()
+	flying = active
+	descending = false
+	if flightConnection then
+		flightConnection:Disconnect()
+		flightConnection = nil
+	end
+	if not body then
+		return
+	elseif active then
+		velocity = body.root.AssemblyLinearVelocity
+		if velocity.Magnitude > Config.Flight.Speed then
+			velocity = velocity.Unit * Config.Flight.Speed
+		end
+		facing = Aim.direction(body.root.CFrame, false)
+		-- Caindo perto do chão, o embalo da queda o tocaria e o voo acabaria na hora.
+		local reach = TAKEOFF_CLEARANCE + math.max(0, -velocity.Y) / FLIGHT_RESPONSE
+		local below = Workspace:Raycast(body.root.Position, UP * -reach, groundParams)
+		if below or not Ground.isAirborne(body.root) then
+			velocity = Vector3.new(velocity.X, 0, velocity.Z)
+			takeoffUntil = Workspace:GetServerTimeNow() + Config.Flight.TakeoffTime
+		else
+			takeoffUntil = 0
+		end
+		flightConnection = RunService.PreSimulation:Connect(fly)
+	else
+		leaveAir(body)
+	end
+end
+
 function MovementController.applyState(state: Types.FighterState, canTurn: boolean)
 	local body = LocalFighter.get()
 	if not body then
 		return
 	end
 	local humanoid = body.humanoid
-	walkSpeed = Config.WalkSpeed * Config.StateSpeed[state]
+	stateScale = Config.StateSpeed[state]
+	walkSpeed = Config.WalkSpeed * stateScale
 	jumpPower = if state == "Free" then Config.JumpPower else Config.LockedJumpPower
 	humanoid.WalkSpeed = walkSpeed
 	humanoid.JumpPower = jumpPower
 	humanoid.AutoRotate = state == "Free" or state == "Blocking" or (state == "Attacking" and canTurn)
 	if state ~= "Dashing" and state ~= "Attacking" then
 		Mover.stop(body.mover)
+	end
+
+	attacking = state == "Attacking"
+	inControl = state == "Free" or state == "Blocking" or state == "Attacking" or state == "Dashing"
+	if inControl and not flying and humanoid:GetState() == Enum.HumanoidStateType.Physics then
+		-- Derrubado em pleno voo: o Humanoid ficou em Physics e não andaria mais.
+		humanoid:ChangeState(Enum.HumanoidStateType.Freefall)
+	elseif flying and not inControl then
+		-- O servidor assumiu o corpo, e é ele quem o sustenta no ar.
+		Mover.hover(body.mover, nil)
+		velocity = Vector3.zero
+		facing = Aim.direction(body.root.CFrame, false)
 	end
 end
 
@@ -7038,7 +8233,7 @@ return MovementController
             </Properties>
           </Item>
         </Item>
-        <Item class="ModuleScript" referent="67">
+        <Item class="ModuleScript" referent="70">
           <Properties>
             <string name="Name">LocalFighter</string>
             <string name="Source"><![CDATA[--!strict
@@ -7061,6 +8256,7 @@ local LocalFighter = {}
 local player = Players.LocalPlayer
 local current: Body? = nil
 local listeners: { (Body) -> () } = {}
+local despawnListeners: { () -> () } = {}
 
 function LocalFighter.get(): Body?
 	return current
@@ -7070,6 +8266,21 @@ function LocalFighter.onSpawn(listener: (Body) -> ())
 	table.insert(listeners, listener)
 	if current then
 		listener(current)
+	end
+end
+
+-- Avisa antes de o corpo deixar de valer.
+function LocalFighter.onDespawn(listener: () -> ())
+	table.insert(despawnListeners, listener)
+end
+
+local function clear()
+	if current then
+		for _, listener in despawnListeners do
+			listener()
+		end
+		Mover.destroy(current.mover)
+		current = nil
 	end
 end
 
@@ -7086,6 +8297,7 @@ local function onCharacter(model: Model)
 		humanoid = humanoid :: Humanoid,
 		mover = Mover.new(root :: BasePart, attachment :: Attachment, "ClientMover"),
 	}
+	clear()
 	current = body
 	for _, listener in listeners do
 		listener(body)
@@ -7096,8 +8308,7 @@ function LocalFighter.start()
 	player.CharacterAdded:Connect(onCharacter)
 	player.CharacterRemoving:Connect(function(model)
 		if current and current.model == model then
-			Mover.destroy(current.mover)
-			current = nil
+			clear()
 		end
 	end)
 	if player.Character then
@@ -7109,10 +8320,30 @@ return LocalFighter
 ]]></string>
           </Properties>
         </Item>
+        <Item class="ModuleScript" referent="71">
+          <Properties>
+            <string name="Name">Screen</string>
+            <string name="Source"><![CDATA[--!strict
+-- Tamanho de tela para posicionar botões de toque.
+
+local Workspace = game:GetService("Workspace")
+
+local Screen = {}
+
+-- Mesmo critério do botão de pulo do Roblox.
+function Screen.isSmall(): boolean
+	local camera = Workspace.CurrentCamera
+	return camera == nil or math.min(camera.ViewportSize.X, camera.ViewportSize.Y) <= 500
+end
+
+return Screen
+]]></string>
+          </Properties>
+        </Item>
       </Item>
     </Item>
   </Item>
-  <Item class="Workspace" referent="68">
+  <Item class="Workspace" referent="72">
     <Properties>
       <string name="Name">Workspace</string>
       <float name="FallenPartsDestroyHeight">-120</float>
@@ -7121,11 +8352,11 @@ return LocalFighter
       <token name="SignalBehavior2">2</token>
       <bool name="StreamingEnabled">true</bool>
     </Properties>
-    <Item class="Folder" referent="69">
+    <Item class="Folder" referent="73">
       <Properties>
         <string name="Name">TestArena</string>
       </Properties>
-      <Item class="Part" referent="70">
+      <Item class="Part" referent="74">
         <Properties>
           <string name="Name">Ground</string>
           <bool name="Anchored">true</bool>
@@ -7154,7 +8385,7 @@ return LocalFighter
           <token name="TopSurface">0</token>
         </Properties>
       </Item>
-      <Item class="Part" referent="71">
+      <Item class="Part" referent="75">
         <Properties>
           <string name="Name">Ring</string>
           <bool name="Anchored">true</bool>
@@ -7183,7 +8414,7 @@ return LocalFighter
           <token name="TopSurface">0</token>
         </Properties>
       </Item>
-      <Item class="Part" referent="72">
+      <Item class="Part" referent="76">
         <Properties>
           <string name="Name">Pillar1</string>
           <bool name="Anchored">true</bool>
@@ -7212,7 +8443,7 @@ return LocalFighter
           <token name="TopSurface">0</token>
         </Properties>
       </Item>
-      <Item class="Part" referent="73">
+      <Item class="Part" referent="77">
         <Properties>
           <string name="Name">Pillar2</string>
           <bool name="Anchored">true</bool>
@@ -7241,7 +8472,7 @@ return LocalFighter
           <token name="TopSurface">0</token>
         </Properties>
       </Item>
-      <Item class="Part" referent="74">
+      <Item class="Part" referent="78">
         <Properties>
           <string name="Name">Pillar3</string>
           <bool name="Anchored">true</bool>
@@ -7270,7 +8501,7 @@ return LocalFighter
           <token name="TopSurface">0</token>
         </Properties>
       </Item>
-      <Item class="Part" referent="75">
+      <Item class="Part" referent="79">
         <Properties>
           <string name="Name">Pillar4</string>
           <bool name="Anchored">true</bool>
@@ -7299,7 +8530,7 @@ return LocalFighter
           <token name="TopSurface">0</token>
         </Properties>
       </Item>
-      <Item class="Part" referent="76">
+      <Item class="Part" referent="80">
         <Properties>
           <string name="Name">Wall</string>
           <bool name="Anchored">true</bool>
@@ -7328,7 +8559,7 @@ return LocalFighter
           <token name="TopSurface">0</token>
         </Properties>
       </Item>
-      <Item class="Part" referent="77">
+      <Item class="Part" referent="81">
         <Properties>
           <string name="Name">Ramp</string>
           <bool name="Anchored">true</bool>
@@ -7357,7 +8588,7 @@ return LocalFighter
           <token name="TopSurface">0</token>
         </Properties>
       </Item>
-      <Item class="Part" referent="78">
+      <Item class="Part" referent="82">
         <Properties>
           <string name="Name">Platform</string>
           <bool name="Anchored">true</bool>
@@ -7386,7 +8617,7 @@ return LocalFighter
           <token name="TopSurface">0</token>
         </Properties>
       </Item>
-      <Item class="SpawnLocation" referent="79">
+      <Item class="SpawnLocation" referent="83">
         <Properties>
           <string name="Name">Spawn</string>
           <bool name="Anchored">true</bool>

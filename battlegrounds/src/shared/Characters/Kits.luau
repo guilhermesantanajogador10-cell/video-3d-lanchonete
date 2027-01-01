@@ -33,6 +33,10 @@ for _, kit in kits do
 	for _, attack in kit.basics.chain do
 		register(attack)
 	end
+	assert(#kit.basics.air == 3, `{kit.id}: a sequência em voo tem três golpes e o downslam`)
+	for _, attack in kit.basics.air do
+		register(attack)
+	end
 	register(kit.basics.uppercut)
 	register(kit.basics.downslam)
 	for slot = 1, 4 do

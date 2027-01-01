@@ -43,6 +43,38 @@ local function jab(tuning: Tuning, step: number, damage: number, stun: number, c
 	})
 end
 
+-- Em voo: mesmo ritmo, mais avanço e uma caixa mais alta, porque os dois se
+-- movem nas três direções.
+local function airJab(tuning: Tuning, step: number, damage: number, stun: number): Types.AttackSpec
+	local clip = `M1Air_{step}`
+	return AttackBuilder.attack({
+		id = `{tuning.prefix}.{clip}`,
+		category = "Basic",
+		role = "Starter",
+		clip = clip,
+		duration = 0.40,
+		cooldown = 0,
+		canTurn = true,
+		hits = {
+			AttackBuilder.hit({
+				at = 0.13,
+				size = Vector3.new(6, 7, 6.5 + tuning.reachBonus),
+				offset = Vector3.new(0, 0, -(3.5 + tuning.reachBonus / 2)),
+				damage = damage * tuning.damageScale,
+				stun = stun,
+				push = 11,
+			}),
+		},
+		motion = { { at = 0.04, duration = 0.12, speed = 34, lift = 0, stopAtTarget = true } },
+		cues = { { at = 0.09, cue = "Swing" } },
+		cancels = {
+			Basic = { at = 0.30, requires = "Any" },
+			Ability = { at = 0.20, requires = "Hit" },
+			Dash = { at = 0.22, requires = "Hit" },
+		},
+	})
+end
+
 function Basics.build(tuning: Tuning): Types.BasicSet
 	local reach = tuning.reachBonus
 	local set: Types.BasicSet = {
@@ -75,6 +107,12 @@ function Basics.build(tuning: Tuning): Types.BasicSet
 				cues = { { at = 0.14, cue = "HeavySwing" } },
 				cancels = {},
 			}),
+		},
+
+		air = {
+			airJab(tuning, 1, 3.5, 0.58),
+			airJab(tuning, 2, 3.5, 0.58),
+			airJab(tuning, 3, 4.0, 0.65),
 		},
 
 		-- 4º golpe no chão com o pulo segurado: lança e abre extensão aérea.

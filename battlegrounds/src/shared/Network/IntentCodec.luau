@@ -7,7 +7,7 @@ local Types = require(script.Parent.Parent.Types)
 
 type Intent = Types.Intent
 
-local KIND = table.freeze({ Basic = 1, Ability = 2, Dash = 3, Block = 4, Ultimate = 5 })
+local KIND = table.freeze({ Basic = 1, Ability = 2, Dash = 3, Block = 4, Ultimate = 5, Flight = 6 })
 local DIRECTIONS: { Types.DashDirection } = { "Front", "Back", "Left", "Right" }
 
 local IntentCodec = {}
@@ -29,6 +29,8 @@ function IntentCodec.encode(intent: Intent): (number, any)
 		return KIND.Dash, IntentCodec.directionNumber(intent.direction)
 	elseif intent.kind == "Block" then
 		return KIND.Block, intent.held
+	elseif intent.kind == "Flight" then
+		return KIND.Flight, intent.on
 	end
 	return KIND.Ultimate, nil
 end
@@ -63,6 +65,10 @@ function IntentCodec.decode(kind: unknown, argument: unknown): Intent?
 		end
 	elseif kind == KIND.Ultimate then
 		return { kind = "Ultimate" }
+	elseif kind == KIND.Flight then
+		if typeof(argument) == "boolean" then
+			return { kind = "Flight", on = argument }
+		end
 	end
 	return nil
 end

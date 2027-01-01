@@ -7,6 +7,8 @@ local Workspace = game:GetService("Workspace")
 
 local FighterRegistry = require(script.Parent.Parent.FighterRegistry)
 local MovementGuard = require(script.Parent.MovementGuard)
+local Config = require(ReplicatedStorage.Shared.Config.Combat)
+local Aim = require(ReplicatedStorage.Shared.Combat.Aim)
 local PositionHistory = require(ReplicatedStorage.Shared.Combat.PositionHistory)
 
 type Record = FighterRegistry.Record
@@ -28,8 +30,7 @@ local function flat(v: Vector3): Vector3
 end
 
 local function lookOf(frame: CFrame): Vector3
-	local look = flat(frame.LookVector)
-	return if look.Magnitude > 1e-3 then look.Unit else -Vector3.zAxis
+	return Aim.direction(frame, false)
 end
 
 local function isBlocked(from: Vector3, to: Vector3): boolean
@@ -38,17 +39,18 @@ end
 
 -- Quem está na mira: perto e à frente, com o ângulo pesando mais que a distância.
 -- Quem está caído fica de fora: o golpe da chegada não acerta quem está no chão.
+-- Em voo a mira tem altura; no chão só a direção horizontal conta.
 local function findTarget(record: Record, range: number): Record?
 	local frame = FighterRegistry.frame(record)
 	local origin = frame.Position
-	local look = lookOf(frame)
+	local look = Aim.direction(frame, record.flying)
 	local best: Record?, bestScore = nil, math.huge
 	for _, other in FighterRegistry.all() do
 		if other ~= record and other.humanoid.Health > 0 and not other.isRagdolled then
 			local position = FighterRegistry.frame(other).Position
 			local offset = position - origin
 			local distance = offset.Magnitude
-			local toward = flat(offset)
+			local toward = if record.flying then offset else flat(offset)
 			local aim = if toward.Magnitude > 1e-3 then toward.Unit:Dot(look) else 1
 			local score = distance * (2 - aim)
 			if distance <= range and aim >= MIN_AIM and score < bestScore and not isBlocked(origin, position) then
@@ -85,13 +87,16 @@ end
 local function arrivalAhead(record: Record): CFrame
 	local frame = FighterRegistry.frame(record)
 	local origin = frame.Position
-	local look = lookOf(frame)
+	local look = Aim.direction(frame, record.flying)
 	local distance = EMPTY_DISTANCE
 	local wall = Workspace:Raycast(origin, look * (EMPTY_DISTANCE + WALL_MARGIN), params)
 	if wall then
 		distance = math.max(0, (wall.Position - origin).Magnitude - WALL_MARGIN)
 	end
-	return CFrame.lookAlong(aboveGround(origin + look * distance), look)
+	local spot = origin + look * distance
+	local highest = math.max(origin.Y, Config.Flight.Ceiling)
+	spot = Vector3.new(spot.X, math.min(spot.Y, highest), spot.Z)
+	return CFrame.lookAlong(aboveGround(spot), lookOf(frame))
 end
 
 -- "seek" procura alguém na mira. Sem ele vale só "certain", o alvo já definido

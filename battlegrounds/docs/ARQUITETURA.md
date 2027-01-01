@@ -61,6 +61,18 @@ manda a posição antiga por um instante, os golpes saem da posição de chegada
 **Contra-ataque.** É regra do núcleo: na janela da postura, o acerto é anulado e a resposta
 começa contra quem bateu. O cliente não prevê isso, apenas adota a ação do servidor.
 
+**Voo.** É uma marca do lutador, separada do estado: dá para voar atacando, defendendo ou
+atordoado. O núcleo decide quando começa e termina, e o servidor mede sozinho se o corpo tocou
+o chão. No cliente, o Humanoid fica no estado `Physics`, que não aplica força nenhuma, e quem
+sustenta e move o corpo é o `Mover`. Durante o stun, a sustentação passa para o servidor. O
+limite de velocidade passa a valer nas três direções, com um teto de altura.
+
+**Mira em voo** (`Aim`). No chão, inclinar o corpo não inclina o golpe. Em voo inclina, até 60
+graus. Hitbox, investida, teletransporte e desenho do raio usam essa mesma conta.
+
+**Lock-on.** Só existe no cliente: escolhe o alvo, gira a câmera e vira o corpo. O servidor não
+sabe do alvo. O `FlightHud` cria o botão ao decolar e o destrói ao pousar.
+
 **Efeitos das habilidades** (`AbilityEffects`). São feitos só com peças e `Beam`, tirados de
 reservas com teto. Há três níveis em `EffectsQuality`, e o laço por quadro só existe enquanto
 há efeito na tela.
@@ -85,8 +97,8 @@ Os testes conferem os nomes das habilidades com `Roster.luau`.
 | Fase | Entrega | Critério para avançar |
 |---|---|---|
 | 1 | Arquitetura e combate | Entregue. Falta passar o roteiro do Studio |
-| **2** | Guerreiro Instintivo: 4 habilidades e Ultimate com 4 | Kit completo, sem combo infinito |
-| 3 | Voo, combate aéreo e Lock-on só durante o voo | Lock-on some e solta o alvo ao pousar |
+| 2 | Guerreiro Instintivo: 4 habilidades e Ultimate com 4 | Entregue. Falta passar o roteiro do Studio |
+| **3** | Voo, combate aéreo e Lock-on só durante o voo | Lock-on some e solta o alvo ao pousar |
 | 4 | Animações, VFX e áudio finais | Impacto legível, com qualidade ajustável |
 | 5 | HUD, seleção e controles móveis personalizáveis | Tudo jogável por toque |
 | 6 | Mapa profissional | StreamingEnabled e meta de FPS no Android |

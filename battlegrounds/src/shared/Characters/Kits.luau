@@ -6,6 +6,8 @@ local Types = require(script.Parent.Parent.Types)
 
 local kits: { Types.Kit } = {
 	require(script.Parent.InstinctiveWarrior) :: Types.Kit,
+	require(script.Parent.ProudPrince) :: Types.Kit,
+	require(script.Parent.UntamedFury) :: Types.Kit,
 }
 
 local Kits = {}

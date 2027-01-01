@@ -41,6 +41,19 @@ for side = 0, 11 do
 	local function at(x, angle) return Vector3.new(x / 2, math.cos(angle) / 2, math.sin(angle) / 2) end
 	table.insert(CYLINDER, { at(-1, a), at(1, a), at(1, b), at(-1, b) })
 end
+local BALL = {}
+for side = 0, 9 do
+	for level = 0, 5 do
+		local function at(a, b)
+			local turn, tilt = a * math.pi / 5, b * math.pi / 6
+			return Vector3.new(math.sin(tilt) * math.cos(turn), math.cos(tilt), math.sin(tilt) * math.sin(turn)) / 2
+		end
+		table.insert(BALL, if level == 0
+			then { at(side, 0), at(side, 1), at(side + 1, 1) }
+			elseif level == 5 then { at(side, 6), at(side + 1, 5), at(side, 5) }
+			else { at(side, level), at(side, level + 1), at(side + 1, level + 1), at(side + 1, level) })
+	end
+end
 
 local function rgb(color, shade)
 	return string.format("rgb(%d,%d,%d)", color.R * 255 * shade, color.G * 255 * shade, color.B * 255 * shade)
@@ -65,7 +78,7 @@ local function draw(engine, camera)
 		if item:IsA("Part") and (item.Transparency or 0) < 0.98 then
 			local neon = item.Material == roblox.Enum.Material.Neon
 			local shape = item.Shape
-			local faces = if shape == roblox.Enum.PartType.Cylinder then CYLINDER elseif shape == roblox.Enum.PartType.Wedge then WEDGE else BLOCK
+			local faces = if shape == roblox.Enum.PartType.Cylinder then CYLINDER elseif shape == roblox.Enum.PartType.Wedge then WEDGE elseif shape == roblox.Enum.PartType.Ball then BALL else BLOCK
 			for _, face in faces do
 				local points = {}
 				for index, corner in face do
@@ -152,7 +165,7 @@ end
 
 local rows = {}
 local function scene(name, options)
-	local engine = Engine.new()
+	local engine = Engine.new({ saved = { character = options.kit } })
 	engine.start()
 	local follow = function() followJoints(engine) end
 	engine.run(1, follow)
@@ -181,15 +194,24 @@ local function scene(name, options)
 	end
 	engine.run(0.2, follow)
 	options.act({ engine = engine, me = me, target = target, tap = tap, service = service, run = function(seconds) engine.run(seconds, follow) end })
-	local cells, passed = {}, 0
+	local cells, mine, passed = {}, {}, 0
 	for _, time in options.shots do
 		engine.run(time - passed, follow)
 		passed = time
 		local focus = me.root.Position + (options.focus or Vector3.new(0, 0, -3))
-		local camera = look(focus + (options.from or Vector3.new(15, 6, 9)), focus)
-		table.insert(cells, `<figure><svg viewBox="0 0 {WIDTH} {HEIGHT}">{draw(engine, camera)}</svg><figcaption>{string.format("%.2fs", time)}</figcaption></figure>`)
+		local function cell(camera)
+			return `<figure><svg viewBox="0 0 {WIDTH} {HEIGHT}">{draw(engine, camera)}</svg><figcaption>{string.format("%.2fs", time)}</figcaption></figure>`
+		end
+		table.insert(cells, cell(look(focus + (options.from or Vector3.new(15, 6, 9)), focus)))
+		if options.kit then -- de trás, como quem joga vê
+			local head = me.root.Position + Vector3.new(0, 1.5, 0)
+			table.insert(mine, cell(look(head + Vector3.new(0, 4, 12), head)))
+		end
 	end
 	table.insert(rows, `<section><h2>{name}</h2>{table.concat(cells)}</section>`)
+	if options.kit then
+		table.insert(rows, `<section><h2>visão de quem joga</h2>{table.concat(mine)}</section>`)
+	end
 end
 
 local function use(slot) return function(s) s.tap(`Ability{slot}`) end end
@@ -222,6 +244,25 @@ scene("Voo rápido", { act = function(s)
 	s.me.humanoid.MoveDirection = Vector3.new(0, 0, -1)
 	s.run(0.8)
 end, distance = 60, focus = Vector3.new(0, 1, 0), from = Vector3.new(4, 4, 15), shots = { 0.05, 0.1, 0.2, 0.3, 0.4 } })
+
+local PRINCE, FURY = "ProudPrince", "UntamedFury"
+local WIDE = Vector3.new(34, 14, 20)
+scene("Royal Assault", { kit = PRINCE, act = use(1), shots = { 0.08, 0.18, 0.34, 0.5, 0.69 } })
+scene("Bullet Storm", { kit = PRINCE, act = use(2), distance = 20, focus = Vector3.new(0, 0, -12), from = FAR, shots = { 0.15, 0.27, 0.45, 0.72, 0.9 } })
+scene("Crushing Drop", { kit = PRINCE, act = use(3), distance = 7, shots = { 0.1, 0.25, 0.38, 0.46, 0.6 } })
+scene("Purple Cannon", { kit = PRINCE, act = use(4), distance = 34, focus = Vector3.new(0, 0, -18), from = WIDE, shots = { 0.3, 0.5, 0.58, 0.66, 0.78 } })
+scene("Final Judgment", { kit = PRINCE, act = use(1), ultimate = true, distance = 15, focus = Vector3.new(0, 4, -8), from = FAR, shots = { 0.3, 0.5, 0.74, 0.84, 1.0 } })
+scene("Royal Explosion", { kit = PRINCE, act = use(2), ultimate = true, distance = 9, focus = Vector3.new(0, 1, 0), from = Vector3.new(24, 10, 14), shots = { 0.2, 0.45, 0.56, 0.68, 0.85 } })
+scene("Destruction Sphere", { kit = PRINCE, act = use(3), ultimate = true, distance = 36, focus = Vector3.new(0, 2, -24), from = Vector3.new(50, 20, 24), shots = { 0.6, 0.85, 1.15, 1.44, 1.6 } })
+scene("Ultimate Flash", { kit = PRINCE, act = use(4), ultimate = true, distance = 30, focus = Vector3.new(0, 0, -18), from = Vector3.new(40, 16, 18), shots = { 0.5, 0.8, 0.95, 1.4, 1.65 } })
+scene("Savage Grip", { kit = FURY, act = use(1), shots = { 0.1, 0.22, 0.45, 0.64, 0.88 } })
+scene("Wild Rush", { kit = FURY, act = use(2), distance = 18, focus = Vector3.new(0, 0, 0), shots = { 0.12, 0.25, 0.4, 0.66, 0.74 } })
+scene("Ground Breaker", { kit = FURY, act = use(3), distance = 7, shots = { 0.2, 0.4, 0.49, 0.6, 0.8 } })
+scene("Emerald Burst", { kit = FURY, act = use(4), distance = 18, focus = Vector3.new(0, 0, -12), from = FAR, shots = { 0.25, 0.43, 0.56, 0.68, 0.84 } })
+scene("Primal Rampage", { kit = FURY, act = use(1), ultimate = true, distance = 7, shots = { 0.08, 0.21, 0.39, 1.28, 1.37 } })
+scene("Giant Crusher", { kit = FURY, act = use(2), ultimate = true, distance = 9, shots = { 0.15, 0.36, 0.56, 0.66, 0.85 } })
+scene("Omega Roar", { kit = FURY, act = use(3), ultimate = true, distance = 9, focus = Vector3.new(0, 1, 0), from = Vector3.new(24, 10, 14), shots = { 0.2, 0.42, 0.55, 0.65, 0.8 } })
+scene("Emerald Catastrophe", { kit = FURY, act = use(4), ultimate = true, distance = 12, focus = Vector3.new(0, 3, 0), from = WIDE, shots = { 0.5, 0.85, 1.2, 1.82, 2.0 } })
 
 fs.writeFile(process.args[1] or "efeitos.html", [[<!doctype html><meta charset="utf-8"><title>Efeitos</title><style>
 body{margin:12px;background:#151922;color:#dfe5ef;font:13px system-ui}

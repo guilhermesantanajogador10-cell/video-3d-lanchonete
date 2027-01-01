@@ -89,6 +89,10 @@ for _, name in {
 	"UltimateIdle", "AirHitLeft", "AirHitRight", "Hover", "Cruise", "TakeOff", "Land", "M1Air_1", "M1Air_2", "M1Air_3", "AirBlock",
 	"ImpactRush", "RisingStrike", "PhantomStep", "BlueBurst", "DragonImpact", "DivineCounter",
 	"DivineCounterStrike", "LimitlessRush", "SupremeWave", "Awaken",
+	"RoyalAssault", "BulletStorm", "CrushingDrop", "PurpleCannon", "FinalJudgment", "RoyalExplosion",
+	"DestructionSphere", "UltimateFlash", "ProudPrinceAwaken", "ProudPrinceUltimateIdle",
+	"SavageGrip", "WildRush", "GroundBreaker", "EmeraldBurst", "PrimalRampage", "GiantCrusher",
+	"OmegaRoar", "EmeraldCatastrophe", "UntamedFuryAwaken", "UntamedFuryUltimateIdle",
 	"M1_1", "M1_2", "M1_3", "M1_4", "Uppercut", "Downslam", "DashFront", "DashBack", "DashLeft", "DashRight",
 	"Block", "BlockImpact", "HitLeft", "HitRight", "Launched", "GetUp", "Jump", "Fall", "Idle",
 } do

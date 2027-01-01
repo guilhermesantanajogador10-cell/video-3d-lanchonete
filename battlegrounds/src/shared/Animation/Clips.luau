@@ -7,6 +7,8 @@
 
 local PoseMath = require(script.Parent.PoseMath)
 local addInstinctiveWarrior = require(script.Parent.InstinctiveWarriorClips)
+local addProudPrince = require(script.Parent.ProudPrinceClips)
+local addUntamedFury = require(script.Parent.UntamedFuryClips)
 
 type NamedPose = PoseMath.NamedPose
 type Ease = PoseMath.Ease
@@ -353,6 +355,8 @@ clip("AirHitRight", 0.45, false, {
 })
 
 addInstinctiveWarrior(clip :: any)
+addProudPrince(clip :: any)
+addUntamedFury(clip :: any)
 
 local Locomotion = {}
 

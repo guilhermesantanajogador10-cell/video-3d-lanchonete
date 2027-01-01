@@ -197,6 +197,71 @@ def aura():
     return loop(hum * 0.4 * (0.8 + 0.2 * np.sin(2 * np.pi * 3 * t)) + 0.9 * band(noise(seconds), 2600 + 700 * np.sin(2 * np.pi * 1.5 * t), 3))
 
 
+def volley():
+    """Um disparo por acerto da Bullet Storm: oito, a cada 0,09 s; o ultimo e maior."""
+    def zap(seconds, top, low):
+        fall = tone(sweep([(0, top), (1, low)], seconds), seconds, (1, 0.5, 0.3)) * decay(seconds, 26)
+        return 0.7 * fall + 1.1 * crack(seconds, 2800, 40) + 0.5 * thump(seconds, 210, 110, 24)
+    shots = [(0.02 + i * 0.09, zap(0.12, 1500 + 130 * (i % 3), 330)) for i in range(7)]
+    return drive(mix(0.98, *shots, (0.65, 1.3 * zap(0.32, 1250, 170))), 1.5)
+
+
+def shell():
+    return drive(mix(0.55, (0, 1.2 * thump(0.45, 210, 64, 9)), (0, 1.3 * crack(0.12, 2400, 32)), (0, 1.1 * beam(0.40, 96))), 1.3)
+
+
+def verdict():
+    """Fio que engrossa: sobe ate a coluna cair, 0,42 s depois."""
+    t = time(0.42)
+    note = tone(sweep([(0, 330), (1, 1320)], 0.42), 0.42, (1, 0.4)) * (t / 0.42) ** 1.5
+    return note * 0.5 + 0.8 * charge(0.42, 130)
+
+
+def implode():
+    """Energia entrando. Dura o maior recolhimento; nos menores, o disparo corta."""
+    t = time(0.78)
+    pull = band(noise(0.78), sweep([(0, 500), (1, 3200)], 0.78), 1.6) * (0.35 + 0.65 * t / 0.78)
+    hum = tone(sweep([(0, 58), (1, 150)], 0.78), 0.78, (1, 0.7, 0.5)) * (0.4 + 0.6 * t / 0.78)
+    return (1.5 * pull + 0.6 * hum) * np.minimum(1, t / 0.05) * np.minimum(1, (0.78 - t) / 0.02)
+
+
+def sphere():
+    t = time(0.70)
+    pulse = 0.7 + 0.3 * np.sin(2 * np.pi * 11 * t)
+    return mix(0.70, (0, beam(0.70, 64) * pulse), (0, 0.9 * thump(0.4, 170, 58, 9)))
+
+
+def squeeze():
+    return drive(mix(0.26, (0, thump(0.24, 170, 80, 18)), (0, 1.1 * crack(0.2, 900, 22)), (0.03, 0.7 * crack(0.12, 2100, 40))), 1.7)
+
+
+def crash(seconds, depth):
+    """Pancada no piso: mais grave e com pedra caindo depois."""
+    rocks = [(0.10 + 0.07 * i, (0.5 - 0.07 * i) * crack(0.12, 700 + 240 * (i % 3), 34)) for i in range(5)]
+    return drive(mix(seconds, (0, 1.3 * thump(seconds, 150, depth, 7)), (0, 1.8 * crack(0.3, 480, 12)), *rocks), 1.9)
+
+
+def blast():
+    return mix(0.40, (0, beam(0.40, 104)), (0, 0.9 * whoosh(0.38, 300, 2400, 0.9, 0.3)))
+
+
+def roar():
+    """Duas ondas, como os dois acertos: 0 e 0,20 s."""
+    seconds = 1.0
+    t = time(seconds)
+    pitch = sweep([(0, 120), (0.22, 165), (0.5, 120), (1, 58)], seconds)
+    growl = tone(pitch, seconds, (1, 0.9, 0.8, 0.6, 0.5, 0.4)) * (0.55 + 0.45 * np.sin(2 * np.pi * 29 * t))
+    throat = band(drive(growl + 0.7 * noise(seconds), 2.0), sweep([(0, 520), (0.25, 980), (1, 300)], seconds), 1.8)
+    voice = throat * 1.7 * np.minimum(1, t / 0.02) * np.minimum(1, (seconds - t) / 0.35)
+    return drive(mix(seconds, (0, voice), (0, 0.8 * thump(0.3, 150, 62, 12)), (0.20, 1.1 * thump(0.5, 140, 52, 8))), 1.3)
+
+
+def eruption():
+    """Cinco colunas, a cada 0,18 s, sobre um tremor."""
+    booms = [(i * 0.18, (0.8 + 0.1 * i) * explosion(0.34, 70 - 4 * i)) for i in range(5)]
+    return mix(1.0, (0, 0.9 * rumble(1.0, 130)), *booms)
+
+
 # Nome -> variantes. Golpes repetidos tem mais de uma para nao soar mecanico.
 SOUNDS = {
     "Swing": [swing(420, 2100), swing(380, 1800), swing(480, 2500)],
@@ -222,10 +287,29 @@ SOUNDS = {
     "Land": [mix(0.35, (0, thump(0.3, 150, 74, 14)), (0, 1.5 * crack(0.25, 600, 18)))],
     "Wind": [wind()],
     "Aura": [aura()],
+    # Fase 7. Sempre no fim: quem ja enviou o pacote conserva os trechos de antes.
+    "Volley": [volley()],
+    "Shell": [shell()],
+    "Verdict": [verdict()],
+    "Pillar": [explosion(1.1, 50)],
+    "Implode": [implode()],
+    "Nova": [explosion(1.2, 46)],
+    "Sphere": [sphere()],
+    "SphereBurst": [explosion(1.5, 48)],
+    "Squeeze": [squeeze(), squeeze()],
+    "Crash": [crash(0.7, 58)],
+    "GreatCrash": [crash(1.1, 46)],
+    "Blast": [blast()],
+    "BlastBurst": [explosion(0.8, 74)],
+    "Roar": [roar()],
+    "Eruption": [eruption()],
 }
 LOOPS = {"Wind", "Aura"}
 # O Vorbis passa um pouco do pico, e mais nos estouros: eles saem com folga maior.
-PEAK = {"HeavyHit": 0.64, "BeamBurst": 0.54, "GreatBeamBurst": 0.58}
+PEAK = {
+    "HeavyHit": 0.64, "BeamBurst": 0.54, "GreatBeamBurst": 0.58,
+    "Pillar": 0.56, "Nova": 0.56, "SphereBurst": 0.58, "Crash": 0.62, "GreatCrash": 0.60, "BlastBurst": 0.54, "Eruption": 0.60,
+}
 
 
 def main():

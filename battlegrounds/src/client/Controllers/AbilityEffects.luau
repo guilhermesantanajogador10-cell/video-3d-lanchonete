@@ -9,19 +9,11 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
-local Types = require(ReplicatedStorage.Shared.Types)
 local Aim = require(ReplicatedStorage.Shared.Combat.Aim)
+local KitEffects = require(script.Parent.KitEffects)
 local SoundPlayer = require(script.Parent.Parent.SoundPlayer)
 
-export type Context = {
-	model: Model,
-	root: BasePart,
-	attack: Types.AttackSpec?,
-	startedAt: number?, -- início do golpe, no relógio do servidor
-	color: Color3,
-	quality: number, -- 1 a 3
-	alive: () -> boolean, -- falso quando o golpe foi interrompido
-}
+export type Context = KitEffects.Context
 
 type Effect = {
 	elapsed: number,
@@ -30,7 +22,7 @@ type Effect = {
 	finish: () -> (),
 	alive: (() -> boolean)?,
 }
-type Ribbon = { beam: Beam, a0: Attachment, a1: Attachment }
+type Ribbon = KitEffects.Ribbon
 type Glow = { attachment: Attachment, light: PointLight }
 
 local AbilityEffects = {}
@@ -822,6 +814,25 @@ local CUES: { [string]: (Context) -> () } = {
 	GreatBeamBurst = waveBurst,
 	Dragon = dragon,
 }
+KitEffects(CUES, {
+	takeRibbon = takeRibbon,
+	giveRibbon = giveRibbon,
+	takePart = takePart,
+	givePart = givePart,
+	run = run,
+	glow = glow,
+	place = place,
+	veil = veil,
+	ring = ring,
+	streaks = streaks,
+	waveBurst = waveBurst,
+	breakGround = AbilityEffects.breakGround,
+	aimOf = aimOf,
+	handsOf = handsOf,
+	feetOf = feetOf,
+	randomAround = randomAround,
+	wallParams = wallParams,
+})
 
 -- Decolagem: um anel que se abre sob os pés e riscos curtos para baixo.
 function AbilityEffects.takeOff(context: Context)

@@ -34,6 +34,7 @@ type Animator = {
 	frozenUntil: number, -- pausa de impacto (hitstop)
 	flip: boolean, -- alterna o lado da reação a golpes
 	skipped: number, -- tempo acumulado em quadros pulados por distância
+	ultimateIdle: PoseMath.Clip,
 }
 
 local AnimationController = {}
@@ -59,6 +60,12 @@ local inverses: { CFrame } = {}
 for index, spec in Joints.list do
 	bases[index] = spec.c0.Rotation
 	inverses[index] = spec.c0.Rotation:Inverse()
+end
+
+-- Transformação e postura da Ultimate do personagem; sem uma própria, vale a comum.
+local function ownClip(model: Model, name: string): string
+	local own = `{model:GetAttribute("Kit")}{name}`
+	return if clips[own] then own else name
 end
 
 -------------------------------------------------------------------------------
@@ -109,9 +116,14 @@ local function attach(model: Model)
 		frozenUntil = 0,
 		flip = false,
 		skipped = 0,
+		ultimateIdle = clips[ownClip(model, "UltimateIdle")],
 	}
 	PoseMath.sample(clips.GUARD, 0, animator.base)
 	animators[model] = animator
+	-- O servidor veste o corpo ao nascer, e isso pode chegar um instante depois dele.
+	table.insert(animator.connections, model:GetAttributeChangedSignal("Kit"):Connect(function()
+		animator.ultimateIdle = clips[ownClip(model, "UltimateIdle")]
+	end))
 end
 
 local function detach(model: Model)
@@ -152,7 +164,7 @@ end
 
 -- Transformação: só visual. Qualquer ação do lutador toma o lugar dela.
 function AnimationController.playAwaken(model: Model)
-	play(model, "Awaken", nil, 0.06, 0.15)
+	play(model, ownClip(model, "Awaken"), nil, 0.06, 0.15)
 end
 
 function AnimationController.interrupt(model: Model)
@@ -265,7 +277,7 @@ local function sampleBase(animator: Animator, dt: number, now: number)
 		Clips.stride(animator.phase, run, scratch)
 	else
 		local isUltimate = ((animator.model:GetAttribute("UltimateEnds") or 0) :: number) > 0
-		PoseMath.sample(if isUltimate then clips.UltimateIdle else clips.Idle, now, scratch)
+		PoseMath.sample(if isUltimate then animator.ultimateIdle else clips.Idle, now, scratch)
 	end
 end
 

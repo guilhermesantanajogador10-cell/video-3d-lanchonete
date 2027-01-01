@@ -46,6 +46,13 @@ local STRIKING_LIMBS: { [string]: { string } } = {
 	DragonImpact = { "Right Arm" },
 	DivineCounterStrike = { "Left Arm" },
 	LimitlessRush = { "Right Arm", "Left Arm", "Right Leg", "Left Leg" },
+	RoyalAssault = { "Right Arm", "Left Arm", "Right Leg" },
+	CrushingDrop = { "Right Leg" },
+	SavageGrip = { "Right Arm" },
+	WildRush = { "Right Arm" },
+	GroundBreaker = { "Right Arm", "Left Arm" },
+	PrimalRampage = { "Right Arm", "Left Arm" },
+	GiantCrusher = { "Right Arm", "Left Arm" },
 }
 
 -- Tremor de quem usa a habilidade, no momento do marcador.
@@ -56,6 +63,19 @@ local CUE_SHAKE: { [string]: number } = {
 	GreatBeam = 0.55,
 	GreatBeamBurst = 0.8,
 	Dragon = 0.45,
+	Volley = 0.2,
+	Shell = 0.4,
+	Pillar = 0.6,
+	Nova = 0.7,
+	Sphere = 0.4,
+	SphereBurst = 0.8,
+	Squeeze = 0.2,
+	Crash = 0.5,
+	GreatCrash = 0.8,
+	Blast = 0.4,
+	BlastBurst = 0.5,
+	Roar = 0.7,
+	Eruption = 0.5,
 }
 -- Zoom de quem usa a habilidade: abre com a explosão de energia.
 local CUE_PUNCH: { [string]: number } = {
@@ -64,6 +84,15 @@ local CUE_PUNCH: { [string]: number } = {
 	GreatBeam = 10,
 	GreatBeamBurst = 8,
 	Dragon = 9,
+	Shell = 6,
+	Pillar = 7,
+	Nova = 9,
+	Sphere = 6,
+	SphereBurst = 8,
+	GreatCrash = 7,
+	Blast = 6,
+	Roar = 9,
+	Eruption = 7,
 }
 
 local FLIGHT_CALM = 20 -- até esta velocidade o voo não tem efeito de tela

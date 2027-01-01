@@ -18,15 +18,19 @@ return function(shared, load, t)
 		return list
 	end
 
+	-- Os básicos são comuns a todos os personagens; um clipe só não serve a dois golpes.
 	t.test("todo golpe tem clipe próprio com a mesma duração", function()
 		local used = {}
 		for _, kit in Kits.all() do
+			local seen = {}
 			for _, attack in attacks(kit) do
+				local step = attack.id:match("%.(.+)$")
 				local clip = Clips.clips[attack.clip]
 				t.truthy(clip, `falta o clipe {attack.clip}`)
 				t.near(clip.length, attack.duration, 1e-6, attack.clip)
-				t.truthy(not used[attack.clip], `{attack.clip} repetido`)
-				used[attack.clip] = true
+				t.truthy(not seen[attack.clip], `{attack.clip} repetido em {kit.id}`)
+				t.truthy((used[attack.clip] or step) == step, `{attack.clip} serve a dois golpes`)
+				seen[attack.clip], used[attack.clip] = true, step
 			end
 		end
 	end)

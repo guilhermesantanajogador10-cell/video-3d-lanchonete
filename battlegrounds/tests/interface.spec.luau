@@ -57,15 +57,12 @@ return function(shared, load, t, Engine)
 		return s
 	end
 
-	-- Um segundo personagem jogável, emprestando o kit do primeiro.
-	local function unlockPrince(engine)
+	-- Um personagem que está no Roster e ainda não tem kit, dos dois lados.
+	local function withoutPrince(engine)
 		for _, side in { engine.server, engine.client } do
 			local Kits = side.require(side.shared.Characters.Kits)
-			local get = Kits.get
-			local prince = table.clone(get("InstinctiveWarrior"))
-			prince.id, prince.maxHealth = "ProudPrince", 90
-			Kits.get = function(id) return if id == "ProudPrince" then prince else get(id) end
-			Kits.has = function(id) return id == "ProudPrince" or id == "InstinctiveWarrior" end
+			local has = Kits.has
+			Kits.has = function(id) return id ~= "ProudPrince" and has(id) end
 		end
 	end
 
@@ -546,7 +543,7 @@ return function(shared, load, t, Engine)
 
 	print("Seletor de personagens")
 
-	t.test("mostra os três com as oito habilidades de cada; só o pronto pode ser escolhido", function()
+	t.test("mostra os três com as oito habilidades de cada, e qualquer um pode ser escolhido", function()
 		local s = boot()
 		s.engine.as("client", s.menu.open)
 		for _, entry in Roster do
@@ -560,13 +557,29 @@ return function(shared, load, t, Engine)
 			end
 		end
 		t.equal(s.find("Menu", "InstinctiveWarrior").Status.Text, "Em uso")
+		for _, id in { "ProudPrince", "UntamedFury", "InstinctiveWarrior" } do
+			s.click(id)
+			t.equal(s.settings.get().character, id)
+			for _, entry in Roster do
+				local isPlaying, isChosen = entry.id == "InstinctiveWarrior", entry.id == id
+				local expected = if isPlaying
+					then (if isChosen then "Em uso" else "Em uso até renascer")
+					else (if isChosen then "Entra quando você renascer" else "")
+				t.equal(s.find("Menu", entry.id).Status.Text, expected, `{entry.id}, escolhido {id}`)
+			end
+		end
+	end)
+
+	t.test("personagem sem kit aparece como Em breve e não pode ser escolhido", function()
+		local s = boot({ prepare = withoutPrince })
+		s.engine.as("client", s.menu.open)
 		t.equal(s.find("Menu", "ProudPrince").Status.Text, "Em breve")
 		s.click("ProudPrince")
 		t.equal(s.settings.get().character, "InstinctiveWarrior")
 	end)
 
 	t.test("a escolha vale no próximo nascimento, dos dois lados, e fica guardada", function()
-		local s = boot({ prepare = unlockPrince })
+		local s = boot()
 		s.me().humanoid.Health = 40
 		s.engine.as("client", s.menu.open)
 		s.click("ProudPrince")
@@ -579,17 +592,26 @@ return function(shared, load, t, Engine)
 		t.equal(s.me().model:GetAttribute("Kit"), "ProudPrince")
 		t.equal(s.server().kit.id, "ProudPrince")
 		t.equal(s.client().kit.id, "ProudPrince")
-		t.equal(s.me().humanoid.MaxHealth, 90)
+		t.equal(s.me().humanoid.MaxHealth, 95)
 		t.equal(s.find("CombatHud", "Character").Text, "Príncipe Orgulhoso")
 		t.equal(s.gui("TouchHud").Ability1.Title.Text, "Royal\nAssault")
 		s.leave()
 		t.equal(s.engine.saved.character, "ProudPrince")
-		local other = boot({ prepare = unlockPrince, saved = s.engine.saved })
+		local other = boot({ saved = s.engine.saved })
 		t.equal(other.server().kit.id, "ProudPrince", "já entra com ele")
+		other.engine.as("client", other.menu.open)
+		other.click("UntamedFury")
+		other.engine.run(1)
+		t.equal(other.server().kit.id, "ProudPrince", "não troca vivo")
+		t.equal(other.client().kit.id, "ProudPrince")
+		other.respawn()
+		t.equal(other.server().kit.id, "UntamedFury")
+		t.equal(other.client().kit.id, "UntamedFury")
+		t.equal(other.me().humanoid.MaxHealth, 110)
 	end)
 
 	t.test("o servidor recusa personagem que ainda não existe", function()
-		local s = boot()
+		local s = boot({ prepare = withoutPrince })
 		s.send({ character = "ProudPrince" })
 		s.respawn()
 		t.equal(s.server().kit.id, "InstinctiveWarrior")

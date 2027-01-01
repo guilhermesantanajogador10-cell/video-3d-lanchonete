@@ -403,7 +403,12 @@ function Engine.new(options)
 	function methods:MoveTo(target) raw(self).moveTarget = target end
 	-- Efeitos
 	function methods:Emit() end
-	function methods:Play() end
+	engine.played = {} -- todo som tocado, na ordem
+	function methods:Play()
+		self.IsPlaying = true
+		table.insert(engine.played, { sound = self, id = self.SoundId, region = self.PlaybackRegion, at = engine.now })
+	end
+	function methods:Stop() self.IsPlaying = false end
 
 	---------------------------------------------------------------- rede
 	local function survives(value)
@@ -435,6 +440,7 @@ function Engine.new(options)
 
 	---------------------------------------------------------------- serviços
 	local heartbeat, preSimulation, preRender = newSignal(), newSignal(), newSignal()
+	engine.preRender = preRender
 	local services = {}
 	local function service(name, members)
 		local instance = Instance.new(name)
@@ -467,6 +473,7 @@ function Engine.new(options)
 	camera.CFrame = RealCFrame.new(0, 10, 20)
 	camera.Focus = RealCFrame.new()
 	camera.CameraType = Enum.CameraType.Custom
+	camera.FieldOfView = 70
 	-- A câmera padrão: segue o personagem e parte da direção em que já estava.
 	local renderSteps = {}
 	local function updateCamera(dt)
@@ -486,6 +493,7 @@ function Engine.new(options)
 
 	service("ReplicatedStorage")
 	service("ServerStorage")
+	service("ContentProvider", { PreloadAsync = function() end })
 	local starterPlayer = service("StarterPlayer")
 	service("PhysicsService", {
 		RegisterCollisionGroup = function() end,
@@ -500,6 +508,10 @@ function Engine.new(options)
 			tagged[tag] = tagged[tag] or {}
 			tagged[tag][instance] = true
 			tagSignals.added:Fire(instance)
+		end,
+		RemoveTag = function(_, instance, tag)
+			tagged[tag][instance] = nil
+			tagSignals.removed:Fire(instance)
 		end,
 		GetTagged = function(_, tag)
 			local list = {}
@@ -568,6 +580,7 @@ function Engine.new(options)
 		GetPlayers = function() return { player } end,
 	})
 	player.Parent = services.Players
+	engine.services = services
 	engine.players = services.Players
 
 	---------------------------------------------------------------- contextos

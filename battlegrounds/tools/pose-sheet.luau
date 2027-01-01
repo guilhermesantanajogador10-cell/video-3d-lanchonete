@@ -86,7 +86,7 @@ local function row(name, frames)
 end
 
 for _, name in {
-	"Hover", "Cruise", "TakeOff", "Land", "M1Air_1", "M1Air_2", "M1Air_3", "AirBlock",
+	"UltimateIdle", "AirHitLeft", "AirHitRight", "Hover", "Cruise", "TakeOff", "Land", "M1Air_1", "M1Air_2", "M1Air_3", "AirBlock",
 	"ImpactRush", "RisingStrike", "PhantomStep", "BlueBurst", "DragonImpact", "DivineCounter",
 	"DivineCounterStrike", "LimitlessRush", "SupremeWave", "Awaken",
 	"M1_1", "M1_2", "M1_3", "M1_4", "Uppercut", "Downslam", "DashFront", "DashBack", "DashLeft", "DashRight",

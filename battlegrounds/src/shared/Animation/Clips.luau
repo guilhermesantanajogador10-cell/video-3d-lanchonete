@@ -330,6 +330,28 @@ clip("AirBlock", 0.5, true, {
 	} },
 })
 
+-- Impactos no ar: sem chão para apoiar, as pernas sobem e o corpo dobra no golpe.
+clip("AirHitLeft", 0.45, false, {
+	{ 0, "Linear", {
+		Root = { -24, 38, 14 }, Position = { 0, 0, 0.4 }, Neck = { 22, 46, 0 }, RightArm = { 62, 0, 48 },
+		LeftArm = { 44, 0, -62 }, RightLeg = { 62, 0, 12 }, LeftLeg = { 40, 0, -14 },
+	} },
+	{ 0.45, "Out", {
+		Root = { 8, 10, 5 }, Position = { 0, 0, 0.1 }, Neck = { 14, 10, 0 }, RightArm = { 30, 0, 34 },
+		LeftArm = { 22, 0, -38 }, RightLeg = { 30, 0, 8 }, LeftLeg = { -4, 0, -8 },
+	} },
+})
+clip("AirHitRight", 0.45, false, {
+	{ 0, "Linear", {
+		Root = { -22, -40, -14 }, Position = { 0, 0, 0.4 }, Neck = { 20, -48, 0 }, RightArm = { 44, 0, 62 },
+		LeftArm = { 62, 0, -48 }, RightLeg = { 38, 0, 14 }, LeftLeg = { 60, 0, -12 },
+	} },
+	{ 0.45, "Out", {
+		Root = { 8, -10, -5 }, Position = { 0, 0, 0.1 }, Neck = { 14, -10, 0 }, RightArm = { 22, 0, 38 },
+		LeftArm = { 30, 0, -34 }, RightLeg = { -4, 0, 8 }, LeftLeg = { 30, 0, -8 },
+	} },
+})
+
 addInstinctiveWarrior(clip :: any)
 
 local Locomotion = {}

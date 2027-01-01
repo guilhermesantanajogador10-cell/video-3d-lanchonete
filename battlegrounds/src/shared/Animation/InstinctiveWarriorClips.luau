@@ -193,4 +193,15 @@ return function(add: AddClip)
 		{ 0.76, "Linear", { Root = { 20, 0, 0 }, Position = { 0, 0.2, 0 }, RightArm = { -22, 0, 58 }, LeftArm = { -22, 0, -58 } } },
 		{ 1.00, "InOut", "GUARD" },
 	})
+
+	-- Parado no Instinto Divino: em pé e sem guarda. A calma é a postura dele.
+	local CALM = {
+		Root = { 2, -24, 0 }, Position = { 0, 0, 0 }, Neck = { -5, 0, 0 }, RightArm = { 4, 0, 13 }, LeftArm = { 12, 0, -12 },
+		RightLeg = { -9, 0, 6 }, LeftLeg = { 11, 0, -6 },
+	}
+	add("UltimateIdle", 3.2, true, {
+		{ 0, "Linear", CALM },
+		{ 1.6, "InOut", { Root = { 0, -21, 0 }, Position = { 0, -0.07, 0 }, RightArm = { 8, 0, 18 }, LeftArm = { 17, 0, -17 } } },
+		{ 3.2, "InOut", CALM },
+	})
 end

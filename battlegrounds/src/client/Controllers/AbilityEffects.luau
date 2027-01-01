@@ -1,6 +1,6 @@
 --!strict
--- Efeitos das habilidades, montados só com geometria e Beams: nenhuma textura
--- ou malha externa. Tudo sai de reservas reaproveitadas, e o laço por quadro só
+-- Efeitos das habilidades e dos acertos fortes, montados só com geometria, Beams e
+-- luz: nenhuma textura ou malha externa. Tudo sai de reservas reaproveitadas, e o laço por quadro só
 -- existe enquanto há efeito na tela.
 --
 -- Quem chama é o EffectsController, pelos marcadores (cues) de cada golpe.
@@ -11,11 +11,13 @@ local Workspace = game:GetService("Workspace")
 
 local Types = require(ReplicatedStorage.Shared.Types)
 local Aim = require(ReplicatedStorage.Shared.Combat.Aim)
+local SoundPlayer = require(script.Parent.Parent.SoundPlayer)
 
 export type Context = {
 	model: Model,
 	root: BasePart,
 	attack: Types.AttackSpec?,
+	startedAt: number?, -- início do golpe, no relógio do servidor
 	color: Color3,
 	quality: number, -- 1 a 3
 	alive: () -> boolean, -- falso quando o golpe foi interrompido
@@ -29,6 +31,7 @@ type Effect = {
 	alive: (() -> boolean)?,
 }
 type Ribbon = { beam: Beam, a0: Attachment, a1: Attachment }
+type Glow = { attachment: Attachment, light: PointLight }
 
 local AbilityEffects = {}
 
@@ -39,23 +42,35 @@ local LIMBS = { "Torso", "Head", "Right Arm", "Left Arm", "Right Leg", "Left Leg
 local MAX_RIBBONS = 90
 local MAX_PARTS = 70
 local RESERVED_PARTS = 16 -- só para raio, carga e dragão: um golpe nunca fica invisível
+local MAX_GLOWS = 4 -- luz é cara no celular
+local AURA_DISTANCE = 130
+local FALL = 90 -- gravidade dos pedaços de chão
 
 -- Transparências prontas em 33 degraus: criar uma por faixa e por quadro geraria
 -- lixo sem parar.
 local VEIL_STEPS = 32
 local veils: { NumberSequence } = {}
+local softVeils: { NumberSequence } = {} -- iguais, mas a ponta grossa se dissolve
 for step = 0, VEIL_STEPS do
-	veils[step + 1] = NumberSequence.new(step / VEIL_STEPS)
+	local value = step / VEIL_STEPS
+	veils[step + 1] = NumberSequence.new(value)
+	softVeils[step + 1] = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, value),
+		NumberSequenceKeypoint.new(0.7, value),
+		NumberSequenceKeypoint.new(1, 1),
+	})
 end
 
-local function veil(transparency: number): NumberSequence
-	return veils[math.floor(math.clamp(transparency, 0, 1) * VEIL_STEPS + 0.5) + 1]
+local function veil(transparency: number, isSoft: boolean?): NumberSequence
+	local index = math.floor(math.clamp(transparency, 0, 1) * VEIL_STEPS + 0.5) + 1
+	return if isSoft then softVeils[index] else veils[index]
 end
 
 local stage: Part -- fica na origem: attachment local = posição no mundo
 local ribbonPool: { Ribbon } = {}
 local partPool: { Part } = {}
-local ribbonCount, partCount = 0, 0
+local glowPool: { Glow } = {}
+local ribbonCount, partCount, glowCount = 0, 0, 0
 local effects: { Effect } = {}
 local connection: RBXScriptConnection? = nil
 local auras: { [Model]: { Instance } } = {}
@@ -122,9 +137,9 @@ local function takePart(shape: Enum.PartType, color: Color3, isExtra: boolean?):
 		part.CanQuery = false
 		part.CanTouch = false
 		part.CastShadow = false
-		part.Material = Enum.Material.Neon
 	end
 	local result = part :: Part
+	result.Material = Enum.Material.Neon
 	result.Shape = shape
 	result.Color = color
 	result.Transparency = 0
@@ -171,6 +186,43 @@ local function run(
 	end
 end
 
+-- Luz passageira que segue um ponto. Sem sombra, e nenhuma na qualidade baixa.
+local function glow(
+	context: Context,
+	range: number,
+	brightness: number,
+	duration: number,
+	where: () -> Vector3,
+	alive: (() -> boolean)?
+)
+	if context.quality < 2 then
+		return
+	end
+	local taken = table.remove(glowPool)
+	if not taken then
+		if glowCount >= MAX_GLOWS then
+			return
+		end
+		glowCount += 1
+		local attachment, light = Instance.new("Attachment"), Instance.new("PointLight")
+		attachment.Parent = stage
+		light.Shadows = false
+		light.Parent = attachment
+		taken = { attachment = attachment, light = light }
+	end
+	local result = taken :: Glow
+	result.light.Color = context.color
+	result.light.Range = range
+	result.light.Enabled = true
+	run(duration, function(alpha)
+		result.attachment.Position = where()
+		result.light.Brightness = brightness * (1 - alpha * alpha)
+	end, function()
+		result.light.Enabled = false
+		table.insert(glowPool, result)
+	end, alive)
+end
+
 -------------------------------------------------------------------------------
 -- Peças básicas
 -------------------------------------------------------------------------------
@@ -188,10 +240,11 @@ local function place(ribbon: Ribbon, from: Vector3, to: Vector3, tangent0: Vecto
 	ribbon.beam.CurveSize1 = handle
 end
 
+-- Duas metades que se perseguem: a ponta fina de uma encontra a grossa da outra.
 local function setRing(halves: { Ribbon }, center: Vector3, u: Vector3, v: Vector3, radius: number)
 	for index, half in halves do
-		local side = if index == 1 then v else -v
-		place(half, center - u * radius, center + u * radius, side, -side, radius * ARC)
+		local way = if index == 1 then 1 else -1
+		place(half, center - u * radius * way, center + u * radius * way, v * way, v * -way, radius * ARC)
 	end
 end
 
@@ -199,7 +252,8 @@ local function easeOut(x: number): number
 	return 1 - (1 - x) ^ 3
 end
 
--- Anel que se expande (ou recolhe) no plano perpendicular a "normal".
+-- Onda que se expande (ou recolhe) girando no plano perpendicular a "normal". São duas
+-- pinceladas que afinam, e não um círculo fechado de espessura igual.
 local function ring(center: Vector3, normal: Vector3, from: number, to: number, width: number, color: Color3, duration: number)
 	local first, second = takeRibbon(color, width, width), takeRibbon(color, width, width)
 	if not first or not second then
@@ -210,12 +264,15 @@ local function ring(center: Vector3, normal: Vector3, from: number, to: number, 
 	local halves = { first, second }
 	local u = normal:Cross(if math.abs(normal.Y) > 0.9 then Vector3.xAxis else UP).Unit
 	local v = normal:Cross(u).Unit
+	local start = math.random() * math.pi * 2
 	run(duration, function(alpha)
-		setRing(halves, center, u, v, from + (to - from) * easeOut(alpha))
+		local turn = start + easeOut(alpha) * 1.7
+		local cos, sin = math.cos(turn), math.sin(turn)
+		setRing(halves, center, u * cos + v * sin, v * cos - u * sin, from + (to - from) * easeOut(alpha))
 		for _, half in halves do
-			half.beam.Width0 = width * (1 - alpha)
-			half.beam.Width1 = width * (1 - alpha)
-			half.beam.Transparency = veil(alpha * alpha)
+			half.beam.Width0 = 0
+			half.beam.Width1 = 1.5 * width * (1 - alpha)
+			half.beam.Transparency = veil(alpha * alpha, true)
 		end
 	end, function()
 		giveRibbon(first)
@@ -224,9 +281,16 @@ local function ring(center: Vector3, normal: Vector3, from: number, to: number, 
 end
 
 -- Riscos retos que nascem num ponto e correm numa direção.
-local function streaks(count: number, color: Color3, duration: number, path: (index: number) -> (Vector3, Vector3))
+local function streaks(
+	count: number,
+	color: Color3,
+	duration: number,
+	path: (index: number) -> (Vector3, Vector3),
+	thickness: number?
+)
+	local width = thickness or 0.36
 	for index = 1, count do
-		local streak = takeRibbon(if index % 3 == 0 then WHITE else color, 0.05, 0.42)
+		local streak = takeRibbon(if index % 3 == 0 then WHITE else color, 0, width)
 		if not streak then
 			return
 		end
@@ -294,14 +358,16 @@ end
 -------------------------------------------------------------------------------
 
 local function charge(context: Context, scale: number)
-	local attack = context.attack
-	if not attack then
+	local attack, startedAt = context.attack, context.startedAt
+	if not attack or not startedAt then
 		return
 	end
 	local root = context.root
-	local duration = attack.hits[1].at
+	-- Acaba quando o raio sai, mesmo se o aviso chegou atrasado pela rede.
+	local duration = math.max(0.05, startedAt + attack.hits[1].at - Workspace:GetServerTimeNow())
 	-- Núcleo facetado girando, com arcos que se fecham sobre ele.
 	local core = takePart(Enum.PartType.Block, WHITE)
+	local husk = takePart(Enum.PartType.Block, context.color)
 	local arcs: { Ribbon } = {}
 	for _ = 1, context.quality + 1 do
 		local arc = takeRibbon(context.color, 0.14 * scale, 0.5 * scale)
@@ -311,10 +377,16 @@ local function charge(context: Context, scale: number)
 	end
 	run(duration, function(alpha, elapsed)
 		local center = handsOf(root) - aimOf(root) * 0.6
+		local size = (0.2 + 0.7 * alpha) * scale * (0.9 + 0.1 * math.sin(elapsed * 60))
 		if core then
-			local size = (0.25 + 0.95 * alpha) * scale * (0.9 + 0.1 * math.sin(elapsed * 60))
 			core.Size = Vector3.one * size
 			core.CFrame = CFrame.new(center) * CFrame.Angles(elapsed * 9, elapsed * 13, elapsed * 7)
+		end
+		if husk then
+			-- Casca translúcida no sentido contrário: as quinas cintilam.
+			husk.Size = Vector3.one * size * 1.55
+			husk.CFrame = CFrame.new(center) * CFrame.Angles(-elapsed * 6, -elapsed * 10, elapsed * 11)
+			husk.Transparency = 0.6
 		end
 		for index, arc in arcs do
 			local spin = elapsed * (7 + index) + index * 2.1
@@ -326,9 +398,14 @@ local function charge(context: Context, scale: number)
 		end
 	end, function()
 		givePart(core)
+		givePart(husk)
 		for _, arc in arcs do
 			giveRibbon(arc)
 		end
+	end, context.alive)
+
+	glow(context, 9 * scale, 2.2, duration, function()
+		return handsOf(root)
 	end, context.alive)
 
 	-- O chão responde: anéis correm para dentro.
@@ -378,7 +455,7 @@ local function wave(context: Context)
 		local diameter = width * swell * fade * flicker
 		local middle = CFrame.lookAlong(origin + direction * length / 2, direction) * CFrame.Angles(0, math.pi / 2, 0)
 		if core then
-			core.Size = Vector3.new(length, diameter * 0.42, diameter * 0.42)
+			core.Size = Vector3.new(length, diameter * 0.34, diameter * 0.34)
 			core.CFrame = middle
 		end
 		if shell then
@@ -388,12 +465,17 @@ local function wave(context: Context)
 		end
 		local right = direction:Cross(UP).Unit
 		local above = right:Cross(direction)
+		-- Fitas torcidas rente ao feixe: a abertura é medida pelo diâmetro, e não pelo
+		-- comprimento, senão viram uma gaiola em volta dele.
+		local handle = length * 0.4
+		local spread = math.min(0.5, diameter * 1.1 / handle)
 		for index, strand in strands do
 			local angle = elapsed * 24 + index * math.pi * 2 / #strands
 			local side = right * math.cos(angle) + above * math.sin(angle)
-			local tangent0 = (direction + side * 0.55).Unit
-			local tangent1 = (direction - side * 0.55).Unit
-			place(strand, origin + side * diameter * 0.25, origin + direction * length, tangent0, tangent1, length * 0.4)
+			local twisted = right * math.cos(angle + 2.4) + above * math.sin(angle + 2.4)
+			local tangent0 = (direction + side * spread).Unit
+			local tangent1 = (direction - twisted * spread).Unit
+			place(strand, origin + side * diameter * 0.2, origin + direction * length, tangent0, tangent1, handle)
 			strand.beam.Transparency = veil(1 - 0.7 * fade)
 		end
 		if elapsed >= nextRing and fade == 1 then
@@ -409,6 +491,9 @@ local function wave(context: Context)
 		end
 	end, context.alive)
 
+	glow(context, 14 + width, 3.2, duration, function()
+		return handsOf(root) + aimOf(root) * 4
+	end, context.alive)
 	ring(handsOf(root), aimOf(root), width * 0.3, width * 1.3, 0.8, WHITE, 0.22)
 	ring(feetOf(root), UP, 1, width * 1.8, 0.5, context.color, 0.35)
 end
@@ -444,13 +529,23 @@ local function dragon(context: Context)
 	local bones: { Ribbon } = {}
 	for index = 1, NODES - 1 do
 		local thickness = 2.5 * (1 - (index - 1) / NODES)
-		local bone = takeRibbon(if index % 2 == 0 then WHITE else context.color, thickness, thickness * 0.92)
+		-- Um corpo só, que clareia da cauda para a cabeça.
+		local bone = takeRibbon(context.color:Lerp(WHITE, 0.55 * (1 - index / NODES)), thickness, thickness * 0.92)
 		if not bone then
 			break
 		end
 		table.insert(bones, bone)
 	end
-	local skull = takePart(Enum.PartType.Block, WHITE)
+	local shade = context.color:Lerp(Color3.new(0, 0, 0), 0.45)
+	local fins: { Part } = {}
+	for _ = 1, 2 * context.quality do
+		local fin = takePart(Enum.PartType.Wedge, WHITE, true)
+		if fin then
+			table.insert(fins, fin)
+		end
+	end
+	local skull = takePart(Enum.PartType.Block, shade)
+	local eyeL, eyeR = takePart(Enum.PartType.Block, WHITE), takePart(Enum.PartType.Block, WHITE)
 	local snout = takePart(Enum.PartType.Wedge, context.color)
 	local jaw = takePart(Enum.PartType.Wedge, context.color)
 	local hornL, hornR = takePart(Enum.PartType.Wedge, WHITE), takePart(Enum.PartType.Wedge, WHITE)
@@ -476,6 +571,8 @@ local function dragon(context: Context)
 	attach(jaw, Vector3.new(1.3, 0.6, 1.9), CFrame.new(0, -0.55, -1.5))
 	attach(hornL, Vector3.new(0.3, 0.5, 2.2), CFrame.new(-0.7, 1.1, 1.3) * CFrame.Angles(-0.5, 0.25, 0))
 	attach(hornR, Vector3.new(0.3, 0.5, 2.2), CFrame.new(0.7, 1.1, 1.3) * CFrame.Angles(-0.5, -0.25, 0))
+	attach(eyeL, Vector3.new(0.16, 0.3, 0.7), CFrame.new(-1.06, 0.45, -0.5) * CFrame.Angles(0.35, 0, 0))
+	attach(eyeR, Vector3.new(0.16, 0.3, 0.7), CFrame.new(1.06, 0.45, -0.5) * CFrame.Angles(0.35, 0, 0))
 	local nodes: { Vector3 } = {}
 
 	local function placeWhisker(whisker: Ribbon?, side: number, frame: CFrame, elapsed: number, fade: number)
@@ -532,6 +629,21 @@ local function dragon(context: Context)
 			end
 		end
 
+		-- Crista: uma barbatana a cada duas vértebras, menor perto da cauda.
+		for index, fin in fins do
+			local a, b = nodes[index * 2], nodes[index * 2 - 1]
+			if a and b then
+				local along = (b - a).Unit
+				local size = 1.5 * (1 - index * 2 / NODES) + 0.4
+				fin.Size = Vector3.new(0.18, size, size * 1.1)
+				fin.CFrame = CFrame.lookAlong(a, along, if math.abs(along.Y) > 0.95 then -forward else UP)
+					* CFrame.new(0, size * 0.5 + 1.1 * (1 - index * 2 / NODES), 0)
+				fin.Transparency = 1 - 0.85 * fade
+			else
+				fin.Transparency = 1
+			end
+		end
+
 		local frame = CFrame.lookAlong(head, heading, if math.abs(heading.Y) > 0.95 then right else UP)
 		local open = 0.35 + 0.15 * math.sin(elapsed * 30)
 		for _, piece in pieces do
@@ -551,10 +663,104 @@ local function dragon(context: Context)
 		for _, piece in pieces do
 			givePart(piece.part)
 		end
+		for _, fin in fins do
+			givePart(fin)
+		end
 		giveRibbon(whiskerL)
 		giveRibbon(whiskerR)
 	end, context.alive)
+	glow(context, 20, 3, duration, function()
+		return trail[1]
+	end, context.alive)
 	ring(root.Position, aimOf(root), 1, 7, 1, WHITE, 0.3)
+end
+
+-------------------------------------------------------------------------------
+-- Impactos, chão e velocidade
+-------------------------------------------------------------------------------
+
+-- Estilhaços que abrem em leque em volta do ponto atingido. O golpe forte abre mais,
+-- com uma onda de frente e luz.
+function AbilityEffects.impact(context: Context, point: Vector3, toward: Vector3, heavy: boolean)
+	local normal = if toward.Magnitude > 0.1 then toward.Unit else UP
+	local across = normal:Cross(if math.abs(normal.Y) > 0.9 then Vector3.xAxis else UP).Unit
+	local count = if heavy then 2 * context.quality + 1 else context.quality + 1
+	local reach = if heavy then 5 else 2.4
+	local turn = math.random() * math.pi * 2
+	streaks(count, context.color, if heavy then 0.2 else 0.13, function(index)
+		local side = CFrame.fromAxisAngle(normal, turn + index * math.pi * 2 / count) * across
+		return point + side * 0.5, side * reach * (1 + math.random() * 0.5) - normal * 1.2
+	end, if heavy then 0.5 else 0.26)
+	if not heavy then
+		return
+	end
+	ring(point, normal, 0.5, 4.2, 0.7, WHITE, 0.2)
+	glow(context, 13, 3.5, 0.16, function()
+		return point
+	end)
+end
+
+-- Corpo cravado no chão: onda rasa e pedaços da cor do próprio piso.
+function AbilityEffects.breakGround(context: Context, from: Vector3)
+	local hit = Workspace:Raycast(from, -UP * 14, wallParams)
+	if not hit then
+		return
+	end
+	local ground = hit.Position
+	local surface = hit.Instance :: BasePart?
+	ring(ground + UP * 0.15, UP, 1, 9, 0.8, WHITE, 0.32)
+
+	type Chunk = { part: Part, velocity: Vector3, spin: Vector3 }
+	local chunks: { Chunk } = {}
+	local count = 2 + 2 * context.quality
+	for index = 1, count do
+		local part = takePart(Enum.PartType.Block, if surface then surface.Color else Color3.fromRGB(120, 116, 110), true)
+		if not part then
+			break
+		end
+		part.Material = if surface then surface.Material else Enum.Material.Slate
+		part.Size = Vector3.new(0.5 + math.random() * 0.8, 0.4 + math.random() * 0.5, 0.5 + math.random() * 0.8)
+		local angle = (index + math.random() * 0.6) * math.pi * 2 / count
+		table.insert(chunks, {
+			part = part,
+			velocity = Vector3.new(math.cos(angle) * 12, 13 + math.random() * 9, math.sin(angle) * 12),
+			spin = Vector3.new(math.random(), math.random(), math.random()) * 9,
+		})
+	end
+	run(0.8, function(alpha, elapsed)
+		for _, chunk in chunks do
+			local height = math.max(0.1, chunk.velocity.Y * elapsed - FALL * elapsed * elapsed / 2)
+			local spin = chunk.spin * elapsed
+			chunk.part.CFrame = CFrame.new(ground + Vector3.new(chunk.velocity.X * elapsed, height, chunk.velocity.Z * elapsed))
+				* CFrame.Angles(spin.X, spin.Y, spin.Z)
+			chunk.part.Transparency = math.clamp((alpha - 0.65) / 0.35, 0, 1)
+		end
+	end, function()
+		for _, chunk in chunks do
+			givePart(chunk.part)
+		end
+	end)
+end
+
+-- Arranque do dash: poucos riscos, no sentido contrário ao do corpo.
+function AbilityEffects.dash(context: Context, travel: Vector3)
+	if travel.Magnitude < 1 then
+		return
+	end
+	local root = context.root
+	streaks(context.quality + 1, WHITE, 0.18, function()
+		return root.Position + randomAround(1.3) + UP * (math.random() * 3 - 1.5), travel.Unit * -6
+	end)
+end
+
+-- Linhas paradas no ar por onde o voo passa. Ficam longe do centro da tela.
+function AbilityEffects.speedLines(context: Context, velocity: Vector3)
+	local direction = velocity.Unit
+	local across = direction:Cross(if math.abs(direction.Y) > 0.9 then Vector3.xAxis else UP).Unit
+	streaks(context.quality, WHITE, 0.3, function()
+		local side = CFrame.fromAxisAngle(direction, math.random() * math.pi * 2) * across
+		return context.root.Position + direction * 24 + side * (4.5 + math.random() * 5), direction * -34
+	end, 0.13)
 end
 
 -------------------------------------------------------------------------------
@@ -649,6 +855,9 @@ function AbilityEffects.counter(context: Context, attacker: BasePart)
 	local toward = attacker.Position - context.root.Position
 	local normal = if toward.Magnitude > 0.1 then toward.Unit else UP
 	afterimage(context, 0.45, 0.8)
+	glow(context, 14, 3, 0.2, function()
+		return context.root.Position + normal * 1.5
+	end)
 	ring(context.root.Position + normal * 1.5, normal, 0.5, 6, 1, WHITE, 0.26)
 	ring(context.root.Position + normal * 1.5, normal, 0.3, 3.6, 0.6, context.color, 0.34)
 end
@@ -668,10 +877,46 @@ function AbilityEffects.awaken(context: Context)
 		ring(center, UP, 1, 18, 1.6, WHITE, 0.5)
 		ring(center + UP * 2.5, UP, 1, 11, 0.9, context.color, 0.55)
 		afterimage(context, 0.6, 0.8)
+		glow(context, 26, 5, 0.6, function()
+			return context.root.Position
+		end)
 		streaks(7 * context.quality, context.color, 0.6, function()
 			return center + randomAround(1.5 + math.random() * 4), UP * (14 + math.random() * 14)
 		end)
 	end)
+end
+
+-- Arcos que sobem girando em volta do corpo enquanto a Ultimate dura.
+local function swirl(context: Context, light: PointLight, alive: () -> boolean)
+	local root = context.root
+	local arcs: { Ribbon } = {}
+	for _ = 1, context.quality - 1 do
+		local arc = takeRibbon(context.color, 0.05, 0.34)
+		if arc then
+			table.insert(arcs, arc)
+		end
+	end
+	run(math.huge, function(_, elapsed)
+		local camera = Workspace.CurrentCamera
+		local near = camera ~= nil and (camera.CFrame.Position - root.Position).Magnitude < AURA_DISTANCE
+		light.Brightness = 1.5 + 0.35 * math.sin(elapsed * 7)
+		for index, arc in arcs do
+			arc.beam.Enabled = near
+			if near then
+				local climb = (elapsed * 0.75 + index / #arcs) % 1
+				local turn = CFrame.Angles(0.18, elapsed * 5 + index * 2.4, 0)
+				local u, v = turn.XVector, turn.ZVector
+				local radius = 2.5 - 0.9 * climb
+				local center = root.Position + UP * (climb * 5.6 - 2.8)
+				place(arc, center - u * radius, center + u * radius, v, -v, radius * ARC)
+				arc.beam.Transparency = veil(1 - 0.75 * math.sin(climb * math.pi))
+			end
+		end
+	end, function()
+		for _, arc in arcs do
+			giveRibbon(arc)
+		end
+	end, alive)
 end
 
 local function removeAura(model: Model)
@@ -713,6 +958,11 @@ function AbilityEffects.setAura(context: Context, active: boolean)
 	})
 	flame.Parent = torso
 	local parts: { Instance } = { flame }
+	local hum = SoundPlayer.loop("Aura", torso)
+	if hum then
+		table.insert(parts, hum)
+	end
+	auras[model] = parts
 	if context.quality >= 2 then
 		local light = Instance.new("PointLight")
 		light.Name = "AuraLight"
@@ -722,8 +972,10 @@ function AbilityEffects.setAura(context: Context, active: boolean)
 		light.Shadows = false
 		light.Parent = torso
 		table.insert(parts, light)
+		swirl(context, light, function()
+			return auras[model] == parts
+		end)
 	end
-	auras[model] = parts
 end
 
 function AbilityEffects.forget(model: Model)
@@ -744,8 +996,8 @@ function AbilityEffects.start()
 end
 
 -- Usado nos testes: nada pode ficar preso depois que os efeitos acabam.
-function AbilityEffects.usage(): (number, number, number)
-	return #effects, ribbonCount - #ribbonPool, partCount - #partPool
+function AbilityEffects.usage(): (number, number, number, number)
+	return #effects, ribbonCount - #ribbonPool, partCount - #partPool, glowCount - #glowPool
 end
 
 return AbilityEffects

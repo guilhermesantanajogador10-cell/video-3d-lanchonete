@@ -9,6 +9,41 @@ aparência ou som no Roblox**, e o jogo ainda não foi aberto no Studio.
 
 Para repetir: `lune run tests/run`.
 
+## Fase 4: resultado
+
+| Verificação | Resultado |
+|---|---|
+| Testes automatizados (todas as fases) | 258 passaram, 0 falharam, em 8 execuções seguidas |
+| Análise de tipos (`luau-lsp`, modo estrito) | 0 erros |
+| Regras da Fase 4 quebradas de propósito, uma por vez | 47 de 47 detectadas pelos testes |
+| Regras das Fases 2, 3 e dos botões, de novo | 34 de 34, 71 de 71 e 10 de 10 |
+| Forma, tamanho e momento dos efeitos | Vistos em desenhos (`tools/effect-sheet.luau`), sem brilho, luz nem partículas |
+| Sons | Medidos: nenhum estoura o volume nem fica mudo. **Ninguém ouviu** |
+| Lint (`selene`) | **Não rodou**, pelo mesmo motivo da Fase 1 |
+| Roblox Studio e celular | **Não testado** |
+
+Na primeira rodada, 32 de 36 regras quebradas foram detectadas. Três das que escaparam levaram a
+testes mais rígidos, e a quarta era uma linha sem efeito, removida.
+
+## Revisão da Fase 4
+
+Os desenhos e um revisor independente apontaram problemas. O que foi corrigido:
+
+| Problema | Correção |
+|---|---|
+| O corpo atingido piscava até 10 vezes por segundo nas sequências | Todos os clarões têm limite e um ajuste que os desliga |
+| A abertura da transformação podia dobrar um clarão | Respeita o mesmo intervalo |
+| O clarão podia não aparecer depois de um Divine Counter | O intervalo é contado até o fim |
+| A cinemática continuava na tela de quem era atingido | Ser atingido a encerra |
+| Encerrar a cinemática no meio dava um salto no zoom | O zoom volta aos poucos |
+| O rastro dos golpes sumia cedo nas sequências rápidas | Cada golpe renova o rastro |
+| A carga dos outros jogadores passava por cima do raio | Acaba quando o raio sai |
+| A aura continuava no corpo derrotado | Some na derrota |
+| O rastro de voo podia ficar em quem já tinha pousado | Conferido quando o lutador volta à tela |
+| As faixas podiam não cobrir telas com recorte de câmera | Vão até as bordas. Falta confirmar em aparelho |
+| As fitas do raio pareciam uma gaiola, e o dragão, um tubo listrado | Redesenhados |
+| Sons acima do volume máximo, e graves que o celular não toca | Volume e frequências refeitos |
+
 ## Depois da Fase 3: botões de toque e envio ao Roblox
 
 | Verificação | Resultado |

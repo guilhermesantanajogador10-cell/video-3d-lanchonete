@@ -77,6 +77,14 @@ sabe do alvo. O `FlightHud` cria o botão ao decolar e o destrói ao pousar.
 reservas com teto. Há três níveis em `EffectsQuality`, e o laço por quadro só existe enquanto
 há efeito na tela.
 
+**Efeitos de tela** (`ScreenEffects`). Clarão, zoom e cinemática são só do próprio jogador e nunca
+giram a câmera nem tiram o controle. Ele também controla o ritmo dos clarões, inclusive o do corpo
+atingido: cada tipo espera meio segundo, e os dois juntos nunca passam de três por segundo.
+
+**Som** (`SoundPlayer`). Todos os sons são trechos de um arquivo só, tocados com
+`Sound.PlaybackRegion`, para exigir um único envio. Cargas e raios têm vozes próprias: param quando
+o golpe é interrompido e não são cortados por outros sons.
+
 **Server Authority do Roblox: avaliado e adiado.** O recurso faz o motor simular o movimento
 no servidor, com previsão no cliente. Ele exige reescrever o movimento com `BindToSimulation`
 e validar tudo no Studio, o que não é possível neste ambiente. A validação atual de dano,
@@ -98,8 +106,8 @@ Os testes conferem os nomes das habilidades com `Roster.luau`.
 |---|---|---|
 | 1 | Arquitetura e combate | Entregue. Falta passar o roteiro do Studio |
 | 2 | Guerreiro Instintivo: 4 habilidades e Ultimate com 4 | Entregue. Falta passar o roteiro do Studio |
-| **3** | Voo, combate aéreo e Lock-on só durante o voo | Lock-on some e solta o alvo ao pousar |
-| 4 | Animações, VFX e áudio finais | Impacto legível, com qualidade ajustável |
+| 3 | Voo, combate aéreo e Lock-on só durante o voo | Entregue. Falta passar o roteiro do Studio |
+| **4** | Animações, VFX e áudio | Impacto legível, com qualidade ajustável |
 | 5 | HUD, seleção e controles móveis personalizáveis | Tudo jogável por toque |
 | 6 | Mapa profissional | StreamingEnabled e meta de FPS no Android |
 | 7 | Príncipe Orgulhoso e Fúria Incontrolável | Os dois kits completos |

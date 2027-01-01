@@ -5,8 +5,10 @@
 - **O jogo nunca foi aberto no Roblox Studio nem em um celular.** Os testes usam um simulador
   escrito para este projeto, que não reproduz a física real do Roblox. Siga o
   [roteiro do Studio](ROTEIRO_STUDIO.md) antes de publicar.
-- **A aparência dos efeitos das habilidades nunca foi vista.** O simulador só confere que eles
-  aparecem na hora certa e somem no fim.
+- **Os efeitos só foram vistos em desenhos** (`tools/effect-sheet.luau`), que mostram forma,
+  tamanho e momento. Brilho, luz, partículas, rastros e o clarão de impacto nunca foram vistos.
+- **Ninguém ouviu os sons.** Eles foram conferidos por gráfico e medida: volume, duração, estalos
+  e quanto sobra em um alto-falante de celular.
 - **FPS não foi medido.** A meta de 60 FPS no Android continua sem confirmação.
 - **Sons e texturas embutidos** não foram conferidos em um cliente real. Se algum faltar, o
   efeito fica mudo ou invisível, sem afetar o combate.
@@ -36,7 +38,7 @@
 
 - Aviso de recarga nos botões de toque das habilidades (Fase 5). Por ora, tocar antes da hora não
   faz nada.
-- VFX e áudio finais (Fase 4).
+- Menu para a qualidade dos efeitos, o tremor e o clarão (Fase 5). Hoje são atributos do jogador.
 - HUD, seleção de personagem e botões móveis finais (Fase 5). Os de hoje são provisórios.
 - Mapa (Fase 6). A arena atual é só para teste.
 - Príncipe Orgulhoso e Fúria Incontrolável (Fase 7).
@@ -54,4 +56,5 @@ O briefing não menciona estas mecânicas, então nenhuma foi incluída:
 - **Golpes que perseguem o alvo do Lock-on.** Hoje o corpo se volta para o alvo só no começo de
   cada golpe.
 - **Transformação invulnerável.** Hoje ativar o Instinto Divino é instantâneo e não protege
-  nem trava o jogador. A animação toca por cima e some se ele agir.
+  nem trava o jogador. Por isso a cinemática só aproxima a câmera e mostra faixas, sem girá-la, e
+  some se ele agir.

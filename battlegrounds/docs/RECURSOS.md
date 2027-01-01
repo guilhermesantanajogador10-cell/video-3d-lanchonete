@@ -4,19 +4,19 @@
 
 | Recurso | Origem | Uso | Situação |
 |---|---|---|---|
-| `rbxasset://sounds/action_jump.mp3` | Embutido no Roblox | Som de golpe | Provisório |
-| `rbxasset://sounds/action_jump_land.mp3` | Embutido no Roblox | Som de acerto e bloqueio | Provisório |
-| `rbxasset://textures/particles/sparkles_main.dds` | Embutido no Roblox | Faíscas | Provisório |
-| `rbxasset://textures/particles/smoke_main.dds` | Embutido no Roblox | Poeira | Provisório |
+| `assets/aurabreak-sons.ogg` | Original, sintetizado por `tools/sounds.py` | Todos os sons | Pronto. Falta você enviar ([como](SONS.md)) |
+| `rbxasset://sounds/action_jump.mp3` | Embutido no Roblox | Reserva de golpe e energia | Até o pacote ser enviado |
+| `rbxasset://sounds/action_jump_land.mp3` | Embutido no Roblox | Reserva de acerto e explosão | Até o pacote ser enviado |
+| `rbxasset://textures/particles/sparkles_main.dds` | Embutido no Roblox | Faíscas e chama da aura | Em uso |
+| `rbxasset://textures/particles/smoke_main.dds` | Embutido no Roblox | Poeira | Em uso |
 
 Corpo, animações, arena e código foram feitos para este projeto. Não há modelo, imagem, áudio
 ou script de terceiros, nem IDs de catálogo.
 
-Os raios, anéis e o dragão das habilidades são geometria gerada por código. Os sons delas
-reaproveitam os dois arquivos acima em outros tons.
+Raios, ondas, estilhaços, pedras e o dragão são geometria gerada por código.
 
-**Publicação manual nas Fases 1 a 3: nenhuma.** Na Fase 4, sons e texturas finais precisarão ser
-enviados pela sua conta do Roblox, que é quem gera os IDs.
+**Publicação manual: só o pacote de sons**, um arquivo e um ID. Sem ele o jogo funciona com os sons
+de reserva. Animações e texturas não precisam de envio.
 
 ## Ferramentas de desenvolvimento
 

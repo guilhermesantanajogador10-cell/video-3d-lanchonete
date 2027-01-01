@@ -52,6 +52,19 @@ Há um boneco pairando no canto da arena, a 26 studs de altura.
 - [ ] Com 2 jogadores: ser atordoado no ar deixa parado, e o controle volta voando.
 - [ ] Com 2 jogadores: depois de ser derrubado do ar e levantar, dá para andar e voar de novo.
 
+## Efeitos e som
+
+- [ ] Golpe que derruba ou lança: clarão rápido em preto e branco, estilhaços e zoom curto. Não
+      incomoda nem esconde a luta.
+- [ ] Downslam: pedras da cor do piso saltam e caem no chão.
+- [ ] Ativar a Ultimate: faixas, aproximação e abertura. Atacar no meio encerra a cena na hora.
+- [ ] Parado na Ultimate, ele fica em pé, sem guarda, com arcos subindo em volta.
+- [ ] Voo rápido abre a visão e mostra linhas; parado, tudo volta ao normal.
+- [ ] Depois de tudo, a câmera e as cores estão iguais às do começo.
+- [ ] Com o pacote de sons: cada som é o certo, sem pedaço do vizinho, e o raio cala se você for
+      atingido.
+- [ ] No celular, o FPS não cai durante o Supreme Wave. Se cair, teste `EffectsQuality` 1 e 2.
+
 ## Rede (2 jogadores, teste com servidor local)
 
 - [ ] As oito habilidades aparecem iguais para quem usa e para quem assiste.
@@ -77,4 +90,4 @@ Há um boneco pairando no canto da arena, a 26 studs de altura.
 - [ ] Descer para assim que o dedo sai da tela, mesmo se ele deslizar para fora do botão.
 - [ ] Dá para andar e atacar ao mesmo tempo.
 - [ ] Todos os sons e faíscas aparecem.
-- [ ] Anotar o modelo do aparelho e o FPS, parado e lutando com os três bonecos.
+- [ ] Anotar o modelo do aparelho e o FPS, parado e lutando com os quatro bonecos.

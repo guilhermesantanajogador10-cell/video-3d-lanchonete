@@ -776,11 +776,15 @@ return function(shared, load, t, Engine)
 					s.awaken()
 				end
 			end
-			s.engine.run(2)
-			local running, ribbons, parts = s.effects()
+			-- Durante a Ultimate só os arcos da aura continuam.
+			local _, aura = s.effects()
+			t.equal(aura, quality - 1, `arcos da aura, qualidade {quality}`)
+			s.engine.run(Config.Meter.UltimateDuration)
+			local running, ribbons, parts, lights = s.effects()
 			t.equal(running, 0, `efeitos, qualidade {quality}`)
 			t.equal(ribbons, 0, `faixas, qualidade {quality}`)
 			t.equal(parts, 0, `peças, qualidade {quality}`)
+			t.equal(lights, 0, `luzes, qualidade {quality}`)
 		end
 	end)
 

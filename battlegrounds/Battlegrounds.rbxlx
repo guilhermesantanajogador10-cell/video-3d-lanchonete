@@ -364,6 +364,28 @@ clip("AirBlock", 0.5, true, {
 	} },
 })
 
+-- Impactos no ar: sem chão para apoiar, as pernas sobem e o corpo dobra no golpe.
+clip("AirHitLeft", 0.45, false, {
+	{ 0, "Linear", {
+		Root = { -24, 38, 14 }, Position = { 0, 0, 0.4 }, Neck = { 22, 46, 0 }, RightArm = { 62, 0, 48 },
+		LeftArm = { 44, 0, -62 }, RightLeg = { 62, 0, 12 }, LeftLeg = { 40, 0, -14 },
+	} },
+	{ 0.45, "Out", {
+		Root = { 8, 10, 5 }, Position = { 0, 0, 0.1 }, Neck = { 14, 10, 0 }, RightArm = { 30, 0, 34 },
+		LeftArm = { 22, 0, -38 }, RightLeg = { 30, 0, 8 }, LeftLeg = { -4, 0, -8 },
+	} },
+})
+clip("AirHitRight", 0.45, false, {
+	{ 0, "Linear", {
+		Root = { -22, -40, -14 }, Position = { 0, 0, 0.4 }, Neck = { 20, -48, 0 }, RightArm = { 44, 0, 62 },
+		LeftArm = { 62, 0, -48 }, RightLeg = { 38, 0, 14 }, LeftLeg = { 60, 0, -12 },
+	} },
+	{ 0.45, "Out", {
+		Root = { 8, -10, -5 }, Position = { 0, 0, 0.1 }, Neck = { 14, -10, 0 }, RightArm = { 22, 0, 38 },
+		LeftArm = { 30, 0, -34 }, RightLeg = { -4, 0, 8 }, LeftLeg = { 30, 0, -8 },
+	} },
+})
+
 addInstinctiveWarrior(clip :: any)
 
 local Locomotion = {}
@@ -602,6 +624,17 @@ return function(add: AddClip)
 		} },
 		{ 0.76, "Linear", { Root = { 20, 0, 0 }, Position = { 0, 0.2, 0 }, RightArm = { -22, 0, 58 }, LeftArm = { -22, 0, -58 } } },
 		{ 1.00, "InOut", "GUARD" },
+	})
+
+	-- Parado no Instinto Divino: em pé e sem guarda. A calma é a postura dele.
+	local CALM = {
+		Root = { 2, -24, 0 }, Position = { 0, 0, 0 }, Neck = { -5, 0, 0 }, RightArm = { 4, 0, 13 }, LeftArm = { 12, 0, -12 },
+		RightLeg = { -9, 0, 6 }, LeftLeg = { 11, 0, -6 },
+	}
+	add("UltimateIdle", 3.2, true, {
+		{ 0, "Linear", CALM },
+		{ 1.6, "InOut", { Root = { 0, -21, 0 }, Position = { 0, -0.07, 0 }, RightArm = { 8, 0, 18 }, LeftArm = { 17, 0, -17 } } },
+		{ 3.2, "InOut", CALM },
 	})
 end
 ]]></string>
@@ -2787,6 +2820,18 @@ return PositionHistory
         </Properties>
         <Item class="ModuleScript" referent="22">
           <Properties>
+            <string name="Name">Audio</string>
+            <string name="Source"><![CDATA[--!strict
+-- ID do pacote de sons (assets/aurabreak-sons.ogg) depois de enviado ao Roblox.
+-- Vazio: o jogo usa os sons embutidos do Roblox como reserva.
+-- Passo a passo: docs/SONS.md
+
+return { PackId = "" }
+]]></string>
+          </Properties>
+        </Item>
+        <Item class="ModuleScript" referent="23">
+          <Properties>
             <string name="Name">Combat</string>
             <string name="Source"><![CDATA[--!strict
 -- Todos os números de balanceamento do combate. Unidades: segundos, studs, % de vida.
@@ -2888,11 +2933,11 @@ return table.freeze(Combat)
           </Properties>
         </Item>
       </Item>
-      <Item class="Folder" referent="23">
+      <Item class="Folder" referent="24">
         <Properties>
           <string name="Name">Movement</string>
         </Properties>
-        <Item class="ModuleScript" referent="24">
+        <Item class="ModuleScript" referent="25">
           <Properties>
             <string name="Name">Ground</string>
             <string name="Source"><![CDATA[--!strict
@@ -2918,7 +2963,7 @@ return Ground
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="25">
+        <Item class="ModuleScript" referent="26">
           <Properties>
             <string name="Name">Mover</string>
             <string name="Source"><![CDATA[--!strict
@@ -3069,11 +3114,11 @@ return Mover
           </Properties>
         </Item>
       </Item>
-      <Item class="Folder" referent="26">
+      <Item class="Folder" referent="27">
         <Properties>
           <string name="Name">Network</string>
         </Properties>
-        <Item class="ModuleScript" referent="27">
+        <Item class="ModuleScript" referent="28">
           <Properties>
             <string name="Name">IntentCodec</string>
             <string name="Source"><![CDATA[--!strict
@@ -3155,7 +3200,7 @@ return IntentCodec
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="28">
+        <Item class="ModuleScript" referent="29">
           <Properties>
             <string name="Name">Net</string>
             <string name="Source"><![CDATA[--!strict
@@ -3200,7 +3245,7 @@ return Net
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="29">
+        <Item class="ModuleScript" referent="30">
           <Properties>
             <string name="Name">RateLimiter</string>
             <string name="Source"><![CDATA[--!strict
@@ -3242,11 +3287,11 @@ return RateLimiter
           </Properties>
         </Item>
       </Item>
-      <Item class="Folder" referent="30">
+      <Item class="Folder" referent="31">
         <Properties>
           <string name="Name">Rig</string>
         </Properties>
-        <Item class="ModuleScript" referent="31">
+        <Item class="ModuleScript" referent="32">
           <Properties>
             <string name="Name">Joints</string>
             <string name="Source"><![CDATA[--!strict
@@ -3325,7 +3370,7 @@ return Joints
           </Properties>
         </Item>
       </Item>
-      <Item class="ModuleScript" referent="32">
+      <Item class="ModuleScript" referent="33">
         <Properties>
           <string name="Name">Types</string>
           <string name="Source"><![CDATA[--!strict
@@ -3497,11 +3542,11 @@ return nil
       </Item>
     </Item>
   </Item>
-  <Item class="ServerScriptService" referent="33">
+  <Item class="ServerScriptService" referent="34">
     <Properties>
       <string name="Name">ServerScriptService</string>
     </Properties>
-    <Item class="Script" referent="34">
+    <Item class="Script" referent="35">
       <Properties>
         <string name="Name">Server</string>
         <token name="RunContext">0</token>
@@ -3528,7 +3573,7 @@ CharacterService.start()
 task.spawn(DummyService.start)
 ]]></string>
       </Properties>
-      <Item class="ModuleScript" referent="35">
+      <Item class="ModuleScript" referent="36">
         <Properties>
           <string name="Name">Collision</string>
           <string name="Source"><![CDATA[--!strict
@@ -3558,7 +3603,7 @@ return Collision
 ]]></string>
         </Properties>
       </Item>
-      <Item class="ModuleScript" referent="36">
+      <Item class="ModuleScript" referent="37">
         <Properties>
           <string name="Name">FighterRegistry</string>
           <string name="Source"><![CDATA[--!strict
@@ -3676,11 +3721,11 @@ return FighterRegistry
 ]]></string>
         </Properties>
       </Item>
-      <Item class="Folder" referent="37">
+      <Item class="Folder" referent="38">
         <Properties>
           <string name="Name">Rig</string>
         </Properties>
-        <Item class="ModuleScript" referent="38">
+        <Item class="ModuleScript" referent="39">
           <Properties>
             <string name="Name">RigBuilder</string>
             <string name="Source"><![CDATA[--!strict
@@ -3853,11 +3898,11 @@ return RigBuilder
           </Properties>
         </Item>
       </Item>
-      <Item class="Folder" referent="39">
+      <Item class="Folder" referent="40">
         <Properties>
           <string name="Name">Systems</string>
         </Properties>
-        <Item class="ModuleScript" referent="40">
+        <Item class="ModuleScript" referent="41">
           <Properties>
             <string name="Name">BlinkService</string>
             <string name="Source"><![CDATA[--!strict
@@ -3991,7 +4036,7 @@ return BlinkService
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="41">
+        <Item class="ModuleScript" referent="42">
           <Properties>
             <string name="Name">CharacterService</string>
             <string name="Source"><![CDATA[--!strict
@@ -4079,7 +4124,7 @@ return CharacterService
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="42">
+        <Item class="ModuleScript" referent="43">
           <Properties>
             <string name="Name">CombatService</string>
             <string name="Source"><![CDATA[--!strict
@@ -4410,7 +4455,7 @@ return CombatService
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="43">
+        <Item class="ModuleScript" referent="44">
           <Properties>
             <string name="Name">DevTools</string>
             <string name="Source"><![CDATA[--!strict
@@ -4458,7 +4503,7 @@ return DevTools
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="44">
+        <Item class="ModuleScript" referent="45">
           <Properties>
             <string name="Name">DummyService</string>
             <string name="Source"><![CDATA[--!strict
@@ -4596,7 +4641,7 @@ return DummyService
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="45">
+        <Item class="ModuleScript" referent="46">
           <Properties>
             <string name="Name">MovementGuard</string>
             <string name="Source"><![CDATA[--!strict
@@ -4806,7 +4851,7 @@ return MovementGuard
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="46">
+        <Item class="ModuleScript" referent="47">
           <Properties>
             <string name="Name">ReactionService</string>
             <string name="Source"><![CDATA[--!strict
@@ -5092,11 +5137,11 @@ return ReactionService
       </Item>
     </Item>
   </Item>
-  <Item class="ServerStorage" referent="47">
+  <Item class="ServerStorage" referent="48">
     <Properties>
       <string name="Name">ServerStorage</string>
     </Properties>
-    <Item class="ModuleScript" referent="48">
+    <Item class="ModuleScript" referent="49">
       <Properties>
         <string name="Name">ServerConfig</string>
         <string name="Source"><![CDATA[--!strict
@@ -5127,18 +5172,18 @@ return table.freeze({
       </Properties>
     </Item>
   </Item>
-  <Item class="StarterGui" referent="49">
+  <Item class="StarterGui" referent="50">
     <Properties>
       <string name="Name">StarterGui</string>
     </Properties>
-    <Item class="ScreenGui" referent="50">
+    <Item class="ScreenGui" referent="51">
       <Properties>
         <string name="Name">DevOverlay</string>
         <bool name="Enabled">false</bool>
         <token name="ScreenInsets">2</token>
         <bool name="ResetOnSpawn">false</bool>
       </Properties>
-      <Item class="TextLabel" referent="51">
+      <Item class="TextLabel" referent="52">
         <Properties>
           <string name="Name">Readout</string>
           <Vector2 name="AnchorPoint">
@@ -5181,7 +5226,7 @@ return table.freeze({
           <token name="TextXAlignment">0</token>
           <token name="TextYAlignment">1</token>
         </Properties>
-        <Item class="UIPadding" referent="52">
+        <Item class="UIPadding" referent="53">
           <Properties>
             <string name="Name">Padding</string>
             <UDim name="PaddingLeft">
@@ -5197,7 +5242,7 @@ return table.freeze({
       </Item>
     </Item>
   </Item>
-  <Item class="StarterPlayer" referent="53">
+  <Item class="StarterPlayer" referent="54">
     <Properties>
       <string name="Name">StarterPlayer</string>
       <float name="CharacterJumpPower">50</float>
@@ -5205,11 +5250,11 @@ return table.freeze({
       <float name="CharacterWalkSpeed">20</float>
       <bool name="EnableMouseLockOption">true</bool>
     </Properties>
-    <Item class="StarterCharacterScripts" referent="54">
+    <Item class="StarterCharacterScripts" referent="55">
       <Properties>
         <string name="Name">StarterCharacterScripts</string>
       </Properties>
-      <Item class="LocalScript" referent="55">
+      <Item class="LocalScript" referent="56">
         <Properties>
           <string name="Name">Animate</string>
           <string name="Source"><![CDATA[-- Vazio de propósito: o nome "Animate" impede o Roblox de inserir o script de
@@ -5217,7 +5262,7 @@ return table.freeze({
 ]]></string>
         </Properties>
       </Item>
-      <Item class="Script" referent="56">
+      <Item class="Script" referent="57">
         <Properties>
           <string name="Name">Health</string>
           <token name="RunContext">0</token>
@@ -5227,11 +5272,11 @@ return table.freeze({
         </Properties>
       </Item>
     </Item>
-    <Item class="StarterPlayerScripts" referent="57">
+    <Item class="StarterPlayerScripts" referent="58">
       <Properties>
         <string name="Name">StarterPlayerScripts</string>
       </Properties>
-      <Item class="LocalScript" referent="58">
+      <Item class="LocalScript" referent="59">
         <Properties>
           <string name="Name">Client</string>
           <string name="Source"><![CDATA[--!strict
@@ -5254,16 +5299,16 @@ LocalFighter.start()
 task.spawn(DevOverlayController.start)
 ]]></string>
         </Properties>
-        <Item class="Folder" referent="59">
+        <Item class="Folder" referent="60">
           <Properties>
             <string name="Name">Controllers</string>
           </Properties>
-          <Item class="ModuleScript" referent="60">
+          <Item class="ModuleScript" referent="61">
             <Properties>
               <string name="Name">AbilityEffects</string>
               <string name="Source"><![CDATA[--!strict
--- Efeitos das habilidades, montados só com geometria e Beams: nenhuma textura
--- ou malha externa. Tudo sai de reservas reaproveitadas, e o laço por quadro só
+-- Efeitos das habilidades e dos acertos fortes, montados só com geometria, Beams e
+-- luz: nenhuma textura ou malha externa. Tudo sai de reservas reaproveitadas, e o laço por quadro só
 -- existe enquanto há efeito na tela.
 --
 -- Quem chama é o EffectsController, pelos marcadores (cues) de cada golpe.
@@ -5274,11 +5319,13 @@ local Workspace = game:GetService("Workspace")
 
 local Types = require(ReplicatedStorage.Shared.Types)
 local Aim = require(ReplicatedStorage.Shared.Combat.Aim)
+local SoundPlayer = require(script.Parent.Parent.SoundPlayer)
 
 export type Context = {
 	model: Model,
 	root: BasePart,
 	attack: Types.AttackSpec?,
+	startedAt: number?, -- início do golpe, no relógio do servidor
 	color: Color3,
 	quality: number, -- 1 a 3
 	alive: () -> boolean, -- falso quando o golpe foi interrompido
@@ -5292,6 +5339,7 @@ type Effect = {
 	alive: (() -> boolean)?,
 }
 type Ribbon = { beam: Beam, a0: Attachment, a1: Attachment }
+type Glow = { attachment: Attachment, light: PointLight }
 
 local AbilityEffects = {}
 
@@ -5302,23 +5350,35 @@ local LIMBS = { "Torso", "Head", "Right Arm", "Left Arm", "Right Leg", "Left Leg
 local MAX_RIBBONS = 90
 local MAX_PARTS = 70
 local RESERVED_PARTS = 16 -- só para raio, carga e dragão: um golpe nunca fica invisível
+local MAX_GLOWS = 4 -- luz é cara no celular
+local AURA_DISTANCE = 130
+local FALL = 90 -- gravidade dos pedaços de chão
 
 -- Transparências prontas em 33 degraus: criar uma por faixa e por quadro geraria
 -- lixo sem parar.
 local VEIL_STEPS = 32
 local veils: { NumberSequence } = {}
+local softVeils: { NumberSequence } = {} -- iguais, mas a ponta grossa se dissolve
 for step = 0, VEIL_STEPS do
-	veils[step + 1] = NumberSequence.new(step / VEIL_STEPS)
+	local value = step / VEIL_STEPS
+	veils[step + 1] = NumberSequence.new(value)
+	softVeils[step + 1] = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, value),
+		NumberSequenceKeypoint.new(0.7, value),
+		NumberSequenceKeypoint.new(1, 1),
+	})
 end
 
-local function veil(transparency: number): NumberSequence
-	return veils[math.floor(math.clamp(transparency, 0, 1) * VEIL_STEPS + 0.5) + 1]
+local function veil(transparency: number, isSoft: boolean?): NumberSequence
+	local index = math.floor(math.clamp(transparency, 0, 1) * VEIL_STEPS + 0.5) + 1
+	return if isSoft then softVeils[index] else veils[index]
 end
 
 local stage: Part -- fica na origem: attachment local = posição no mundo
 local ribbonPool: { Ribbon } = {}
 local partPool: { Part } = {}
-local ribbonCount, partCount = 0, 0
+local glowPool: { Glow } = {}
+local ribbonCount, partCount, glowCount = 0, 0, 0
 local effects: { Effect } = {}
 local connection: RBXScriptConnection? = nil
 local auras: { [Model]: { Instance } } = {}
@@ -5385,9 +5445,9 @@ local function takePart(shape: Enum.PartType, color: Color3, isExtra: boolean?):
 		part.CanQuery = false
 		part.CanTouch = false
 		part.CastShadow = false
-		part.Material = Enum.Material.Neon
 	end
 	local result = part :: Part
+	result.Material = Enum.Material.Neon
 	result.Shape = shape
 	result.Color = color
 	result.Transparency = 0
@@ -5434,6 +5494,43 @@ local function run(
 	end
 end
 
+-- Luz passageira que segue um ponto. Sem sombra, e nenhuma na qualidade baixa.
+local function glow(
+	context: Context,
+	range: number,
+	brightness: number,
+	duration: number,
+	where: () -> Vector3,
+	alive: (() -> boolean)?
+)
+	if context.quality < 2 then
+		return
+	end
+	local taken = table.remove(glowPool)
+	if not taken then
+		if glowCount >= MAX_GLOWS then
+			return
+		end
+		glowCount += 1
+		local attachment, light = Instance.new("Attachment"), Instance.new("PointLight")
+		attachment.Parent = stage
+		light.Shadows = false
+		light.Parent = attachment
+		taken = { attachment = attachment, light = light }
+	end
+	local result = taken :: Glow
+	result.light.Color = context.color
+	result.light.Range = range
+	result.light.Enabled = true
+	run(duration, function(alpha)
+		result.attachment.Position = where()
+		result.light.Brightness = brightness * (1 - alpha * alpha)
+	end, function()
+		result.light.Enabled = false
+		table.insert(glowPool, result)
+	end, alive)
+end
+
 -------------------------------------------------------------------------------
 -- Peças básicas
 -------------------------------------------------------------------------------
@@ -5451,10 +5548,11 @@ local function place(ribbon: Ribbon, from: Vector3, to: Vector3, tangent0: Vecto
 	ribbon.beam.CurveSize1 = handle
 end
 
+-- Duas metades que se perseguem: a ponta fina de uma encontra a grossa da outra.
 local function setRing(halves: { Ribbon }, center: Vector3, u: Vector3, v: Vector3, radius: number)
 	for index, half in halves do
-		local side = if index == 1 then v else -v
-		place(half, center - u * radius, center + u * radius, side, -side, radius * ARC)
+		local way = if index == 1 then 1 else -1
+		place(half, center - u * radius * way, center + u * radius * way, v * way, v * -way, radius * ARC)
 	end
 end
 
@@ -5462,7 +5560,8 @@ local function easeOut(x: number): number
 	return 1 - (1 - x) ^ 3
 end
 
--- Anel que se expande (ou recolhe) no plano perpendicular a "normal".
+-- Onda que se expande (ou recolhe) girando no plano perpendicular a "normal". São duas
+-- pinceladas que afinam, e não um círculo fechado de espessura igual.
 local function ring(center: Vector3, normal: Vector3, from: number, to: number, width: number, color: Color3, duration: number)
 	local first, second = takeRibbon(color, width, width), takeRibbon(color, width, width)
 	if not first or not second then
@@ -5473,12 +5572,15 @@ local function ring(center: Vector3, normal: Vector3, from: number, to: number, 
 	local halves = { first, second }
 	local u = normal:Cross(if math.abs(normal.Y) > 0.9 then Vector3.xAxis else UP).Unit
 	local v = normal:Cross(u).Unit
+	local start = math.random() * math.pi * 2
 	run(duration, function(alpha)
-		setRing(halves, center, u, v, from + (to - from) * easeOut(alpha))
+		local turn = start + easeOut(alpha) * 1.7
+		local cos, sin = math.cos(turn), math.sin(turn)
+		setRing(halves, center, u * cos + v * sin, v * cos - u * sin, from + (to - from) * easeOut(alpha))
 		for _, half in halves do
-			half.beam.Width0 = width * (1 - alpha)
-			half.beam.Width1 = width * (1 - alpha)
-			half.beam.Transparency = veil(alpha * alpha)
+			half.beam.Width0 = 0
+			half.beam.Width1 = 1.5 * width * (1 - alpha)
+			half.beam.Transparency = veil(alpha * alpha, true)
 		end
 	end, function()
 		giveRibbon(first)
@@ -5487,9 +5589,16 @@ local function ring(center: Vector3, normal: Vector3, from: number, to: number, 
 end
 
 -- Riscos retos que nascem num ponto e correm numa direção.
-local function streaks(count: number, color: Color3, duration: number, path: (index: number) -> (Vector3, Vector3))
+local function streaks(
+	count: number,
+	color: Color3,
+	duration: number,
+	path: (index: number) -> (Vector3, Vector3),
+	thickness: number?
+)
+	local width = thickness or 0.36
 	for index = 1, count do
-		local streak = takeRibbon(if index % 3 == 0 then WHITE else color, 0.05, 0.42)
+		local streak = takeRibbon(if index % 3 == 0 then WHITE else color, 0, width)
 		if not streak then
 			return
 		end
@@ -5557,14 +5666,16 @@ end
 -------------------------------------------------------------------------------
 
 local function charge(context: Context, scale: number)
-	local attack = context.attack
-	if not attack then
+	local attack, startedAt = context.attack, context.startedAt
+	if not attack or not startedAt then
 		return
 	end
 	local root = context.root
-	local duration = attack.hits[1].at
+	-- Acaba quando o raio sai, mesmo se o aviso chegou atrasado pela rede.
+	local duration = math.max(0.05, startedAt + attack.hits[1].at - Workspace:GetServerTimeNow())
 	-- Núcleo facetado girando, com arcos que se fecham sobre ele.
 	local core = takePart(Enum.PartType.Block, WHITE)
+	local husk = takePart(Enum.PartType.Block, context.color)
 	local arcs: { Ribbon } = {}
 	for _ = 1, context.quality + 1 do
 		local arc = takeRibbon(context.color, 0.14 * scale, 0.5 * scale)
@@ -5574,10 +5685,16 @@ local function charge(context: Context, scale: number)
 	end
 	run(duration, function(alpha, elapsed)
 		local center = handsOf(root) - aimOf(root) * 0.6
+		local size = (0.2 + 0.7 * alpha) * scale * (0.9 + 0.1 * math.sin(elapsed * 60))
 		if core then
-			local size = (0.25 + 0.95 * alpha) * scale * (0.9 + 0.1 * math.sin(elapsed * 60))
 			core.Size = Vector3.one * size
 			core.CFrame = CFrame.new(center) * CFrame.Angles(elapsed * 9, elapsed * 13, elapsed * 7)
+		end
+		if husk then
+			-- Casca translúcida no sentido contrário: as quinas cintilam.
+			husk.Size = Vector3.one * size * 1.55
+			husk.CFrame = CFrame.new(center) * CFrame.Angles(-elapsed * 6, -elapsed * 10, elapsed * 11)
+			husk.Transparency = 0.6
 		end
 		for index, arc in arcs do
 			local spin = elapsed * (7 + index) + index * 2.1
@@ -5589,9 +5706,14 @@ local function charge(context: Context, scale: number)
 		end
 	end, function()
 		givePart(core)
+		givePart(husk)
 		for _, arc in arcs do
 			giveRibbon(arc)
 		end
+	end, context.alive)
+
+	glow(context, 9 * scale, 2.2, duration, function()
+		return handsOf(root)
 	end, context.alive)
 
 	-- O chão responde: anéis correm para dentro.
@@ -5641,7 +5763,7 @@ local function wave(context: Context)
 		local diameter = width * swell * fade * flicker
 		local middle = CFrame.lookAlong(origin + direction * length / 2, direction) * CFrame.Angles(0, math.pi / 2, 0)
 		if core then
-			core.Size = Vector3.new(length, diameter * 0.42, diameter * 0.42)
+			core.Size = Vector3.new(length, diameter * 0.34, diameter * 0.34)
 			core.CFrame = middle
 		end
 		if shell then
@@ -5651,12 +5773,17 @@ local function wave(context: Context)
 		end
 		local right = direction:Cross(UP).Unit
 		local above = right:Cross(direction)
+		-- Fitas torcidas rente ao feixe: a abertura é medida pelo diâmetro, e não pelo
+		-- comprimento, senão viram uma gaiola em volta dele.
+		local handle = length * 0.4
+		local spread = math.min(0.5, diameter * 1.1 / handle)
 		for index, strand in strands do
 			local angle = elapsed * 24 + index * math.pi * 2 / #strands
 			local side = right * math.cos(angle) + above * math.sin(angle)
-			local tangent0 = (direction + side * 0.55).Unit
-			local tangent1 = (direction - side * 0.55).Unit
-			place(strand, origin + side * diameter * 0.25, origin + direction * length, tangent0, tangent1, length * 0.4)
+			local twisted = right * math.cos(angle + 2.4) + above * math.sin(angle + 2.4)
+			local tangent0 = (direction + side * spread).Unit
+			local tangent1 = (direction - twisted * spread).Unit
+			place(strand, origin + side * diameter * 0.2, origin + direction * length, tangent0, tangent1, handle)
 			strand.beam.Transparency = veil(1 - 0.7 * fade)
 		end
 		if elapsed >= nextRing and fade == 1 then
@@ -5672,6 +5799,9 @@ local function wave(context: Context)
 		end
 	end, context.alive)
 
+	glow(context, 14 + width, 3.2, duration, function()
+		return handsOf(root) + aimOf(root) * 4
+	end, context.alive)
 	ring(handsOf(root), aimOf(root), width * 0.3, width * 1.3, 0.8, WHITE, 0.22)
 	ring(feetOf(root), UP, 1, width * 1.8, 0.5, context.color, 0.35)
 end
@@ -5707,13 +5837,23 @@ local function dragon(context: Context)
 	local bones: { Ribbon } = {}
 	for index = 1, NODES - 1 do
 		local thickness = 2.5 * (1 - (index - 1) / NODES)
-		local bone = takeRibbon(if index % 2 == 0 then WHITE else context.color, thickness, thickness * 0.92)
+		-- Um corpo só, que clareia da cauda para a cabeça.
+		local bone = takeRibbon(context.color:Lerp(WHITE, 0.55 * (1 - index / NODES)), thickness, thickness * 0.92)
 		if not bone then
 			break
 		end
 		table.insert(bones, bone)
 	end
-	local skull = takePart(Enum.PartType.Block, WHITE)
+	local shade = context.color:Lerp(Color3.new(0, 0, 0), 0.45)
+	local fins: { Part } = {}
+	for _ = 1, 2 * context.quality do
+		local fin = takePart(Enum.PartType.Wedge, WHITE, true)
+		if fin then
+			table.insert(fins, fin)
+		end
+	end
+	local skull = takePart(Enum.PartType.Block, shade)
+	local eyeL, eyeR = takePart(Enum.PartType.Block, WHITE), takePart(Enum.PartType.Block, WHITE)
 	local snout = takePart(Enum.PartType.Wedge, context.color)
 	local jaw = takePart(Enum.PartType.Wedge, context.color)
 	local hornL, hornR = takePart(Enum.PartType.Wedge, WHITE), takePart(Enum.PartType.Wedge, WHITE)
@@ -5739,6 +5879,8 @@ local function dragon(context: Context)
 	attach(jaw, Vector3.new(1.3, 0.6, 1.9), CFrame.new(0, -0.55, -1.5))
 	attach(hornL, Vector3.new(0.3, 0.5, 2.2), CFrame.new(-0.7, 1.1, 1.3) * CFrame.Angles(-0.5, 0.25, 0))
 	attach(hornR, Vector3.new(0.3, 0.5, 2.2), CFrame.new(0.7, 1.1, 1.3) * CFrame.Angles(-0.5, -0.25, 0))
+	attach(eyeL, Vector3.new(0.16, 0.3, 0.7), CFrame.new(-1.06, 0.45, -0.5) * CFrame.Angles(0.35, 0, 0))
+	attach(eyeR, Vector3.new(0.16, 0.3, 0.7), CFrame.new(1.06, 0.45, -0.5) * CFrame.Angles(0.35, 0, 0))
 	local nodes: { Vector3 } = {}
 
 	local function placeWhisker(whisker: Ribbon?, side: number, frame: CFrame, elapsed: number, fade: number)
@@ -5795,6 +5937,21 @@ local function dragon(context: Context)
 			end
 		end
 
+		-- Crista: uma barbatana a cada duas vértebras, menor perto da cauda.
+		for index, fin in fins do
+			local a, b = nodes[index * 2], nodes[index * 2 - 1]
+			if a and b then
+				local along = (b - a).Unit
+				local size = 1.5 * (1 - index * 2 / NODES) + 0.4
+				fin.Size = Vector3.new(0.18, size, size * 1.1)
+				fin.CFrame = CFrame.lookAlong(a, along, if math.abs(along.Y) > 0.95 then -forward else UP)
+					* CFrame.new(0, size * 0.5 + 1.1 * (1 - index * 2 / NODES), 0)
+				fin.Transparency = 1 - 0.85 * fade
+			else
+				fin.Transparency = 1
+			end
+		end
+
 		local frame = CFrame.lookAlong(head, heading, if math.abs(heading.Y) > 0.95 then right else UP)
 		local open = 0.35 + 0.15 * math.sin(elapsed * 30)
 		for _, piece in pieces do
@@ -5814,10 +5971,104 @@ local function dragon(context: Context)
 		for _, piece in pieces do
 			givePart(piece.part)
 		end
+		for _, fin in fins do
+			givePart(fin)
+		end
 		giveRibbon(whiskerL)
 		giveRibbon(whiskerR)
 	end, context.alive)
+	glow(context, 20, 3, duration, function()
+		return trail[1]
+	end, context.alive)
 	ring(root.Position, aimOf(root), 1, 7, 1, WHITE, 0.3)
+end
+
+-------------------------------------------------------------------------------
+-- Impactos, chão e velocidade
+-------------------------------------------------------------------------------
+
+-- Estilhaços que abrem em leque em volta do ponto atingido. O golpe forte abre mais,
+-- com uma onda de frente e luz.
+function AbilityEffects.impact(context: Context, point: Vector3, toward: Vector3, heavy: boolean)
+	local normal = if toward.Magnitude > 0.1 then toward.Unit else UP
+	local across = normal:Cross(if math.abs(normal.Y) > 0.9 then Vector3.xAxis else UP).Unit
+	local count = if heavy then 2 * context.quality + 1 else context.quality + 1
+	local reach = if heavy then 5 else 2.4
+	local turn = math.random() * math.pi * 2
+	streaks(count, context.color, if heavy then 0.2 else 0.13, function(index)
+		local side = CFrame.fromAxisAngle(normal, turn + index * math.pi * 2 / count) * across
+		return point + side * 0.5, side * reach * (1 + math.random() * 0.5) - normal * 1.2
+	end, if heavy then 0.5 else 0.26)
+	if not heavy then
+		return
+	end
+	ring(point, normal, 0.5, 4.2, 0.7, WHITE, 0.2)
+	glow(context, 13, 3.5, 0.16, function()
+		return point
+	end)
+end
+
+-- Corpo cravado no chão: onda rasa e pedaços da cor do próprio piso.
+function AbilityEffects.breakGround(context: Context, from: Vector3)
+	local hit = Workspace:Raycast(from, -UP * 14, wallParams)
+	if not hit then
+		return
+	end
+	local ground = hit.Position
+	local surface = hit.Instance :: BasePart?
+	ring(ground + UP * 0.15, UP, 1, 9, 0.8, WHITE, 0.32)
+
+	type Chunk = { part: Part, velocity: Vector3, spin: Vector3 }
+	local chunks: { Chunk } = {}
+	local count = 2 + 2 * context.quality
+	for index = 1, count do
+		local part = takePart(Enum.PartType.Block, if surface then surface.Color else Color3.fromRGB(120, 116, 110), true)
+		if not part then
+			break
+		end
+		part.Material = if surface then surface.Material else Enum.Material.Slate
+		part.Size = Vector3.new(0.5 + math.random() * 0.8, 0.4 + math.random() * 0.5, 0.5 + math.random() * 0.8)
+		local angle = (index + math.random() * 0.6) * math.pi * 2 / count
+		table.insert(chunks, {
+			part = part,
+			velocity = Vector3.new(math.cos(angle) * 12, 13 + math.random() * 9, math.sin(angle) * 12),
+			spin = Vector3.new(math.random(), math.random(), math.random()) * 9,
+		})
+	end
+	run(0.8, function(alpha, elapsed)
+		for _, chunk in chunks do
+			local height = math.max(0.1, chunk.velocity.Y * elapsed - FALL * elapsed * elapsed / 2)
+			local spin = chunk.spin * elapsed
+			chunk.part.CFrame = CFrame.new(ground + Vector3.new(chunk.velocity.X * elapsed, height, chunk.velocity.Z * elapsed))
+				* CFrame.Angles(spin.X, spin.Y, spin.Z)
+			chunk.part.Transparency = math.clamp((alpha - 0.65) / 0.35, 0, 1)
+		end
+	end, function()
+		for _, chunk in chunks do
+			givePart(chunk.part)
+		end
+	end)
+end
+
+-- Arranque do dash: poucos riscos, no sentido contrário ao do corpo.
+function AbilityEffects.dash(context: Context, travel: Vector3)
+	if travel.Magnitude < 1 then
+		return
+	end
+	local root = context.root
+	streaks(context.quality + 1, WHITE, 0.18, function()
+		return root.Position + randomAround(1.3) + UP * (math.random() * 3 - 1.5), travel.Unit * -6
+	end)
+end
+
+-- Linhas paradas no ar por onde o voo passa. Ficam longe do centro da tela.
+function AbilityEffects.speedLines(context: Context, velocity: Vector3)
+	local direction = velocity.Unit
+	local across = direction:Cross(if math.abs(direction.Y) > 0.9 then Vector3.xAxis else UP).Unit
+	streaks(context.quality, WHITE, 0.3, function()
+		local side = CFrame.fromAxisAngle(direction, math.random() * math.pi * 2) * across
+		return context.root.Position + direction * 24 + side * (4.5 + math.random() * 5), direction * -34
+	end, 0.13)
 end
 
 -------------------------------------------------------------------------------
@@ -5912,6 +6163,9 @@ function AbilityEffects.counter(context: Context, attacker: BasePart)
 	local toward = attacker.Position - context.root.Position
 	local normal = if toward.Magnitude > 0.1 then toward.Unit else UP
 	afterimage(context, 0.45, 0.8)
+	glow(context, 14, 3, 0.2, function()
+		return context.root.Position + normal * 1.5
+	end)
 	ring(context.root.Position + normal * 1.5, normal, 0.5, 6, 1, WHITE, 0.26)
 	ring(context.root.Position + normal * 1.5, normal, 0.3, 3.6, 0.6, context.color, 0.34)
 end
@@ -5931,10 +6185,46 @@ function AbilityEffects.awaken(context: Context)
 		ring(center, UP, 1, 18, 1.6, WHITE, 0.5)
 		ring(center + UP * 2.5, UP, 1, 11, 0.9, context.color, 0.55)
 		afterimage(context, 0.6, 0.8)
+		glow(context, 26, 5, 0.6, function()
+			return context.root.Position
+		end)
 		streaks(7 * context.quality, context.color, 0.6, function()
 			return center + randomAround(1.5 + math.random() * 4), UP * (14 + math.random() * 14)
 		end)
 	end)
+end
+
+-- Arcos que sobem girando em volta do corpo enquanto a Ultimate dura.
+local function swirl(context: Context, light: PointLight, alive: () -> boolean)
+	local root = context.root
+	local arcs: { Ribbon } = {}
+	for _ = 1, context.quality - 1 do
+		local arc = takeRibbon(context.color, 0.05, 0.34)
+		if arc then
+			table.insert(arcs, arc)
+		end
+	end
+	run(math.huge, function(_, elapsed)
+		local camera = Workspace.CurrentCamera
+		local near = camera ~= nil and (camera.CFrame.Position - root.Position).Magnitude < AURA_DISTANCE
+		light.Brightness = 1.5 + 0.35 * math.sin(elapsed * 7)
+		for index, arc in arcs do
+			arc.beam.Enabled = near
+			if near then
+				local climb = (elapsed * 0.75 + index / #arcs) % 1
+				local turn = CFrame.Angles(0.18, elapsed * 5 + index * 2.4, 0)
+				local u, v = turn.XVector, turn.ZVector
+				local radius = 2.5 - 0.9 * climb
+				local center = root.Position + UP * (climb * 5.6 - 2.8)
+				place(arc, center - u * radius, center + u * radius, v, -v, radius * ARC)
+				arc.beam.Transparency = veil(1 - 0.75 * math.sin(climb * math.pi))
+			end
+		end
+	end, function()
+		for _, arc in arcs do
+			giveRibbon(arc)
+		end
+	end, alive)
 end
 
 local function removeAura(model: Model)
@@ -5976,6 +6266,11 @@ function AbilityEffects.setAura(context: Context, active: boolean)
 	})
 	flame.Parent = torso
 	local parts: { Instance } = { flame }
+	local hum = SoundPlayer.loop("Aura", torso)
+	if hum then
+		table.insert(parts, hum)
+	end
+	auras[model] = parts
 	if context.quality >= 2 then
 		local light = Instance.new("PointLight")
 		light.Name = "AuraLight"
@@ -5985,8 +6280,10 @@ function AbilityEffects.setAura(context: Context, active: boolean)
 		light.Shadows = false
 		light.Parent = torso
 		table.insert(parts, light)
+		swirl(context, light, function()
+			return auras[model] == parts
+		end)
 	end
-	auras[model] = parts
 end
 
 function AbilityEffects.forget(model: Model)
@@ -6007,15 +6304,15 @@ function AbilityEffects.start()
 end
 
 -- Usado nos testes: nada pode ficar preso depois que os efeitos acabam.
-function AbilityEffects.usage(): (number, number, number)
-	return #effects, ribbonCount - #ribbonPool, partCount - #partPool
+function AbilityEffects.usage(): (number, number, number, number)
+	return #effects, ribbonCount - #ribbonPool, partCount - #partPool, glowCount - #glowPool
 end
 
 return AbilityEffects
 ]]></string>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="61">
+          <Item class="ModuleScript" referent="62">
             <Properties>
               <string name="Name">AbilityHud</string>
               <string name="Source"><![CDATA[--!strict
@@ -6135,7 +6432,7 @@ return AbilityHud
 ]]></string>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="62">
+          <Item class="ModuleScript" referent="63">
             <Properties>
               <string name="Name">AnimationController</string>
               <string name="Source"><![CDATA[--!strict
@@ -6183,6 +6480,13 @@ local TOO_FAR = 300
 local FAR_INTERVAL = 1 / 20
 
 local clips = Clips.clips
+local REACTIONS: { [PoseMath.Clip]: boolean } = {
+	[clips.HitLeft] = true,
+	[clips.HitRight] = true,
+	[clips.AirHitLeft] = true,
+	[clips.AirHitRight] = true,
+	[clips.Launched] = true,
+}
 local animators: { [Model]: Animator } = {}
 local groundParams = RaycastParams.new()
 groundParams.CollisionGroup = "Fighters"
@@ -6309,7 +6613,8 @@ function AnimationController.playHit(attacker: Model, victim: Model, reaction: T
 		play(victim, "BlockImpact", nil, 0, 0.08)
 	elseif reaction == "Flinch" and animator then
 		animator.flip = not animator.flip
-		play(victim, if animator.flip then "HitLeft" else "HitRight", nil, 0, 0.12)
+		local side = if animator.flip then "HitLeft" else "HitRight"
+		play(victim, if animator.flying then `Air{side}` else side, nil, 0, 0.12)
 	elseif reaction == "Launch" then
 		play(victim, "Launched", nil, 0, 0.15)
 	end
@@ -6330,7 +6635,7 @@ function AnimationController.setState(model: Model, state: Types.FighterState)
 	elseif state == "Free" or state == "Blocking" then
 		-- Fim do stun: solta a reação em vez de esperar o clipe acabar.
 		local playing = animator.playing
-		if playing and (playing.clip == clips.HitLeft or playing.clip == clips.HitRight or playing.clip == clips.Launched) then
+		if playing and REACTIONS[playing.clip] then
 			animator.playing = nil
 		end
 	end
@@ -6367,7 +6672,8 @@ local function sampleBase(animator: Animator, dt: number, now: number)
 		PoseMath.sample(if animator.flying then clips.AirBlock else clips.Block, 0, scratch)
 		return
 	elseif state == "Stunned" then
-		PoseMath.sample(clips.HitLeft, 1, scratch) -- fim do clipe: cambaleante
+		-- Fim do clipe: cambaleante.
+		PoseMath.sample(if animator.flying then clips.AirHitLeft else clips.HitLeft, 1, scratch)
 		return
 	end
 
@@ -6395,7 +6701,8 @@ local function sampleBase(animator: Animator, dt: number, now: number)
 		animator.phase = (animator.phase + speed * dt / (1.35 + 0.75 * run)) % (2 * math.pi)
 		Clips.stride(animator.phase, run, scratch)
 	else
-		PoseMath.sample(clips.Idle, now, scratch)
+		local isUltimate = ((animator.model:GetAttribute("UltimateEnds") or 0) :: number) > 0
+		PoseMath.sample(if isUltimate then clips.UltimateIdle else clips.Idle, now, scratch)
 	end
 end
 
@@ -6483,7 +6790,7 @@ return AnimationController
 ]]></string>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="63">
+          <Item class="ModuleScript" referent="64">
             <Properties>
               <string name="Name">CameraController</string>
               <string name="Source"><![CDATA[--!strict
@@ -6545,7 +6852,7 @@ return CameraController
 ]]></string>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="64">
+          <Item class="ModuleScript" referent="65">
             <Properties>
               <string name="Name">CombatController</string>
               <string name="Source"><![CDATA[--!strict
@@ -6862,7 +7169,7 @@ return CombatController
 ]]></string>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="65">
+          <Item class="ModuleScript" referent="66">
             <Properties>
               <string name="Name">DevOverlayController</string>
               <string name="Source"><![CDATA[--!strict
@@ -6967,20 +7274,22 @@ return DevOverlayController
 ]]></string>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="66">
+          <Item class="ModuleScript" referent="67">
             <Properties>
               <string name="Name">EffectsController</string>
               <string name="Source"><![CDATA[--!strict
 -- Efeitos sincronizados: rastro do membro que golpeia, faísca de impacto, poeira,
--- clarão na vítima, tremor e som. Os visuais próprios das habilidades ficam em
--- AbilityEffects; daqui saem o momento, o som e o corte por distância.
+-- clarão na vítima, tremor e som. Os visuais montados com geometria ficam em
+-- AbilityEffects, os de tela em ScreenEffects e as vozes em SoundPlayer; daqui saem
+-- o momento, a escolha e o corte por distância.
 -- Tudo sai de um conjunto fixo de instâncias reaproveitadas. As texturas são as
--- embutidas no cliente do Roblox (rbxasset://); os efeitos finais são da Fase 4.
+-- embutidas no cliente do Roblox (rbxasset://).
 
 local CollectionService = game:GetService("CollectionService")
 local Debris = game:GetService("Debris")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage.Shared
@@ -6989,6 +7298,9 @@ local Identity = require(Shared.Characters.Identity)
 local Ground = require(Shared.Movement.Ground)
 local AbilityEffects = require(script.Parent.AbilityEffects)
 local CameraController = require(script.Parent.CameraController)
+local ScreenEffects = require(script.Parent.ScreenEffects)
+local LocalFighter = require(script.Parent.Parent.LocalFighter)
+local SoundPlayer = require(script.Parent.Parent.SoundPlayer)
 
 local EffectsController = {}
 
@@ -7015,28 +7327,6 @@ local STRIKING_LIMBS: { [string]: { string } } = {
 	LimitlessRush = { "Right Arm", "Left Arm", "Right Leg", "Left Leg" },
 }
 
--- Sons provisórios embutidos no cliente; a Fase 4 traz áudio original.
-local SOUNDS = {
-	Swing = { id = "rbxasset://sounds/action_jump.mp3", pitch = 1.7, volume = 0.25 },
-	HeavySwing = { id = "rbxasset://sounds/action_jump.mp3", pitch = 1.15, volume = 0.35 },
-	Hit = { id = "rbxasset://sounds/action_jump_land.mp3", pitch = 1.5, volume = 0.9 },
-	HeavyHit = { id = "rbxasset://sounds/action_jump_land.mp3", pitch = 0.85, volume = 1.2 },
-	Block = { id = "rbxasset://sounds/action_jump_land.mp3", pitch = 2.3, volume = 0.5 },
-	-- Marcadores das habilidades. Os que faltam aqui são mudos de propósito.
-	Burst = { id = "rbxasset://sounds/action_jump.mp3", pitch = 0.9, volume = 0.45 },
-	Rise = { id = "rbxasset://sounds/action_jump_land.mp3", pitch = 0.7, volume = 0.8 },
-	Vanish = { id = "rbxasset://sounds/action_jump.mp3", pitch = 2.2, volume = 0.5 },
-	Charge = { id = "rbxasset://sounds/action_jump.mp3", pitch = 0.5, volume = 0.5 },
-	GreatCharge = { id = "rbxasset://sounds/action_jump.mp3", pitch = 0.32, volume = 0.8 },
-	Beam = { id = "rbxasset://sounds/action_jump_land.mp3", pitch = 0.55, volume = 1.1 },
-	GreatBeam = { id = "rbxasset://sounds/action_jump_land.mp3", pitch = 0.38, volume = 1.5 },
-	BeamBurst = { id = "rbxasset://sounds/action_jump_land.mp3", pitch = 0.45, volume = 1.3 },
-	GreatBeamBurst = { id = "rbxasset://sounds/action_jump_land.mp3", pitch = 0.3, volume = 1.7 },
-	Dragon = { id = "rbxasset://sounds/action_jump_land.mp3", pitch = 0.42, volume = 1.4 },
-	Counter = { id = "rbxasset://sounds/action_jump_land.mp3", pitch = 1.9, volume = 1 },
-	Awaken = { id = "rbxasset://sounds/action_jump_land.mp3", pitch = 0.35, volume = 1.5 },
-}
-
 -- Tremor de quem usa a habilidade, no momento do marcador.
 local CUE_SHAKE: { [string]: number } = {
 	Rise = 0.25,
@@ -7046,13 +7336,24 @@ local CUE_SHAKE: { [string]: number } = {
 	GreatBeamBurst = 0.8,
 	Dragon = 0.45,
 }
+-- Zoom de quem usa a habilidade: abre com a explosão de energia.
+local CUE_PUNCH: { [string]: number } = {
+	Burst = 5,
+	Beam = 6,
+	GreatBeam = 10,
+	GreatBeamBurst = 8,
+	Dragon = 9,
+}
+
+local FLIGHT_CALM = 20 -- até esta velocidade o voo não tem efeito de tela
+local FLIGHT_RUSH = 42 -- daqui para cima, o efeito é total
+local LINE_INTERVAL = 0.1
 
 type Burst = {
 	part: Part,
 	spark: ParticleEmitter,
 	flash: ParticleEmitter,
 	dust: ParticleEmitter,
-	sound: Sound,
 }
 
 local player = Players.LocalPlayer
@@ -7128,12 +7429,8 @@ local function makeBurst(): Burst
 	dust.Transparency = fade(0.55)
 	dust.Parent = part
 
-	local sound = Instance.new("Sound")
-	sound.RollOffMaxDistance = 140
-	sound.Parent = part
-
 	part.Parent = Workspace.CurrentCamera -- fora do modelo do jogo, só neste cliente
-	return { part = part, spark = spark, flash = flash, dust = dust, sound = sound }
+	return { part = part, spark = spark, flash = flash, dust = dust }
 end
 
 local function takeBurst(position: Vector3): Burst
@@ -7141,16 +7438,6 @@ local function takeBurst(position: Vector3): Burst
 	nextBurst = nextBurst % POOL_SIZE + 1
 	burst.part.Position = position
 	return burst
-end
-
-local function playSound(sound: Sound, name: string)
-	local definition = (SOUNDS :: any)[name]
-	if definition then
-		sound.SoundId = definition.id
-		sound.PlaybackSpeed = definition.pitch * (0.94 + math.random() * 0.12)
-		sound.Volume = definition.volume
-		sound:Play()
-	end
 end
 
 local function rootOf(model: Model): BasePart?
@@ -7196,19 +7483,24 @@ local function trailFor(limb: Instance, color: Color3): Trail?
 	return trail
 end
 
-local function swing(model: Model, attack: Types.AttackSpec, cue: string, token: number)
+-- Quando cada rastro apaga. Golpes em sequência adiam o fim do mesmo rastro.
+local trailEnds: { [Trail]: number } = setmetatable({}, { __mode = "k" }) :: any
+
+local function swing(model: Model, attack: Types.AttackSpec, cue: string)
 	local root = rootOf(model)
 	if not root or not isNear(root.Position) then
 		return
 	end
-	playSound(takeBurst(root.Position).sound, cue)
+	SoundPlayer.play(cue, root.Position)
 	for _, name in STRIKING_LIMBS[attack.clip] or {} do
 		local limb = model:FindFirstChild(name)
 		local trail = limb and trailFor(limb, energyColor(model))
 		if trail then
+			local ends = os.clock() + TRAIL_TIME
+			trailEnds[trail] = ends
 			trail.Enabled = true
 			task.delay(TRAIL_TIME, function()
-				if cueTokens[model] == token then
+				if trailEnds[trail] == ends then
 					trail.Enabled = false
 				end
 			end)
@@ -7221,7 +7513,7 @@ end
 -------------------------------------------------------------------------------
 
 -- nil quando o lutador está longe demais para valer o custo.
-local function contextFor(model: Model, attack: Types.AttackSpec?): AbilityEffects.Context?
+local function contextFor(model: Model, attack: Types.AttackSpec?, startedAt: number?): AbilityEffects.Context?
 	local root = rootOf(model)
 	if not root or not isNear(root.Position) then
 		return nil
@@ -7231,6 +7523,7 @@ local function contextFor(model: Model, attack: Types.AttackSpec?): AbilityEffec
 		model = model,
 		root = root,
 		attack = attack,
+		startedAt = startedAt,
 		color = energyColor(model),
 		quality = quality(),
 		alive = function()
@@ -7245,11 +7538,18 @@ local function shakeFor(model: Model, amount: number?)
 	end
 end
 
-local function playAbilityCue(model: Model, attack: Types.AttackSpec, cue: string)
-	local context = contextFor(model, attack)
+local function punchFor(model: Model, degrees: number?)
+	if degrees and player.Character == model then
+		ScreenEffects.punch(degrees)
+	end
+end
+
+local function playAbilityCue(model: Model, attack: Types.AttackSpec, cue: string, startedAt: number)
+	local context = contextFor(model, attack, startedAt)
 	if context then
-		playSound(takeBurst(context.root.Position).sound, cue)
+		SoundPlayer.play(cue, context.root.Position, model)
 		shakeFor(model, CUE_SHAKE[cue])
+		punchFor(model, CUE_PUNCH[cue])
 		AbilityEffects.play(cue, context)
 	end
 end
@@ -7265,8 +7565,11 @@ function EffectsController.counter(model: Model, attacker: Model?)
 	local context = contextFor(model)
 	local other = attacker and rootOf(attacker)
 	if context and other then
-		playSound(takeBurst(context.root.Position).sound, "Counter")
+		SoundPlayer.play("Counter", context.root.Position)
 		shakeFor(model, 0.4)
+		if player.Character == model then
+			ScreenEffects.impactFrame(context.color)
+		end
 		AbilityEffects.counter(context, other)
 	end
 end
@@ -7274,14 +7577,90 @@ end
 function EffectsController.awaken(model: Model)
 	local context = contextFor(model)
 	if context then
-		playSound(takeBurst(context.root.Position).sound, "Awaken")
+		SoundPlayer.play("Awaken", context.root.Position)
 		shakeFor(model, 0.6)
 		AbilityEffects.awaken(context)
+		if player.Character == model then
+			ScreenEffects.cinematic(context.color)
+		end
+	end
+end
+
+-------------------------------------------------------------------------------
+-- Voo
+-------------------------------------------------------------------------------
+
+local flightFeel: RBXScriptConnection? = nil
+local wind: Sound? = nil
+
+-- O que só o próprio jogador percebe ao voar rápido: campo de visão, vento e linhas.
+local function setFlightFeel(root: BasePart?)
+	if flightFeel then
+		flightFeel:Disconnect()
+		flightFeel = nil
+		ScreenEffects.setSpeed(0)
+	end
+	if wind then
+		wind:Destroy()
+		wind = nil
+	end
+	if not root then
+		return
+	end
+	local breeze = SoundPlayer.loop("Wind", root)
+	wind = breeze
+	local untilLines = 0
+	flightFeel = RunService.PreRender:Connect(function(dt)
+		local velocity = root.AssemblyLinearVelocity
+		local rush = math.clamp((velocity.Magnitude - FLIGHT_CALM) / (FLIGHT_RUSH - FLIGHT_CALM), 0, 1)
+		ScreenEffects.setSpeed(rush)
+		if breeze then
+			breeze.Volume = SoundPlayer.volumeOf("Wind") * rush
+			breeze.PlaybackSpeed = 0.8 + 0.4 * rush
+		end
+		untilLines -= dt
+		if rush > 0.6 and untilLines <= 0 then
+			untilLines = LINE_INTERVAL
+			local context = contextFor(root.Parent :: Model)
+			if context then
+				AbilityEffects.speedLines(context, velocity)
+			end
+		end
+	end)
+end
+
+-- Rastro longo nos dois braços. Parado não aparece, porque o rastro vem do movimento.
+local function setFlightTrails(model: Model, active: boolean)
+	for _, name in { "Right Arm", "Left Arm" } do
+		local limb = model:FindFirstChild(name)
+		local old = limb and limb:FindFirstChild("FlightTrail")
+		if old then
+			old:Destroy()
+		end
+		local a0, a1 = limb and limb:FindFirstChild("Trail0"), limb and limb:FindFirstChild("Trail1")
+		if active and a0 and a1 then
+			local trail = Instance.new("Trail")
+			trail.Name = "FlightTrail"
+			trail.Attachment0 = a0 :: Attachment
+			trail.Attachment1 = a1 :: Attachment
+			trail.Lifetime = 0.32
+			trail.MinLength = 0.4
+			trail.LightEmission = 0.7
+			trail.FaceCamera = true
+			trail.Color = ColorSequence.new(energyColor(model))
+			trail.Transparency = fade(0.5)
+			trail.WidthScale = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.45), NumberSequenceKeypoint.new(1, 0) })
+			trail.Parent = limb
+		end
 	end
 end
 
 -- Decolagem e pouso. Desligar o voo no alto não faz barulho: o corpo só cai.
 function EffectsController.flight(model: Model, active: boolean)
+	setFlightTrails(model, active)
+	if player.Character == model then
+		setFlightFeel(if active then rootOf(model) else nil)
+	end
 	local context = contextFor(model)
 	if not context then
 		return
@@ -7289,10 +7668,9 @@ function EffectsController.flight(model: Model, active: boolean)
 	local feet = context.root.Position - Vector3.new(0, 2.7, 0)
 	local nearGround = not Ground.isAirborne(context.root)
 	if active or nearGround then
-		local burst = takeBurst(feet)
-		playSound(burst.sound, if active then "Burst" else "Hit")
+		SoundPlayer.play(if active then "TakeOff" else "Land", feet)
 		if nearGround then
-			burst.dust:Emit(count(12))
+			takeBurst(feet).dust:Emit(count(12))
 		end
 	end
 	if active then
@@ -7321,16 +7699,22 @@ local function watch(model: Model)
 				model = model,
 				root = root,
 				attack = nil,
+				startedAt = nil,
 				color = energyColor(model),
 				quality = quality(),
 				alive = function()
 					return true
 				end,
-			}, ((model:GetAttribute("UltimateEnds") or 0) :: number) > 0)
+			}, model:GetAttribute("State") ~= "Dead" and ((model:GetAttribute("UltimateEnds") or 0) :: number) > 0)
 		end
 	end
 	watchers[model] = {
 		model:GetAttributeChangedSignal("UltimateEnds"):Connect(refresh),
+		model:GetAttributeChangedSignal("State"):Connect(function()
+			if model:GetAttribute("State") == "Dead" then -- a aura não fica no corpo caído
+				refresh()
+			end
+		end),
 		model:GetAttributeChangedSignal("Flying"):Connect(function()
 			if player.Character ~= model then -- o próprio já foi mostrado pela previsão
 				EffectsController.flight(model, model:GetAttribute("Flying") == true)
@@ -7338,11 +7722,16 @@ local function watch(model: Model)
 		end),
 	}
 	refresh()
+	-- Também apaga: quem pousou fora do alcance do streaming pode voltar com o rastro antigo.
+	setFlightTrails(model, model:GetAttribute("Flying") == true)
 end
 
 -- Agenda os marcadores do golpe na linha do tempo do servidor.
 function EffectsController.scheduleCues(model: Model, attack: Types.AttackSpec, startedAt: number)
 	EffectsController.cancelCues(model)
+	if player.Character == model then
+		ScreenEffects.endCinematic()
+	end
 	local token = cueTokens[model]
 	for _, cue in attack.cues do
 		local wait = math.max(0, startedAt + cue.at - Workspace:GetServerTimeNow())
@@ -7350,9 +7739,9 @@ function EffectsController.scheduleCues(model: Model, attack: Types.AttackSpec, 
 			if cueTokens[model] ~= token then
 				return
 			elseif AbilityEffects.has(cue.cue) then
-				playAbilityCue(model, attack, cue.cue)
+				playAbilityCue(model, attack, cue.cue, startedAt)
 			else
-				swing(model, attack, cue.cue, token)
+				swing(model, attack, cue.cue)
 			end
 		end)
 	end
@@ -7360,6 +7749,7 @@ end
 
 function EffectsController.cancelCues(model: Model)
 	cueTokens[model] = (cueTokens[model] or 0) + 1
+	SoundPlayer.stop(model)
 	for _, limb in { "Right Arm", "Left Arm", "Right Leg", "Left Leg" } do
 		local part = model:FindFirstChild(limb)
 		local trail = part and part:FindFirstChild("SwingTrail")
@@ -7414,28 +7804,54 @@ function EffectsController.impact(
 	burst.spark.Color = ColorSequence.new(Color3.new(1, 1, 1), color)
 	burst.flash.Color = ColorSequence.new(color)
 	burst.spark:Emit(count(if blocked then 6 elseif heavy then 22 else 11))
-	burst.flash:Emit(1)
-	playSound(burst.sound, if blocked then "Block" elseif heavy then "HeavyHit" else "Hit")
-	flashVictim(victim, blocked)
-
-	if reaction == "Slam" and not blocked then
-		local ground = takeBurst(to.Position - Vector3.new(0, 2.6, 0))
-		ground.dust:Emit(count(18))
+	SoundPlayer.play(if blocked then "Block" elseif heavy then "HeavyHit" else "Hit", point)
+	if ScreenEffects.allowsFlash() then
+		burst.flash:Emit(1)
+		flashVictim(victim, blocked)
 	end
 
-	-- Só treme para quem participa da troca.
+	local context = if blocked then nil else contextFor(attacker)
+	if context then
+		AbilityEffects.impact(context, point, toward, heavy)
+		if reaction == "Slam" then
+			local ground = takeBurst(to.Position - Vector3.new(0, 2.6, 0))
+			ground.dust:Emit(count(18))
+			AbilityEffects.breakGround(context, to.Position)
+		end
+	end
+
+	-- Tela e câmera só reagem para quem participa da troca.
 	local mine = player.Character
 	if mine == attacker or mine == victim then
+		if mine == victim and not blocked then
+			ScreenEffects.endCinematic() -- quem apanha precisa ver a luta
+		end
 		CameraController.shake(if blocked then 0.18 elseif heavy then 0.6 else 0.28)
+		if heavy and not blocked then
+			ScreenEffects.impactFrame(color)
+			ScreenEffects.punch(-5)
+		end
 	end
 end
 
 function EffectsController.dash(model: Model)
-	local root = rootOf(model)
-	if root and isNear(root.Position) then
-		local burst = takeBurst(root.Position - Vector3.new(0, 2.7, 0))
-		burst.dust:Emit(count(7))
-		playSound(burst.sound, "HeavySwing")
+	local context = contextFor(model)
+	if context then
+		local root = context.root
+		if not Ground.isAirborne(root) then
+			takeBurst(root.Position - Vector3.new(0, 2.7, 0)).dust:Emit(count(7))
+		end
+		SoundPlayer.play("Dash", root.Position)
+		if player.Character == model then
+			ScreenEffects.endCinematic()
+			ScreenEffects.punch(6)
+		end
+		-- Espera um instante: a velocidade do dash só aparece no quadro seguinte.
+		task.delay(0.04, function()
+			if root.Parent then
+				AbilityEffects.dash(context, root.AssemblyLinearVelocity)
+			end
+		end)
 	end
 end
 
@@ -7458,6 +7874,12 @@ function EffectsController.showBox(frame: CFrame, size: Vector3, seconds: number
 end
 
 function EffectsController.start()
+	SoundPlayer.start()
+	ScreenEffects.start()
+	LocalFighter.onDespawn(function()
+		setFlightFeel(nil)
+		ScreenEffects.endCinematic()
+	end)
 	for _ = 1, POOL_SIZE do
 		table.insert(pool, makeBurst())
 	end
@@ -7485,7 +7907,7 @@ return EffectsController
 ]]></string>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="67">
+          <Item class="ModuleScript" referent="68">
             <Properties>
               <string name="Name">FlightHud</string>
               <string name="Source"><![CDATA[--!strict
@@ -7610,7 +8032,7 @@ return FlightHud
 ]]></string>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="68">
+          <Item class="ModuleScript" referent="69">
             <Properties>
               <string name="Name">InputController</string>
               <string name="Source"><![CDATA[--!strict
@@ -7778,7 +8200,7 @@ return InputController
 ]]></string>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="69">
+          <Item class="ModuleScript" referent="70">
             <Properties>
               <string name="Name">LockOnController</string>
               <string name="Source"><![CDATA[--!strict
@@ -7934,7 +8356,7 @@ return LockOnController
 ]]></string>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="70">
+          <Item class="ModuleScript" referent="71">
             <Properties>
               <string name="Name">MovementController</string>
               <string name="Source"><![CDATA[--!strict
@@ -8326,8 +8748,226 @@ return MovementController
 ]]></string>
             </Properties>
           </Item>
+          <Item class="ModuleScript" referent="72">
+            <Properties>
+              <string name="Name">ScreenEffects</string>
+              <string name="Source"><![CDATA[--!strict
+-- Efeitos de tela do próprio jogador: impact frame, zoom de impacto e de
+-- velocidade, e a cinemática da transformação. Nada aqui tira o controle do
+-- jogador nem gira a câmera. O laço por quadro só existe enquanto há efeito.
+--
+-- Atributos do LocalPlayer: ImpactFrames = false desliga todos os clarões; ShakeScale
+-- (0 a 1) também vale para o zoom.
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local Workspace = game:GetService("Workspace")
+
+local ScreenEffects = {}
+
+-- Intervalo mínimo entre clarões. Piscar mais que três vezes por segundo pode fazer
+-- mal a quem tem epilepsia fotossensível, e isto vale também para o clarão no corpo.
+local FRAME_GAP = 0.5
+local FRAME_HARD = 0.05 -- preto e branco duro
+local FRAME_SOFT = 0.11 -- volta ao normal
+local SPEED_ZOOM = 9 -- graus
+local PUNCH_RETURN = 9 -- por segundo
+
+local GATHER = 0.38 -- mesmo instante em que a animação abre os braços
+local CINEMATIC = 1.15
+local BAR_HEIGHT = 0.11
+local BAR_TIME = 0.14
+
+local player = Players.LocalPlayer
+local tint: ColorCorrectionEffect
+local bars: ScreenGui
+local top: Frame, bottom: Frame
+
+local connection: RBXScriptConnection? = nil
+local baseFov = 70
+local punch = 0
+local speed, speedGoal = 0, 0
+local frameAge = math.huge
+local frameColor = Color3.new(1, 1, 1)
+local bodyFlashAt = -math.huge
+local sceneAge: number? = nil
+local sceneZoom = 0
+local hasOpened = false
+
+local function motionScale(): number
+	return math.clamp((player:GetAttribute("ShakeScale") :: number?) or 1, 0, 1)
+end
+
+local function setTint(saturation: number, contrast: number, brightness: number, color: Color3)
+	tint.Enabled = true
+	tint.Saturation = saturation
+	tint.Contrast = contrast
+	tint.Brightness = brightness
+	tint.TintColor = color
+end
+
+local function closeScene()
+	sceneAge = nil
+	bars.Enabled = false
+end
+
+-- Devolve o zoom da cena neste instante.
+local function updateScene(age: number): number
+	local shown = math.clamp(math.min(age, CINEMATIC - age) / BAR_TIME, 0, 1)
+	top.Size = UDim2.fromScale(1, BAR_HEIGHT * shown)
+	bottom.Size = UDim2.fromScale(1, BAR_HEIGHT * shown)
+	if age < GATHER then
+		local pull = 1 - (1 - age / GATHER) ^ 3
+		setTint(-0.55 * pull, 0.15 * pull, -0.1 * pull, Color3.new(1, 1, 1))
+		return -16 * pull
+	elseif not hasOpened then
+		hasOpened = true
+		punch = 20
+		if frameAge >= FRAME_GAP then
+			frameAge = 0
+		end
+	end
+	return 0
+end
+
+local function update(dt: number)
+	local camera = Workspace.CurrentCamera
+	if not camera then
+		return
+	end
+	tint.Enabled = false
+	sceneZoom = 0
+	if sceneAge then
+		local age = sceneAge + dt
+		sceneAge = age
+		if age >= CINEMATIC then
+			closeScene()
+		else
+			sceneZoom = updateScene(age)
+		end
+	end
+
+	frameAge += dt
+	if player:GetAttribute("ImpactFrames") ~= false then
+		if frameAge < FRAME_HARD then
+			setTint(-1, 1.1, 0.12, Color3.new(1, 1, 1))
+		elseif frameAge < FRAME_SOFT then
+			setTint(-0.5, 0.35, 0.04, frameColor)
+		end
+	end
+
+	punch *= math.exp(-PUNCH_RETURN * dt)
+	speed += (speedGoal - speed) * (1 - math.exp(-5 * dt))
+	if math.abs(punch) < 0.05 then
+		punch = 0
+	end
+	if speedGoal == 0 and speed < 0.01 then
+		speed = 0
+	end
+	camera.FieldOfView = math.clamp(baseFov + (sceneZoom + punch + speed * SPEED_ZOOM) * motionScale(), 30, 110)
+
+	-- Aqui a cor e o campo de visão já voltaram ao normal. O laço também mede o intervalo
+	-- entre clarões, então só para depois dele.
+	if punch == 0 and speed == 0 and not sceneAge and frameAge >= FRAME_GAP then
+		if connection then
+			connection:Disconnect()
+			connection = nil
+		end
+	end
+end
+
+local function wake()
+	local camera = Workspace.CurrentCamera
+	if not connection and camera then
+		baseFov = camera.FieldOfView
+		connection = RunService.PreRender:Connect(update)
+	end
+end
+
+-- Clarão curto em preto e branco no acerto forte.
+function ScreenEffects.impactFrame(color: Color3)
+	if frameAge >= FRAME_GAP then
+		frameAge = 0
+		frameColor = color
+		wake()
+	end
+end
+
+-- O clarão no corpo atingido pode acender agora? Se puder, conta como aceso.
+function ScreenEffects.allowsFlash(): boolean
+	local now = os.clock()
+	if player:GetAttribute("ImpactFrames") == false or now - bodyFlashAt < FRAME_GAP or frameAge < FRAME_GAP then
+		return false
+	end
+	bodyFlashAt = now
+	return true
+end
+
+-- Zoom instantâneo que volta sozinho. Negativo aproxima.
+function ScreenEffects.punch(degrees: number)
+	punch = math.clamp(punch + degrees, -14, 20)
+	wake()
+end
+
+-- 0 a 1: quanto o campo de visão abre com a velocidade do voo.
+function ScreenEffects.setSpeed(amount: number)
+	speedGoal = amount
+	if amount > 0 then
+		wake()
+	end
+end
+
+-- Faixas, aproximação e abertura. O jogador continua no controle, e qualquer ação
+-- dele encerra a cena.
+function ScreenEffects.cinematic(color: Color3)
+	sceneAge = 0
+	hasOpened = false
+	frameColor = color
+	bars.Enabled = true
+	wake()
+end
+
+function ScreenEffects.endCinematic()
+	if sceneAge then
+		closeScene()
+		punch += sceneZoom -- o zoom volta aos poucos, sem salto
+		sceneZoom = 0
+	end
+end
+
+function ScreenEffects.start()
+	tint = Instance.new("ColorCorrectionEffect")
+	tint.Name = "ImpactFrame"
+	tint.Enabled = false
+	tint.Parent = Workspace.CurrentCamera
+
+	bars = Instance.new("ScreenGui")
+	bars.Name = "Cinematic"
+	bars.ResetOnSpawn = false
+	bars.ScreenInsets = Enum.ScreenInsets.None -- até as bordas, mesmo com recorte de câmera
+	bars.ClipToDeviceSafeArea = false
+	bars.DisplayOrder = -10 -- atrás dos botões: eles continuam visíveis e usáveis
+	bars.Enabled = false
+	local function bar(anchorY: number): Frame
+		local frame = Instance.new("Frame")
+		frame.AnchorPoint = Vector2.new(0, anchorY)
+		frame.Position = UDim2.fromScale(0, anchorY)
+		frame.Size = UDim2.fromScale(1, 0)
+		frame.BackgroundColor3 = Color3.new(0, 0, 0)
+		frame.BorderSizePixel = 0
+		frame.Parent = bars
+		return frame
+	end
+	top, bottom = bar(0), bar(1)
+	bars.Parent = player:WaitForChild("PlayerGui")
+end
+
+return ScreenEffects
+]]></string>
+            </Properties>
+          </Item>
         </Item>
-        <Item class="ModuleScript" referent="71">
+        <Item class="ModuleScript" referent="73">
           <Properties>
             <string name="Name">LocalFighter</string>
             <string name="Source"><![CDATA[--!strict
@@ -8414,7 +9054,7 @@ return LocalFighter
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="72">
+        <Item class="ModuleScript" referent="74">
           <Properties>
             <string name="Name">Screen</string>
             <string name="Source"><![CDATA[--!strict
@@ -8434,7 +9074,226 @@ return Screen
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="73">
+        <Item class="ModuleScript" referent="75">
+          <Properties>
+            <string name="Name">SoundPack</string>
+            <string name="Source"><![CDATA[--!strict
+-- GERADO por tools/sounds.py. Não edite: rode o script de novo.
+-- Começo e fim, em segundos, de cada som em assets/aurabreak-sons.ogg. Mais de um
+-- trecho no mesmo nome são variações.
+
+local SoundPack: { [string]: { { number } } } = {
+	Swing = { { 0.2500, 0.4500 }, { 0.7000, 0.9000 }, { 1.1500, 1.3500 } },
+	HeavySwing = { { 1.6000, 1.9400 }, { 2.1900, 2.5300 } },
+	Hit = { { 2.7800, 3.0200 }, { 3.2700, 3.5100 }, { 3.7600, 4.0000 } },
+	HeavyHit = { { 4.2500, 4.8700 }, { 5.1200, 5.7400 } },
+	Block = { { 5.9900, 6.2900 } },
+	Dash = { { 6.5400, 6.8400 } },
+	Burst = { { 7.0900, 7.4900 } },
+	Rise = { { 7.7400, 8.2900 } },
+	Vanish = { { 8.5400, 8.8200 } },
+	Charge = { { 9.0700, 9.5200 } },
+	GreatCharge = { { 9.7700, 10.4500 } },
+	Beam = { { 10.7000, 11.3000 } },
+	GreatBeam = { { 11.5500, 12.6500 } },
+	BeamBurst = { { 12.9000, 13.7000 } },
+	GreatBeamBurst = { { 13.9500, 15.3500 } },
+	Dragon = { { 15.6000, 16.6000 } },
+	Counter = { { 16.8500, 17.6000 } },
+	Stance = { { 17.8500, 18.4500 } },
+	Awaken = { { 18.7000, 20.6000 } },
+	TakeOff = { { 20.8500, 21.4000 } },
+	Land = { { 21.6500, 22.0000 } },
+	Wind = { { 22.2500, 25.2500 } },
+	Aura = { { 25.5000, 27.5000 } },
+}
+
+return SoundPack
+]]></string>
+          </Properties>
+        </Item>
+        <Item class="ModuleScript" referent="76">
+          <Properties>
+            <string name="Name">SoundPlayer</string>
+            <string name="Source"><![CDATA[--!strict
+-- Toca os sons do jogo em um conjunto fixo de vozes reaproveitadas.
+--
+-- Todos moram em um arquivo só: cada som é um trecho dele (SoundPack). Enquanto o
+-- pacote não tem ID (Config/Audio), entram no lugar os sons embutidos do Roblox.
+
+local ContentProvider = game:GetService("ContentProvider")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Workspace = game:GetService("Workspace")
+
+local Audio = require(ReplicatedStorage.Shared.Config.Audio)
+local SoundPack = require(script.Parent.SoundPack)
+
+type Definition = {
+	mix: number, -- volume com o pacote
+	spare: { file: string, pitch: number, volume: number }?, -- reserva; sem ela, fica mudo
+	sustained: boolean?, -- acompanha a ação: para se ela for interrompida
+}
+type Voice = { attachment: Attachment, sound: Sound, owner: Model? }
+
+local SoundPlayer = {}
+
+local JUMP = "rbxasset://sounds/action_jump.mp3"
+local LAND = "rbxasset://sounds/action_jump_land.mp3"
+local SHORT_VOICES = 12
+local SUSTAINED_VOICES = 5
+
+local DEFINITIONS: { [string]: Definition } = {
+	Swing = { mix = 0.35, spare = { file = JUMP, pitch = 1.7, volume = 0.25 } },
+	HeavySwing = { mix = 0.5, spare = { file = JUMP, pitch = 1.15, volume = 0.35 } },
+	Hit = { mix = 0.75, spare = { file = LAND, pitch = 1.5, volume = 0.9 } },
+	HeavyHit = { mix = 1.15, spare = { file = LAND, pitch = 0.85, volume = 1.2 } },
+	Block = { mix = 0.5, spare = { file = LAND, pitch = 2.3, volume = 0.5 } },
+	Dash = { mix = 0.45, spare = { file = JUMP, pitch = 1.15, volume = 0.35 } },
+	Burst = { mix = 0.55, spare = { file = JUMP, pitch = 0.9, volume = 0.45 } },
+	Rise = { mix = 0.7, spare = { file = LAND, pitch = 0.7, volume = 0.8 } },
+	Vanish = { mix = 0.55, spare = { file = JUMP, pitch = 2.2, volume = 0.5 } },
+	Charge = { mix = 0.5, spare = { file = JUMP, pitch = 0.5, volume = 0.5 }, sustained = true },
+	GreatCharge = { mix = 0.7, spare = { file = JUMP, pitch = 0.32, volume = 0.8 }, sustained = true },
+	Beam = { mix = 0.7, spare = { file = LAND, pitch = 0.55, volume = 1.1 }, sustained = true },
+	GreatBeam = { mix = 0.9, spare = { file = LAND, pitch = 0.38, volume = 1.5 }, sustained = true },
+	BeamBurst = { mix = 1.2, spare = { file = LAND, pitch = 0.45, volume = 1.3 } },
+	GreatBeamBurst = { mix = 1.4, spare = { file = LAND, pitch = 0.3, volume = 1.7 } },
+	Dragon = { mix = 1, spare = { file = LAND, pitch = 0.42, volume = 1.4 }, sustained = true },
+	Counter = { mix = 0.8, spare = { file = LAND, pitch = 1.9, volume = 1 } },
+	Stance = { mix = 0.35, sustained = true },
+	Awaken = { mix = 1.1, spare = { file = LAND, pitch = 0.35, volume = 1.5 } },
+	TakeOff = { mix = 0.6, spare = { file = JUMP, pitch = 0.9, volume = 0.45 } },
+	Land = { mix = 0.6, spare = { file = LAND, pitch = 1.5, volume = 0.9 } },
+	Wind = { mix = 0.45 },
+	Aura = { mix = 0.25 },
+}
+
+local short: { Voice }, sustained: { Voice } = {}, {}
+local nextVoice: { [{ Voice }]: number } = {}
+
+local function hasPack(): boolean
+	return Audio.PackId ~= ""
+end
+
+local function tune(sound: Sound)
+	sound.RollOffMinDistance = 12
+	sound.RollOffMaxDistance = 140
+	if hasPack() then
+		sound.SoundId = Audio.PackId
+		sound.PlaybackRegionsEnabled = true
+	end
+end
+
+local function regionOf(name: string): NumberRange
+	local variants = SoundPack[name]
+	local region = variants[math.random(#variants)]
+	return NumberRange.new(region[1], region[2])
+end
+
+-- Interrompe o som que acompanhava a ação deste lutador.
+function SoundPlayer.stop(owner: Model)
+	for _, voice in sustained do
+		if voice.owner == owner then
+			voice.owner = nil
+			voice.sound:Stop()
+		end
+	end
+end
+
+function SoundPlayer.play(name: string, position: Vector3, owner: Model?)
+	local definition = DEFINITIONS[name]
+	if not definition then
+		return -- marcador mudo de propósito
+	end
+	local pool = short
+	if definition.sustained and owner then
+		pool = sustained
+		SoundPlayer.stop(owner) -- a carga dá lugar ao disparo
+	end
+	local spare = definition.spare
+	if not hasPack() and not spare then
+		return
+	end
+
+	local index = nextVoice[pool]
+	nextVoice[pool] = index % #pool + 1
+	local voice = pool[index]
+	local sound = voice.sound
+	sound:Stop()
+	voice.owner = owner
+	voice.attachment.Position = position
+	if hasPack() then
+		sound.PlaybackRegion = regionOf(name)
+		-- Som sustentado não varia: a duração dele combina com a da animação.
+		sound.PlaybackSpeed = if definition.sustained then 1 else 0.96 + math.random() * 0.08
+		sound.Volume = definition.mix
+	elseif spare then
+		sound.SoundId = spare.file
+		sound.PlaybackSpeed = spare.pitch * (0.94 + math.random() * 0.12)
+		sound.Volume = spare.volume
+	end
+	sound:Play()
+end
+
+-- Som contínuo preso a uma peça. Quem pede é quem destrói. Só existe no pacote.
+function SoundPlayer.loop(name: string, parent: Instance): Sound?
+	if not hasPack() then
+		return nil
+	end
+	local sound = Instance.new("Sound")
+	sound.Name = name
+	tune(sound)
+	sound.PlaybackRegion = regionOf(name)
+	sound.LoopRegion = sound.PlaybackRegion
+	sound.Looped = true
+	sound.Volume = DEFINITIONS[name].mix
+	sound.Parent = parent
+	sound:Play()
+	return sound
+end
+
+function SoundPlayer.volumeOf(name: string): number
+	return DEFINITIONS[name].mix
+end
+
+function SoundPlayer.start()
+	-- Na origem: a posição local de cada attachment é a posição no mundo.
+	local stage = Instance.new("Part")
+	stage.Name = "SoundStage"
+	stage.Anchored = true
+	stage.CanCollide = false
+	stage.CanQuery = false
+	stage.CanTouch = false
+	stage.Transparency = 1
+	stage.Size = Vector3.one * 0.1
+	stage.CFrame = CFrame.identity
+	stage.Parent = Workspace.CurrentCamera
+
+	local function fill(pool: { Voice }, size: number)
+		nextVoice[pool] = 1
+		for _ = 1, size do
+			local attachment = Instance.new("Attachment")
+			attachment.Parent = stage
+			local sound = Instance.new("Sound")
+			tune(sound)
+			sound.Parent = attachment
+			table.insert(pool, { attachment = attachment, sound = sound, owner = nil })
+		end
+	end
+	fill(short, SHORT_VOICES)
+	fill(sustained, SUSTAINED_VOICES)
+	if hasPack() then
+		task.spawn(function()
+			ContentProvider:PreloadAsync({ short[1].sound :: Instance })
+		end)
+	end
+end
+
+return SoundPlayer
+]]></string>
+          </Properties>
+        </Item>
+        <Item class="ModuleScript" referent="77">
           <Properties>
             <string name="Name">TouchButton</string>
             <string name="Source"><![CDATA[--!strict
@@ -8478,7 +9337,7 @@ return TouchButton
       </Item>
     </Item>
   </Item>
-  <Item class="Workspace" referent="74">
+  <Item class="Workspace" referent="78">
     <Properties>
       <string name="Name">Workspace</string>
       <float name="FallenPartsDestroyHeight">-120</float>
@@ -8487,11 +9346,11 @@ return TouchButton
       <token name="SignalBehavior2">2</token>
       <bool name="StreamingEnabled">true</bool>
     </Properties>
-    <Item class="Folder" referent="75">
+    <Item class="Folder" referent="79">
       <Properties>
         <string name="Name">TestArena</string>
       </Properties>
-      <Item class="Part" referent="76">
+      <Item class="Part" referent="80">
         <Properties>
           <string name="Name">Ground</string>
           <bool name="Anchored">true</bool>
@@ -8520,7 +9379,7 @@ return TouchButton
           <token name="TopSurface">0</token>
         </Properties>
       </Item>
-      <Item class="Part" referent="77">
+      <Item class="Part" referent="81">
         <Properties>
           <string name="Name">Ring</string>
           <bool name="Anchored">true</bool>
@@ -8549,7 +9408,7 @@ return TouchButton
           <token name="TopSurface">0</token>
         </Properties>
       </Item>
-      <Item class="Part" referent="78">
+      <Item class="Part" referent="82">
         <Properties>
           <string name="Name">Pillar1</string>
           <bool name="Anchored">true</bool>
@@ -8578,7 +9437,7 @@ return TouchButton
           <token name="TopSurface">0</token>
         </Properties>
       </Item>
-      <Item class="Part" referent="79">
+      <Item class="Part" referent="83">
         <Properties>
           <string name="Name">Pillar2</string>
           <bool name="Anchored">true</bool>
@@ -8607,7 +9466,7 @@ return TouchButton
           <token name="TopSurface">0</token>
         </Properties>
       </Item>
-      <Item class="Part" referent="80">
+      <Item class="Part" referent="84">
         <Properties>
           <string name="Name">Pillar3</string>
           <bool name="Anchored">true</bool>
@@ -8636,7 +9495,7 @@ return TouchButton
           <token name="TopSurface">0</token>
         </Properties>
       </Item>
-      <Item class="Part" referent="81">
+      <Item class="Part" referent="85">
         <Properties>
           <string name="Name">Pillar4</string>
           <bool name="Anchored">true</bool>
@@ -8665,7 +9524,7 @@ return TouchButton
           <token name="TopSurface">0</token>
         </Properties>
       </Item>
-      <Item class="Part" referent="82">
+      <Item class="Part" referent="86">
         <Properties>
           <string name="Name">Wall</string>
           <bool name="Anchored">true</bool>
@@ -8694,7 +9553,7 @@ return TouchButton
           <token name="TopSurface">0</token>
         </Properties>
       </Item>
-      <Item class="Part" referent="83">
+      <Item class="Part" referent="87">
         <Properties>
           <string name="Name">Ramp</string>
           <bool name="Anchored">true</bool>
@@ -8723,7 +9582,7 @@ return TouchButton
           <token name="TopSurface">0</token>
         </Properties>
       </Item>
-      <Item class="Part" referent="84">
+      <Item class="Part" referent="88">
         <Properties>
           <string name="Name">Platform</string>
           <bool name="Anchored">true</bool>
@@ -8752,7 +9611,7 @@ return TouchButton
           <token name="TopSurface">0</token>
         </Properties>
       </Item>
-      <Item class="SpawnLocation" referent="85">
+      <Item class="SpawnLocation" referent="89">
         <Properties>
           <string name="Name">Spawn</string>
           <bool name="Anchored">true</bool>

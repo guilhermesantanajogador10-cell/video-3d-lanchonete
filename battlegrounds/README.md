@@ -1,14 +1,15 @@
 # Aurabreak
 
 Battlegrounds para Roblox, com combate inspirado no Jujutsu Shenanigans.
-Esta é a **Fase 3 de 8: voo, combate aéreo e Lock-on**, com o Guerreiro Instintivo da Fase 2.
+Esta é a **Fase 4 de 8: animações, efeitos e áudio**, com o Guerreiro Instintivo, voo e Lock-on.
 
 "Aurabreak" é um título provisório. Para trocá-lo, edite `name` em `default.project.json`.
 
 ## Abrir sem instalar nada
 
 1. Abra `Battlegrounds.rbxlx` no Roblox Studio.
-2. Aperte **Play** (F5). Nada precisa de upload nem de IDs.
+2. Aperte **Play** (F5). Só os sons finais precisam de um envio; sem ele, tocam os de reserva
+   ([como enviar](docs/SONS.md)).
 
 Editar scripts direto no `.rbxlx` funciona, mas o arquivo é regerado a partir de `src/` e as
 edições se perdem. Para trabalhar no projeto, use o Rojo.
@@ -65,6 +66,19 @@ O combo completo é: três golpes, 1, 2, 3 e 4. Na Ultimate: três golpes, 3 e 1
   A câmera gira até o alvo, e o corpo se volta para ele no começo de cada golpe. Os golpes não
   perseguem ninguém.
 
+## Efeitos
+
+Ajustes do próprio jogador, como atributos do seu `Player`. O menu para eles é da Fase 5.
+
+| Atributo | Valores | Efeito |
+|---|---|---|
+| `EffectsQuality` | 1, 2 ou 3 | Quantidade de efeitos. Em 1 não há luz nem cópias do corpo |
+| `ShakeScale` | 0 a 1 | Tremor da câmera e zoom de impacto e velocidade. 0 desliga |
+| `ImpactFrames` | `false` desliga | Clarão da tela nos golpes fortes e do corpo atingido. Somados, no máximo três por segundo |
+
+Para revisar fora do Studio: `lune run tools/pose-sheet` desenha as poses e
+`lune run tools/effect-sheet` desenha os efeitos.
+
 ## Documentos
 
 - [Arquitetura e plano das 8 fases](docs/ARQUITETURA.md)
@@ -72,3 +86,4 @@ O combo completo é: três golpes, 1, 2, 3 e 4. Na Ultimate: três golpes, 3 e 1
 - [Roteiro de teste no Studio](docs/ROTEIRO_STUDIO.md)
 - [Limitações e pendências](docs/LIMITACOES.md)
 - [Recursos externos e identidade](docs/RECURSOS.md)
+- [Pacote de sons](docs/SONS.md)

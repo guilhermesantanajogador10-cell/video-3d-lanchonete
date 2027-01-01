@@ -43,6 +43,13 @@ local TOO_FAR = 300
 local FAR_INTERVAL = 1 / 20
 
 local clips = Clips.clips
+local REACTIONS: { [PoseMath.Clip]: boolean } = {
+	[clips.HitLeft] = true,
+	[clips.HitRight] = true,
+	[clips.AirHitLeft] = true,
+	[clips.AirHitRight] = true,
+	[clips.Launched] = true,
+}
 local animators: { [Model]: Animator } = {}
 local groundParams = RaycastParams.new()
 groundParams.CollisionGroup = "Fighters"
@@ -169,7 +176,8 @@ function AnimationController.playHit(attacker: Model, victim: Model, reaction: T
 		play(victim, "BlockImpact", nil, 0, 0.08)
 	elseif reaction == "Flinch" and animator then
 		animator.flip = not animator.flip
-		play(victim, if animator.flip then "HitLeft" else "HitRight", nil, 0, 0.12)
+		local side = if animator.flip then "HitLeft" else "HitRight"
+		play(victim, if animator.flying then `Air{side}` else side, nil, 0, 0.12)
 	elseif reaction == "Launch" then
 		play(victim, "Launched", nil, 0, 0.15)
 	end
@@ -190,7 +198,7 @@ function AnimationController.setState(model: Model, state: Types.FighterState)
 	elseif state == "Free" or state == "Blocking" then
 		-- Fim do stun: solta a reação em vez de esperar o clipe acabar.
 		local playing = animator.playing
-		if playing and (playing.clip == clips.HitLeft or playing.clip == clips.HitRight or playing.clip == clips.Launched) then
+		if playing and REACTIONS[playing.clip] then
 			animator.playing = nil
 		end
 	end
@@ -227,7 +235,8 @@ local function sampleBase(animator: Animator, dt: number, now: number)
 		PoseMath.sample(if animator.flying then clips.AirBlock else clips.Block, 0, scratch)
 		return
 	elseif state == "Stunned" then
-		PoseMath.sample(clips.HitLeft, 1, scratch) -- fim do clipe: cambaleante
+		-- Fim do clipe: cambaleante.
+		PoseMath.sample(if animator.flying then clips.AirHitLeft else clips.HitLeft, 1, scratch)
 		return
 	end
 
@@ -255,7 +264,8 @@ local function sampleBase(animator: Animator, dt: number, now: number)
 		animator.phase = (animator.phase + speed * dt / (1.35 + 0.75 * run)) % (2 * math.pi)
 		Clips.stride(animator.phase, run, scratch)
 	else
-		PoseMath.sample(clips.Idle, now, scratch)
+		local isUltimate = ((animator.model:GetAttribute("UltimateEnds") or 0) :: number) > 0
+		PoseMath.sample(if isUltimate then clips.UltimateIdle else clips.Idle, now, scratch)
 	end
 end
 

@@ -1,14 +1,16 @@
 --!strict
 -- Efeitos sincronizados: rastro do membro que golpeia, faísca de impacto, poeira,
--- clarão na vítima, tremor e som. Os visuais próprios das habilidades ficam em
--- AbilityEffects; daqui saem o momento, o som e o corte por distância.
+-- clarão na vítima, tremor e som. Os visuais montados com geometria ficam em
+-- AbilityEffects, os de tela em ScreenEffects e as vozes em SoundPlayer; daqui saem
+-- o momento, a escolha e o corte por distância.
 -- Tudo sai de um conjunto fixo de instâncias reaproveitadas. As texturas são as
--- embutidas no cliente do Roblox (rbxasset://); os efeitos finais são da Fase 4.
+-- embutidas no cliente do Roblox (rbxasset://).
 
 local CollectionService = game:GetService("CollectionService")
 local Debris = game:GetService("Debris")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage.Shared
@@ -17,6 +19,9 @@ local Identity = require(Shared.Characters.Identity)
 local Ground = require(Shared.Movement.Ground)
 local AbilityEffects = require(script.Parent.AbilityEffects)
 local CameraController = require(script.Parent.CameraController)
+local ScreenEffects = require(script.Parent.ScreenEffects)
+local LocalFighter = require(script.Parent.Parent.LocalFighter)
+local SoundPlayer = require(script.Parent.Parent.SoundPlayer)
 
 local EffectsController = {}
 
@@ -43,28 +48,6 @@ local STRIKING_LIMBS: { [string]: { string } } = {
 	LimitlessRush = { "Right Arm", "Left Arm", "Right Leg", "Left Leg" },
 }
 
--- Sons provisórios embutidos no cliente; a Fase 4 traz áudio original.
-local SOUNDS = {
-	Swing = { id = "rbxasset://sounds/action_jump.mp3", pitch = 1.7, volume = 0.25 },
-	HeavySwing = { id = "rbxasset://sounds/action_jump.mp3", pitch = 1.15, volume = 0.35 },
-	Hit = { id = "rbxasset://sounds/action_jump_land.mp3", pitch = 1.5, volume = 0.9 },
-	HeavyHit = { id = "rbxasset://sounds/action_jump_land.mp3", pitch = 0.85, volume = 1.2 },
-	Block = { id = "rbxasset://sounds/action_jump_land.mp3", pitch = 2.3, volume = 0.5 },
-	-- Marcadores das habilidades. Os que faltam aqui são mudos de propósito.
-	Burst = { id = "rbxasset://sounds/action_jump.mp3", pitch = 0.9, volume = 0.45 },
-	Rise = { id = "rbxasset://sounds/action_jump_land.mp3", pitch = 0.7, volume = 0.8 },
-	Vanish = { id = "rbxasset://sounds/action_jump.mp3", pitch = 2.2, volume = 0.5 },
-	Charge = { id = "rbxasset://sounds/action_jump.mp3", pitch = 0.5, volume = 0.5 },
-	GreatCharge = { id = "rbxasset://sounds/action_jump.mp3", pitch = 0.32, volume = 0.8 },
-	Beam = { id = "rbxasset://sounds/action_jump_land.mp3", pitch = 0.55, volume = 1.1 },
-	GreatBeam = { id = "rbxasset://sounds/action_jump_land.mp3", pitch = 0.38, volume = 1.5 },
-	BeamBurst = { id = "rbxasset://sounds/action_jump_land.mp3", pitch = 0.45, volume = 1.3 },
-	GreatBeamBurst = { id = "rbxasset://sounds/action_jump_land.mp3", pitch = 0.3, volume = 1.7 },
-	Dragon = { id = "rbxasset://sounds/action_jump_land.mp3", pitch = 0.42, volume = 1.4 },
-	Counter = { id = "rbxasset://sounds/action_jump_land.mp3", pitch = 1.9, volume = 1 },
-	Awaken = { id = "rbxasset://sounds/action_jump_land.mp3", pitch = 0.35, volume = 1.5 },
-}
-
 -- Tremor de quem usa a habilidade, no momento do marcador.
 local CUE_SHAKE: { [string]: number } = {
 	Rise = 0.25,
@@ -74,13 +57,24 @@ local CUE_SHAKE: { [string]: number } = {
 	GreatBeamBurst = 0.8,
 	Dragon = 0.45,
 }
+-- Zoom de quem usa a habilidade: abre com a explosão de energia.
+local CUE_PUNCH: { [string]: number } = {
+	Burst = 5,
+	Beam = 6,
+	GreatBeam = 10,
+	GreatBeamBurst = 8,
+	Dragon = 9,
+}
+
+local FLIGHT_CALM = 20 -- até esta velocidade o voo não tem efeito de tela
+local FLIGHT_RUSH = 42 -- daqui para cima, o efeito é total
+local LINE_INTERVAL = 0.1
 
 type Burst = {
 	part: Part,
 	spark: ParticleEmitter,
 	flash: ParticleEmitter,
 	dust: ParticleEmitter,
-	sound: Sound,
 }
 
 local player = Players.LocalPlayer
@@ -156,12 +150,8 @@ local function makeBurst(): Burst
 	dust.Transparency = fade(0.55)
 	dust.Parent = part
 
-	local sound = Instance.new("Sound")
-	sound.RollOffMaxDistance = 140
-	sound.Parent = part
-
 	part.Parent = Workspace.CurrentCamera -- fora do modelo do jogo, só neste cliente
-	return { part = part, spark = spark, flash = flash, dust = dust, sound = sound }
+	return { part = part, spark = spark, flash = flash, dust = dust }
 end
 
 local function takeBurst(position: Vector3): Burst
@@ -169,16 +159,6 @@ local function takeBurst(position: Vector3): Burst
 	nextBurst = nextBurst % POOL_SIZE + 1
 	burst.part.Position = position
 	return burst
-end
-
-local function playSound(sound: Sound, name: string)
-	local definition = (SOUNDS :: any)[name]
-	if definition then
-		sound.SoundId = definition.id
-		sound.PlaybackSpeed = definition.pitch * (0.94 + math.random() * 0.12)
-		sound.Volume = definition.volume
-		sound:Play()
-	end
 end
 
 local function rootOf(model: Model): BasePart?
@@ -224,19 +204,24 @@ local function trailFor(limb: Instance, color: Color3): Trail?
 	return trail
 end
 
-local function swing(model: Model, attack: Types.AttackSpec, cue: string, token: number)
+-- Quando cada rastro apaga. Golpes em sequência adiam o fim do mesmo rastro.
+local trailEnds: { [Trail]: number } = setmetatable({}, { __mode = "k" }) :: any
+
+local function swing(model: Model, attack: Types.AttackSpec, cue: string)
 	local root = rootOf(model)
 	if not root or not isNear(root.Position) then
 		return
 	end
-	playSound(takeBurst(root.Position).sound, cue)
+	SoundPlayer.play(cue, root.Position)
 	for _, name in STRIKING_LIMBS[attack.clip] or {} do
 		local limb = model:FindFirstChild(name)
 		local trail = limb and trailFor(limb, energyColor(model))
 		if trail then
+			local ends = os.clock() + TRAIL_TIME
+			trailEnds[trail] = ends
 			trail.Enabled = true
 			task.delay(TRAIL_TIME, function()
-				if cueTokens[model] == token then
+				if trailEnds[trail] == ends then
 					trail.Enabled = false
 				end
 			end)
@@ -249,7 +234,7 @@ end
 -------------------------------------------------------------------------------
 
 -- nil quando o lutador está longe demais para valer o custo.
-local function contextFor(model: Model, attack: Types.AttackSpec?): AbilityEffects.Context?
+local function contextFor(model: Model, attack: Types.AttackSpec?, startedAt: number?): AbilityEffects.Context?
 	local root = rootOf(model)
 	if not root or not isNear(root.Position) then
 		return nil
@@ -259,6 +244,7 @@ local function contextFor(model: Model, attack: Types.AttackSpec?): AbilityEffec
 		model = model,
 		root = root,
 		attack = attack,
+		startedAt = startedAt,
 		color = energyColor(model),
 		quality = quality(),
 		alive = function()
@@ -273,11 +259,18 @@ local function shakeFor(model: Model, amount: number?)
 	end
 end
 
-local function playAbilityCue(model: Model, attack: Types.AttackSpec, cue: string)
-	local context = contextFor(model, attack)
+local function punchFor(model: Model, degrees: number?)
+	if degrees and player.Character == model then
+		ScreenEffects.punch(degrees)
+	end
+end
+
+local function playAbilityCue(model: Model, attack: Types.AttackSpec, cue: string, startedAt: number)
+	local context = contextFor(model, attack, startedAt)
 	if context then
-		playSound(takeBurst(context.root.Position).sound, cue)
+		SoundPlayer.play(cue, context.root.Position, model)
 		shakeFor(model, CUE_SHAKE[cue])
+		punchFor(model, CUE_PUNCH[cue])
 		AbilityEffects.play(cue, context)
 	end
 end
@@ -293,8 +286,11 @@ function EffectsController.counter(model: Model, attacker: Model?)
 	local context = contextFor(model)
 	local other = attacker and rootOf(attacker)
 	if context and other then
-		playSound(takeBurst(context.root.Position).sound, "Counter")
+		SoundPlayer.play("Counter", context.root.Position)
 		shakeFor(model, 0.4)
+		if player.Character == model then
+			ScreenEffects.impactFrame(context.color)
+		end
 		AbilityEffects.counter(context, other)
 	end
 end
@@ -302,14 +298,90 @@ end
 function EffectsController.awaken(model: Model)
 	local context = contextFor(model)
 	if context then
-		playSound(takeBurst(context.root.Position).sound, "Awaken")
+		SoundPlayer.play("Awaken", context.root.Position)
 		shakeFor(model, 0.6)
 		AbilityEffects.awaken(context)
+		if player.Character == model then
+			ScreenEffects.cinematic(context.color)
+		end
+	end
+end
+
+-------------------------------------------------------------------------------
+-- Voo
+-------------------------------------------------------------------------------
+
+local flightFeel: RBXScriptConnection? = nil
+local wind: Sound? = nil
+
+-- O que só o próprio jogador percebe ao voar rápido: campo de visão, vento e linhas.
+local function setFlightFeel(root: BasePart?)
+	if flightFeel then
+		flightFeel:Disconnect()
+		flightFeel = nil
+		ScreenEffects.setSpeed(0)
+	end
+	if wind then
+		wind:Destroy()
+		wind = nil
+	end
+	if not root then
+		return
+	end
+	local breeze = SoundPlayer.loop("Wind", root)
+	wind = breeze
+	local untilLines = 0
+	flightFeel = RunService.PreRender:Connect(function(dt)
+		local velocity = root.AssemblyLinearVelocity
+		local rush = math.clamp((velocity.Magnitude - FLIGHT_CALM) / (FLIGHT_RUSH - FLIGHT_CALM), 0, 1)
+		ScreenEffects.setSpeed(rush)
+		if breeze then
+			breeze.Volume = SoundPlayer.volumeOf("Wind") * rush
+			breeze.PlaybackSpeed = 0.8 + 0.4 * rush
+		end
+		untilLines -= dt
+		if rush > 0.6 and untilLines <= 0 then
+			untilLines = LINE_INTERVAL
+			local context = contextFor(root.Parent :: Model)
+			if context then
+				AbilityEffects.speedLines(context, velocity)
+			end
+		end
+	end)
+end
+
+-- Rastro longo nos dois braços. Parado não aparece, porque o rastro vem do movimento.
+local function setFlightTrails(model: Model, active: boolean)
+	for _, name in { "Right Arm", "Left Arm" } do
+		local limb = model:FindFirstChild(name)
+		local old = limb and limb:FindFirstChild("FlightTrail")
+		if old then
+			old:Destroy()
+		end
+		local a0, a1 = limb and limb:FindFirstChild("Trail0"), limb and limb:FindFirstChild("Trail1")
+		if active and a0 and a1 then
+			local trail = Instance.new("Trail")
+			trail.Name = "FlightTrail"
+			trail.Attachment0 = a0 :: Attachment
+			trail.Attachment1 = a1 :: Attachment
+			trail.Lifetime = 0.32
+			trail.MinLength = 0.4
+			trail.LightEmission = 0.7
+			trail.FaceCamera = true
+			trail.Color = ColorSequence.new(energyColor(model))
+			trail.Transparency = fade(0.5)
+			trail.WidthScale = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.45), NumberSequenceKeypoint.new(1, 0) })
+			trail.Parent = limb
+		end
 	end
 end
 
 -- Decolagem e pouso. Desligar o voo no alto não faz barulho: o corpo só cai.
 function EffectsController.flight(model: Model, active: boolean)
+	setFlightTrails(model, active)
+	if player.Character == model then
+		setFlightFeel(if active then rootOf(model) else nil)
+	end
 	local context = contextFor(model)
 	if not context then
 		return
@@ -317,10 +389,9 @@ function EffectsController.flight(model: Model, active: boolean)
 	local feet = context.root.Position - Vector3.new(0, 2.7, 0)
 	local nearGround = not Ground.isAirborne(context.root)
 	if active or nearGround then
-		local burst = takeBurst(feet)
-		playSound(burst.sound, if active then "Burst" else "Hit")
+		SoundPlayer.play(if active then "TakeOff" else "Land", feet)
 		if nearGround then
-			burst.dust:Emit(count(12))
+			takeBurst(feet).dust:Emit(count(12))
 		end
 	end
 	if active then
@@ -349,16 +420,22 @@ local function watch(model: Model)
 				model = model,
 				root = root,
 				attack = nil,
+				startedAt = nil,
 				color = energyColor(model),
 				quality = quality(),
 				alive = function()
 					return true
 				end,
-			}, ((model:GetAttribute("UltimateEnds") or 0) :: number) > 0)
+			}, model:GetAttribute("State") ~= "Dead" and ((model:GetAttribute("UltimateEnds") or 0) :: number) > 0)
 		end
 	end
 	watchers[model] = {
 		model:GetAttributeChangedSignal("UltimateEnds"):Connect(refresh),
+		model:GetAttributeChangedSignal("State"):Connect(function()
+			if model:GetAttribute("State") == "Dead" then -- a aura não fica no corpo caído
+				refresh()
+			end
+		end),
 		model:GetAttributeChangedSignal("Flying"):Connect(function()
 			if player.Character ~= model then -- o próprio já foi mostrado pela previsão
 				EffectsController.flight(model, model:GetAttribute("Flying") == true)
@@ -366,11 +443,16 @@ local function watch(model: Model)
 		end),
 	}
 	refresh()
+	-- Também apaga: quem pousou fora do alcance do streaming pode voltar com o rastro antigo.
+	setFlightTrails(model, model:GetAttribute("Flying") == true)
 end
 
 -- Agenda os marcadores do golpe na linha do tempo do servidor.
 function EffectsController.scheduleCues(model: Model, attack: Types.AttackSpec, startedAt: number)
 	EffectsController.cancelCues(model)
+	if player.Character == model then
+		ScreenEffects.endCinematic()
+	end
 	local token = cueTokens[model]
 	for _, cue in attack.cues do
 		local wait = math.max(0, startedAt + cue.at - Workspace:GetServerTimeNow())
@@ -378,9 +460,9 @@ function EffectsController.scheduleCues(model: Model, attack: Types.AttackSpec, 
 			if cueTokens[model] ~= token then
 				return
 			elseif AbilityEffects.has(cue.cue) then
-				playAbilityCue(model, attack, cue.cue)
+				playAbilityCue(model, attack, cue.cue, startedAt)
 			else
-				swing(model, attack, cue.cue, token)
+				swing(model, attack, cue.cue)
 			end
 		end)
 	end
@@ -388,6 +470,7 @@ end
 
 function EffectsController.cancelCues(model: Model)
 	cueTokens[model] = (cueTokens[model] or 0) + 1
+	SoundPlayer.stop(model)
 	for _, limb in { "Right Arm", "Left Arm", "Right Leg", "Left Leg" } do
 		local part = model:FindFirstChild(limb)
 		local trail = part and part:FindFirstChild("SwingTrail")
@@ -442,28 +525,54 @@ function EffectsController.impact(
 	burst.spark.Color = ColorSequence.new(Color3.new(1, 1, 1), color)
 	burst.flash.Color = ColorSequence.new(color)
 	burst.spark:Emit(count(if blocked then 6 elseif heavy then 22 else 11))
-	burst.flash:Emit(1)
-	playSound(burst.sound, if blocked then "Block" elseif heavy then "HeavyHit" else "Hit")
-	flashVictim(victim, blocked)
-
-	if reaction == "Slam" and not blocked then
-		local ground = takeBurst(to.Position - Vector3.new(0, 2.6, 0))
-		ground.dust:Emit(count(18))
+	SoundPlayer.play(if blocked then "Block" elseif heavy then "HeavyHit" else "Hit", point)
+	if ScreenEffects.allowsFlash() then
+		burst.flash:Emit(1)
+		flashVictim(victim, blocked)
 	end
 
-	-- Só treme para quem participa da troca.
+	local context = if blocked then nil else contextFor(attacker)
+	if context then
+		AbilityEffects.impact(context, point, toward, heavy)
+		if reaction == "Slam" then
+			local ground = takeBurst(to.Position - Vector3.new(0, 2.6, 0))
+			ground.dust:Emit(count(18))
+			AbilityEffects.breakGround(context, to.Position)
+		end
+	end
+
+	-- Tela e câmera só reagem para quem participa da troca.
 	local mine = player.Character
 	if mine == attacker or mine == victim then
+		if mine == victim and not blocked then
+			ScreenEffects.endCinematic() -- quem apanha precisa ver a luta
+		end
 		CameraController.shake(if blocked then 0.18 elseif heavy then 0.6 else 0.28)
+		if heavy and not blocked then
+			ScreenEffects.impactFrame(color)
+			ScreenEffects.punch(-5)
+		end
 	end
 end
 
 function EffectsController.dash(model: Model)
-	local root = rootOf(model)
-	if root and isNear(root.Position) then
-		local burst = takeBurst(root.Position - Vector3.new(0, 2.7, 0))
-		burst.dust:Emit(count(7))
-		playSound(burst.sound, "HeavySwing")
+	local context = contextFor(model)
+	if context then
+		local root = context.root
+		if not Ground.isAirborne(root) then
+			takeBurst(root.Position - Vector3.new(0, 2.7, 0)).dust:Emit(count(7))
+		end
+		SoundPlayer.play("Dash", root.Position)
+		if player.Character == model then
+			ScreenEffects.endCinematic()
+			ScreenEffects.punch(6)
+		end
+		-- Espera um instante: a velocidade do dash só aparece no quadro seguinte.
+		task.delay(0.04, function()
+			if root.Parent then
+				AbilityEffects.dash(context, root.AssemblyLinearVelocity)
+			end
+		end)
 	end
 end
 
@@ -486,6 +595,12 @@ function EffectsController.showBox(frame: CFrame, size: Vector3, seconds: number
 end
 
 function EffectsController.start()
+	SoundPlayer.start()
+	ScreenEffects.start()
+	LocalFighter.onDespawn(function()
+		setFlightFeel(nil)
+		ScreenEffects.endCinematic()
+	end)
 	for _ = 1, POOL_SIZE do
 		table.insert(pool, makeBurst())
 	end

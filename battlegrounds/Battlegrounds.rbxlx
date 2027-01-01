@@ -6017,6 +6017,126 @@ return AbilityEffects
           </Item>
           <Item class="ModuleScript" referent="61">
             <Properties>
+              <string name="Name">AbilityHud</string>
+              <string name="Source"><![CDATA[--!strict
+-- Botões de toque das quatro habilidades e da Ultimate. São provisórios: a HUD
+-- final e personalizável é da Fase 5. Não usam o ContextActionService porque ele
+-- aceita no máximo sete botões na tela.
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
+local Workspace = game:GetService("Workspace")
+
+local Config = require(ReplicatedStorage.Shared.Config.Combat)
+local Roster = require(ReplicatedStorage.Shared.Characters.Roster)
+local LocalFighter = require(script.Parent.Parent.LocalFighter)
+local Screen = require(script.Parent.Parent.Screen)
+local TouchButton = require(script.Parent.Parent.TouchButton)
+
+export type Actions = { ability: (slot: number) -> (), ultimate: () -> () }
+
+local AbilityHud = {}
+
+local READY = Color3.fromRGB(38, 104, 196)
+local ACTIVE = Color3.fromRGB(196, 140, 38)
+
+-- Distância até o canto inferior direito. Um bloco de 2 x 2 com a Ultimate acima,
+-- à esquerda dos botões de golpe, defesa e voo.
+type Spot = { small: UDim2, large: UDim2 }
+local ABILITY_SPOTS: { Spot } = {
+	{ small = UDim2.new(1, -345, 1, -125), large = UDim2.new(1, -450, 1, -185) },
+	{ small = UDim2.new(1, -280, 1, -125), large = UDim2.new(1, -380, 1, -185) },
+	{ small = UDim2.new(1, -345, 1, -60), large = UDim2.new(1, -450, 1, -115) },
+	{ small = UDim2.new(1, -280, 1, -60), large = UDim2.new(1, -380, 1, -115) },
+}
+local ULTIMATE_SPOT: Spot = { small = UDim2.new(1, -280, 1, -190), large = UDim2.new(1, -380, 1, -255) }
+
+local function namesFor(model: Model, isUltimate: boolean): { string }
+	local kit = model:GetAttribute("Kit")
+	for _, entry in Roster do
+		if entry.id == kit then
+			return if isUltimate then entry.ultimate else entry.normal
+		end
+	end
+	return { "1", "2", "3", "4" }
+end
+
+function AbilityHud.start(actions: Actions)
+	if not UserInputService.TouchEnabled then
+		return
+	end
+	local screen = Instance.new("ScreenGui")
+	screen.Name = "AbilityHud"
+	screen.ResetOnSpawn = false
+	screen.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
+
+	local function add(name: string, spot: Spot, press: () -> ()): TextButton
+		local button = TouchButton.new(name, "", spot.small, screen)
+		button.TextSize = 11
+		button.InputBegan:Connect(function(input)
+			if TouchButton.isPress(input) then
+				press()
+			end
+		end)
+		return button
+	end
+	local abilities: { TextButton } = {}
+	for slot, spot in ABILITY_SPOTS do
+		abilities[slot] = add(`Ability{slot}`, spot, function()
+			actions.ability(slot)
+		end)
+	end
+	local ultimate = add("Ultimate", ULTIMATE_SPOT, function()
+		actions.ultimate()
+	end)
+
+	local function place()
+		local small = Screen.isSmall()
+		for slot, spot in ABILITY_SPOTS do
+			abilities[slot].Position = if small then spot.small else spot.large
+		end
+		ultimate.Position = if small then ULTIMATE_SPOT.small else ULTIMATE_SPOT.large
+	end
+	place()
+	local camera = Workspace.CurrentCamera
+	if camera then
+		camera:GetPropertyChangedSignal("ViewportSize"):Connect(place)
+	end
+
+	local watching: { RBXScriptConnection } = {}
+	LocalFighter.onDespawn(function()
+		for _, connection in watching do
+			connection:Disconnect()
+		end
+		table.clear(watching)
+	end)
+	LocalFighter.onSpawn(function(body)
+		local model = body.model
+		local function refresh()
+			local isUltimate = ((model:GetAttribute("UltimateEnds") :: number?) or 0) > 0
+			local meter = (model:GetAttribute("Meter") :: number?) or 0
+			for slot, name in namesFor(model, isUltimate) do
+				abilities[slot].Text = (string.gsub(name, " ", "\n"))
+				abilities[slot].BackgroundColor3 = if isUltimate then ACTIVE else TouchButton.IDLE
+			end
+			local isReady = meter >= Config.Meter.Max
+			ultimate.Text = if isUltimate then "Ultimate\nativa" else `Ultimate\n{math.floor(meter)}%`
+			ultimate.BackgroundColor3 = if isUltimate then ACTIVE elseif isReady then READY else TouchButton.IDLE
+		end
+		for _, attribute in { "UltimateEnds", "Meter" } do
+			table.insert(watching, model:GetAttributeChangedSignal(attribute):Connect(refresh))
+		end
+		refresh()
+	end)
+end
+
+return AbilityHud
+]]></string>
+            </Properties>
+          </Item>
+          <Item class="ModuleScript" referent="62">
+            <Properties>
               <string name="Name">AnimationController</string>
               <string name="Source"><![CDATA[--!strict
 -- Anima todos os lutadores visíveis escrevendo Motor6D.Transform.
@@ -6363,7 +6483,7 @@ return AnimationController
 ]]></string>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="62">
+          <Item class="ModuleScript" referent="63">
             <Properties>
               <string name="Name">CameraController</string>
               <string name="Source"><![CDATA[--!strict
@@ -6425,7 +6545,7 @@ return CameraController
 ]]></string>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="63">
+          <Item class="ModuleScript" referent="64">
             <Properties>
               <string name="Name">CombatController</string>
               <string name="Source"><![CDATA[--!strict
@@ -6742,7 +6862,7 @@ return CombatController
 ]]></string>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="64">
+          <Item class="ModuleScript" referent="65">
             <Properties>
               <string name="Name">DevOverlayController</string>
               <string name="Source"><![CDATA[--!strict
@@ -6847,7 +6967,7 @@ return DevOverlayController
 ]]></string>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="65">
+          <Item class="ModuleScript" referent="66">
             <Properties>
               <string name="Name">EffectsController</string>
               <string name="Source"><![CDATA[--!strict
@@ -7365,7 +7485,7 @@ return EffectsController
 ]]></string>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="66">
+          <Item class="ModuleScript" referent="67">
             <Properties>
               <string name="Name">FlightHud</string>
               <string name="Source"><![CDATA[--!strict
@@ -7377,15 +7497,13 @@ local Players = game:GetService("Players")
 local UserInputService = game:GetService("UserInputService")
 
 local Screen = require(script.Parent.Parent.Screen)
+local TouchButton = require(script.Parent.Parent.TouchButton)
 
 export type Actions = { lock: () -> (), descend: (held: boolean) -> () }
 
 local FlightHud = {}
 
-local SIZE = 55
-local IDLE = Color3.fromRGB(20, 24, 34)
 local ACTIVE = Color3.fromRGB(196, 62, 62)
-local WHITE = Color3.new(1, 1, 1)
 
 local player = Players.LocalPlayer
 local gui: ScreenGui? = nil
@@ -7393,33 +7511,6 @@ local lockButton: TextButton? = nil
 local marker: BillboardGui? = nil
 local held: InputObject? = nil -- o toque que está segurando Descer
 local released: RBXScriptConnection? = nil
-
-local function round(target: Instance)
-	local corner = Instance.new("UICorner")
-	corner.CornerRadius = UDim.new(1, 0)
-	corner.Parent = target
-end
-
-local function makeButton(name: string, text: string, position: UDim2, parent: Instance): TextButton
-	local button = Instance.new("TextButton")
-	button.Name = name
-	button.Text = text
-	button.Size = UDim2.fromOffset(SIZE, SIZE)
-	button.Position = position
-	button.BackgroundColor3 = IDLE
-	button.BackgroundTransparency = 0.35
-	button.TextColor3 = WHITE
-	button.TextSize = 13
-	button.Font = Enum.Font.GothamBold
-	button.AutoButtonColor = true
-	button.Parent = parent
-	round(button)
-	return button
-end
-
-local function isPress(input: InputObject): boolean
-	return input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1
-end
 
 function FlightHud.show(actions: Actions)
 	if gui then
@@ -7432,7 +7523,7 @@ function FlightHud.show(actions: Actions)
 	screen.Parent = player:WaitForChild("PlayerGui")
 	gui = screen
 
-	local lock = makeButton(
+	local lock = TouchButton.new(
 		"LockOn",
 		"Lock-on",
 		if small then UDim2.new(1, -215, 1, -190) else UDim2.new(1, -310, 1, -255),
@@ -7444,14 +7535,14 @@ function FlightHud.show(actions: Actions)
 	lockButton = lock
 
 	if UserInputService.TouchEnabled then
-		local descend = makeButton(
+		local descend = TouchButton.new(
 			"Descend",
 			"Descer",
 			if small then UDim2.new(1, -85, 1, -155) else UDim2.new(1, -138, 1, -275),
 			screen
 		)
 		descend.InputBegan:Connect(function(input)
-			if isPress(input) and not held then
+			if TouchButton.isPress(input) and not held then
 				held = input
 				actions.descend(true)
 			end
@@ -7477,7 +7568,7 @@ function FlightHud.mark(target: BasePart?)
 		return
 	end
 	lock.Text = if target then "Soltar" else "Lock-on"
-	lock.BackgroundColor3 = if target then ACTIVE else IDLE
+	lock.BackgroundColor3 = if target then ACTIVE else TouchButton.IDLE
 	if target then
 		local board = Instance.new("BillboardGui")
 		board.Name = "LockMarker"
@@ -7519,17 +7610,19 @@ return FlightHud
 ]]></string>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="67">
+          <Item class="ModuleScript" referent="68">
             <Properties>
               <string name="Name">InputController</string>
               <string name="Source"><![CDATA[--!strict
--- Teclado e mouse, controle e toque. Os botões de toque aqui são os nativos do
--- ContextActionService; a HUD própria e personalizável é da Fase 5.
+-- Teclado e mouse, controle e toque. Golpe, defesa, dash e voo usam os botões de
+-- toque nativos do ContextActionService; os das habilidades ficam no AbilityHud. A
+-- HUD própria e personalizável é da Fase 5.
 
 local ContextActionService = game:GetService("ContextActionService")
 local Workspace = game:GetService("Workspace")
 
 local Screen = require(script.Parent.Parent.Screen)
+local AbilityHud = require(script.Parent.AbilityHud)
 local CombatController = require(script.Parent.CombatController)
 local LockOnController = require(script.Parent.LockOnController)
 local MovementController = require(script.Parent.MovementController)
@@ -7674,6 +7767,7 @@ function InputController.start()
 		end
 	end
 	placeButtons()
+	AbilityHud.start({ ability = CombatController.ability, ultimate = CombatController.ultimate })
 	local camera = Workspace.CurrentCamera
 	if camera then
 		camera:GetPropertyChangedSignal("ViewportSize"):Connect(placeButtons)
@@ -7684,7 +7778,7 @@ return InputController
 ]]></string>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="68">
+          <Item class="ModuleScript" referent="69">
             <Properties>
               <string name="Name">LockOnController</string>
               <string name="Source"><![CDATA[--!strict
@@ -7840,7 +7934,7 @@ return LockOnController
 ]]></string>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="69">
+          <Item class="ModuleScript" referent="70">
             <Properties>
               <string name="Name">MovementController</string>
               <string name="Source"><![CDATA[--!strict
@@ -8233,7 +8327,7 @@ return MovementController
             </Properties>
           </Item>
         </Item>
-        <Item class="ModuleScript" referent="70">
+        <Item class="ModuleScript" referent="71">
           <Properties>
             <string name="Name">LocalFighter</string>
             <string name="Source"><![CDATA[--!strict
@@ -8320,7 +8414,7 @@ return LocalFighter
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="71">
+        <Item class="ModuleScript" referent="72">
           <Properties>
             <string name="Name">Screen</string>
             <string name="Source"><![CDATA[--!strict
@@ -8340,10 +8434,51 @@ return Screen
 ]]></string>
           </Properties>
         </Item>
+        <Item class="ModuleScript" referent="73">
+          <Properties>
+            <string name="Name">TouchButton</string>
+            <string name="Source"><![CDATA[--!strict
+-- Botão redondo de toque usado pelos botões provisórios. Visual final: Fase 5.
+
+local TouchButton = {}
+
+TouchButton.SIZE = 55
+TouchButton.IDLE = Color3.fromRGB(20, 24, 34)
+
+function TouchButton.new(name: string, text: string, position: UDim2, parent: Instance): TextButton
+	local button = Instance.new("TextButton")
+	button.Name = name
+	button.Text = text
+	button.Size = UDim2.fromOffset(TouchButton.SIZE, TouchButton.SIZE)
+	button.Position = position
+	button.BackgroundColor3 = TouchButton.IDLE
+	button.BackgroundTransparency = 0.35
+	button.TextColor3 = Color3.new(1, 1, 1)
+	button.TextSize = 13
+	button.Font = Enum.Font.GothamBold
+	button.AutoButtonColor = true
+	button.Parent = parent
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(1, 0)
+	corner.Parent = button
+	return button
+end
+
+-- Só o começo de um toque conta: um dedo que já estava na tela e desliza para cima
+-- do botão não o aciona.
+function TouchButton.isPress(input: InputObject): boolean
+	return input.UserInputState == Enum.UserInputState.Begin
+		and (input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1)
+end
+
+return TouchButton
+]]></string>
+          </Properties>
+        </Item>
       </Item>
     </Item>
   </Item>
-  <Item class="Workspace" referent="72">
+  <Item class="Workspace" referent="74">
     <Properties>
       <string name="Name">Workspace</string>
       <float name="FallenPartsDestroyHeight">-120</float>
@@ -8352,11 +8487,11 @@ return Screen
       <token name="SignalBehavior2">2</token>
       <bool name="StreamingEnabled">true</bool>
     </Properties>
-    <Item class="Folder" referent="73">
+    <Item class="Folder" referent="75">
       <Properties>
         <string name="Name">TestArena</string>
       </Properties>
-      <Item class="Part" referent="74">
+      <Item class="Part" referent="76">
         <Properties>
           <string name="Name">Ground</string>
           <bool name="Anchored">true</bool>
@@ -8385,7 +8520,7 @@ return Screen
           <token name="TopSurface">0</token>
         </Properties>
       </Item>
-      <Item class="Part" referent="75">
+      <Item class="Part" referent="77">
         <Properties>
           <string name="Name">Ring</string>
           <bool name="Anchored">true</bool>
@@ -8414,7 +8549,7 @@ return Screen
           <token name="TopSurface">0</token>
         </Properties>
       </Item>
-      <Item class="Part" referent="76">
+      <Item class="Part" referent="78">
         <Properties>
           <string name="Name">Pillar1</string>
           <bool name="Anchored">true</bool>
@@ -8443,7 +8578,7 @@ return Screen
           <token name="TopSurface">0</token>
         </Properties>
       </Item>
-      <Item class="Part" referent="77">
+      <Item class="Part" referent="79">
         <Properties>
           <string name="Name">Pillar2</string>
           <bool name="Anchored">true</bool>
@@ -8472,7 +8607,7 @@ return Screen
           <token name="TopSurface">0</token>
         </Properties>
       </Item>
-      <Item class="Part" referent="78">
+      <Item class="Part" referent="80">
         <Properties>
           <string name="Name">Pillar3</string>
           <bool name="Anchored">true</bool>
@@ -8501,7 +8636,7 @@ return Screen
           <token name="TopSurface">0</token>
         </Properties>
       </Item>
-      <Item class="Part" referent="79">
+      <Item class="Part" referent="81">
         <Properties>
           <string name="Name">Pillar4</string>
           <bool name="Anchored">true</bool>
@@ -8530,7 +8665,7 @@ return Screen
           <token name="TopSurface">0</token>
         </Properties>
       </Item>
-      <Item class="Part" referent="80">
+      <Item class="Part" referent="82">
         <Properties>
           <string name="Name">Wall</string>
           <bool name="Anchored">true</bool>
@@ -8559,7 +8694,7 @@ return Screen
           <token name="TopSurface">0</token>
         </Properties>
       </Item>
-      <Item class="Part" referent="81">
+      <Item class="Part" referent="83">
         <Properties>
           <string name="Name">Ramp</string>
           <bool name="Anchored">true</bool>
@@ -8588,7 +8723,7 @@ return Screen
           <token name="TopSurface">0</token>
         </Properties>
       </Item>
-      <Item class="Part" referent="82">
+      <Item class="Part" referent="84">
         <Properties>
           <string name="Name">Platform</string>
           <bool name="Anchored">true</bool>
@@ -8617,7 +8752,7 @@ return Screen
           <token name="TopSurface">0</token>
         </Properties>
       </Item>
-      <Item class="SpawnLocation" referent="83">
+      <Item class="SpawnLocation" referent="85">
         <Properties>
           <string name="Name">Spawn</string>
           <bool name="Anchored">true</bool>

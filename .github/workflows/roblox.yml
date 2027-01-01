@@ -1,0 +1,93 @@
+# Publica o jogo na conta do Roblox sempre que o arquivo do lugar muda.
+# Configuração, uma vez só: battlegrounds/docs/TESTAR_NO_CELULAR.md
+#
+# Segredos do repositório (Settings > Secrets and variables > Actions):
+#   ROBLOX_API_KEY   chave do Open Cloud com a permissão universe:publish
+#   ROBLOX_PLACE_ID  número do lugar que será SUBSTITUÍDO
+name: Publicar no Roblox
+
+on:
+  push:
+    branches: [claude/sweet-albattani-ubitaa]
+    paths:
+      - battlegrounds/Battlegrounds.rbxlx
+      - .github/workflows/roblox.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Dois envios ao mesmo tempo poderiam terminar fora de ordem.
+concurrency:
+  group: roblox
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Enviar o lugar
+        env:
+          ROBLOX_API_KEY: ${{ secrets.ROBLOX_API_KEY }}
+          ROBLOX_PLACE_ID: ${{ secrets.ROBLOX_PLACE_ID }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          # Espaços e quebras de linha entram fácil ao colar pelo celular.
+          key=$(printf '%s' "$ROBLOX_API_KEY" | tr -d '[:space:]')
+          place=$(printf '%s' "$ROBLOX_PLACE_ID" | tr -d '[:space:]')
+          if [ -z "$key" ] || [ -z "$place" ]; then
+            echo "::notice::Nada foi enviado: faltam os segredos ROBLOX_API_KEY e ROBLOX_PLACE_ID."
+            exit 0
+          fi
+          # O GitHub só esconde o segredo idêntico ao original, com os espaços.
+          echo "::add-mask::$key"
+          if ! [[ "$place" =~ ^[0-9]+$ ]]; then
+            echo "::error::ROBLOX_PLACE_ID deve ter só números."
+            exit 1
+          fi
+
+          api=https://apis.roblox.com/assets/v1
+          call() {
+            # A chave vai por arquivo de configuração, não pela linha de comando.
+            printf 'header = "x-api-key: %s"\n' "$key" |
+              curl --config - --silent --show-error --max-time 120 \
+                --output answer.json --write-out '%{http_code}' "$@"
+          }
+          fail() {
+            echo "::error::$1"
+            cat answer.json || true
+            exit 1
+          }
+
+          gh api "repos/$GITHUB_REPOSITORY/contents/battlegrounds/Battlegrounds.rbxlx?ref=$GITHUB_SHA" \
+            -H "Accept: application/vnd.github.raw+json" > lugar.rbxlx
+          [[ "$(head -c 200 lugar.rbxlx)" == *"<roblox"* ]] || fail "O arquivo do lugar veio incompleto."
+
+          status=$(call --request PATCH "$api/assets/$place" \
+            --form-string "request={\"assetId\": $place, \"assetType\": \"Place\", \"published\": true}" \
+            --form "fileContent=@lugar.rbxlx;type=application/xml")
+          case "$status" in
+            2*) ;;
+            401) fail "O Roblox não aceitou a chave (401). Ela foi copiada inteira? Ela venceu?" ;;
+            403) fail "A chave não tem permissão para este jogo (403). Confira universe:publish e o jogo escolhido." ;;
+            404) fail "O Roblox não achou este lugar (404). Confira ROBLOX_PLACE_ID." ;;
+            *) fail "O Roblox recusou o envio (código $status)." ;;
+          esac
+
+          operation=$(jq -r '.path // empty' answer.json)
+          [[ "$operation" =~ ^operations/[A-Za-z0-9_-]+$ ]] || fail "Resposta inesperada do Roblox."
+          for _ in $(seq 1 60); do
+            sleep 3
+            # Erro passageiro na consulta não quer dizer que o envio falhou.
+            status=$(call "$api/$operation") || continue
+            [[ "$status" == 2* ]] || continue
+            if [ "$(jq -r '.done // false' answer.json)" = true ]; then
+              if [ "$(jq -r 'has("error")' answer.json)" = true ]; then
+                fail "O Roblox recebeu o arquivo, mas não publicou."
+              fi
+              echo "::notice::Publicado. Versão $(jq -r '.response.revisionId // "?"' answer.json) do lugar $place."
+              exit 0
+            fi
+          done
+          fail "O Roblox não confirmou a publicação em 3 minutos."

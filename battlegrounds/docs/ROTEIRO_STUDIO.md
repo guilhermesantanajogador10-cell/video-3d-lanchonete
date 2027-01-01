@@ -71,6 +71,8 @@ Há um boneco pairando no canto da arena, a 26 studs de altura.
 - [ ] Os botões Golpe, Defesa e Dash aparecem e não cobrem o pulo nem o direcional.
 - [ ] O botão de pulo **não some** durante os golpes, e segurá-lo no 4º golpe faz o uppercut.
 - [ ] Em um tablet, os três botões também ficam livres do pulo.
+- [ ] Os quatro botões de habilidade e o da Ultimate têm nomes legíveis e não cobrem nada.
+- [ ] Com a barra em 100%, o botão da Ultimate acende. Ao tocar, os quatro nomes mudam.
 - [ ] Voar fica livre dos outros botões. Lock-on e Descer só aparecem em voo.
 - [ ] Descer para assim que o dedo sai da tela, mesmo se ele deslizar para fora do botão.
 - [ ] Dá para andar e atacar ao mesmo tempo.

@@ -13,6 +13,8 @@ Esta é a **Fase 3 de 8: voo, combate aéreo e Lock-on**, com o Guerreiro Instin
 Editar scripts direto no `.rbxlx` funciona, mas o arquivo é regerado a partir de `src/` e as
 edições se perdem. Para trabalhar no projeto, use o Rojo.
 
+Sem computador, veja [como testar só com o celular](docs/TESTAR_NO_CELULAR.md).
+
 ## Trabalhar com Rojo
 
 1. Instale o [Rokit](https://github.com/rojo-rbx/rokit) e rode `rokit install` nesta pasta.
@@ -32,12 +34,12 @@ edições se perdem. Para trabalhar no projeto, use o Rojo.
 | Downslam | 4º golpe no ar | igual | igual |
 | Defesa | F, segurar | L2 | Botão "Defesa" |
 | Dash, na direção do movimento | Q | B | Botão "Dash" |
-| Habilidades 1 a 4 | 1, 2, 3, 4 | X, Y, L1, R1 | Fase 5 |
-| Ultimate, com a barra cheia | G | Direcional para cima | Fase 5 |
+| Habilidades 1 a 4 | 1, 2, 3, 4 | X, Y, L1, R1 | Botão com o nome de cada uma |
+| Ultimate, com a barra cheia | G | Direcional para cima | Botão "Ultimate", que mostra a barra |
 | Voar e parar de voar | V | Direcional para baixo | Botão "Voar" |
 | Subir, em voo | Espaço | A | Botão de pulo |
 | Descer, em voo | C ou Ctrl esquerdo | L3 | Botão "Descer" |
-| Lock-on, só em voo | T ou o botão na tela | Direcional para a esquerda | Botão "Lock-on" |
+| Lock-on, só em voo | T ou o botão na tela | R3 | Botão "Lock-on" |
 
 Só no Studio: **H** mostra hitboxes, **K** enche a barra de Ultimate, **L** recria os bonecos.
 

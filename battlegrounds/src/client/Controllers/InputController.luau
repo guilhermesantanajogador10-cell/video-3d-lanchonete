@@ -1,11 +1,13 @@
 --!strict
--- Teclado e mouse, controle e toque. Os botões de toque aqui são os nativos do
--- ContextActionService; a HUD própria e personalizável é da Fase 5.
+-- Teclado e mouse, controle e toque. Golpe, defesa, dash e voo usam os botões de
+-- toque nativos do ContextActionService; os das habilidades ficam no AbilityHud. A
+-- HUD própria e personalizável é da Fase 5.
 
 local ContextActionService = game:GetService("ContextActionService")
 local Workspace = game:GetService("Workspace")
 
 local Screen = require(script.Parent.Parent.Screen)
+local AbilityHud = require(script.Parent.AbilityHud)
 local CombatController = require(script.Parent.CombatController)
 local LockOnController = require(script.Parent.LockOnController)
 local MovementController = require(script.Parent.MovementController)
@@ -150,6 +152,7 @@ function InputController.start()
 		end
 	end
 	placeButtons()
+	AbilityHud.start({ ability = CombatController.ability, ultimate = CombatController.ultimate })
 	local camera = Workspace.CurrentCamera
 	if camera then
 		camera:GetPropertyChangedSignal("ViewportSize"):Connect(placeButtons)

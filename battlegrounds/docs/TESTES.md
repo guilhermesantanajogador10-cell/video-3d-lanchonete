@@ -9,6 +9,15 @@ aparência ou som no Roblox**, e o jogo ainda não foi aberto no Studio.
 
 Para repetir: `lune run tests/run`.
 
+## Depois da Fase 3: botões de toque e envio ao Roblox
+
+| Verificação | Resultado |
+|---|---|
+| Testes automatizados (todas as fases) | 232 passaram, 0 falharam |
+| Regras dos botões quebradas de propósito, uma por vez | 10 de 10 detectadas |
+| Posição dos botões | Nenhum cobre outro nem o pulo em telas de 667 x 375 e 1024 x 768, pelas medidas. Falta ver em aparelho |
+| Envio ao Roblox | Ensaiado contra um servidor falso: sucesso, recusas, falha de rede e dados errados. **Nunca publicou de verdade** |
+
 ## Fase 3: resultado
 
 | Verificação | Resultado |

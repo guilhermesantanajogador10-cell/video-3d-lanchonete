@@ -10,6 +10,8 @@
 - **FPS não foi medido.** A meta de 60 FPS no Android continua sem confirmação.
 - **Sons e texturas embutidos** não foram conferidos em um cliente real. Se algum faltar, o
   efeito fica mudo ou invisível, sem afetar o combate.
+- **O envio automático para o Roblox** segue a documentação oficial, mas ainda não publicou nada
+  de verdade: depende da chave e do lugar configurados por você.
 - **O lint (`selene`) não rodou.** Ele baixa a lista de APIs do Roblox de um endereço que a
   rede deste ambiente bloqueia. Na sua máquina, `./check.sh` inclui o lint.
 
@@ -32,8 +34,8 @@
 
 ## Ainda não existe
 
-- Botões de toque para as habilidades e a Ultimate (Fase 5). **No celular elas ainda não podem
-  ser usadas**, só no teclado e no controle.
+- Aviso de recarga nos botões de toque das habilidades (Fase 5). Por ora, tocar antes da hora não
+  faz nada.
 - VFX e áudio finais (Fase 4).
 - HUD, seleção de personagem e botões móveis finais (Fase 5). Os de hoje são provisórios.
 - Mapa (Fase 6). A arena atual é só para teste.

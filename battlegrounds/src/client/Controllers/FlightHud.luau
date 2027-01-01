@@ -7,15 +7,13 @@ local Players = game:GetService("Players")
 local UserInputService = game:GetService("UserInputService")
 
 local Screen = require(script.Parent.Parent.Screen)
+local TouchButton = require(script.Parent.Parent.TouchButton)
 
 export type Actions = { lock: () -> (), descend: (held: boolean) -> () }
 
 local FlightHud = {}
 
-local SIZE = 55
-local IDLE = Color3.fromRGB(20, 24, 34)
 local ACTIVE = Color3.fromRGB(196, 62, 62)
-local WHITE = Color3.new(1, 1, 1)
 
 local player = Players.LocalPlayer
 local gui: ScreenGui? = nil
@@ -23,33 +21,6 @@ local lockButton: TextButton? = nil
 local marker: BillboardGui? = nil
 local held: InputObject? = nil -- o toque que está segurando Descer
 local released: RBXScriptConnection? = nil
-
-local function round(target: Instance)
-	local corner = Instance.new("UICorner")
-	corner.CornerRadius = UDim.new(1, 0)
-	corner.Parent = target
-end
-
-local function makeButton(name: string, text: string, position: UDim2, parent: Instance): TextButton
-	local button = Instance.new("TextButton")
-	button.Name = name
-	button.Text = text
-	button.Size = UDim2.fromOffset(SIZE, SIZE)
-	button.Position = position
-	button.BackgroundColor3 = IDLE
-	button.BackgroundTransparency = 0.35
-	button.TextColor3 = WHITE
-	button.TextSize = 13
-	button.Font = Enum.Font.GothamBold
-	button.AutoButtonColor = true
-	button.Parent = parent
-	round(button)
-	return button
-end
-
-local function isPress(input: InputObject): boolean
-	return input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1
-end
 
 function FlightHud.show(actions: Actions)
 	if gui then
@@ -62,7 +33,7 @@ function FlightHud.show(actions: Actions)
 	screen.Parent = player:WaitForChild("PlayerGui")
 	gui = screen
 
-	local lock = makeButton(
+	local lock = TouchButton.new(
 		"LockOn",
 		"Lock-on",
 		if small then UDim2.new(1, -215, 1, -190) else UDim2.new(1, -310, 1, -255),
@@ -74,14 +45,14 @@ function FlightHud.show(actions: Actions)
 	lockButton = lock
 
 	if UserInputService.TouchEnabled then
-		local descend = makeButton(
+		local descend = TouchButton.new(
 			"Descend",
 			"Descer",
 			if small then UDim2.new(1, -85, 1, -155) else UDim2.new(1, -138, 1, -275),
 			screen
 		)
 		descend.InputBegan:Connect(function(input)
-			if isPress(input) and not held then
+			if TouchButton.isPress(input) and not held then
 				held = input
 				actions.descend(true)
 			end
@@ -107,7 +78,7 @@ function FlightHud.mark(target: BasePart?)
 		return
 	end
 	lock.Text = if target then "Soltar" else "Lock-on"
-	lock.BackgroundColor3 = if target then ACTIVE else IDLE
+	lock.BackgroundColor3 = if target then ACTIVE else TouchButton.IDLE
 	if target then
 		local board = Instance.new("BillboardGui")
 		board.Name = "LockMarker"

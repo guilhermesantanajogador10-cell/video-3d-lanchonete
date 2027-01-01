@@ -350,8 +350,8 @@ return function(shared, load, t, Engine)
 		local s = boot()
 		local root, listeners = s.me().root, #s.engine.touchEnded.listeners
 		s.takeOff(CFrame.new(60, 90, 60))
-		local finger = { UserInputType = Enum.UserInputType.Touch }
-		local other = { UserInputType = Enum.UserInputType.Touch }
+		local finger = { UserInputType = Enum.UserInputType.Touch, UserInputState = Enum.UserInputState.Begin }
+		local other = { UserInputType = Enum.UserInputType.Touch, UserInputState = Enum.UserInputState.End }
 		local before = root.Position.Y
 		s.engine.as("client", function() s.hud().Descend.InputBegan:Fire(finger) end)
 		s.engine.run(0.5)

@@ -1,7 +1,7 @@
 # Aurabreak
 
 Battlegrounds para Roblox, com combate inspirado no Jujutsu Shenanigans.
-Esta é a **Fase 4 de 8: animações, efeitos e áudio**, com o Guerreiro Instintivo, voo e Lock-on.
+Esta é a **Fase 5 de 8: interface e controles**, com o Guerreiro Instintivo, voo e Lock-on.
 
 "Aurabreak" é um título provisório. Para trocá-lo, edite `name` em `default.project.json`.
 
@@ -41,8 +41,9 @@ Sem computador, veja [como testar só com o celular](docs/TESTAR_NO_CELULAR.md).
 | Subir, em voo | Espaço | A | Botão de pulo |
 | Descer, em voo | C ou Ctrl esquerdo | L3 | Botão "Descer" |
 | Lock-on, só em voo | T ou o botão na tela | R3 | Botão "Lock-on" |
+| Menu | M ou o botão no alto | Direcional para a direita; B fecha | Botão "Menu", no alto |
 
-Só no Studio: **H** mostra hitboxes, **K** enche a barra de Ultimate, **L** recria os bonecos.
+Só no Studio: **H** mostra hitboxes e um painel de leitura, **K** enche a barra de Ultimate, **L** recria os bonecos.
 
 ## Guerreiro Instintivo
 
@@ -66,18 +67,29 @@ O combo completo é: três golpes, 1, 2, 3 e 4. Na Ultimate: três golpes, 3 e 1
   A câmera gira até o alvo, e o corpo se volta para ele no começo de cada golpe. Os golpes não
   perseguem ninguém.
 
-## Efeitos
+## Interface e menu
 
-Ajustes do próprio jogador, como atributos do seu `Player`. O menu para eles é da Fase 5.
+A vida e a Ultimate ficam no alto no celular e embaixo no computador e no console. Cada uma das
+quatro habilidades mostra nome e recarga: no celular, dentro do próprio botão.
 
-| Atributo | Valores | Efeito |
+- **Personagem:** os três do elenco. A troca vale quando você renasce. Príncipe Orgulhoso e Fúria
+  Incontrolável aparecem como "Em breve" até a Fase 7.
+- **Ajustes:** mudam na hora.
+- **Controles:** no celular, mover e redimensionar cada botão. Nos outros, a lista de teclas.
+
+| Ajuste | Opções | Efeito |
 |---|---|---|
-| `EffectsQuality` | 1, 2 ou 3 | Quantidade de efeitos. Em 1 não há luz nem cópias do corpo |
-| `ShakeScale` | 0 a 1 | Tremor da câmera e zoom de impacto e velocidade. 0 desliga |
-| `ImpactFrames` | `false` desliga | Clarão da tela nos golpes fortes e do corpo atingido. Somados, no máximo três por segundo |
+| Efeitos | Baixa, Média, Alta | Quantidade de efeitos. Na Baixa não há luz nem cópias do corpo. No toque começa na Média |
+| Sombras | Não, Sim | Sombras do mapa, só na sua tela |
+| Tremor da câmera | Sem, Metade, Total | Vale também para o zoom de impacto e velocidade |
+| Clarões de impacto | Não, Sim | Clarão da tela e do corpo atingido. No máximo três por segundo |
+| FPS e ping | Não, Sim | Indicadores ao lado do botão Menu |
 
-Para revisar fora do Studio: `lune run tools/pose-sheet` desenha as poses e
-`lune run tools/effect-sheet` desenha os efeitos.
+Tudo fica guardado na conta do jogador quando o jogo está publicado. Efeitos e sombras têm um valor
+para aparelhos de toque e outro para os demais.
+
+Para revisar fora do Studio: `lune run tools/ui-sheet tela.html` desenha as telas,
+`lune run tools/pose-sheet` as poses e `lune run tools/effect-sheet` os efeitos.
 
 ## Documentos
 

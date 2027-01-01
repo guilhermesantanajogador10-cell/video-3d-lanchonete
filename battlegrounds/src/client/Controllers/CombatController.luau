@@ -270,11 +270,20 @@ function CombatController.start()
 	}, onLocalEvent)
 
 	LocalFighter.onSpawn(function(body)
-		if core.fighters[LOCAL_ID] then
-			CombatCore.remove(core, LOCAL_ID)
+		local function join()
+			if core.fighters[LOCAL_ID] then
+				CombatCore.remove(core, LOCAL_ID)
+			end
+			local kitId = (body.model:GetAttribute("Kit") :: string?) or Kits.DEFAULT
+			CombatCore.add(core, LOCAL_ID, Kits.get(kitId), Workspace:GetServerTimeNow())
 		end
-		local kitId = (body.model:GetAttribute("Kit") :: string?) or Kits.DEFAULT
-		CombatCore.add(core, LOCAL_ID, Kits.get(kitId), Workspace:GetServerTimeNow())
+		join()
+		-- O servidor veste o corpo ao nascer, e isso pode chegar um instante depois dele.
+		body.model:GetAttributeChangedSignal("Kit"):Connect(function()
+			if LocalFighter.get() == body then
+				join()
+			end
+		end)
 		table.clear(unconfirmed)
 		MovementController.applyState("Free", true)
 		-- Quem acerta não recebe Sync; sem isto a previsão não saberia que a barra

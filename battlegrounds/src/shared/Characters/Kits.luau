@@ -55,6 +55,11 @@ function Kits.get(id: string): Types.Kit
 	return assert(byId[id], `kit desconhecido: {id}`)
 end
 
+-- O personagem já pode ser jogado?
+function Kits.has(id: string): boolean
+	return byId[id] ~= nil
+end
+
 function Kits.all(): { Types.Kit }
 	return kits
 end

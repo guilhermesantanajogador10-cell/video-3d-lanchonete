@@ -69,9 +69,9 @@ local function addCollider(limb: Part)
 	collider.Parent = limb
 end
 
-function RigBuilder.build(kitId: string): Model
+local function colorsOf(kitId: string): { [string]: Color3 }
 	local palette = Identity[kitId].palette
-	local colors: { [string]: Color3 } = {
+	return {
 		["HumanoidRootPart"] = palette.primary,
 		["Torso"] = palette.primary,
 		["Head"] = palette.skin,
@@ -80,6 +80,21 @@ function RigBuilder.build(kitId: string): Model
 		["Right Leg"] = palette.secondary,
 		["Left Leg"] = palette.secondary,
 	}
+end
+
+-- Transforma um corpo já montado no de outro personagem.
+function RigBuilder.dress(model: Model, kitId: string)
+	for name, color in colorsOf(kitId) do
+		local part = model:FindFirstChild(name)
+		if part and part:IsA("BasePart") then
+			part.Color = color
+		end
+	end
+	model:SetAttribute("Kit", kitId)
+end
+
+function RigBuilder.build(kitId: string): Model
+	local colors = colorsOf(kitId)
 
 	local model = Instance.new("Model")
 	model.Name = "Fighter"

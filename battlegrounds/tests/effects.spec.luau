@@ -12,10 +12,11 @@ return function(shared, load, t, Engine)
 		if options.pack then
 			engine.client.require(engine.client.shared.Config.Audio).PackId = PACK
 		end
+		engine.start()
+		engine.player:SetAttribute("EffectsQuality", 3) -- no toque o padrão é 2
 		for name, value in options.attributes or {} do
 			engine.player:SetAttribute(name, value)
 		end
-		engine.start()
 		engine.run(1)
 		local controllers = engine.clientTree.Controllers
 		local s = { engine = engine, camera = engine.workspace.CurrentCamera }

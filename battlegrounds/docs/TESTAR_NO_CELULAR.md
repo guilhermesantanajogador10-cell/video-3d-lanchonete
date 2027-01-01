@@ -7,6 +7,7 @@
 
 O Rustudio não é o Studio oficial: nele o corpo do jogador atravessa o chão que vem do servidor.
 Esta versão contorna isso com cópias invisíveis do cenário e tem um botão para encher a Ultimate.
+O botão **Menu**, no alto, tem os personagens, os ajustes e a tela de mover os botões.
 **Não publique esse arquivo.** Não é preciso entrar com a conta do Roblox no aplicativo.
 
 ## Teste de verdade, no app do Roblox

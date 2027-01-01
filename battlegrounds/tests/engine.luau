@@ -149,6 +149,11 @@ function Engine.new(options)
 		end,
 		Motor6D = function(p) p.Enabled, p.Transform = true, RealCFrame.new() end,
 		LinearVelocity = function(p) p.VectorVelocity, p.MaxAxesForce = Vector3.zero, Vector3.zero end,
+		ScreenGui = function(p)
+			p.AbsoluteSize = engine.workspace.CurrentCamera.ViewportSize
+			p.Enabled = true
+		end,
+		Frame = function(p) p.Visible = true end,
 	}
 
 	local Instance = {}
@@ -528,17 +533,57 @@ function Engine.new(options)
 		BindAction = function(_, name, callback) engine.actions[name] = callback end,
 	})
 	engine.keys = {}
+	-- options.device: "Touch" (padrão), "KeyboardAndMouse" ou "Gamepad".
+	local device = options.device or (if options.touch == false then "KeyboardAndMouse" else "Touch")
 	service("UserInputService", {
 		InputBegan = newSignal(),
+		InputChanged = newSignal(),
 		InputEnded = newSignal(),
+		PreferredInput = if options.noPreferredInput then nil else { Name = device },
 		TouchEnabled = options.touch ~= false,
+		KeyboardEnabled = options.keyboard or device == "KeyboardAndMouse",
+		GamepadEnabled = device == "Gamepad",
 		IsKeyDown = function(_, key) return engine.keys[key.Name] == true end,
-		IsGamepadButtonDown = function() return false end,
+		IsGamepadButtonDown = function(_, _, key) return engine.keys[key.Name] == true end,
+		GamepadDisconnected = newSignal(),
+		LastInputTypeChanged = newSignal(),
 	})
 	engine.touchEnded = services.UserInputService.InputEnded
+	engine.touchMoved = services.UserInputService.InputChanged
+	function engine.setDevice(name)
+		rawset(services.UserInputService, "PreferredInput", { Name = name })
+		rawset(services.UserInputService, "GamepadEnabled", name == "Gamepad")
+		services.UserInputService:GetPropertyChangedSignal("PreferredInput"):Fire()
+	end
+	service("StarterGui", { SetCoreGuiEnabled = function() end })
+	service("GuiService")
+	service("Lighting").GlobalShadows = true
+	-- options.saved é o que já estava guardado; engine.saved, o que foi gravado.
+	-- options.store: "sem acesso" ou "instável" (toda chamada falha).
+	engine.saved = options.saved
+	engine.loadDelay = options.loadDelay
+	service("DataStoreService", {
+		GetDataStore = function()
+			assert(options.store ~= "sem acesso", "sem acesso às APIs")
+			return {
+				GetAsync = function()
+					if engine.loadDelay then
+						task.wait(engine.loadDelay)
+					end
+					assert(options.store ~= "instável", "falha simulada")
+					return engine.saved
+				end,
+				SetAsync = function(_, _, value)
+					assert(options.store ~= "instável", "falha simulada")
+					engine.saved = value
+				end,
+			}
+		end,
+	})
 
 	local player = Instance.new("Player")
 	player.Name = "Tester"
+	player.UserId = 7
 	engine.player = player
 	rawset(player, "GetNetworkPing", function() return latency * 2 end)
 	local playerGui = Instance.new("PlayerGui")
@@ -629,9 +674,13 @@ function Engine.new(options)
 				warn = function(text) table.insert(engine.warnings, text) end,
 				RaycastParams = { new = function() return {} end },
 				os = { clock = function() return engine.now end },
-				game = { GetService = function(_, name)
-					return localServices[name] or error(`serviço não simulado: {name}`)
-				end },
+				Font = roblox.Font, ColorSequenceKeypoint = roblox.ColorSequenceKeypoint,
+				game = {
+					GetService = function(_, name)
+						return localServices[name] or error(`serviço não simulado: {name}`)
+					end,
+					BindToClose = function(_, callback) engine.close = callback end,
+				},
 			}
 			return luau.load(fs.readFile(path), { debugName = path, environment = environment, injectGlobals = true })()
 		end

@@ -1,5 +1,6 @@
 --!nocheck
--- Botões de toque provisórios: golpe, defesa, dash, voo, habilidades e Ultimate.
+-- Botões de toque: golpe, defesa, dash, voo, habilidades e Ultimate, e a tela de
+-- mover e redimensionar.
 return function(shared, load, t, Engine)
 	local Roster = load(shared.Characters.Roster)
 	local entry = Roster[1]
@@ -13,33 +14,53 @@ return function(shared, load, t, Engine)
 		engine.start()
 		engine.run(1)
 		local s = { engine = engine }
+		local controllers = engine.clientTree.Controllers
 		s.service = engine.server.require(engine.serverTree.Systems.CombatService)
+		s.menu = engine.client.require(controllers.Menu)
+		s.settings = engine.client.require(engine.clientTree.Settings)
 		local registry = engine.server.require(engine.serverTree.FighterRegistry)
-		local combat = engine.client.require(engine.clientTree.Controllers.CombatController)
+		local combat = engine.client.require(controllers.CombatController)
 		function s.me() return registry.fromPlayer(engine.player) end
 		function s.client() return combat.fighter() end
-		function s.hud() return engine.player.PlayerGui:FindFirstChild("AbilityHud") end
-		function s.actions() return engine.player.PlayerGui:FindFirstChild("ActionHud") end
-		-- Devolve o dedo, para levantá-lo depois com s.lift.
-		function s.press(name, state)
+		function s.gui(name) return engine.player.PlayerGui:FindFirstChild(name) end
+		function s.hud() return s.gui("TouchHud") end
+		-- Devolve o dedo, para movê-lo ou levantá-lo depois.
+		function s.press(name, state, gui, position)
 			local finger = {
 				UserInputType = Enum.UserInputType.Touch,
 				UserInputState = state or Enum.UserInputState.Begin,
+				Position = position,
 			}
-			engine.as("client", function()
-				local button = s.hud():FindFirstChild(name) or s.actions():FindFirstChild(name)
-				button.InputBegan:Fire(finger)
-			end)
+			engine.as("client", function() (gui or s.hud())[name].InputBegan:Fire(finger) end)
 			return finger
+		end
+		function s.move(finger, position)
+			finger.Position = position
+			engine.as("client", function() engine.touchMoved:Fire(finger) end)
 		end
 		function s.lift(finger)
 			engine.as("client", function() engine.touchEnded:Fire(finger) end)
+		end
+		function s.click(gui, name)
+			for _, item in s.gui(gui):GetDescendants() do
+				if item.Name == name then
+					engine.as("client", function() item.Activated:Fire() end)
+					return
+				end
+			end
+			error(`botão {name} não existe em {gui}`)
+		end
+		function s.edit()
+			engine.as("client", s.menu.open)
+			s.click("Menu", "Controles")
+			s.click("Menu", "EditButtons")
+			return s.gui("ButtonEditor")
 		end
 		function s.fill()
 			engine.as("server", function() s.service.fillMeter(s.me()) end)
 			engine.run(0.1)
 		end
-		function s.label(slot) return (s.hud()[`Ability{slot}`].Text:gsub("\n", " ")) end
+		function s.label(slot) return (s.hud()[`Ability{slot}`].Title.Text:gsub("\n", " ")) end
 		return s
 	end
 
@@ -69,21 +90,59 @@ return function(shared, load, t, Engine)
 	t.test("o botão da Ultimate mostra a barra, e só ativa com ela cheia", function()
 		local s = boot()
 		local button = s.hud().Ultimate
-		local idle = button.BackgroundColor3
-		t.equal(button.Text, "Ultimate\n0%")
-		s.press("Ultimate")
+		local idle = button.UIStroke.Transparency
+		t.equal(button.Time.Text, "0%")
+		t.near(button.UIGradient.Offset.Y, 0.5, 1e-6, "vazio")
+		s.lift(s.press("Ultimate"))
 		s.engine.run(0.1)
 		t.equal(s.client().ultimateEnds, 0)
 		s.fill()
-		t.equal(button.Text, "Ultimate\n100%")
-		t.truthy(button.BackgroundColor3 ~= idle, "acende quando está pronta")
+		t.equal(button.Time.Text, "100%")
+		t.near(button.UIGradient.Offset.Y, -0.5, 1e-6, "cheio")
+		t.truthy(button.UIStroke.Transparency < idle, "acende quando está pronta")
 		s.press("Ultimate")
 		s.engine.run(0.1)
 		t.truthy(s.client().ultimateEnds > 0)
-		t.equal(button.Text, "Ultimate\nativa")
-		s.engine.run(31)
-		t.equal(button.Text, "Ultimate\n0%")
+		t.equal(button.Time.Text, "30s")
+		s.engine.run(15)
+		t.near(button.UIGradient.Offset.Y, 0, 0.02, "metade do tempo")
+		s.engine.run(16)
+		t.equal(button.Time.Text, "0%")
 		t.equal(s.label(1), entry.normal[1], "os nomes voltam")
+	end)
+
+	t.test("a recarga aparece no botão usado, conta até zero e some", function()
+		local s = boot()
+		local used, other = s.hud().Ability1, s.hud().Ability2
+		t.equal(used.Time.Text, "")
+		t.equal(used.UIGradient.Enabled, false)
+		s.press("Ability1")
+		s.engine.run(0.1)
+		local cooldown = s.client().kit.abilities[1].cooldown
+		t.near(tonumber(used.Time.Text), cooldown - 0.1, 0.11)
+		t.equal(used.UIGradient.Enabled, true)
+		t.equal(other.Time.Text, "", "só o botão usado")
+		local last = used.UIGradient.Offset.Y
+		s.engine.run(cooldown - 0.3, function()
+			t.truthy(used.UIGradient.Offset.Y <= last, "o nível só sobe")
+			last = used.UIGradient.Offset.Y
+		end)
+		t.truthy(last < -0.4, `quase cheio: {last}`)
+		s.engine.run(0.3)
+		t.equal(used.Time.Text, "")
+		t.equal(used.UIGradient.Enabled, false)
+	end)
+
+	t.test("o Dash só mostra recarga quando nenhum dos dois pode sair", function()
+		local s = boot()
+		s.lift(s.press("Dash"))
+		s.engine.run(0.6)
+		t.equal(s.hud().Dash.Time.Text, "", "o lateral ainda está livre")
+		s.me().humanoid.MoveDirection = Vector3.new(1, 0, 0)
+		s.engine.run(1 / 60)
+		s.press("Dash")
+		s.engine.run(0.1)
+		t.truthy(tonumber(s.hud().Dash.Time.Text) > 1)
 	end)
 
 	t.test("um dedo que desliza para cima do botão não o aciona", function()
@@ -103,7 +162,7 @@ return function(shared, load, t, Engine)
 		t.equal(s.label(1), entry.normal[1])
 		local count = 0
 		for _, child in s.engine.player.PlayerGui:GetChildren() do
-			count += if child.Name == "AbilityHud" then 1 else 0
+			count += if child.Name == "TouchHud" then 1 else 0
 		end
 		t.equal(count, 1)
 		s.press("Ability1")
@@ -144,10 +203,58 @@ return function(shared, load, t, Engine)
 		t.equal(s.client().flying, true)
 	end)
 
+	print("Toque: aparelho e lugar dos botões")
+
 	t.test("sem tela de toque os botões não existem", function()
-		local s = boot({ touch = false })
-		t.equal(s.hud(), nil)
-		t.equal(s.actions(), nil)
+		t.equal(boot({ touch = false }).hud(), nil)
+	end)
+
+	t.test("um controle ligado no celular esconde os botões, e soltá-lo os traz de volta", function()
+		local s = boot({ keyboard = true })
+		t.equal(s.hud().Enabled, true)
+		s.engine.as("client", function() s.engine.setDevice("Gamepad") end)
+		t.equal(s.hud().Enabled, false)
+		s.engine.as("client", function() s.engine.setDevice("Touch") end)
+		t.equal(s.hud().Enabled, true)
+	end)
+
+	t.test("o controle desligado devolve os botões mesmo sem o aviso principal do sistema", function()
+		for _, signal in { "GamepadDisconnected", "LastInputTypeChanged" } do
+			local s = boot({ device = "Gamepad" })
+			t.equal(s.hud().Enabled, false)
+			local input = s.engine.services.UserInputService
+			rawset(input, "GamepadEnabled", false)
+			s.engine.as("client", function() input[signal]:Fire() end)
+			t.equal(s.hud().Enabled, true, signal)
+		end
+	end)
+
+	t.test("trocar de aparelho no meio do voo arruma o Lock-on e o Descer", function()
+		local s = boot({ keyboard = true })
+		s.press("Flight")
+		s.engine.run(0.3)
+		local lock = s.gui("FlightHud").LockOn
+		local spot = lock.Position
+		t.equal(lock.Time.Text, "")
+		t.equal(s.gui("FlightTouch").Enabled, true)
+		s.engine.as("client", function() s.engine.setDevice("Gamepad") end)
+		t.equal(lock.Position.X.Scale, 0.5)
+		t.equal(lock.Time.Text, "R3")
+		t.equal(s.gui("FlightTouch").Enabled, false)
+		s.engine.as("client", function() s.settings.set({ shake = 0.5 }) end) -- reaplica os lugares de toque
+		t.equal(lock.Position.X.Scale, 0.5, "não volta sozinho ao lugar de toque")
+		s.engine.as("client", function() s.engine.setDevice("Touch") end)
+		t.equal(lock.Position, spot)
+		t.equal(lock.Time.Text, "")
+		t.equal(s.gui("FlightTouch").Enabled, true)
+	end)
+
+	t.test("em aparelho só de toque os botões aparecem, diga o que disser o sistema", function()
+		t.equal(boot({ noPreferredInput = true }).hud().Enabled, true)
+		t.equal(boot({ noPreferredInput = true, keyboard = true }).hud().Enabled, true)
+		local s = boot()
+		s.engine.as("client", function() s.engine.setDevice("KeyboardAndMouse") end)
+		t.equal(s.hud().Enabled, true)
 	end)
 
 	t.test("nenhum botão cobre outro, nem o pulo, nem o lado do direcional", function()
@@ -159,13 +266,20 @@ return function(shared, load, t, Engine)
 			s.engine.press("Flight", true)
 			s.engine.run(0.5)
 			local boxes = { { name = "pulo", x = case.jump[1], y = case.jump[2], size = case.jump[3] } }
-			for _, hud in { s.hud(), s.actions(), s.engine.player.PlayerGui:FindFirstChild("FlightHud") } do
+			for _, hud in { s.hud(), s.gui("FlightHud"), s.gui("FlightTouch") } do
 				for _, button in hud:GetChildren() do
-					table.insert(boxes, { name = button.Name, x = button.Position.X.Offset, y = button.Position.Y.Offset, size = 55 })
+					local size = button.Size.X.Offset
+					table.insert(boxes, {
+						name = button.Name,
+						x = button.Position.X.Offset - size / 2,
+						y = button.Position.Y.Offset - size / 2,
+						size = size,
+					})
 				end
 			end
 			t.equal(#boxes, 12, "pulo, 4 de ação, 5 de habilidade e 2 de voo")
 			for i, a in boxes do
+				t.truthy(a.size >= 44, `{a.name} é pequeno demais para o dedo`)
 				t.truthy(a.x + a.size <= 0 and a.y + a.size <= 0 and a.y >= -case.size.Y, `{a.name} sai da tela`)
 				t.truthy(case.size.X + a.x > case.size.X * 0.4, `{a.name} invade o direcional`)
 				for j = i + 1, #boxes do
@@ -175,5 +289,97 @@ return function(shared, load, t, Engine)
 				end
 			end
 		end
+	end)
+
+	print("Toque: mover e redimensionar")
+
+	t.test("arrastar move o botão, e só vale depois de Pronto", function()
+		local s = boot()
+		local before = s.hud().Basic.Position
+		local editor = s.edit()
+		t.equal(s.hud().Enabled, false, "os botões de verdade somem")
+		local finger = s.press("Basic", nil, editor, Vector2.new(677, 297))
+		local held = editor.Basic.Position
+		s.move({ UserInputType = Enum.UserInputType.Touch }, Vector2.new(5, 5))
+		t.equal(editor.Basic.Position, held, "outro dedo não o leva")
+		s.move(finger, Vector2.new(577, 197))
+		s.lift(finger)
+		s.move(finger, Vector2.new(0, 0)) -- já levantado
+		t.equal(s.hud().Basic.Position, before, "ainda não vale")
+		s.click("ButtonEditor", "Done")
+		t.equal(s.gui("ButtonEditor"), nil)
+		t.equal(s.hud().Enabled, true)
+		local position = s.hud().Basic.Position
+		-- Andou 100 para cada lado a partir do lugar padrão (o UDim guarda pixels inteiros).
+		t.near(position.X.Scale * 800, 800 + before.X.Offset - 100, 0.01)
+		t.near(position.Y.Scale * 360, 360 + before.Y.Offset - 100, 0.01)
+		t.equal(position.X.Offset, 0)
+		s.press("Basic")
+		t.truthy(s.client().action, "o botão movido funciona")
+	end)
+
+	t.test("o botão não sai da tela, não entra embaixo da barra nem passa dos tamanhos permitidos", function()
+		local s = boot()
+		local editor = s.edit()
+		local finger = s.press("Ability2", nil, editor, Vector2.new(500, 200))
+		for _ = 1, 12 do
+			s.click("ButtonEditor", "Bigger")
+		end
+		t.near(editor.Ability2.Size.X.Offset, 55 * 1.6, 0.01)
+		for _, corner in { Vector2.new(-900, -900), Vector2.new(2000, 2000) } do
+			s.move(finger, corner)
+			local position, half = editor.Ability2.Position, 55 * 1.6 / 2
+			local x, y = position.X.Scale * 800, position.Y.Scale * 360
+			t.truthy(x >= half - 0.01 and x <= 800 - half + 0.01, `x {x}`)
+			t.truthy(y >= 50 + half and y <= 360 - half + 0.01, `y {y}`)
+		end
+		s.lift(finger)
+		for _ = 1, 12 do
+			s.click("ButtonEditor", "Smaller")
+		end
+		t.near(editor.Ability2.Size.X.Offset, 44, 0.01)
+		s.click("ButtonEditor", "Done")
+		t.near(s.hud().Ability2.Size.X.Offset, 44, 0.01)
+		t.equal(s.hud().Ability1.Size.X.Offset, 55, "só o escolhido muda")
+	end)
+
+	t.test("mover os botões do voo vale na próxima decolagem, e no chão eles não existem", function()
+		local s = boot()
+		local editor = s.edit()
+		local before = editor.LockOn.Position
+		local finger = s.press("LockOn", nil, editor, Vector2.new(600, 180))
+		s.move(finger, Vector2.new(560, 120))
+		s.lift(finger)
+		s.click("ButtonEditor", "Done")
+		t.equal(s.gui("FlightHud"), nil, "nada do voo aparece no chão")
+		s.press("Flight")
+		s.engine.run(0.3)
+		local lock = s.gui("FlightHud").LockOn
+		t.near(lock.Position.X.Scale * 800, 800 + before.X.Offset - 40, 0.01)
+	end)
+
+	t.test("restaurar devolve todos ao lugar padrão", function()
+		local s = boot()
+		local before = s.hud().Dash.Position
+		s.engine.as("client", function()
+			s.settings.set({ buttons = { Dash = { x = 0.5, y = 0.5, scale = 1.3 } } })
+		end)
+		t.equal(s.hud().Dash.Position.X.Scale, 0.5)
+		s.edit()
+		s.click("ButtonEditor", "Reset")
+		s.click("ButtonEditor", "Done")
+		t.equal(s.hud().Dash.Position, before)
+		t.equal(s.hud().Dash.Size.X.Offset, 55)
+	end)
+
+	t.test("abrir e fechar o editor não deixa nada escutando", function()
+		local s = boot()
+		local ended, moved = #s.engine.touchEnded.listeners, #s.engine.touchMoved.listeners
+		for _ = 1, 3 do
+			s.edit()
+			s.click("ButtonEditor", "Done")
+		end
+		t.equal(#s.engine.touchEnded.listeners, ended)
+		t.equal(#s.engine.touchMoved.listeners, moved)
 	end)
 end

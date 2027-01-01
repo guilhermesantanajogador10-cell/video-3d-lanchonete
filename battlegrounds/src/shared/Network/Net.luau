@@ -4,14 +4,15 @@
 --   Intent  cliente -> servidor   (tipo, argumento)
 --   Combat  servidor -> próximos  eventos de combate para animação e efeitos
 --   Sync    servidor -> dono      correção completa do estado previsto
+--   Settings  os dois sentidos    preferências: guardar, e devolver ao entrar
 --   Dev     cliente -> servidor   comandos de teste (só aceitos no Studio)
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
-export type RemoteName = "Intent" | "Combat" | "Sync" | "Dev"
+export type RemoteName = "Intent" | "Combat" | "Sync" | "Settings" | "Dev"
 
-local NAMES: { RemoteName } = { "Intent", "Combat", "Sync", "Dev" }
+local NAMES: { RemoteName } = { "Intent", "Combat", "Sync", "Settings", "Dev" }
 local FOLDER = "Remotes"
 
 local Net = {}

@@ -9,6 +9,39 @@ aparência ou som no Roblox**, e o jogo ainda não foi aberto no Studio.
 
 Para repetir: `lune run tests/run`.
 
+## Fase 5: resultado
+
+| Verificação | Resultado |
+|---|---|
+| Testes automatizados (todas as fases) | 303 passaram, 0 falharam, em 8 execuções seguidas |
+| Análise de tipos (`luau-lsp`, modo estrito) | 0 erros |
+| Regras da Fase 5 quebradas de propósito, uma por vez | 90 de 90 detectadas pelos testes |
+| Regras das Fases 2, 3 e 4, de novo | 34 de 34, 71 de 71 e 47 de 47 |
+| Telas de celular, tablet, computador e console | Vistas em desenhos (`tools/ui-sheet.luau`) |
+| Lint (`selene`) | **Não rodou**, pelo mesmo motivo da Fase 1 |
+| Roblox Studio, celular e DataStore de verdade | **Não testado** |
+
+Três regras escaparam nas primeiras rodadas. Cada uma ganhou um teste mais rígido ou teve o
+momento do teste corrigido.
+
+## Revisão da Fase 5
+
+Os desenhos e um revisor independente apontaram problemas. O que foi corrigido:
+
+| Problema | Correção |
+|---|---|
+| Mudar uma opção antes de o salvo chegar apagava o resto do salvo | O cliente manda só o que mudou, e o servidor junta |
+| Uma única falha de leitura impedia guardar durante a partida inteira | Três tentativas, com espera entre elas |
+| Os gráficos escolhidos no computador valiam também no celular | Guardados à parte |
+| Em primeira pessoa ou com Shift Lock, o cursor não chegava ao menu | O menu solta o cursor. Falta confirmar no Studio |
+| No controle, escolher com A fazia o personagem voando subir | Com o menu em foco, A só escolhe |
+| No controle, o toque que abria o menu podia já andar nele | É consumido ao abrir. Falta confirmar com um controle |
+| O menu cobria a vida, e em telas estreitas ela saía pela direita | A vida vai para o lado e encolhe se precisar |
+| Trocar de aparelho no meio do voo deixava o Lock-on no lugar antigo | Lugar e tecla acompanham a troca |
+| Desligar o controle podia deixar o celular sem botões | Há mais dois sinais de reserva. Falta confirmar em aparelho |
+| Um botão solto embaixo da barra de edição não podia mais ser pego | Os botões param abaixo dela |
+| Texto e lâminas da Ultimate sumiam no céu claro | Placa escura atrás e lâminas maiores |
+
 ## Fase 4: resultado
 
 | Verificação | Resultado |

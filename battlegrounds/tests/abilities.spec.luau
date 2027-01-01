@@ -752,10 +752,10 @@ return function(shared, load, t, Engine)
 		t.truthy(s.client().ultimateEnds > 0, "a Ultimate continua ativa")
 	end)
 
-	t.test("quem some não deixa a aura nem os botões escutando", function()
+	t.test("quem some não deixa a aura escutando", function()
 		local s = boot()
 		local old = s.me().model
-		t.equal(#old:GetAttributeChangedSignal("UltimateEnds").listeners, 2, "aura e botões de toque")
+		t.equal(#old:GetAttributeChangedSignal("UltimateEnds").listeners, 1, "a aura")
 		s.me().humanoid.Health = 0
 		s.engine.run(9)
 		t.truthy(s.me().model ~= old, "renasceu")

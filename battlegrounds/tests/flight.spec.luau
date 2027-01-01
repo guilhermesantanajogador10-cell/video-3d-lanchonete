@@ -342,7 +342,10 @@ return function(shared, load, t, Engine)
 		for _, touch in { true, false } do
 			local s = boot({ touch = touch })
 			s.takeOff(AIR)
-			t.equal(s.hud():FindFirstChild("Descend") ~= nil, touch)
+			t.equal(s.engine.player.PlayerGui:FindFirstChild("FlightTouch") ~= nil, touch)
+			s.tap("Flight")
+			s.engine.run(0.1)
+			t.equal(s.engine.player.PlayerGui:FindFirstChild("FlightTouch"), nil, "some com o voo")
 		end
 	end)
 
@@ -353,7 +356,7 @@ return function(shared, load, t, Engine)
 		local finger = { UserInputType = Enum.UserInputType.Touch, UserInputState = Enum.UserInputState.Begin }
 		local other = { UserInputType = Enum.UserInputType.Touch, UserInputState = Enum.UserInputState.End }
 		local before = root.Position.Y
-		s.engine.as("client", function() s.hud().Descend.InputBegan:Fire(finger) end)
+		s.engine.as("client", function() s.engine.player.PlayerGui.FlightTouch.Descend.InputBegan:Fire(finger) end)
 		s.engine.run(0.5)
 		t.truthy(root.Position.Y < before - 10, "desce")
 		before = root.Position.Y

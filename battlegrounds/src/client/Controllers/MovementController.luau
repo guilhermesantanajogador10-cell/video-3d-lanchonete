@@ -3,6 +3,7 @@
 -- Responde aos eventos da previsão local, então reage no mesmo quadro do toque.
 
 local CollectionService = game:GetService("CollectionService")
+local GuiService = game:GetService("GuiService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
@@ -54,7 +55,9 @@ function MovementController.isJumpHeld(): boolean
 	local body = LocalFighter.get()
 	return (body ~= nil and body.humanoid.Jump) -- botão de toque
 		or UserInputService:IsKeyDown(Enum.KeyCode.Space)
-		or UserInputService:IsGamepadButtonDown(Enum.UserInputType.Gamepad1, Enum.KeyCode.ButtonA)
+		-- Com um item do menu em foco, A é de quem escolhe.
+		or GuiService.SelectedObject == nil
+			and UserInputService:IsGamepadButtonDown(Enum.UserInputType.Gamepad1, Enum.KeyCode.ButtonA)
 end
 
 -- "Para a frente" em voo: o alvo do Lock-on ou, sem ele, a direção da câmera.

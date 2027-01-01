@@ -85,6 +85,20 @@ atingido: cada tipo espera meio segundo, e os dois juntos nunca passam de três 
 `Sound.PlaybackRegion`, para exigir um único envio. Cargas e raios têm vozes próprias: param quando
 o golpe é interrompido e não são cortados por outros sons.
 
+**Interface.** A HUD lê a previsão local (`FighterView`) 20 vezes por segundo, em um laço só, e por
+isso a recarga aparece junto com o toque. `Device` diz se o jogador está no toque, no teclado ou no
+controle, e isso pode mudar no meio da partida. `TouchLayout` é o único que posiciona botões: usa o
+lugar escolhido pelo jogador ou o padrão do aparelho. Com o menu aberto, o `InputController` não
+deixa nenhuma ação começar.
+
+**Preferências.** O cliente aplica na hora e manda só o que mudou, quando o jogador para de mexer. O
+servidor valida, junta ao que estava salvo e grava no DataStore quando o jogador sai. Se a leitura
+falha, ele tenta três vezes e, sem conseguir, não grava, para não apagar o que não viu. Qualidade e
+sombras são guardadas à parte nos aparelhos de toque.
+
+**Troca de personagem.** O servidor só aceita quem tem kit, e a escolha vale no próximo nascimento:
+trocar no meio da luta encheria a vida.
+
 **Server Authority do Roblox: avaliado e adiado.** O recurso faz o motor simular o movimento
 no servidor, com previsão no cliente. Ele exige reescrever o movimento com `BindToSimulation`
 e validar tudo no Studio, o que não é possível neste ambiente. A validação atual de dano,
@@ -107,8 +121,8 @@ Os testes conferem os nomes das habilidades com `Roster.luau`.
 | 1 | Arquitetura e combate | Entregue. Falta passar o roteiro do Studio |
 | 2 | Guerreiro Instintivo: 4 habilidades e Ultimate com 4 | Entregue. Falta passar o roteiro do Studio |
 | 3 | Voo, combate aéreo e Lock-on só durante o voo | Entregue. Falta passar o roteiro do Studio |
-| **4** | Animações, VFX e áudio | Impacto legível, com qualidade ajustável |
-| 5 | HUD, seleção e controles móveis personalizáveis | Tudo jogável por toque |
+| 4 | Animações, VFX e áudio | Entregue. Falta passar o roteiro do Studio |
+| **5** | HUD, seleção e controles móveis personalizáveis | Tudo jogável por toque |
 | 6 | Mapa profissional | StreamingEnabled e meta de FPS no Android |
 | 7 | Príncipe Orgulhoso e Fúria Incontrolável | Os dois kits completos |
 | 8 | Testes, balanceamento e otimização | Sessões reais em aparelho Android |

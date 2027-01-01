@@ -4,6 +4,7 @@
 return table.freeze({
 	Intent = { ratePerSecond = 25, burst = 40 },
 	Dev = { ratePerSecond = 5, burst = 5 },
+	Settings = { ratePerSecond = 2, burst = 5 },
 
 	Movement = {
 		SampleInterval = 0.2,

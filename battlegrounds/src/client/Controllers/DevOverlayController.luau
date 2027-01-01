@@ -1,6 +1,6 @@
 --!strict
--- Painel de leitura para testar a Fase 1. Só existe no Studio; não é a HUD.
---   H  mostra hitboxes    K  enche a barra    L  reinicia os bonecos
+-- Painel de leitura para testes. Só existe no Studio; não é a HUD.
+--   H  mostra o painel e as hitboxes    K  enche a barra    L  reinicia os bonecos
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -64,11 +64,10 @@ end
 
 function DevOverlayController.start()
 	local gui = player:WaitForChild("PlayerGui"):WaitForChild("DevOverlay") :: ScreenGui
+	gui.Enabled = false
 	if not RunService:IsStudio() then
-		gui.Enabled = false
 		return
 	end
-	gui.Enabled = true
 	local label = gui:WaitForChild("Readout") :: TextLabel
 
 	Net.get("Combat").OnClientEvent:Connect(onAction)
@@ -78,6 +77,7 @@ function DevOverlayController.start()
 			return
 		elseif input.KeyCode == Enum.KeyCode.H then
 			showHitboxes = not showHitboxes
+			gui.Enabled = showHitboxes
 		elseif input.KeyCode == Enum.KeyCode.K then
 			dev:FireServer("FillMeter")
 		elseif input.KeyCode == Enum.KeyCode.L then
@@ -90,7 +90,9 @@ function DevOverlayController.start()
 		frames += 1
 		elapsed += dt
 		if elapsed >= INTERVAL then
-			label.Text = readout(math.round(frames / elapsed))
+			if gui.Enabled then
+				label.Text = readout(math.round(frames / elapsed))
+			end
 			frames, elapsed = 0, 0
 		end
 	end)

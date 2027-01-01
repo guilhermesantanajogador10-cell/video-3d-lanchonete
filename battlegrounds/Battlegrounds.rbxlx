@@ -1426,6 +1426,11 @@ function Kits.get(id: string): Types.Kit
 	return assert(byId[id], `kit desconhecido: {id}`)
 end
 
+-- O personagem já pode ser jogado?
+function Kits.has(id: string): boolean
+	return byId[id] ~= nil
+end
+
 function Kits.all(): { Types.Kit }
 	return kits
 end
@@ -2935,9 +2940,131 @@ return table.freeze(Combat)
       </Item>
       <Item class="Folder" referent="24">
         <Properties>
-          <string name="Name">Movement</string>
+          <string name="Name">Interface</string>
         </Properties>
         <Item class="ModuleScript" referent="25">
+          <Properties>
+            <string name="Name">Preferences</string>
+            <string name="Source"><![CDATA[--!strict
+-- Preferências do jogador: gráficos, conforto, personagem e botões de toque.
+-- "sanitize" aceita qualquer coisa e devolve sempre um conjunto completo e válido. O
+-- servidor a usa no que vem do cliente e do DataStore; o cliente, no que vem do servidor.
+
+-- Centro do botão em fração da tela (0 a 1) e tamanho em relação ao padrão.
+export type Spot = { x: number, y: number, scale: number }
+
+export type Preferences = {
+	quality: number, -- 1 baixa, 2 média, 3 alta
+	shadows: boolean,
+	touchQuality: number, -- os mesmos dois, para aparelhos de toque
+	touchShadows: boolean,
+	shake: number, -- 0 a 1
+	flashes: boolean,
+	stats: boolean, -- FPS e ping
+	character: string,
+	buttons: { [string]: Spot }, -- só os que o jogador mudou
+}
+
+export type Change = { [string]: any } -- só alguns campos
+
+local Preferences = {}
+
+Preferences.MIN_SCALE = 0.8
+Preferences.MAX_SCALE = 1.6
+
+Preferences.BUTTONS = table.freeze({
+	"Basic",
+	"Block",
+	"Dash",
+	"Flight",
+	"Ability1",
+	"Ability2",
+	"Ability3",
+	"Ability4",
+	"Ultimate",
+	"LockOn",
+	"Descend",
+})
+
+local MAX_ID = 40 -- letras no nome do personagem
+
+-- NaN não passa: ele falha nas duas comparações.
+local function number(value: unknown, low: number, high: number, default: number): number
+	if type(value) == "number" and value >= low and value <= high then
+		return value
+	end
+	return default
+end
+
+local function boolean(value: unknown, default: boolean): boolean
+	return if type(value) == "boolean" then value else default
+end
+
+local function spot(value: unknown): Spot?
+	if type(value) ~= "table" then
+		return nil
+	end
+	local raw = value :: { [string]: unknown }
+	local x, y = number(raw.x, 0, 1, -1), number(raw.y, 0, 1, -1)
+	if x < 0 or y < 0 then
+		return nil
+	end
+	return { x = x, y = y, scale = number(raw.scale, Preferences.MIN_SCALE, Preferences.MAX_SCALE, 1) }
+end
+
+function Preferences.sanitize(value: unknown): Preferences
+	local raw: { [string]: unknown } = if type(value) == "table" then value :: any else {}
+	local buttons: { [string]: Spot } = {}
+	if type(raw.buttons) == "table" then
+		for _, id in Preferences.BUTTONS do
+			buttons[id] = spot((raw.buttons :: any)[id]) :: any
+		end
+	end
+	local character = raw.character
+	return {
+		quality = math.round(number(raw.quality, 1, 3, 3)),
+		shadows = boolean(raw.shadows, true),
+		touchQuality = math.round(number(raw.touchQuality, 1, 3, 2)),
+		touchShadows = boolean(raw.touchShadows, true),
+		shake = number(raw.shake, 0, 1, 1),
+		flashes = boolean(raw.flashes, true),
+		stats = boolean(raw.stats, true),
+		character = if type(character) == "string" and #character <= MAX_ID then character else "",
+		buttons = buttons,
+	}
+end
+
+-- Só os campos conhecidos que vieram em "value", já válidos.
+function Preferences.change(value: unknown): Change
+	local result: Change = {}
+	if type(value) == "table" then
+		for key, item in Preferences.sanitize(value) :: any do
+			if (value :: any)[key] ~= nil then
+				result[key] = item
+			end
+		end
+	end
+	return result
+end
+
+function Preferences.merge(base: Preferences, value: unknown): Preferences
+	local merged = table.clone(base) :: any
+	for key, item in Preferences.change(value) do
+		merged[key] = item
+	end
+	return merged
+end
+
+return table.freeze(Preferences)
+]]></string>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="Folder" referent="26">
+        <Properties>
+          <string name="Name">Movement</string>
+        </Properties>
+        <Item class="ModuleScript" referent="27">
           <Properties>
             <string name="Name">Ground</string>
             <string name="Source"><![CDATA[--!strict
@@ -2963,7 +3090,7 @@ return Ground
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="26">
+        <Item class="ModuleScript" referent="28">
           <Properties>
             <string name="Name">Mover</string>
             <string name="Source"><![CDATA[--!strict
@@ -3114,11 +3241,11 @@ return Mover
           </Properties>
         </Item>
       </Item>
-      <Item class="Folder" referent="27">
+      <Item class="Folder" referent="29">
         <Properties>
           <string name="Name">Network</string>
         </Properties>
-        <Item class="ModuleScript" referent="28">
+        <Item class="ModuleScript" referent="30">
           <Properties>
             <string name="Name">IntentCodec</string>
             <string name="Source"><![CDATA[--!strict
@@ -3200,7 +3327,7 @@ return IntentCodec
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="29">
+        <Item class="ModuleScript" referent="31">
           <Properties>
             <string name="Name">Net</string>
             <string name="Source"><![CDATA[--!strict
@@ -3209,14 +3336,15 @@ return IntentCodec
 --   Intent  cliente -> servidor   (tipo, argumento)
 --   Combat  servidor -> próximos  eventos de combate para animação e efeitos
 --   Sync    servidor -> dono      correção completa do estado previsto
+--   Settings  os dois sentidos    preferências: guardar, e devolver ao entrar
 --   Dev     cliente -> servidor   comandos de teste (só aceitos no Studio)
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
-export type RemoteName = "Intent" | "Combat" | "Sync" | "Dev"
+export type RemoteName = "Intent" | "Combat" | "Sync" | "Settings" | "Dev"
 
-local NAMES: { RemoteName } = { "Intent", "Combat", "Sync", "Dev" }
+local NAMES: { RemoteName } = { "Intent", "Combat", "Sync", "Settings", "Dev" }
 local FOLDER = "Remotes"
 
 local Net = {}
@@ -3245,7 +3373,7 @@ return Net
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="30">
+        <Item class="ModuleScript" referent="32">
           <Properties>
             <string name="Name">RateLimiter</string>
             <string name="Source"><![CDATA[--!strict
@@ -3287,11 +3415,11 @@ return RateLimiter
           </Properties>
         </Item>
       </Item>
-      <Item class="Folder" referent="31">
+      <Item class="Folder" referent="33">
         <Properties>
           <string name="Name">Rig</string>
         </Properties>
-        <Item class="ModuleScript" referent="32">
+        <Item class="ModuleScript" referent="34">
           <Properties>
             <string name="Name">Joints</string>
             <string name="Source"><![CDATA[--!strict
@@ -3370,7 +3498,7 @@ return Joints
           </Properties>
         </Item>
       </Item>
-      <Item class="ModuleScript" referent="33">
+      <Item class="ModuleScript" referent="35">
         <Properties>
           <string name="Name">Types</string>
           <string name="Source"><![CDATA[--!strict
@@ -3542,11 +3670,11 @@ return nil
       </Item>
     </Item>
   </Item>
-  <Item class="ServerScriptService" referent="34">
+  <Item class="ServerScriptService" referent="36">
     <Properties>
       <string name="Name">ServerScriptService</string>
     </Properties>
-    <Item class="Script" referent="35">
+    <Item class="Script" referent="37">
       <Properties>
         <string name="Name">Server</string>
         <token name="RunContext">0</token>
@@ -3561,9 +3689,11 @@ local CombatService = require(script.Systems.CombatService)
 local CharacterService = require(script.Systems.CharacterService)
 local DummyService = require(script.Systems.DummyService)
 local DevTools = require(script.Systems.DevTools)
+local SettingsService = require(script.Systems.SettingsService)
 
 Net.createAll()
 Collision.init()
+SettingsService.init()
 CombatService.init()
 CharacterService.init()
 DevTools.init()
@@ -3573,7 +3703,7 @@ CharacterService.start()
 task.spawn(DummyService.start)
 ]]></string>
       </Properties>
-      <Item class="ModuleScript" referent="36">
+      <Item class="ModuleScript" referent="38">
         <Properties>
           <string name="Name">Collision</string>
           <string name="Source"><![CDATA[--!strict
@@ -3603,7 +3733,7 @@ return Collision
 ]]></string>
         </Properties>
       </Item>
-      <Item class="ModuleScript" referent="37">
+      <Item class="ModuleScript" referent="39">
         <Properties>
           <string name="Name">FighterRegistry</string>
           <string name="Source"><![CDATA[--!strict
@@ -3721,11 +3851,11 @@ return FighterRegistry
 ]]></string>
         </Properties>
       </Item>
-      <Item class="Folder" referent="38">
+      <Item class="Folder" referent="40">
         <Properties>
           <string name="Name">Rig</string>
         </Properties>
-        <Item class="ModuleScript" referent="39">
+        <Item class="ModuleScript" referent="41">
           <Properties>
             <string name="Name">RigBuilder</string>
             <string name="Source"><![CDATA[--!strict
@@ -3799,9 +3929,9 @@ local function addCollider(limb: Part)
 	collider.Parent = limb
 end
 
-function RigBuilder.build(kitId: string): Model
+local function colorsOf(kitId: string): { [string]: Color3 }
 	local palette = Identity[kitId].palette
-	local colors: { [string]: Color3 } = {
+	return {
 		["HumanoidRootPart"] = palette.primary,
 		["Torso"] = palette.primary,
 		["Head"] = palette.skin,
@@ -3810,6 +3940,21 @@ function RigBuilder.build(kitId: string): Model
 		["Right Leg"] = palette.secondary,
 		["Left Leg"] = palette.secondary,
 	}
+end
+
+-- Transforma um corpo já montado no de outro personagem.
+function RigBuilder.dress(model: Model, kitId: string)
+	for name, color in colorsOf(kitId) do
+		local part = model:FindFirstChild(name)
+		if part and part:IsA("BasePart") then
+			part.Color = color
+		end
+	end
+	model:SetAttribute("Kit", kitId)
+end
+
+function RigBuilder.build(kitId: string): Model
+	local colors = colorsOf(kitId)
 
 	local model = Instance.new("Model")
 	model.Name = "Fighter"
@@ -3898,11 +4043,11 @@ return RigBuilder
           </Properties>
         </Item>
       </Item>
-      <Item class="Folder" referent="40">
+      <Item class="Folder" referent="42">
         <Properties>
           <string name="Name">Systems</string>
         </Properties>
-        <Item class="ModuleScript" referent="41">
+        <Item class="ModuleScript" referent="43">
           <Properties>
             <string name="Name">BlinkService</string>
             <string name="Source"><![CDATA[--!strict
@@ -4036,7 +4181,7 @@ return BlinkService
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="42">
+        <Item class="ModuleScript" referent="44">
           <Properties>
             <string name="Name">CharacterService</string>
             <string name="Source"><![CDATA[--!strict
@@ -4052,10 +4197,12 @@ local RigBuilder = require(script.Parent.Parent.Rig.RigBuilder)
 local Collision = require(script.Parent.Parent.Collision)
 local FighterRegistry = require(script.Parent.Parent.FighterRegistry)
 local CombatService = require(script.Parent.CombatService)
+local SettingsService = require(script.Parent.SettingsService)
 
 local CharacterService = {}
 
 local SPAWN_ATTEMPTS = 5
+local LOAD_PATIENCE = 3 -- segundos: sem resposta do DataStore, nasce com o padrão
 
 local function spawnPlayer(player: Player)
 	-- CharacterAutoLoads está desligado: se esta chamada falhar, ninguém tenta de novo.
@@ -4075,6 +4222,9 @@ local function spawnPlayer(player: Player)
 end
 
 local function onCharacter(player: Player, character: Model)
+	-- A escolha vale a partir deste nascimento: trocar no meio da luta curaria.
+	local kitId = SettingsService.character(player)
+	RigBuilder.dress(character, kitId)
 	Collision.apply(character)
 	-- A física só pode ser atribuída com o modelo já no Workspace.
 	if not character:IsDescendantOf(workspace) then
@@ -4083,7 +4233,7 @@ local function onCharacter(player: Player, character: Model)
 	if player.Character ~= character or not character:FindFirstChild("HumanoidRootPart") then
 		return
 	end
-	CombatService.register(character, Kits.DEFAULT, player, function()
+	CombatService.register(character, kitId, player, function()
 		task.wait(Config.RespawnTime)
 		if player.Character == character then
 			spawnPlayer(player)
@@ -4103,6 +4253,8 @@ local function onPlayer(player: Player)
 		onCharacter(player, character)
 	end)
 	player.CharacterRemoving:Connect(onCharacterRemoving)
+	task.spawn(SettingsService.load, player)
+	SettingsService.waitFor(player, LOAD_PATIENCE)
 	spawnPlayer(player)
 end
 
@@ -4124,7 +4276,7 @@ return CharacterService
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="43">
+        <Item class="ModuleScript" referent="45">
           <Properties>
             <string name="Name">CombatService</string>
             <string name="Source"><![CDATA[--!strict
@@ -4455,7 +4607,7 @@ return CombatService
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="44">
+        <Item class="ModuleScript" referent="46">
           <Properties>
             <string name="Name">DevTools</string>
             <string name="Source"><![CDATA[--!strict
@@ -4503,7 +4655,7 @@ return DevTools
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="45">
+        <Item class="ModuleScript" referent="47">
           <Properties>
             <string name="Name">DummyService</string>
             <string name="Source"><![CDATA[--!strict
@@ -4641,7 +4793,7 @@ return DummyService
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="46">
+        <Item class="ModuleScript" referent="48">
           <Properties>
             <string name="Name">MovementGuard</string>
             <string name="Source"><![CDATA[--!strict
@@ -4851,7 +5003,7 @@ return MovementGuard
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="47">
+        <Item class="ModuleScript" referent="49">
           <Properties>
             <string name="Name">ReactionService</string>
             <string name="Source"><![CDATA[--!strict
@@ -5134,14 +5286,185 @@ return ReactionService
 ]]></string>
           </Properties>
         </Item>
+        <Item class="ModuleScript" referent="50">
+          <Properties>
+            <string name="Name">SettingsService</string>
+            <string name="Source"><![CDATA[--!strict
+-- Guarda as preferências e o personagem escolhido. Sem DataStore (Studio sem acesso às
+-- APIs, lugar não publicado) tudo funciona, mas só vale até o jogador sair.
+
+local DataStoreService = game:GetService("DataStoreService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ServerStorage = game:GetService("ServerStorage")
+
+local Shared = ReplicatedStorage.Shared
+local Kits = require(Shared.Characters.Kits)
+local Preferences = require(Shared.Interface.Preferences)
+local Net = require(Shared.Network.Net)
+local RateLimiter = require(Shared.Network.RateLimiter)
+local ServerConfig = require(ServerStorage.ServerConfig)
+
+type Entry = {
+	preferences: Preferences.Preferences,
+	edited: Preferences.Change, -- o que o jogador mudou nesta partida
+	settled: boolean, -- a primeira leitura terminou, bem ou mal
+	canSave: boolean, -- a leitura deu certo: gravar não apaga algo que não vimos
+	changed: boolean,
+}
+
+local SettingsService = {}
+
+local STORE_NAME = "Preferences_v1"
+local ATTEMPTS = 3
+local RETRY_WAIT = 1 -- segundos, vezes o número da tentativa
+
+local entries: { [Player]: Entry } = {}
+local limiter = RateLimiter.new(ServerConfig.Settings.ratePerSecond, ServerConfig.Settings.burst)
+local store: DataStore? = nil
+local remote: RemoteEvent
+
+local function keyOf(player: Player): string
+	return `p{player.UserId}`
+end
+
+-- Conjunto completo e válido, com a mudança por cima.
+local function build(base: unknown, change: unknown): Preferences.Preferences
+	local preferences = Preferences.merge(Preferences.sanitize(base), change)
+	if not Kits.has(preferences.character) then
+		preferences.character = Kits.DEFAULT
+	end
+	return preferences
+end
+
+local function save(player: Player)
+	local entry, target = entries[player], store
+	if not target or not entry or not entry.changed or not entry.canSave then
+		return
+	end
+	for attempt = 1, ATTEMPTS do
+		local ok, message = pcall(function()
+			target:SetAsync(keyOf(player), entry.preferences)
+		end)
+		if ok then
+			entry.changed = false
+			return
+		end
+		warn(`preferências não salvas ({attempt}/{ATTEMPTS}): {message}`)
+		if attempt < ATTEMPTS then
+			task.wait(RETRY_WAIT * attempt)
+		end
+	end
+end
+
+-- Pode demorar: espera o DataStore.
+function SettingsService.load(player: Player)
+	local entry: Entry = {
+		preferences = build(nil, nil),
+		edited = {},
+		settled = false,
+		canSave = false,
+		changed = false,
+	}
+	entries[player] = entry
+	local target = store
+	if target then
+		for attempt = 1, ATTEMPTS do
+			local ok, value = pcall(function()
+				return target:GetAsync(keyOf(player))
+			end)
+			if ok then
+				entry.canSave = true
+				if value ~= nil then
+					entry.preferences = build(value, entry.edited)
+					remote:FireClient(player, entry.preferences)
+				end
+				break
+			end
+			warn(`preferências não carregadas ({attempt}/{ATTEMPTS}): {value}`)
+			entry.settled = true -- as outras tentativas não seguram o nascimento
+			if attempt < ATTEMPTS then
+				task.wait(RETRY_WAIT * attempt)
+			end
+			if entries[player] ~= entry then
+				return -- saiu do jogo
+			end
+		end
+	end
+	entry.settled = true
+end
+
+function SettingsService.waitFor(player: Player, seconds: number)
+	local deadline = os.clock() + seconds
+	while os.clock() < deadline do
+		local entry = entries[player]
+		if not entry or entry.settled then
+			return
+		end
+		task.wait(0.1)
+	end
+end
+
+function SettingsService.character(player: Player): string
+	local entry = entries[player]
+	return if entry then entry.preferences.character else Kits.DEFAULT
+end
+
+-- Chega só o que mudou. O resto pode ainda nem ter sido lido.
+local function onReceive(player: Player, value: unknown)
+	local entry = entries[player]
+	if entry and RateLimiter.allow(limiter, player, os.clock()) then
+		for key, item in Preferences.change(value) do
+			entry.edited[key] = item
+		end
+		entry.preferences = build(entry.preferences, entry.edited)
+		entry.changed = true
+	end
+end
+
+function SettingsService.init()
+	remote = Net.get("Settings")
+	local ok, result = pcall(function()
+		return DataStoreService:GetDataStore(STORE_NAME)
+	end)
+	if ok then
+		store = result
+	else
+		warn(`preferências só valem nesta partida: {result}`)
+	end
+	remote.OnServerEvent:Connect(onReceive)
+	Players.PlayerRemoving:Connect(function(player)
+		save(player)
+		entries[player] = nil
+		RateLimiter.forget(limiter, player)
+	end)
+	game:BindToClose(function()
+		local pending = 0
+		for player in entries do
+			pending += 1
+			task.spawn(function()
+				save(player)
+				pending -= 1
+			end)
+		end
+		while pending > 0 do
+			task.wait()
+		end
+	end)
+end
+
+return SettingsService
+]]></string>
+          </Properties>
+        </Item>
       </Item>
     </Item>
   </Item>
-  <Item class="ServerStorage" referent="48">
+  <Item class="ServerStorage" referent="51">
     <Properties>
       <string name="Name">ServerStorage</string>
     </Properties>
-    <Item class="ModuleScript" referent="49">
+    <Item class="ModuleScript" referent="52">
       <Properties>
         <string name="Name">ServerConfig</string>
         <string name="Source"><![CDATA[--!strict
@@ -5150,6 +5473,7 @@ return ReactionService
 return table.freeze({
 	Intent = { ratePerSecond = 25, burst = 40 },
 	Dev = { ratePerSecond = 5, burst = 5 },
+	Settings = { ratePerSecond = 2, burst = 5 },
 
 	Movement = {
 		SampleInterval = 0.2,
@@ -5172,19 +5496,19 @@ return table.freeze({
       </Properties>
     </Item>
   </Item>
-  <Item class="StarterGui" referent="50">
+  <Item class="StarterGui" referent="53">
     <Properties>
       <string name="Name">StarterGui</string>
       <token name="ScreenOrientation">2</token>
     </Properties>
-    <Item class="ScreenGui" referent="51">
+    <Item class="ScreenGui" referent="54">
       <Properties>
         <string name="Name">DevOverlay</string>
         <bool name="Enabled">false</bool>
         <token name="ScreenInsets">2</token>
         <bool name="ResetOnSpawn">false</bool>
       </Properties>
-      <Item class="TextLabel" referent="52">
+      <Item class="TextLabel" referent="55">
         <Properties>
           <string name="Name">Readout</string>
           <Vector2 name="AnchorPoint">
@@ -5227,7 +5551,7 @@ return table.freeze({
           <token name="TextXAlignment">0</token>
           <token name="TextYAlignment">1</token>
         </Properties>
-        <Item class="UIPadding" referent="53">
+        <Item class="UIPadding" referent="56">
           <Properties>
             <string name="Name">Padding</string>
             <UDim name="PaddingLeft">
@@ -5243,7 +5567,7 @@ return table.freeze({
       </Item>
     </Item>
   </Item>
-  <Item class="StarterPlayer" referent="54">
+  <Item class="StarterPlayer" referent="57">
     <Properties>
       <string name="Name">StarterPlayer</string>
       <float name="CharacterJumpPower">50</float>
@@ -5251,11 +5575,11 @@ return table.freeze({
       <float name="CharacterWalkSpeed">20</float>
       <bool name="EnableMouseLockOption">true</bool>
     </Properties>
-    <Item class="StarterCharacterScripts" referent="55">
+    <Item class="StarterCharacterScripts" referent="58">
       <Properties>
         <string name="Name">StarterCharacterScripts</string>
       </Properties>
-      <Item class="LocalScript" referent="56">
+      <Item class="LocalScript" referent="59">
         <Properties>
           <string name="Name">Animate</string>
           <string name="Source"><![CDATA[-- Vazio de propósito: o nome "Animate" impede o Roblox de inserir o script de
@@ -5263,7 +5587,7 @@ return table.freeze({
 ]]></string>
         </Properties>
       </Item>
-      <Item class="Script" referent="57">
+      <Item class="Script" referent="60">
         <Properties>
           <string name="Name">Health</string>
           <token name="RunContext">0</token>
@@ -5273,38 +5597,45 @@ return table.freeze({
         </Properties>
       </Item>
     </Item>
-    <Item class="StarterPlayerScripts" referent="58">
+    <Item class="StarterPlayerScripts" referent="61">
       <Properties>
         <string name="Name">StarterPlayerScripts</string>
       </Properties>
-      <Item class="LocalScript" referent="59">
+      <Item class="LocalScript" referent="62">
         <Properties>
           <string name="Name">Client</string>
           <string name="Source"><![CDATA[--!strict
 -- Único LocalScript do jogo. A ordem importa: quem escuta vem antes de quem avisa.
 
 local LocalFighter = require(script.LocalFighter)
+local Settings = require(script.Settings)
+local TouchLayout = require(script.TouchLayout)
 local AnimationController = require(script.Controllers.AnimationController)
 local EffectsController = require(script.Controllers.EffectsController)
 local MovementController = require(script.Controllers.MovementController)
 local CombatController = require(script.Controllers.CombatController)
 local InputController = require(script.Controllers.InputController)
+local HudController = require(script.Controllers.HudController)
 local DevOverlayController = require(script.Controllers.DevOverlayController)
 
+Settings.start()
+TouchLayout.start()
 AnimationController.start()
 EffectsController.start()
 MovementController.start()
 CombatController.start()
 InputController.start()
 LocalFighter.start()
+-- Só leem o lutador. À parte: um erro na tela não pode impedir o combate.
+task.spawn(HudController.start)
 task.spawn(DevOverlayController.start)
 ]]></string>
         </Properties>
-        <Item class="Folder" referent="60">
+        <Item class="Folder" referent="63">
           <Properties>
             <string name="Name">Controllers</string>
           </Properties>
-          <Item class="ModuleScript" referent="61">
+          <Item class="ModuleScript" referent="64">
             <Properties>
               <string name="Name">AbilityEffects</string>
               <string name="Source"><![CDATA[--!strict
@@ -6313,127 +6644,7 @@ return AbilityEffects
 ]]></string>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="62">
-            <Properties>
-              <string name="Name">AbilityHud</string>
-              <string name="Source"><![CDATA[--!strict
--- Botões de toque das quatro habilidades e da Ultimate. São provisórios: a HUD
--- final e personalizável é da Fase 5. Não usam o ContextActionService porque ele
--- aceita no máximo sete botões na tela.
-
-local Players = game:GetService("Players")
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local UserInputService = game:GetService("UserInputService")
-local Workspace = game:GetService("Workspace")
-
-local Config = require(ReplicatedStorage.Shared.Config.Combat)
-local Roster = require(ReplicatedStorage.Shared.Characters.Roster)
-local LocalFighter = require(script.Parent.Parent.LocalFighter)
-local Screen = require(script.Parent.Parent.Screen)
-local TouchButton = require(script.Parent.Parent.TouchButton)
-
-export type Actions = { ability: (slot: number) -> (), ultimate: () -> () }
-
-local AbilityHud = {}
-
-local READY = Color3.fromRGB(38, 104, 196)
-local ACTIVE = Color3.fromRGB(196, 140, 38)
-
--- Distância até o canto inferior direito. Um bloco de 2 x 2 com a Ultimate acima,
--- à esquerda dos botões de golpe, defesa e voo.
-type Spot = { small: UDim2, large: UDim2 }
-local ABILITY_SPOTS: { Spot } = {
-	{ small = UDim2.new(1, -345, 1, -125), large = UDim2.new(1, -450, 1, -185) },
-	{ small = UDim2.new(1, -280, 1, -125), large = UDim2.new(1, -380, 1, -185) },
-	{ small = UDim2.new(1, -345, 1, -60), large = UDim2.new(1, -450, 1, -115) },
-	{ small = UDim2.new(1, -280, 1, -60), large = UDim2.new(1, -380, 1, -115) },
-}
-local ULTIMATE_SPOT: Spot = { small = UDim2.new(1, -280, 1, -190), large = UDim2.new(1, -380, 1, -255) }
-
-local function namesFor(model: Model, isUltimate: boolean): { string }
-	local kit = model:GetAttribute("Kit")
-	for _, entry in Roster do
-		if entry.id == kit then
-			return if isUltimate then entry.ultimate else entry.normal
-		end
-	end
-	return { "1", "2", "3", "4" }
-end
-
-function AbilityHud.start(actions: Actions)
-	if not UserInputService.TouchEnabled then
-		return
-	end
-	local screen = Instance.new("ScreenGui")
-	screen.Name = "AbilityHud"
-	screen.ResetOnSpawn = false
-	screen.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
-
-	local function add(name: string, spot: Spot, press: () -> ()): TextButton
-		local button = TouchButton.new(name, "", spot.small, screen)
-		button.TextSize = 11
-		button.InputBegan:Connect(function(input)
-			if TouchButton.isPress(input) then
-				press()
-			end
-		end)
-		return button
-	end
-	local abilities: { TextButton } = {}
-	for slot, spot in ABILITY_SPOTS do
-		abilities[slot] = add(`Ability{slot}`, spot, function()
-			actions.ability(slot)
-		end)
-	end
-	local ultimate = add("Ultimate", ULTIMATE_SPOT, function()
-		actions.ultimate()
-	end)
-
-	local function place()
-		local small = Screen.isSmall()
-		for slot, spot in ABILITY_SPOTS do
-			abilities[slot].Position = if small then spot.small else spot.large
-		end
-		ultimate.Position = if small then ULTIMATE_SPOT.small else ULTIMATE_SPOT.large
-	end
-	place()
-	local camera = Workspace.CurrentCamera
-	if camera then
-		camera:GetPropertyChangedSignal("ViewportSize"):Connect(place)
-	end
-
-	local watching: { RBXScriptConnection } = {}
-	LocalFighter.onDespawn(function()
-		for _, connection in watching do
-			connection:Disconnect()
-		end
-		table.clear(watching)
-	end)
-	LocalFighter.onSpawn(function(body)
-		local model = body.model
-		local function refresh()
-			local isUltimate = ((model:GetAttribute("UltimateEnds") :: number?) or 0) > 0
-			local meter = (model:GetAttribute("Meter") :: number?) or 0
-			for slot, name in namesFor(model, isUltimate) do
-				abilities[slot].Text = (string.gsub(name, " ", "\n"))
-				abilities[slot].BackgroundColor3 = if isUltimate then ACTIVE else TouchButton.IDLE
-			end
-			local isReady = meter >= Config.Meter.Max
-			ultimate.Text = if isUltimate then "Ultimate\nativa" else `Ultimate\n{math.floor(meter)}%`
-			ultimate.BackgroundColor3 = if isUltimate then ACTIVE elseif isReady then READY else TouchButton.IDLE
-		end
-		for _, attribute in { "UltimateEnds", "Meter" } do
-			table.insert(watching, model:GetAttributeChangedSignal(attribute):Connect(refresh))
-		end
-		refresh()
-	end)
-end
-
-return AbilityHud
-]]></string>
-            </Properties>
-          </Item>
-          <Item class="ModuleScript" referent="63">
+          <Item class="ModuleScript" referent="65">
             <Properties>
               <string name="Name">AnimationController</string>
               <string name="Source"><![CDATA[--!strict
@@ -6791,7 +7002,200 @@ return AnimationController
 ]]></string>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="64">
+          <Item class="ModuleScript" referent="66">
+            <Properties>
+              <string name="Name">ButtonEditor</string>
+              <string name="Source"><![CDATA[--!strict
+-- Tela de mover e redimensionar os botões de toque. Mexe em cópias: os botões de verdade
+-- ficam escondidos, e nada vale até tocar em "Pronto".
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
+
+local Preferences = require(ReplicatedStorage.Shared.Interface.Preferences)
+local FighterView = require(script.Parent.Parent.FighterView)
+local Settings = require(script.Parent.Parent.Settings)
+local Theme = require(script.Parent.Parent.Theme)
+local TouchButton = require(script.Parent.Parent.TouchButton)
+local TouchLayout = require(script.Parent.Parent.TouchLayout)
+
+local ButtonEditor = {}
+
+local STEP = 0.1
+local BAR_BOTTOM = 52 -- um botão embaixo da barra não poderia mais ser pego
+local TITLES: { [string]: string } = {
+	Basic = "Golpe",
+	Block = "Defesa",
+	Dash = "Dash",
+	Flight = "Voar",
+	Ultimate = "Ultimate",
+	LockOn = "Lock-on",
+	Descend = "Descer",
+}
+
+local screen: ScreenGui? = nil
+local connections: { RBXScriptConnection } = {}
+
+local function titleOf(id: string): string
+	local slot = tonumber(string.match(id, "^Ability(%d)$"))
+	if slot then
+		return FighterView.roster(Settings.get().character).normal[slot]
+	end
+	return TITLES[id]
+end
+
+function ButtonEditor.isOpen(): boolean
+	return screen ~= nil
+end
+
+function ButtonEditor.close()
+	for _, connection in connections do
+		connection:Disconnect()
+	end
+	table.clear(connections)
+	if screen then
+		screen:Destroy()
+		screen = nil
+	end
+end
+
+function ButtonEditor.open(onDone: () -> ())
+	ButtonEditor.close()
+	local gui = Theme.screen("ButtonEditor", 20)
+	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
+	screen = gui
+
+	local shade = Theme.block("Shade", Theme.INK, 0.4, gui)
+	shade.Size = UDim2.fromScale(1, 1)
+	shade.Active = true -- segura os toques que iriam para o jogo
+
+	local draft = table.clone(Settings.get().buttons)
+	local faces: { [string]: TouchButton.Face } = {}
+	local selected = "Basic"
+	local chosenLabel: TextLabel
+
+	local function refresh()
+		for id, face in faces do
+			local position, scale = TouchLayout.place(id, draft[id])
+			face.button.Position = position
+			TouchButton.resize(face, scale)
+			TouchButton.show(face, nil, id == selected, "")
+		end
+		chosenLabel.Text = titleOf(selected)
+	end
+
+	-- Muda o botão sem deixá-lo sair da tela. "center" em pixels.
+	local function put(id: string, center: Vector2, scale: number)
+		local area = gui.AbsoluteSize
+		local size = math.clamp(scale, Preferences.MIN_SCALE, Preferences.MAX_SCALE)
+		local half = TouchButton.SIZE * size / 2
+		local top = BAR_BOTTOM + half
+		draft[id] = {
+			x = math.clamp(center.X, half, math.max(half, area.X - half)) / area.X,
+			y = math.clamp(center.Y, top, math.max(top, area.Y - half)) / area.Y,
+			scale = size,
+		}
+		refresh()
+	end
+
+	local function read(id: string): (Vector2, number)
+		local position, scale = TouchLayout.place(id, draft[id])
+		local area = gui.AbsoluteSize
+		return Vector2.new(
+			position.X.Scale * area.X + position.X.Offset,
+			position.Y.Scale * area.Y + position.Y.Offset
+		),
+			scale
+	end
+
+	-- Um dedo por vez.
+	local drag: { id: string, input: InputObject, from: Vector2, center: Vector2 }? = nil
+	for _, id in Preferences.BUTTONS do
+		local face = TouchButton.new(id, (string.gsub(titleOf(id), " ", "\n")), gui)
+		TouchButton.tint(face, Theme.energy(Settings.get().character))
+		face.button.InputBegan:Connect(function(input)
+			if TouchButton.isPress(input) and not drag then
+				selected = id
+				drag = {
+					id = id,
+					input = input,
+					from = Vector2.new(input.Position.X, input.Position.Y),
+					center = (read(id)),
+				}
+				refresh()
+			end
+		end)
+		faces[id] = face
+	end
+	table.insert(
+		connections,
+		UserInputService.InputChanged:Connect(function(input)
+			if drag and (input == drag.input or input.UserInputType == Enum.UserInputType.MouseMovement) then
+				local moved = Vector2.new(input.Position.X, input.Position.Y) - drag.from
+				local _, scale = read(drag.id)
+				put(drag.id, drag.center + moved, scale)
+			end
+		end)
+	)
+	table.insert(
+		connections,
+		UserInputService.InputEnded:Connect(function(input)
+			if drag and (input == drag.input or input.UserInputType == Enum.UserInputType.MouseButton1) then
+				drag = nil
+			end
+		end)
+	)
+
+	local bar = Theme.block("Bar", Theme.INK, 0.05, gui)
+	bar.AnchorPoint = Vector2.new(0.5, 0)
+	bar.Position = UDim2.new(0.5, 0, 0, 6)
+	bar.Size = UDim2.fromOffset(430, 44)
+	bar.ZIndex = 3
+	local function add(name: string, text: string, x: number, width: number, run: () -> ())
+		local button = Theme.button(name, text, 17, bar)
+		button.Position = UDim2.fromOffset(x, 0)
+		button.Size = UDim2.new(0, width, 1, 0)
+		button.Activated:Connect(function()
+			run()
+		end)
+	end
+	local function resize(step: number)
+		local center, scale = read(selected)
+		put(selected, center, scale + step)
+	end
+	add("Smaller", "−", 0, 44, function()
+		resize(-STEP)
+	end)
+	chosenLabel = Theme.label("Chosen", "", 17, bar)
+	chosenLabel.Position = UDim2.fromOffset(46, 0)
+	chosenLabel.Size = UDim2.new(0, 118, 1, 0)
+	chosenLabel.TextXAlignment = Enum.TextXAlignment.Center
+	add("Bigger", "+", 166, 44, function()
+		resize(STEP)
+	end)
+	add("Reset", "Restaurar", 220, 100, function()
+		draft = {}
+		refresh()
+	end)
+	add("Done", "Pronto", 330, 100, function()
+		Settings.set({ buttons = draft })
+		ButtonEditor.close()
+		onDone()
+	end)
+	local note = Theme.label("Note", "Arraste para mover. Lock-on e Descer só aparecem durante o voo.", 15, gui)
+	note.AnchorPoint = Vector2.new(0.5, 0)
+	note.Position = UDim2.new(0.5, 0, 0, 54)
+	note.Size = UDim2.fromOffset(430, 20)
+	note.TextXAlignment = Enum.TextXAlignment.Center
+	refresh()
+end
+
+return ButtonEditor
+]]></string>
+            </Properties>
+          </Item>
+          <Item class="ModuleScript" referent="67">
             <Properties>
               <string name="Name">CameraController</string>
               <string name="Source"><![CDATA[--!strict
@@ -6853,7 +7257,7 @@ return CameraController
 ]]></string>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="65">
+          <Item class="ModuleScript" referent="68">
             <Properties>
               <string name="Name">CombatController</string>
               <string name="Source"><![CDATA[--!strict
@@ -7128,11 +7532,20 @@ function CombatController.start()
 	}, onLocalEvent)
 
 	LocalFighter.onSpawn(function(body)
-		if core.fighters[LOCAL_ID] then
-			CombatCore.remove(core, LOCAL_ID)
+		local function join()
+			if core.fighters[LOCAL_ID] then
+				CombatCore.remove(core, LOCAL_ID)
+			end
+			local kitId = (body.model:GetAttribute("Kit") :: string?) or Kits.DEFAULT
+			CombatCore.add(core, LOCAL_ID, Kits.get(kitId), Workspace:GetServerTimeNow())
 		end
-		local kitId = (body.model:GetAttribute("Kit") :: string?) or Kits.DEFAULT
-		CombatCore.add(core, LOCAL_ID, Kits.get(kitId), Workspace:GetServerTimeNow())
+		join()
+		-- O servidor veste o corpo ao nascer, e isso pode chegar um instante depois dele.
+		body.model:GetAttributeChangedSignal("Kit"):Connect(function()
+			if LocalFighter.get() == body then
+				join()
+			end
+		end)
 		table.clear(unconfirmed)
 		MovementController.applyState("Free", true)
 		-- Quem acerta não recebe Sync; sem isto a previsão não saberia que a barra
@@ -7170,12 +7583,227 @@ return CombatController
 ]]></string>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="66">
+          <Item class="ModuleScript" referent="69">
+            <Properties>
+              <string name="Name">CombatHud</string>
+              <string name="Source"><![CDATA[--!strict
+-- Vida e Ultimate em todos os aparelhos. No computador e no console, também a linha das
+-- quatro habilidades com a tecla de cada uma; no toque elas estão nos próprios botões.
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local StarterGui = game:GetService("StarterGui")
+
+local Identity = require(ReplicatedStorage.Shared.Characters.Identity)
+local Device = require(script.Parent.Parent.Device)
+local FighterView = require(script.Parent.Parent.FighterView)
+local Theme = require(script.Parent.Parent.Theme)
+
+local CombatHud = {}
+
+local WIDTH = 320
+local PADDING = 10
+local MIN_FIT = 0.4 -- em tela estreita com o menu aberto, a HUD encolhe até aqui
+local SLATS = 12
+local SLAT_STEP = 13
+local LOW_HEALTH = 0.3
+local GHOST_SPEED = 0.45 -- da barra inteira por segundo
+local COLUMN = 138
+local KEYS = {
+	Keyboard = { "1", "2", "3", "4", "G" },
+	Gamepad = { "X", "Y", "L1", "R1", "Direcional ↑" },
+	Touch = { "", "", "", "", "" },
+}
+
+type Column = { key: TextLabel, name: TextLabel, time: TextLabel, fill: Frame }
+
+local screen: ScreenGui
+local plate: Frame -- fundo da vida
+local nameLabel: TextLabel
+local healthLabel: TextLabel
+local healthFill: Frame
+local ghost: Frame
+local slats: { Frame } = {}
+local ultimateLabel: TextLabel
+local row: Frame
+local columns: { Column } = {}
+local keys = KEYS.Touch
+local ghostShare = 1
+local shift = 0
+local free = math.huge -- largura livre para a HUD
+
+local function full(frame: GuiObject, share: number)
+	frame.Size = UDim2.fromScale(share, 1)
+end
+
+-- Placa escura com folga: o céu do mapa é claro e apagaria o texto.
+local function buildPlate(name: string, width: number, height: number): (Frame, Frame)
+	local outer = Theme.block(`{name}Plate`, Theme.INK, 0.45, screen)
+	outer.Size = UDim2.fromOffset(width + PADDING * 2, height + PADDING)
+	local fit = Instance.new("UIScale")
+	fit.Name = "Fit"
+	fit.Parent = outer
+	local inner = Theme.block(name, Theme.INK, 1, outer)
+	inner.Position = UDim2.fromOffset(PADDING, PADDING / 2)
+	inner.Size = UDim2.fromOffset(width, height)
+	return outer, inner
+end
+
+local function buildVitals()
+	local vitals
+	plate, vitals = buildPlate("Vitals", WIDTH, 50)
+	nameLabel = Theme.label("Character", "", 15, vitals)
+	nameLabel.Size = UDim2.fromOffset(WIDTH - 50, 18)
+	healthLabel = Theme.label("HealthPoints", "", 18, vitals)
+	healthLabel.AnchorPoint = Vector2.new(1, 0)
+	healthLabel.Position = UDim2.fromScale(1, 0)
+	healthLabel.Size = UDim2.fromOffset(50, 18)
+	healthLabel.TextXAlignment = Enum.TextXAlignment.Right
+
+	local track = Theme.block("Health", Theme.INK, 0.35, vitals)
+	track.Position = UDim2.fromOffset(0, 20)
+	track.Size = UDim2.new(1, 0, 0, 9)
+	ghost = Theme.block("Ghost", Theme.WOUND, 0, track)
+	healthFill = Theme.block("Fill", Theme.BONE, 0, track)
+	healthFill.ZIndex = 2
+
+	-- As lâminas crescem para a direita: a barra sobe enquanto enche.
+	for index = 1, SLATS do
+		local height = 10 + 7 * index / SLATS
+		slats[index] = Theme.slat(
+			`Slat{index}`,
+			Theme.BONE,
+			UDim2.fromOffset(6, height),
+			UDim2.fromOffset(SLAT_STEP * (index - 0.5), 50 - height / 2),
+			vitals
+		)
+	end
+	local used = SLAT_STEP * SLATS + 8
+	ultimateLabel = Theme.label("UltimateName", "", 16, vitals)
+	ultimateLabel.Position = UDim2.fromOffset(used, 33)
+	ultimateLabel.Size = UDim2.fromOffset(WIDTH - used, 17)
+	ultimateLabel.TextXAlignment = Enum.TextXAlignment.Right
+end
+
+local function buildRow()
+	local abilities
+	row, abilities = buildPlate("Abilities", COLUMN * 4 - 14, 44)
+	row.AnchorPoint = Vector2.new(0.5, 1)
+	for index = 1, 4 do
+		local holder = Theme.block(`Ability{index}`, Theme.INK, 1, abilities)
+		holder.Position = UDim2.fromOffset(COLUMN * (index - 1), 0)
+		holder.Size = UDim2.new(0, COLUMN - 14, 1, 0)
+		local key = Theme.label("Key", "", 13, holder)
+		key.Size = UDim2.new(1, 0, 0, 16)
+		key.TextTransparency = 0.35
+		local time = Theme.label("Time", "", 15, holder)
+		time.Size = UDim2.new(1, 0, 0, 16)
+		time.TextXAlignment = Enum.TextXAlignment.Right
+		local name = Theme.label("AbilityName", "", 19, holder)
+		name.Position = UDim2.fromOffset(0, 15)
+		name.Size = UDim2.new(1, 0, 0, 22)
+		local track = Theme.block("Track", Theme.INK, 0.35, holder)
+		track.Position = UDim2.new(0, 0, 1, -4)
+		track.Size = UDim2.new(1, 0, 0, 3)
+		columns[index] = { key = key, name = name, time = time, fill = Theme.block("Fill", Theme.BONE, 0, track) }
+	end
+end
+
+local function arrange()
+	local kind = Device.kind()
+	local isTouch = kind == "Touch"
+	keys = KEYS[kind]
+	row.Visible = not isTouch
+	-- No toque os dois cantos de baixo são dos polegares.
+	plate.AnchorPoint = Vector2.new(0.5, if isTouch then 0 else 1)
+	plate.Position = if isTouch then UDim2.new(0.5, shift, 0, 2) else UDim2.new(0.5, shift, 1, -70)
+	row.Position = UDim2.new(0.5, shift, 1, -10)
+	for _, outer in { plate, row } do
+		local fit = outer:FindFirstChild("Fit") :: UIScale
+		fit.Scale = math.clamp(free / outer.Size.X.Offset, MIN_FIT, 1)
+	end
+	for index, column in columns do
+		column.key.Text = keys[index]
+	end
+end
+
+-- Abre espaço para o menu, sem esconder a vida de quem está apanhando com ele aberto.
+-- "left" é a largura ocupada à esquerda; nil esconde tudo (tela de mover botões).
+function CombatHud.avoid(left: number?)
+	screen.Enabled = left ~= nil
+	local taken = left or 0
+	local width = screen.AbsoluteSize.X - taken
+	if taken / 2 ~= shift or width ~= free then
+		shift, free = taken / 2, width
+		arrange()
+	end
+end
+
+function CombatHud.start()
+	screen = Theme.screen("CombatHud", -1)
+	buildVitals()
+	buildRow()
+	Device.onChange(arrange)
+	screen.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
+	-- A barra de vida do Roblox repetiria a nossa.
+	local ok, message = pcall(function()
+		StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Health, false)
+	end)
+	if not ok then
+		warn(`barra de vida padrão continua na tela: {message}`)
+	end
+end
+
+function CombatHud.update(view: FighterView.View, dt: number)
+	local energy = Theme.energy(view.kitId)
+	nameLabel.Text = Identity[view.kitId].displayName
+	healthLabel.Text = tostring(view.healthPoints)
+	full(healthFill, view.health)
+	healthFill.BackgroundColor3 = if view.health <= LOW_HEALTH then Theme.DANGER else Theme.BONE
+	-- O dano recém-tomado fica à mostra e escorre até a vida atual.
+	ghostShare = math.max(view.health, ghostShare - GHOST_SPEED * dt)
+	full(ghost, ghostShare)
+
+	local isLit = view.isReady or view.isUltimate
+	local filled = view.meter * SLATS
+	for index, slat in slats do
+		local share = math.clamp(filled - index + 1, 0, 1)
+		slat.BackgroundColor3 = if share > 0 then energy else Theme.INK
+		slat.BackgroundTransparency = if share > 0 then 0.6 * (1 - share) else 0.5
+	end
+	ultimateLabel.TextColor3 = if isLit then energy else Theme.BONE
+	ultimateLabel.TextTransparency = if isLit then 0 else 0.45
+	if view.isUltimate then
+		ultimateLabel.Text = `{view.ultimateName}  {math.ceil(view.ultimateLeft)}`
+	elseif view.isReady and keys[5] ~= "" then
+		ultimateLabel.Text = `{keys[5]}  {view.ultimateName}`
+	else
+		ultimateLabel.Text = view.ultimateName
+	end
+
+	if row.Visible then
+		for index, column in columns do
+			local slot = view.slots[index]
+			column.name.Text = slot.name
+			column.name.TextTransparency = if slot.left > 0 then 0.5 else 0
+			column.name.TextColor3 = if view.isUltimate then energy else Theme.BONE
+			column.time.Text = FighterView.seconds(slot.left)
+			column.fill.BackgroundColor3 = energy
+			full(column.fill, slot.share)
+		end
+	end
+end
+
+return CombatHud
+]]></string>
+            </Properties>
+          </Item>
+          <Item class="ModuleScript" referent="70">
             <Properties>
               <string name="Name">DevOverlayController</string>
               <string name="Source"><![CDATA[--!strict
--- Painel de leitura para testar a Fase 1. Só existe no Studio; não é a HUD.
---   H  mostra hitboxes    K  enche a barra    L  reinicia os bonecos
+-- Painel de leitura para testes. Só existe no Studio; não é a HUD.
+--   H  mostra o painel e as hitboxes    K  enche a barra    L  reinicia os bonecos
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -7239,11 +7867,10 @@ end
 
 function DevOverlayController.start()
 	local gui = player:WaitForChild("PlayerGui"):WaitForChild("DevOverlay") :: ScreenGui
+	gui.Enabled = false
 	if not RunService:IsStudio() then
-		gui.Enabled = false
 		return
 	end
-	gui.Enabled = true
 	local label = gui:WaitForChild("Readout") :: TextLabel
 
 	Net.get("Combat").OnClientEvent:Connect(onAction)
@@ -7253,6 +7880,7 @@ function DevOverlayController.start()
 			return
 		elseif input.KeyCode == Enum.KeyCode.H then
 			showHitboxes = not showHitboxes
+			gui.Enabled = showHitboxes
 		elseif input.KeyCode == Enum.KeyCode.K then
 			dev:FireServer("FillMeter")
 		elseif input.KeyCode == Enum.KeyCode.L then
@@ -7265,7 +7893,9 @@ function DevOverlayController.start()
 		frames += 1
 		elapsed += dt
 		if elapsed >= INTERVAL then
-			label.Text = readout(math.round(frames / elapsed))
+			if gui.Enabled then
+				label.Text = readout(math.round(frames / elapsed))
+			end
 			frames, elapsed = 0, 0
 		end
 	end)
@@ -7275,7 +7905,7 @@ return DevOverlayController
 ]]></string>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="67">
+          <Item class="ModuleScript" referent="71">
             <Properties>
               <string name="Name">EffectsController</string>
               <string name="Source"><![CDATA[--!strict
@@ -7908,62 +8538,75 @@ return EffectsController
 ]]></string>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="68">
+          <Item class="ModuleScript" referent="72">
             <Properties>
               <string name="Name">FlightHud</string>
               <string name="Source"><![CDATA[--!strict
 -- Botões que só existem durante o voo: Lock-on, em qualquer aparelho, e Descer,
 -- no toque. Eles são criados ao decolar e DESTRUÍDOS ao pousar, não escondidos.
--- Visual provisório; a HUD final é da Fase 5.
 
 local Players = game:GetService("Players")
 local UserInputService = game:GetService("UserInputService")
 
-local Screen = require(script.Parent.Parent.Screen)
+local Device = require(script.Parent.Parent.Device)
+local Theme = require(script.Parent.Parent.Theme)
 local TouchButton = require(script.Parent.Parent.TouchButton)
+local TouchLayout = require(script.Parent.Parent.TouchLayout)
 
 export type Actions = { lock: () -> (), descend: (held: boolean) -> () }
 
 local FlightHud = {}
 
-local ACTIVE = Color3.fromRGB(196, 62, 62)
+local ACTIVE = Theme.DANGER
+local LOCK_KEYS = { Keyboard = "T", Gamepad = "R3", Touch = "" }
 
 local player = Players.LocalPlayer
 local gui: ScreenGui? = nil
-local lockButton: TextButton? = nil
+local touchGui: ScreenGui? = nil -- só o Descer: some se o jogador passar para um controle
+local lockFace: TouchButton.Face? = nil
+local lockKey = ""
+local locked: BasePart? = nil
 local marker: BillboardGui? = nil
 local released: RBXScriptConnection? = nil
+
+-- O aparelho pode mudar no meio do voo.
+local function placeLock()
+	local lock = lockFace
+	if not lock then
+		return
+	end
+	local kind = Device.kind()
+	lockKey = LOCK_KEYS[kind]
+	if kind == "Touch" then
+		TouchLayout.track("LockOn", lock)
+	else
+		TouchLayout.untrack("LockOn")
+		TouchButton.resize(lock, 1)
+		lock.button.Position = UDim2.new(0.5, 0, 1, -166) -- acima da vida
+	end
+	FlightHud.mark(locked)
+end
 
 function FlightHud.show(actions: Actions)
 	if gui then
 		return
 	end
-	local small = Screen.isSmall()
-	local screen = Instance.new("ScreenGui")
-	screen.Name = "FlightHud"
-	screen.ResetOnSpawn = false
-	screen.Parent = player:WaitForChild("PlayerGui")
+	local screen = TouchLayout.screen("FlightHud", false)
 	gui = screen
 
-	local lock = TouchButton.new(
-		"LockOn",
-		"Lock-on",
-		if small then UDim2.new(1, -215, 1, -190) else UDim2.new(1, -310, 1, -255),
-		screen
-	)
-	lock.Activated:Connect(function()
+	local lock = TouchButton.new("LockOn", "Lock-on", screen)
+	lock.button.Activated:Connect(function()
 		actions.lock()
 	end)
-	lockButton = lock
+	lockFace = lock
+	placeLock()
 
 	if UserInputService.TouchEnabled then
-		local descend = TouchButton.new(
-			"Descend",
-			"Descer",
-			if small then UDim2.new(1, -85, 1, -155) else UDim2.new(1, -138, 1, -275),
-			screen
-		)
-		released = TouchButton.hold(descend, function()
+		local touchScreen = TouchLayout.screen("FlightTouch", true)
+		touchGui = touchScreen
+		local descend = TouchButton.new("Descend", "Descer", touchScreen)
+		TouchLayout.track("Descend", descend)
+		released = TouchButton.hold(descend.button, function()
 			actions.descend(true)
 		end, function()
 			actions.descend(false)
@@ -7973,16 +8616,18 @@ end
 
 -- Losango sobre quem está travado; nil tira a marca.
 function FlightHud.mark(target: BasePart?)
+	locked = target
 	if marker then
 		marker:Destroy()
 		marker = nil
 	end
-	local lock = lockButton
+	local lock = lockFace
 	if not lock then
 		return
 	end
-	lock.Text = if target then "Soltar" else "Lock-on"
-	lock.BackgroundColor3 = if target then ACTIVE else TouchButton.IDLE
+	lock.title.Text = if target then "Soltar" else "Lock-on"
+	TouchButton.tint(lock, if target then ACTIVE else Theme.BONE)
+	TouchButton.show(lock, if target then 1 else nil, target ~= nil, lockKey)
 	if target then
 		local board = Instance.new("BillboardGui")
 		board.Name = "LockMarker"
@@ -8015,52 +8660,132 @@ function FlightHud.hide()
 	if gui then
 		gui:Destroy()
 		gui = nil
-		lockButton = nil
+		lockFace = nil
+		TouchLayout.untrack("LockOn")
+		TouchLayout.untrack("Descend")
+	end
+	if touchGui then
+		touchGui:Destroy()
+		touchGui = nil
 	end
 end
+
+-- Uma ligação só, para todos os voos.
+Device.onChange(placeLock)
 
 return FlightHud
 ]]></string>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="69">
+          <Item class="ModuleScript" referent="73">
+            <Properties>
+              <string name="Name">HudController</string>
+              <string name="Source"><![CDATA[--!strict
+-- Monta a HUD e a mantém em dia com um laço só. Cuida também da faixa de cima: o botão
+-- do menu e os indicadores de FPS e ping.
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+
+local FighterView = require(script.Parent.Parent.FighterView)
+local Settings = require(script.Parent.Parent.Settings)
+local Theme = require(script.Parent.Parent.Theme)
+local CombatHud = require(script.Parent.CombatHud)
+local Menu = require(script.Parent.Menu)
+local TouchHud = require(script.Parent.TouchHud)
+
+local HudController = {}
+
+local INTERVAL = 1 / 20
+local STATS_INTERVAL = 0.5
+local LOW_FPS = 30
+
+local player = Players.LocalPlayer
+local stats: TextLabel
+
+local function buildTopbar()
+	local screen = Theme.screen("Topbar", 2)
+	-- A faixa livre ao lado dos botões do Roblox.
+	screen.ScreenInsets = Enum.ScreenInsets.TopbarSafeInsets
+	local open = Theme.button("MenuButton", "Menu", 17, screen)
+	open.AnchorPoint = Vector2.new(0, 0.5)
+	open.Position = UDim2.new(0, 10, 0.5, 0)
+	open.Size = UDim2.new(0, 72, 1, -8)
+	open.BackgroundColor3 = Theme.INK
+	open.BackgroundTransparency = 0.3
+	open.Selectable = false -- no controle o menu abre pelo direcional
+	open.Activated:Connect(Menu.toggle)
+	stats = Theme.label("Stats", "", 15, screen)
+	stats.AnchorPoint = Vector2.new(0, 0.5)
+	stats.Position = UDim2.new(0, 94, 0.5, 0)
+	stats.Size = UDim2.new(0, 150, 1, 0)
+	stats.TextStrokeTransparency = 0.6
+	screen.Parent = player:WaitForChild("PlayerGui")
+	Settings.onChange(function(preferences)
+		stats.Visible = preferences.stats
+	end)
+end
+
+function HudController.start()
+	CombatHud.start()
+	buildTopbar()
+	local elapsed = 0
+	local frames, statsElapsed = 0, 0
+	RunService.PreRender:Connect(function(dt)
+		frames += 1
+		statsElapsed += dt
+		if statsElapsed >= STATS_INTERVAL then
+			local fps = math.round(frames / statsElapsed)
+			stats.Text = `{fps} FPS   {math.round(player:GetNetworkPing() * 1000)} ms`
+			stats.TextColor3 = if fps < LOW_FPS then Theme.DANGER else Theme.BONE
+			frames, statsElapsed = 0, 0
+		end
+		elapsed += dt
+		if elapsed >= INTERVAL then
+			CombatHud.avoid(Menu.covers())
+			local view = FighterView.read()
+			if view then
+				CombatHud.update(view, elapsed)
+				TouchHud.update(view)
+			end
+			elapsed = 0
+		end
+	end)
+end
+
+return HudController
+]]></string>
+            </Properties>
+          </Item>
+          <Item class="ModuleScript" referent="74">
             <Properties>
               <string name="Name">InputController</string>
               <string name="Source"><![CDATA[--!strict
--- Teclado e mouse, controle e toque. Os botões de golpe, defesa, dash e voo são
--- criados aqui; os das habilidades ficam no AbilityHud. A HUD personalizável é da
--- Fase 5.
+-- Teclado e mouse, controle e toque chegam todos às mesmas ações. Com o menu aberto,
+-- nenhuma ação começa.
 
 local ContextActionService = game:GetService("ContextActionService")
-local Players = game:GetService("Players")
-local UserInputService = game:GetService("UserInputService")
-local Workspace = game:GetService("Workspace")
 
-local Screen = require(script.Parent.Parent.Screen)
-local TouchButton = require(script.Parent.Parent.TouchButton)
-local AbilityHud = require(script.Parent.AbilityHud)
 local CombatController = require(script.Parent.CombatController)
 local LockOnController = require(script.Parent.LockOnController)
+local Menu = require(script.Parent.Menu)
 local MovementController = require(script.Parent.MovementController)
+local TouchHud = require(script.Parent.TouchHud)
 
 local InputController = {}
 
 type Binding = {
 	name: string,
-	title: string,
-	small: UDim2?, -- posição do botão em telas pequenas; nil: sem botão de toque
-	large: UDim2?, -- e em tablets, onde o pulo nativo é maior e fica mais alto
 	inputs: { Enum.KeyCode | Enum.UserInputType },
 	began: () -> (),
-	ended: (() -> ())?,
+	ended: () -> (),
 }
+
+local function nothing() end
 
 local bindings: { Binding } = {
 	{
 		name = "Basic",
-		title = "Golpe",
-		small = UDim2.new(1, -150, 1, -90),
-		large = UDim2.new(1, -240, 1, -150),
 		inputs = { Enum.UserInputType.MouseButton1, Enum.KeyCode.ButtonR2 },
 		began = function()
 			CombatController.setBasicHeld(true)
@@ -8071,9 +8796,6 @@ local bindings: { Binding } = {
 	},
 	{
 		name = "Block",
-		title = "Defesa",
-		small = UDim2.new(1, -215, 1, -60),
-		large = UDim2.new(1, -310, 1, -115),
 		inputs = { Enum.KeyCode.F, Enum.KeyCode.ButtonL2 },
 		began = function()
 			CombatController.setBlockHeld(true)
@@ -8084,29 +8806,20 @@ local bindings: { Binding } = {
 	},
 	{
 		name = "Dash",
-		title = "Dash",
-		small = UDim2.new(1, -150, 1, -155),
-		large = UDim2.new(1, -240, 1, -220),
 		inputs = { Enum.KeyCode.Q, Enum.KeyCode.ButtonB },
 		began = CombatController.dash,
-		ended = nil,
+		ended = nothing,
 	},
 	{
 		name = "Flight",
-		title = "Voar",
-		small = UDim2.new(1, -215, 1, -125),
-		large = UDim2.new(1, -310, 1, -185),
 		inputs = { Enum.KeyCode.V, Enum.KeyCode.DPadDown },
 		began = CombatController.toggleFlight,
-		ended = nil,
+		ended = nothing,
 	},
 	-- Os dois abaixo só têm efeito em voo. Os botões deles na tela são do FlightHud,
 	-- que os cria ao decolar e destrói ao pousar.
 	{
 		name = "Descend",
-		title = "Descer",
-		small = nil,
-		large = nil,
 		inputs = { Enum.KeyCode.LeftControl, Enum.KeyCode.C, Enum.KeyCode.ButtonL3 },
 		began = function()
 			MovementController.setDescending(true)
@@ -8117,21 +8830,15 @@ local bindings: { Binding } = {
 	},
 	{
 		name = "LockOn",
-		title = "Lock-on",
-		small = nil,
-		large = nil,
 		inputs = { Enum.KeyCode.T, Enum.KeyCode.ButtonR3 },
 		began = LockOnController.toggle,
-		ended = nil,
+		ended = nothing,
 	},
 	{
 		name = "Ultimate",
-		title = "Ultimate",
-		small = nil,
-		large = nil,
 		inputs = { Enum.KeyCode.G, Enum.KeyCode.DPadUp },
 		began = CombatController.ultimate,
-		ended = nil,
+		ended = nothing,
 	},
 }
 
@@ -8145,57 +8852,45 @@ local slotInputs: { { Enum.KeyCode } } = {
 for slot, inputs in slotInputs do
 	table.insert(bindings, {
 		name = `Ability{slot}`,
-		title = tostring(slot),
-		small = nil,
-		large = nil,
 		inputs = inputs :: any,
 		began = function()
 			CombatController.ability(slot)
 		end,
-		ended = nil,
+		ended = nothing,
 	})
 end
 
-local function addButtons()
-	if not UserInputService.TouchEnabled then
-		return
-	end
-	local screen = Instance.new("ScreenGui")
-	screen.Name = "ActionHud"
-	screen.ResetOnSpawn = false
-	screen.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
-
-	local placed: { [TextButton]: Binding } = {}
-	for _, binding in bindings do
-		if binding.small then
-			local button = TouchButton.new(binding.name, binding.title, binding.small, screen)
-			TouchButton.hold(button, binding.began, function()
-				if binding.ended then
-					binding.ended()
-				end
-			end)
-			placed[button] = binding
+local function bindMenu()
+	ContextActionService:BindAction("Menu", function(_, state: Enum.UserInputState, input: InputObject?)
+		if state == Enum.UserInputState.Begin then
+			if not Menu.isOpen() then
+				Menu.open()
+				return Enum.ContextActionResult.Sink -- senão o mesmo toque já anda no menu
+			elseif not input or input.KeyCode ~= Enum.KeyCode.DPadRight then
+				Menu.close() -- com ele aberto, o direcional anda entre os botões
+			end
 		end
-	end
-	local function place()
-		local small = Screen.isSmall()
-		for button, binding in placed do
-			button.Position = (if small then binding.small else binding.large) :: UDim2
-		end
-	end
-	place()
-	local camera = Workspace.CurrentCamera
-	if camera then
-		camera:GetPropertyChangedSignal("ViewportSize"):Connect(place)
-	end
+		return Enum.ContextActionResult.Pass
+	end, false, Enum.KeyCode.M, Enum.KeyCode.DPadRight)
 end
 
 function InputController.start()
+	local handlers: { [string]: TouchHud.Handler } = {}
 	for _, binding in bindings do
-		ContextActionService:BindAction(binding.name, function(_, state: Enum.UserInputState)
-			if state == Enum.UserInputState.Begin then
+		local function began()
+			if not Menu.isOpen() then
 				binding.began()
-			elseif binding.ended and (state == Enum.UserInputState.End or state == Enum.UserInputState.Cancel) then
+			end
+		end
+		handlers[binding.name] = { began = began, ended = binding.ended }
+		ContextActionService:BindAction(binding.name, function(_, state: Enum.UserInputState, input: InputObject?)
+			if state == Enum.UserInputState.Begin then
+				if Menu.isOpen() and input and input.KeyCode == Enum.KeyCode.ButtonB then
+					Menu.close()
+				else
+					began()
+				end
+			elseif state == Enum.UserInputState.End or state == Enum.UserInputState.Cancel then
 				binding.ended()
 			end
 			-- R3 também muda o zoom da câmera padrão: em voo ele é só do Lock-on.
@@ -8203,15 +8898,20 @@ function InputController.start()
 			return if isTaken then Enum.ContextActionResult.Sink else Enum.ContextActionResult.Pass
 		end, false, table.unpack(binding.inputs))
 	end
-	addButtons()
-	AbilityHud.start({ ability = CombatController.ability, ultimate = CombatController.ultimate })
+	bindMenu()
+	TouchHud.start(handlers)
+	Menu.start(function()
+		for _, binding in bindings do
+			binding.ended()
+		end
+	end)
 end
 
 return InputController
 ]]></string>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="70">
+          <Item class="ModuleScript" referent="75">
             <Properties>
               <string name="Name">LockOnController</string>
               <string name="Source"><![CDATA[--!strict
@@ -8367,7 +9067,329 @@ return LockOnController
 ]]></string>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="71">
+          <Item class="ModuleScript" referent="76">
+            <Properties>
+              <string name="Name">Menu</string>
+              <string name="Source"><![CDATA[--!strict
+-- Menu lateral: personagem, ajustes e controles. Enquanto está aberto, o InputController
+-- não deixa nenhum golpe sair; o personagem continua no mundo e pode apanhar.
+
+local GuiService = game:GetService("GuiService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Shared = ReplicatedStorage.Shared
+local Identity = require(Shared.Characters.Identity)
+local Kits = require(Shared.Characters.Kits)
+local Roster = require(Shared.Characters.Roster)
+local Device = require(script.Parent.Parent.Device)
+local LocalFighter = require(script.Parent.Parent.LocalFighter)
+local Settings = require(script.Parent.Parent.Settings)
+local Theme = require(script.Parent.Parent.Theme)
+local TouchLayout = require(script.Parent.Parent.TouchLayout)
+local ButtonEditor = require(script.Parent.ButtonEditor)
+
+local Menu = {}
+
+local WIDTH = 384
+local TAB_HEIGHT = 46
+local ROW_HEIGHT = 44
+
+type Option = { text: string, value: any }
+
+local KEYS: { [string]: { { string } } } = {
+	Keyboard = {
+		{ "Golpe", "Botão esquerdo" },
+		{ "Defesa", "F" },
+		{ "Dash", "Q" },
+		{ "Habilidades", "1  2  3  4" },
+		{ "Ultimate", "G" },
+		{ "Voar", "V" },
+		{ "Subir / Descer", "Espaço / Ctrl ou C" },
+		{ "Lock-on, em voo", "T" },
+		{ "Menu", "M" },
+	},
+	Gamepad = {
+		{ "Golpe", "R2" },
+		{ "Defesa", "L2" },
+		{ "Dash", "B" },
+		{ "Habilidades", "X  Y  L1  R1" },
+		{ "Ultimate", "Direcional ↑" },
+		{ "Voar", "Direcional ↓" },
+		{ "Subir / Descer", "A / L3" },
+		{ "Lock-on, em voo", "R3" },
+		{ "Menu", "Direcional →" },
+	},
+}
+
+local screen: ScreenGui
+local content: ScrollingFrame
+local closeButton: TextButton
+local tabs: { { button: TextButton, mark: Frame, build: () -> () } } = {}
+local currentTab = 1
+local onOpen: () -> ()
+
+local showTab: (index: number) -> ()
+
+local function rowFrame(name: string, height: number): Frame
+	local row = Theme.block(name, Theme.BONE, 1, content)
+	row.Size = UDim2.new(1, 0, 0, height)
+	row.LayoutOrder = #content:GetChildren()
+	return row
+end
+
+-- Rótulo à esquerda e as opções à direita; a escolhida fica cheia.
+local function choice(name: string, text: string, options: { Option }, current: any, pick: (value: any) -> ())
+	local row = rowFrame(name, ROW_HEIGHT)
+	local label = Theme.label("Label", text, 17, row)
+	label.Size = UDim2.new(0.42, 0, 1, 0)
+	local width = 0.58 / #options
+	for index, option in options do
+		local button = Theme.button(`{name}{index}`, option.text, 16, row)
+		button.Position = UDim2.new(0.42 + width * (index - 1), 2, 0, 3)
+		button.Size = UDim2.new(width, -4, 1, -6)
+		if option.value == current then
+			button.BackgroundTransparency = 0
+			button.TextColor3 = Theme.INK
+		end
+		button.Activated:Connect(function()
+			pick(option.value)
+			showTab(currentTab)
+		end)
+	end
+end
+
+local function preference(name: string, key: string, text: string, options: { Option })
+	choice(name, text, options, (Settings.get() :: any)[key], function(value)
+		Settings.set({ [key] = value })
+	end)
+end
+
+local function action(name: string, text: string, run: () -> ())
+	local button = Theme.button(name, text, 17, rowFrame(`{name}Row`, ROW_HEIGHT))
+	button.Size = UDim2.new(1, 0, 1, -6)
+	button.Activated:Connect(function()
+		run()
+	end)
+end
+
+local function buildCharacters()
+	local body = LocalFighter.get()
+	local playing = body and body.model:GetAttribute("Kit")
+	local chosen = Settings.get().character
+	for _, entry in Roster do
+		local isOpen = Kits.has(entry.id)
+		local row = rowFrame(`{entry.id}Row`, 100)
+		local button = Theme.button(entry.id, "", 17, row)
+		button.Size = UDim2.new(1, 0, 1, -8)
+		button.BackgroundTransparency = if entry.id == chosen then 0.82 else 0.94
+		button.Selectable = isOpen
+		button.AutoButtonColor = isOpen
+		local color = if isOpen then Theme.energy(entry.id) else Theme.BONE
+		if entry.id == chosen then
+			Theme.slat("Mark", color, UDim2.new(0, 5, 0, 24), UDim2.fromOffset(14, 20), button)
+		end
+		local function line(name: string, text: string, size: number, y: number, height: number): TextLabel
+			local label = Theme.label(name, text, size, button)
+			label.Position = UDim2.fromOffset(28, y)
+			label.Size = UDim2.new(1, -36, 0, height)
+			label.TextTransparency = if isOpen then 0 else 0.5
+			label.TextWrapped = true
+			label.TextYAlignment = Enum.TextYAlignment.Top
+			return label
+		end
+		line("CharacterName", Identity[entry.id].displayName, 23, 5, 28).TextColor3 = color
+		line("Normal", table.concat(entry.normal, "  ·  "), 13, 35, 16)
+		line("Ultimate", `{entry.ultimateName}:  {table.concat(entry.ultimate, "  ·  ")}`, 13, 52, 34)
+		local status = line("Status", "", 14, 10, 18)
+		status.TextXAlignment = Enum.TextXAlignment.Right
+		if not isOpen then
+			status.Text = "Em breve"
+		elseif entry.id == playing then
+			status.Text = if entry.id == chosen then "Em uso" else "Em uso até renascer"
+		elseif entry.id == chosen then
+			status.Text = "Entra quando você renascer"
+		end
+		button.Activated:Connect(function()
+			if isOpen then
+				Settings.set({ character = entry.id })
+				showTab(currentTab)
+			end
+		end)
+	end
+end
+
+local NO_YES: { Option } = { { text = "Não", value = false }, { text = "Sim", value = true } }
+
+local function buildSettings()
+	preference("quality", Settings.QUALITY, "Efeitos", {
+		{ text = "Baixa", value = 1 },
+		{ text = "Média", value = 2 },
+		{ text = "Alta", value = 3 },
+	})
+	preference("shadows", Settings.SHADOWS, "Sombras", NO_YES)
+	preference("shake", "shake", "Tremor da câmera", {
+		{ text = "Sem", value = 0 },
+		{ text = "Metade", value = 0.5 },
+		{ text = "Total", value = 1 },
+	})
+	preference("flashes", "flashes", "Clarões de impacto", NO_YES)
+	preference("stats", "stats", "FPS e ping", NO_YES)
+end
+
+local function buildControls()
+	local kind = Device.kind()
+	if kind == "Touch" then
+		action("EditButtons", "Mover e redimensionar botões", function()
+			screen.Enabled = false
+			ButtonEditor.open(Menu.close)
+		end)
+		local isCustom = next(Settings.get().buttons) ~= nil
+		action("ResetButtons", if isCustom then "Voltar ao lugar padrão" else "Botões no lugar padrão", function()
+			Settings.set({ buttons = {} })
+			showTab(currentTab)
+		end)
+		local note = Theme.label("Note", "O direcional e o botão de pulo são do Roblox e não mudam de lugar.", 15, rowFrame("NoteRow", 40))
+		note.Size = UDim2.fromScale(1, 1)
+		note.TextWrapped = true
+		note.TextTransparency = 0.35
+		return
+	end
+	for index, pair in KEYS[kind] do
+		local row = rowFrame(`Key{index}`, 30)
+		local label = Theme.label("Label", pair[1], 17, row)
+		label.Size = UDim2.fromScale(0.5, 1)
+		local key = Theme.label("Key", pair[2], 17, row)
+		key.Position = UDim2.fromScale(0.5, 0)
+		key.Size = UDim2.fromScale(0.5, 1)
+		key.TextXAlignment = Enum.TextXAlignment.Right
+		key.TextTransparency = 0.25
+	end
+end
+
+function showTab(index: number)
+	-- No controle, refazer a lista perderia o que estava em foco.
+	local focused = GuiService.SelectedObject
+	local focusedName = focused and focused.Name
+	currentTab = index
+	for _, child in content:GetChildren() do
+		if not child:IsA("UIListLayout") then
+			child:Destroy()
+		end
+	end
+	for position, tab in tabs do
+		tab.mark.Visible = position == index
+		tab.button.TextTransparency = if position == index then 0 else 0.45
+	end
+	tabs[index].build()
+	if Device.kind() == "Gamepad" then
+		local target: Instance? = tabs[index].button
+		for _, item in content:GetDescendants() do
+			if item.Name == focusedName then
+				target = item
+			end
+		end
+		GuiService.SelectedObject = target :: any
+	end
+end
+
+function Menu.isOpen(): boolean
+	return screen.Enabled or ButtonEditor.isOpen()
+end
+
+-- Largura da tela que o menu ocupa, à esquerda; nil quando ocupa tudo.
+function Menu.covers(): number?
+	if ButtonEditor.isOpen() then
+		return nil
+	end
+	return if screen.Enabled then WIDTH else 0
+end
+
+function Menu.open()
+	if not Menu.isOpen() then
+		onOpen()
+		TouchLayout.setVisible(false)
+		screen.Enabled = true
+		closeButton.Modal = true -- solta o cursor preso da primeira pessoa e do Shift Lock
+		showTab(currentTab)
+	end
+end
+
+function Menu.close()
+	ButtonEditor.close()
+	screen.Enabled = false
+	closeButton.Modal = false
+	GuiService.SelectedObject = nil
+	TouchLayout.setVisible(true)
+end
+
+function Menu.toggle()
+	if Menu.isOpen() then
+		Menu.close()
+	else
+		Menu.open()
+	end
+end
+
+-- "opened" roda antes de abrir: solta o que o jogador estava segurando.
+function Menu.start(opened: () -> ())
+	onOpen = opened
+	screen = Theme.screen("Menu", 10)
+	screen.Enabled = false
+	local panel = Theme.block("Panel", Theme.INK, 0.08, screen)
+	panel.Size = UDim2.new(0, WIDTH, 1, 0)
+	panel.Active = true
+
+	local names = { "Personagem", "Ajustes", "Controles" }
+	local builders = { buildCharacters, buildSettings, buildControls }
+	local width = (WIDTH - TAB_HEIGHT) / #names
+	for index, name in names do
+		local button = Theme.button(name, name, 19, panel)
+		button.BackgroundTransparency = 1
+		button.Position = UDim2.fromOffset(width * (index - 1), 0)
+		button.Size = UDim2.fromOffset(width, TAB_HEIGHT)
+		local mark = Theme.slat("Mark", Theme.BONE, UDim2.fromOffset(4, 20), UDim2.new(0, 10, 0.5, 0), button)
+		tabs[index] = { button = button, mark = mark, build = builders[index] }
+		button.Activated:Connect(function()
+			showTab(index)
+		end)
+	end
+	closeButton = Theme.button("Close", "×", 36, panel)
+	closeButton.BackgroundTransparency = 1
+	closeButton.Position = UDim2.fromOffset(WIDTH - TAB_HEIGHT, 0)
+	closeButton.Size = UDim2.fromOffset(TAB_HEIGHT, TAB_HEIGHT)
+	closeButton.Activated:Connect(Menu.close)
+
+	content = Instance.new("ScrollingFrame")
+	content.Name = "Content"
+	content.BackgroundTransparency = 1
+	content.BorderSizePixel = 0
+	content.Position = UDim2.fromOffset(14, TAB_HEIGHT + 6)
+	content.Size = UDim2.new(1, -24, 1, -TAB_HEIGHT - 12)
+	content.CanvasSize = UDim2.new()
+	content.AutomaticCanvasSize = Enum.AutomaticSize.Y
+	content.ScrollingDirection = Enum.ScrollingDirection.Y
+	content.ScrollBarThickness = 3
+	content.ScrollBarImageColor3 = Theme.BONE
+	content.Selectable = false -- no controle o foco vai para os botões, não para a lista
+	content.Parent = panel
+	local list = Instance.new("UIListLayout")
+	list.SortOrder = Enum.SortOrder.LayoutOrder
+	list.Parent = content
+	screen.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
+	-- Ligar um controle com o menu aberto troca a lista de teclas e põe o foco nele.
+	Device.onChange(function()
+		if screen.Enabled then
+			showTab(currentTab)
+		end
+	end)
+end
+
+return Menu
+]]></string>
+            </Properties>
+          </Item>
+          <Item class="ModuleScript" referent="77">
             <Properties>
               <string name="Name">MovementController</string>
               <string name="Source"><![CDATA[--!strict
@@ -8375,6 +9397,7 @@ return LockOnController
 -- Responde aos eventos da previsão local, então reage no mesmo quadro do toque.
 
 local CollectionService = game:GetService("CollectionService")
+local GuiService = game:GetService("GuiService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
@@ -8426,7 +9449,9 @@ function MovementController.isJumpHeld(): boolean
 	local body = LocalFighter.get()
 	return (body ~= nil and body.humanoid.Jump) -- botão de toque
 		or UserInputService:IsKeyDown(Enum.KeyCode.Space)
-		or UserInputService:IsGamepadButtonDown(Enum.UserInputType.Gamepad1, Enum.KeyCode.ButtonA)
+		-- Com um item do menu em foco, A é de quem escolhe.
+		or GuiService.SelectedObject == nil
+			and UserInputService:IsGamepadButtonDown(Enum.UserInputType.Gamepad1, Enum.KeyCode.ButtonA)
 end
 
 -- "Para a frente" em voo: o alvo do Lock-on ou, sem ele, a direção da câmera.
@@ -8759,7 +9784,7 @@ return MovementController
 ]]></string>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="72">
+          <Item class="ModuleScript" referent="78">
             <Properties>
               <string name="Name">ScreenEffects</string>
               <string name="Source"><![CDATA[--!strict
@@ -8977,8 +10002,262 @@ return ScreenEffects
 ]]></string>
             </Properties>
           </Item>
+          <Item class="ModuleScript" referent="79">
+            <Properties>
+              <string name="Name">TouchHud</string>
+              <string name="Source"><![CDATA[--!strict
+-- Botões de toque: golpe, defesa, dash, voo, as quatro habilidades e a Ultimate. Os do
+-- voo (Lock-on e Descer) são do FlightHud, que só os cria no ar.
+
+local UserInputService = game:GetService("UserInputService")
+
+local FighterView = require(script.Parent.Parent.FighterView)
+local Theme = require(script.Parent.Parent.Theme)
+local TouchButton = require(script.Parent.Parent.TouchButton)
+local TouchLayout = require(script.Parent.Parent.TouchLayout)
+
+export type Handler = { began: () -> (), ended: () -> () }
+
+local TouchHud = {}
+
+local TITLES = {
+	{ id = "Basic", title = "Golpe" },
+	{ id = "Block", title = "Defesa" },
+	{ id = "Dash", title = "Dash" },
+	{ id = "Flight", title = "Voar" },
+	{ id = "Ability1", title = "" },
+	{ id = "Ability2", title = "" },
+	{ id = "Ability3", title = "" },
+	{ id = "Ability4", title = "" },
+	{ id = "Ultimate", title = "Ultimate" },
+}
+
+local faces: { [string]: TouchButton.Face } = {}
+local tinted = ""
+
+function TouchHud.start(handlers: { [string]: Handler })
+	if not UserInputService.TouchEnabled then
+		return
+	end
+	local screen = TouchLayout.screen("TouchHud", true)
+	for _, item in TITLES do
+		local face = TouchButton.new(item.id, item.title, screen)
+		local handler = handlers[item.id]
+		TouchButton.hold(face.button, handler.began, handler.ended)
+		TouchLayout.track(item.id, face)
+		faces[item.id] = face
+	end
+end
+
+local function setTitle(face: TouchButton.Face, name: string)
+	face.title.Text = (string.gsub(name, " ", "\n"))
+end
+
+function TouchHud.update(view: FighterView.View)
+	local ultimate = faces.Ultimate
+	if not ultimate then
+		return
+	end
+	if tinted ~= view.kitId then
+		tinted = view.kitId
+		-- Só os poderes levam a cor da energia; golpe, defesa, dash e voo ficam neutros.
+		TouchButton.tint(ultimate, Theme.energy(view.kitId))
+		for index in view.slots do
+			TouchButton.tint(faces[`Ability{index}`], Theme.energy(view.kitId))
+		end
+	end
+	for index, slot in view.slots do
+		local face = faces[`Ability{index}`]
+		local isReady = slot.left <= 0
+		setTitle(face, slot.name)
+		TouchButton.show(face, if isReady then nil else slot.share, isReady, FighterView.seconds(slot.left))
+	end
+	local dash = view.dash
+	TouchButton.show(faces.Dash, if dash.left > 0 then dash.share else nil, false, FighterView.seconds(dash.left))
+	local label = if view.isUltimate then `{math.ceil(view.ultimateLeft)}s` else `{math.floor(view.meter * 100)}%`
+	TouchButton.show(ultimate, view.meter, view.isReady or view.isUltimate, label)
+end
+
+return TouchHud
+]]></string>
+            </Properties>
+          </Item>
         </Item>
-        <Item class="ModuleScript" referent="73">
+        <Item class="ModuleScript" referent="80">
+          <Properties>
+            <string name="Name">Device</string>
+            <string name="Source"><![CDATA[--!strict
+-- Com o que o jogador está jogando agora. Pode mudar no meio da partida, por exemplo
+-- ao ligar um controle no celular.
+
+local UserInputService = game:GetService("UserInputService")
+
+export type Kind = "Touch" | "Gamepad" | "Keyboard"
+
+local Device = {}
+
+function Device.kind(): Kind
+	local touch = UserInputService.TouchEnabled
+	-- Só toque: nenhuma outra resposta serve, ou os botões sumiriam.
+	if touch and not UserInputService.KeyboardEnabled and not UserInputService.GamepadEnabled then
+		return "Touch"
+	end
+	local ok, preferred = pcall(function()
+		return (UserInputService :: any).PreferredInput.Name
+	end)
+	if not ok then
+		return if touch then "Touch" elseif UserInputService.KeyboardEnabled then "Keyboard" else "Gamepad"
+	elseif preferred == "Touch" then
+		return "Touch"
+	end
+	return if preferred == "KeyboardAndMouse" then "Keyboard" else "Gamepad"
+end
+
+function Device.isTouch(): boolean
+	return Device.kind() == "Touch"
+end
+
+-- Chama na hora e a cada troca.
+function Device.onChange(listener: () -> ())
+	local last = Device.kind()
+	listener()
+	local function check()
+		local kind = Device.kind()
+		if kind ~= last then
+			last = kind
+			listener()
+		end
+	end
+	pcall(function()
+		UserInputService:GetPropertyChangedSignal("PreferredInput" :: any):Connect(check)
+	end)
+	-- Se o sinal acima não vier ao desligar o controle, o celular ficaria sem botões.
+	UserInputService.GamepadDisconnected:Connect(check)
+	UserInputService.LastInputTypeChanged:Connect(check)
+end
+
+return Device
+]]></string>
+          </Properties>
+        </Item>
+        <Item class="ModuleScript" referent="81">
+          <Properties>
+            <string name="Name">FighterView</string>
+            <string name="Source"><![CDATA[--!strict
+-- O que a HUD mostra do lutador local, lido da previsão: a recarga aparece no mesmo
+-- quadro do toque. A tabela devolvida é reaproveitada; não a guarde.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Workspace = game:GetService("Workspace")
+
+local Shared = ReplicatedStorage.Shared
+local Config = require(Shared.Config.Combat)
+local Roster = require(Shared.Characters.Roster)
+local CombatController = require(script.Parent.Controllers.CombatController)
+local LocalFighter = require(script.Parent.LocalFighter)
+
+export type Slot = {
+	name: string,
+	left: number, -- segundos até poder usar de novo
+	share: number, -- 0 acabou de usar, 1 pronta
+}
+
+export type View = {
+	kitId: string,
+	health: number, -- 0 a 1
+	healthPoints: number,
+	slots: { Slot },
+	dash: Slot,
+	ultimateName: string,
+	isUltimate: boolean,
+	isReady: boolean, -- a Ultimate pode ser ativada
+	meter: number, -- 0 a 1; durante a Ultimate, o tempo que resta
+	ultimateLeft: number,
+}
+
+local FighterView = {}
+
+local function slot(name: string): Slot
+	return { name = name, left = 0, share = 1 }
+end
+
+local view: View = {
+	kitId = "",
+	health = 0,
+	healthPoints = 0,
+	slots = { slot(""), slot(""), slot(""), slot("") },
+	dash = slot("Dash"),
+	ultimateName = "",
+	isUltimate = false,
+	isReady = false,
+	meter = 0,
+	ultimateLeft = 0,
+}
+
+function FighterView.roster(kitId: string): Roster.RosterEntry
+	for _, entry in Roster do
+		if entry.id == kitId then
+			return entry
+		end
+	end
+	error(`personagem fora do elenco: {kitId}`)
+end
+
+local function setLeft(item: Slot, left: number, total: number)
+	item.left = math.max(0, left)
+	item.share = if total > 0 then math.clamp(1 - left / total, 0, 1) else 1
+end
+
+function FighterView.read(): View?
+	local fighter, body = CombatController.fighter(), LocalFighter.get()
+	if not fighter or not body then
+		return nil
+	end
+	local now = Workspace:GetServerTimeNow()
+	local kit = fighter.kit
+	local entry = FighterView.roster(kit.id)
+	local isUltimate = fighter.ultimateEnds > now
+	local names = if isUltimate then entry.ultimate else entry.normal
+	local attacks = if isUltimate then kit.ultimate else kit.abilities
+	for index, item in view.slots do
+		local attack = attacks[index]
+		item.name = names[index]
+		setLeft(item, (fighter.cooldowns[attack.id] or 0) - now, attack.cooldown)
+	end
+	-- O dash tem duas recargas, para frente e para os lados: vale a que volta antes.
+	local front, side = Config.Dash.Front, Config.Dash.Left
+	local frontLeft = (fighter.cooldowns[front.cooldownKey] or 0) - now
+	local sideLeft = (fighter.cooldowns[side.cooldownKey] or 0) - now
+	if frontLeft < sideLeft then
+		setLeft(view.dash, frontLeft, front.cooldown)
+	else
+		setLeft(view.dash, sideLeft, side.cooldown)
+	end
+
+	local health = body.humanoid.Health
+	view.kitId = kit.id
+	view.healthPoints = math.ceil(health)
+	view.health = math.clamp(health / math.max(1, body.humanoid.MaxHealth), 0, 1)
+	view.ultimateName = entry.ultimateName
+	view.isUltimate = isUltimate
+	view.isReady = not isUltimate and fighter.meter >= Config.Meter.Max
+	view.ultimateLeft = if isUltimate then fighter.ultimateEnds - now else 0
+	view.meter = if isUltimate
+		then math.clamp(view.ultimateLeft / Config.Meter.UltimateDuration, 0, 1)
+		else math.clamp(fighter.meter / Config.Meter.Max, 0, 1)
+	return view
+end
+
+-- "3.2" enquanto falta tempo; vazio quando está pronta.
+function FighterView.seconds(left: number): string
+	return if left > 0 then string.format("%.1f", math.max(0.1, left)) else ""
+end
+
+return FighterView
+]]></string>
+          </Properties>
+        </Item>
+        <Item class="ModuleScript" referent="82">
           <Properties>
             <string name="Name">LocalFighter</string>
             <string name="Source"><![CDATA[--!strict
@@ -9065,7 +10344,7 @@ return LocalFighter
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="74">
+        <Item class="ModuleScript" referent="83">
           <Properties>
             <string name="Name">Screen</string>
             <string name="Source"><![CDATA[--!strict
@@ -9085,7 +10364,97 @@ return Screen
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="75">
+        <Item class="ModuleScript" referent="84">
+          <Properties>
+            <string name="Name">Settings</string>
+            <string name="Source"><![CDATA[--!strict
+-- Preferências neste aparelho: aplica na hora, avisa quem depende delas e manda ao
+-- servidor quando o jogador para de mexer.
+
+local Lighting = game:GetService("Lighting")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
+
+local Kits = require(ReplicatedStorage.Shared.Characters.Kits)
+local Preferences = require(ReplicatedStorage.Shared.Interface.Preferences)
+local Net = require(ReplicatedStorage.Shared.Network.Net)
+
+export type Preferences = Preferences.Preferences
+
+local Settings = {}
+
+local SEND_DELAY = 0.6
+
+-- Os gráficos são guardados à parte no toque: o que o computador aguenta não serve ao celular.
+Settings.QUALITY = if UserInputService.TouchEnabled then "touchQuality" else "quality"
+Settings.SHADOWS = if UserInputService.TouchEnabled then "touchShadows" else "shadows"
+
+local player = Players.LocalPlayer
+local current = Preferences.sanitize(nil)
+local listeners: { (Preferences) -> () } = {}
+local edits = 0
+local edited: { [string]: boolean } = {} -- campos mudados nesta partida
+local unsent: { [string]: any } = {}
+
+local function apply()
+	local values = current :: any
+	player:SetAttribute("EffectsQuality", values[Settings.QUALITY])
+	player:SetAttribute("ShakeScale", current.shake)
+	player:SetAttribute("ImpactFrames", current.flashes)
+	Lighting.GlobalShadows = values[Settings.SHADOWS]
+	for _, listener in listeners do
+		listener(current)
+	end
+end
+
+function Settings.get(): Preferences
+	return current
+end
+
+-- Chama na hora e a cada mudança.
+function Settings.onChange(listener: (Preferences) -> ())
+	table.insert(listeners, listener)
+	listener(current)
+end
+
+-- Troca só os campos informados, e manda só eles: o salvo pode ainda nem ter chegado.
+function Settings.set(change: { [string]: any })
+	current = Preferences.merge(current, change)
+	for key in change do
+		edited[key] = true
+		unsent[key] = (current :: any)[key]
+	end
+	apply()
+	edits += 1
+	local edit = edits
+	task.delay(SEND_DELAY, function()
+		if edit == edits then
+			Net.get("Settings"):FireServer(unsent)
+			unsent = {}
+		end
+	end)
+end
+
+function Settings.start()
+	current.character = Kits.DEFAULT
+	apply()
+	Net.get("Settings").OnClientEvent:Connect(function(saved: unknown)
+		-- O que o jogador já mudou nesta partida vale mais que o salvo.
+		local mine: { [string]: any } = {}
+		for key in edited do
+			mine[key] = (current :: any)[key]
+		end
+		current = Preferences.merge(Preferences.sanitize(saved), mine)
+		apply()
+	end)
+end
+
+return Settings
+]]></string>
+          </Properties>
+        </Item>
+        <Item class="ModuleScript" referent="85">
           <Properties>
             <string name="Name">SoundPack</string>
             <string name="Source"><![CDATA[--!strict
@@ -9123,7 +10492,7 @@ return SoundPack
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="76">
+        <Item class="ModuleScript" referent="86">
           <Properties>
             <string name="Name">SoundPlayer</string>
             <string name="Source"><![CDATA[--!strict
@@ -9304,36 +10673,181 @@ return SoundPlayer
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="77">
+        <Item class="ModuleScript" referent="87">
+          <Properties>
+            <string name="Name">Theme</string>
+            <string name="Source"><![CDATA[--!strict
+-- Aparência da interface: tinta, osso e uma cor só, a da energia do personagem. A marca
+-- é a lâmina inclinada, usada na barra de Ultimate e no que está selecionado.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Identity = require(ReplicatedStorage.Shared.Characters.Identity)
+
+local Theme = {}
+
+Theme.INK = Color3.fromRGB(14, 15, 19)
+Theme.BONE = Color3.fromRGB(236, 230, 218)
+Theme.DANGER = Color3.fromRGB(232, 74, 52)
+Theme.WOUND = Color3.fromRGB(240, 166, 60) -- dano recém-tomado
+Theme.FONT = Font.new("rbxasset://fonts/families/Oswald.json", Enum.FontWeight.Medium)
+Theme.SLANT = 20 -- graus
+
+function Theme.energy(kitId: string): Color3
+	local identity = Identity[kitId]
+	return if identity then identity.palette.energy else Theme.BONE
+end
+
+local function dress(item: any, name: string, text: string, size: number, parent: Instance)
+	item.Name = name
+	item.Text = text
+	item.TextSize = size
+	item.FontFace = Theme.FONT
+	item.TextColor3 = Theme.BONE
+	item.BorderSizePixel = 0
+	item.Parent = parent
+end
+
+function Theme.label(name: string, text: string, size: number, parent: Instance): TextLabel
+	local label = Instance.new("TextLabel")
+	label.BackgroundTransparency = 1
+	label.TextXAlignment = Enum.TextXAlignment.Left
+	dress(label, name, text, size, parent)
+	return label
+end
+
+function Theme.button(name: string, text: string, size: number, parent: Instance): TextButton
+	local button = Instance.new("TextButton")
+	button.BackgroundColor3 = Theme.BONE
+	button.BackgroundTransparency = 0.9
+	dress(button, name, text, size, parent)
+	return button
+end
+
+function Theme.block(name: string, color: Color3, transparency: number, parent: Instance): Frame
+	local frame = Instance.new("Frame")
+	frame.Name = name
+	frame.BackgroundColor3 = color
+	frame.BackgroundTransparency = transparency
+	frame.BorderSizePixel = 0
+	frame.Parent = parent
+	return frame
+end
+
+-- Lâmina inclinada. "position" é o centro dela.
+function Theme.slat(name: string, color: Color3, size: UDim2, position: UDim2, parent: Instance): Frame
+	local slat = Theme.block(name, color, 0, parent)
+	slat.AnchorPoint = Vector2.new(0.5, 0.5)
+	slat.Size = size
+	slat.Position = position
+	slat.Rotation = Theme.SLANT
+	return slat
+end
+
+function Theme.screen(name: string, order: number): ScreenGui
+	local screen = Instance.new("ScreenGui")
+	screen.Name = name
+	screen.ResetOnSpawn = false
+	screen.DisplayOrder = order
+	screen.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+	return screen
+end
+
+return Theme
+]]></string>
+          </Properties>
+        </Item>
+        <Item class="ModuleScript" referent="88">
           <Properties>
             <string name="Name">TouchButton</string>
             <string name="Source"><![CDATA[--!strict
--- Botão redondo de toque usado pelos botões provisórios. Visual final: Fase 5.
+-- Botão redondo de toque. A recarga aparece como um nível que sobe dentro dele.
 
 local UserInputService = game:GetService("UserInputService")
+
+local Theme = require(script.Parent.Theme)
+
+-- O texto fica em rótulos próprios: o gradiente do nível pintaria o texto do botão.
+export type Face = {
+	button: TextButton,
+	title: TextLabel,
+	time: TextLabel,
+	stroke: UIStroke,
+	gradient: UIGradient,
+}
 
 local TouchButton = {}
 
 TouchButton.SIZE = 55
-TouchButton.IDLE = Color3.fromRGB(20, 24, 34)
 
-function TouchButton.new(name: string, text: string, position: UDim2, parent: Instance): TextButton
-	local button = Instance.new("TextButton")
-	button.Name = name
-	button.Text = text
-	button.Size = UDim2.fromOffset(TouchButton.SIZE, TouchButton.SIZE)
-	button.Position = position
-	button.BackgroundColor3 = TouchButton.IDLE
-	button.BackgroundTransparency = 0.35
-	button.TextColor3 = Color3.new(1, 1, 1)
-	button.TextSize = 13
-	button.Font = Enum.Font.GothamBold
-	button.AutoButtonColor = true
-	button.Parent = parent
+local WHITE = Color3.new(1, 1, 1)
+local TITLE_SIZE, TIME_SIZE = 14, 17
+local REST, LIT = 0.65, 0 -- transparência do contorno
+
+function TouchButton.new(name: string, text: string, parent: Instance): Face
+	local button = Theme.button(name, "", TITLE_SIZE, parent)
+	button.AnchorPoint = Vector2.new(0.5, 0.5)
+	button.BackgroundColor3 = Theme.INK
+	button.BackgroundTransparency = 0.3
 	local corner = Instance.new("UICorner")
 	corner.CornerRadius = UDim.new(1, 0)
 	corner.Parent = button
-	return button
+	local stroke = Instance.new("UIStroke")
+	stroke.Thickness = 1.5
+	stroke.Transparency = REST
+	stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	stroke.Parent = button
+	local gradient = Instance.new("UIGradient")
+	gradient.Rotation = 90
+	gradient.Enabled = false
+	gradient.Parent = button
+
+	local title = Theme.label("Title", text, TITLE_SIZE, button)
+	title.Size = UDim2.fromScale(1, 1)
+	title.TextXAlignment = Enum.TextXAlignment.Center
+	title.LineHeight = 0.9
+	local time = Theme.label("Time", "", TIME_SIZE, button)
+	time.Size = UDim2.fromScale(1, 0.3)
+	time.Position = UDim2.fromScale(0, 0.64)
+	time.TextXAlignment = Enum.TextXAlignment.Center
+
+	local face: Face = { button = button, title = title, time = time, stroke = stroke, gradient = gradient }
+	TouchButton.resize(face, 1)
+	TouchButton.tint(face, Theme.BONE)
+	return face
+end
+
+function TouchButton.resize(face: Face, scale: number)
+	local size = TouchButton.SIZE * scale
+	face.button.Size = UDim2.fromOffset(size, size)
+	face.title.TextSize = TITLE_SIZE * scale
+	face.time.TextSize = TIME_SIZE * scale
+end
+
+-- Cor do nível e do contorno.
+function TouchButton.tint(face: Face, color: Color3)
+	local filled = Theme.INK:Lerp(color, 0.5)
+	face.gradient.Color = ColorSequence.new({
+		ColorSequenceKeypoint.new(0, Theme.INK),
+		ColorSequenceKeypoint.new(0.499, Theme.INK),
+		ColorSequenceKeypoint.new(0.501, filled),
+		ColorSequenceKeypoint.new(1, filled),
+	})
+	face.stroke.Color = color
+end
+
+-- share: quanto do botão está cheio, de 0 a 1; nil deixa liso.
+function TouchButton.show(face: Face, share: number?, isLit: boolean, time: string)
+	face.gradient.Enabled = share ~= nil
+	face.button.BackgroundColor3 = if share then WHITE else Theme.INK
+	if share then
+		face.gradient.Offset = Vector2.new(0, 0.5 - share)
+	end
+	face.stroke.Transparency = if isLit then LIT else REST
+	face.time.Text = time
+	face.title.Position = UDim2.fromScale(0, if time == "" then 0 else -0.13)
+	-- Enchendo: o nome apaga e o número fala mais alto.
+	face.title.TextTransparency = if share and not isLit then 0.45 else 0
 end
 
 -- Só o começo de um toque conta: um dedo que já estava na tela e desliza para cima
@@ -9366,10 +10880,118 @@ return TouchButton
 ]]></string>
           </Properties>
         </Item>
+        <Item class="ModuleScript" referent="89">
+          <Properties>
+            <string name="Name">TouchLayout</string>
+            <string name="Source"><![CDATA[--!strict
+-- Onde fica cada botão de toque: o lugar padrão do aparelho ou o que o jogador escolheu.
+
+local Players = game:GetService("Players")
+local Workspace = game:GetService("Workspace")
+
+local Device = require(script.Parent.Device)
+local Screen = require(script.Parent.Screen)
+local Settings = require(script.Parent.Settings)
+local Theme = require(script.Parent.Theme)
+local TouchButton = require(script.Parent.TouchButton)
+
+type Spot = { x: number, y: number, scale: number }
+
+local TouchLayout = {}
+
+-- Canto de cima do botão até o canto inferior direito da tela. Em tablets o pulo do
+-- Roblox é maior e fica mais alto.
+local DEFAULTS: { [string]: { small: Vector2, large: Vector2 } } = {
+	Basic = { small = Vector2.new(-150, -90), large = Vector2.new(-240, -150) },
+	Block = { small = Vector2.new(-215, -60), large = Vector2.new(-310, -115) },
+	Dash = { small = Vector2.new(-150, -155), large = Vector2.new(-240, -220) },
+	Flight = { small = Vector2.new(-215, -125), large = Vector2.new(-310, -185) },
+	Ability1 = { small = Vector2.new(-345, -125), large = Vector2.new(-450, -185) },
+	Ability2 = { small = Vector2.new(-280, -125), large = Vector2.new(-380, -185) },
+	Ability3 = { small = Vector2.new(-345, -60), large = Vector2.new(-450, -115) },
+	Ability4 = { small = Vector2.new(-280, -60), large = Vector2.new(-380, -115) },
+	Ultimate = { small = Vector2.new(-280, -190), large = Vector2.new(-380, -255) },
+	LockOn = { small = Vector2.new(-215, -190), large = Vector2.new(-310, -255) },
+	Descend = { small = Vector2.new(-85, -155), large = Vector2.new(-138, -275) },
+}
+
+local tracked: { [string]: TouchButton.Face } = {}
+local screens: { [ScreenGui]: boolean } = {} -- valor: só existe no toque?
+local isVisible = true
+
+-- Centro do botão e tamanho. Sem "chosen", o padrão do aparelho.
+function TouchLayout.place(id: string, chosen: Spot?): (UDim2, number)
+	if chosen then
+		return UDim2.fromScale(chosen.x, chosen.y), chosen.scale
+	end
+	local default = if Screen.isSmall() then DEFAULTS[id].small else DEFAULTS[id].large
+	-- Pixels inteiros, para cima e para a esquerda: o arredondamento não encosta no pulo.
+	local half = math.floor(TouchButton.SIZE / 2)
+	return UDim2.new(1, default.X + half, 1, default.Y + half), 1
+end
+
+local function apply(id: string, face: TouchButton.Face)
+	local position, scale = TouchLayout.place(id, Settings.get().buttons[id])
+	face.button.Position = position
+	TouchButton.resize(face, scale)
+end
+
+-- Mantém o botão no lugar certo enquanto ele existir.
+function TouchLayout.track(id: string, face: TouchButton.Face)
+	tracked[id] = face
+	apply(id, face)
+end
+
+function TouchLayout.untrack(id: string)
+	tracked[id] = nil
+end
+
+local function refreshScreens()
+	for screen, touchOnly in screens do
+		if screen.Parent then
+			screen.Enabled = isVisible and (not touchOnly or Device.isTouch())
+		else
+			screens[screen] = nil
+		end
+	end
+end
+
+-- Tela de botões que some junto com as outras quando o menu abre.
+function TouchLayout.screen(name: string, touchOnly: boolean): ScreenGui
+	local screen = Theme.screen(name, 0)
+	screen.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
+	screens[screen] = touchOnly
+	refreshScreens()
+	return screen
+end
+
+function TouchLayout.setVisible(visible: boolean)
+	isVisible = visible
+	refreshScreens()
+end
+
+function TouchLayout.start()
+	local function refresh()
+		for id, face in tracked do
+			apply(id, face)
+		end
+	end
+	Settings.onChange(refresh)
+	Device.onChange(refreshScreens)
+	local camera = Workspace.CurrentCamera
+	if camera then
+		camera:GetPropertyChangedSignal("ViewportSize"):Connect(refresh)
+	end
+end
+
+return TouchLayout
+]]></string>
+          </Properties>
+        </Item>
       </Item>
     </Item>
   </Item>
-  <Item class="Workspace" referent="78">
+  <Item class="Workspace" referent="90">
     <Properties>
       <string name="Name">Workspace</string>
       <float name="FallenPartsDestroyHeight">-120</float>
@@ -9378,11 +11000,11 @@ return TouchButton
       <token name="SignalBehavior2">2</token>
       <bool name="StreamingEnabled">true</bool>
     </Properties>
-    <Item class="Folder" referent="79">
+    <Item class="Folder" referent="91">
       <Properties>
         <string name="Name">TestArena</string>
       </Properties>
-      <Item class="Part" referent="80">
+      <Item class="Part" referent="92">
         <Properties>
           <string name="Name">Ground</string>
           <bool name="Anchored">true</bool>
@@ -9411,7 +11033,7 @@ return TouchButton
           <token name="TopSurface">0</token>
         </Properties>
       </Item>
-      <Item class="Part" referent="81">
+      <Item class="Part" referent="93">
         <Properties>
           <string name="Name">Ring</string>
           <bool name="Anchored">true</bool>
@@ -9440,7 +11062,7 @@ return TouchButton
           <token name="TopSurface">0</token>
         </Properties>
       </Item>
-      <Item class="Part" referent="82">
+      <Item class="Part" referent="94">
         <Properties>
           <string name="Name">Pillar1</string>
           <bool name="Anchored">true</bool>
@@ -9469,7 +11091,7 @@ return TouchButton
           <token name="TopSurface">0</token>
         </Properties>
       </Item>
-      <Item class="Part" referent="83">
+      <Item class="Part" referent="95">
         <Properties>
           <string name="Name">Pillar2</string>
           <bool name="Anchored">true</bool>
@@ -9498,7 +11120,7 @@ return TouchButton
           <token name="TopSurface">0</token>
         </Properties>
       </Item>
-      <Item class="Part" referent="84">
+      <Item class="Part" referent="96">
         <Properties>
           <string name="Name">Pillar3</string>
           <bool name="Anchored">true</bool>
@@ -9527,7 +11149,7 @@ return TouchButton
           <token name="TopSurface">0</token>
         </Properties>
       </Item>
-      <Item class="Part" referent="85">
+      <Item class="Part" referent="97">
         <Properties>
           <string name="Name">Pillar4</string>
           <bool name="Anchored">true</bool>
@@ -9556,7 +11178,7 @@ return TouchButton
           <token name="TopSurface">0</token>
         </Properties>
       </Item>
-      <Item class="Part" referent="86">
+      <Item class="Part" referent="98">
         <Properties>
           <string name="Name">Wall</string>
           <bool name="Anchored">true</bool>
@@ -9585,7 +11207,7 @@ return TouchButton
           <token name="TopSurface">0</token>
         </Properties>
       </Item>
-      <Item class="Part" referent="87">
+      <Item class="Part" referent="99">
         <Properties>
           <string name="Name">Ramp</string>
           <bool name="Anchored">true</bool>
@@ -9614,7 +11236,7 @@ return TouchButton
           <token name="TopSurface">0</token>
         </Properties>
       </Item>
-      <Item class="Part" referent="88">
+      <Item class="Part" referent="100">
         <Properties>
           <string name="Name">Platform</string>
           <bool name="Anchored">true</bool>
@@ -9643,7 +11265,7 @@ return TouchButton
           <token name="TopSurface">0</token>
         </Properties>
       </Item>
-      <Item class="SpawnLocation" referent="89">
+      <Item class="SpawnLocation" referent="101">
         <Properties>
           <string name="Name">Spawn</string>
           <bool name="Anchored">true</bool>

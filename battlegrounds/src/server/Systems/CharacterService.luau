@@ -11,10 +11,12 @@ local RigBuilder = require(script.Parent.Parent.Rig.RigBuilder)
 local Collision = require(script.Parent.Parent.Collision)
 local FighterRegistry = require(script.Parent.Parent.FighterRegistry)
 local CombatService = require(script.Parent.CombatService)
+local SettingsService = require(script.Parent.SettingsService)
 
 local CharacterService = {}
 
 local SPAWN_ATTEMPTS = 5
+local LOAD_PATIENCE = 3 -- segundos: sem resposta do DataStore, nasce com o padrão
 
 local function spawnPlayer(player: Player)
 	-- CharacterAutoLoads está desligado: se esta chamada falhar, ninguém tenta de novo.
@@ -34,6 +36,9 @@ local function spawnPlayer(player: Player)
 end
 
 local function onCharacter(player: Player, character: Model)
+	-- A escolha vale a partir deste nascimento: trocar no meio da luta curaria.
+	local kitId = SettingsService.character(player)
+	RigBuilder.dress(character, kitId)
 	Collision.apply(character)
 	-- A física só pode ser atribuída com o modelo já no Workspace.
 	if not character:IsDescendantOf(workspace) then
@@ -42,7 +47,7 @@ local function onCharacter(player: Player, character: Model)
 	if player.Character ~= character or not character:FindFirstChild("HumanoidRootPart") then
 		return
 	end
-	CombatService.register(character, Kits.DEFAULT, player, function()
+	CombatService.register(character, kitId, player, function()
 		task.wait(Config.RespawnTime)
 		if player.Character == character then
 			spawnPlayer(player)
@@ -62,6 +67,8 @@ local function onPlayer(player: Player)
 		onCharacter(player, character)
 	end)
 	player.CharacterRemoving:Connect(onCharacterRemoving)
+	task.spawn(SettingsService.load, player)
+	SettingsService.waitFor(player, LOAD_PATIENCE)
 	spawnPlayer(player)
 end
 

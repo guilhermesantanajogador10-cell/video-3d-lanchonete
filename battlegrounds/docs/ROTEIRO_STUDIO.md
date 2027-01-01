@@ -31,7 +31,7 @@ K enche a barra e G ativa o Instinto Divino.
 - [ ] Divine Counter contra o boneco que ataca: você não perde vida e aparece atrás dele.
 - [ ] Limitless Rush e Supreme Wave acertam até o fim.
 - [ ] Nenhum efeito fica preso na tela depois de usar tudo.
-- [ ] Repetir com `EffectsQuality` 1, 2 e 3 (atributo do seu jogador em Players).
+- [ ] Repetir com os efeitos em Baixa, Média e Alta (Menu, Ajustes).
 
 ## Voo e Lock-on
 
@@ -63,7 +63,25 @@ Há um boneco pairando no canto da arena, a 26 studs de altura.
 - [ ] Depois de tudo, a câmera e as cores estão iguais às do começo.
 - [ ] Com o pacote de sons: cada som é o certo, sem pedaço do vizinho, e o raio cala se você for
       atingido.
-- [ ] No celular, o FPS não cai durante o Supreme Wave. Se cair, teste `EffectsQuality` 1 e 2.
+- [ ] No celular, o FPS não cai durante o Supreme Wave. Se cair, teste os efeitos em Baixa e sem
+      sombras.
+
+## Interface e menu
+
+- [ ] Vida, Ultimate e as quatro habilidades são legíveis sobre o céu e sobre o chão.
+- [ ] A barra de vida padrão do Roblox não aparece no canto.
+- [ ] Usar uma habilidade mostra a contagem, e ela acaba junto com a recarga de verdade.
+- [ ] O botão Menu e o FPS ficam ao lado dos botões do Roblox, sem ficar por baixo deles.
+- [ ] M abre e fecha o menu. Com ele aberto, clicar e apertar teclas não solta golpes.
+- [ ] A lista de personagens rola até o fim em um celular.
+- [ ] Cada ajuste muda o jogo na hora.
+- [ ] No controle: direcional para a direita abre, o direcional anda entre os botões e B fecha.
+      Veja também se o analógico move o personagem com o menu aberto.
+- [ ] No celular: mover e aumentar um botão segue o dedo, e Pronto deixa o botão onde foi solto.
+- [ ] Em primeira pessoa e com Shift Lock, abrir o menu solta o cursor, e fechar o prende de novo.
+- [ ] Ligar um controle no celular troca os botões pela linha com as teclas. Desligá-lo traz os
+      botões de volta.
+- [ ] Com o jogo publicado: sair e voltar mantém os ajustes e os botões.
 
 ## Rede (2 jogadores, teste com servidor local)
 

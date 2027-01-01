@@ -9,6 +9,7 @@
 | `rbxasset://sounds/action_jump_land.mp3` | Embutido no Roblox | Reserva de acerto e explosão | Até o pacote ser enviado |
 | `rbxasset://textures/particles/sparkles_main.dds` | Embutido no Roblox | Faíscas e chama da aura | Em uso |
 | `rbxasset://textures/particles/smoke_main.dds` | Embutido no Roblox | Poeira | Em uso |
+| `rbxasset://fonts/families/Oswald.json` | Embutido no Roblox | Letra de toda a interface | Em uso |
 
 Corpo, animações, arena e código foram feitos para este projeto. Não há modelo, imagem, áudio
 ou script de terceiros, nem IDs de catálogo.

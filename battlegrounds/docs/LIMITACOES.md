@@ -10,6 +10,10 @@
   apontam para uma limitação do Rustudio, ainda sem confirmação no Roblox.
 - **Os efeitos só foram vistos em desenhos** (`tools/effect-sheet.luau`), que mostram forma,
   tamanho e momento. Brilho, luz, partículas, rastros e o clarão de impacto nunca foram vistos.
+- **A interface só foi vista em desenhos** (`tools/ui-sheet.luau`), feitos a partir do código. Falta
+  ver em aparelho, arrastar botões com o dedo e navegar pelo menu com um controle.
+- **Guardar os ajustes** depende do DataStore, que só funciona com o jogo publicado, e ainda não foi
+  testado de verdade. Sem ele, os ajustes valem até você sair.
 - **Ninguém ouviu os sons.** Eles foram conferidos por gráfico e medida: volume, duração, estalos
   e quanto sobra em um alto-falante de celular.
 - **FPS não foi medido.** A meta de 60 FPS no Android continua sem confirmação.
@@ -34,14 +38,12 @@
 - O corpo da vítima conta sempre como em pé para os acertos, mesmo voando deitado.
 - Lock-on e Descer aparecem por um instante se o servidor recusar a decolagem.
 - Teclado e controle usam o `ContextActionService`, que o Roblox planeja aposentar.
+- O direcional e o botão de pulo no celular são do Roblox: não mudam de lugar nem de tamanho.
+- Com o menu aberto o personagem continua no mundo e pode apanhar. A vida fica visível.
 - Os números de balanceamento são um ponto de partida e precisam de partidas reais.
 
 ## Ainda não existe
 
-- Aviso de recarga nos botões de toque das habilidades (Fase 5). Por ora, tocar antes da hora não
-  faz nada.
-- Menu para a qualidade dos efeitos, o tremor e o clarão (Fase 5). Hoje são atributos do jogador.
-- HUD, seleção de personagem e botões móveis finais (Fase 5). Os de hoje são provisórios.
 - Mapa (Fase 6). A arena atual é só para teste.
 - Príncipe Orgulhoso e Fúria Incontrolável (Fase 7).
 

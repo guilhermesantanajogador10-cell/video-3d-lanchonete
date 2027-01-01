@@ -1,5 +1,16 @@
 # Testar só com o celular
 
+## Teste rápido, no Rustudio
+
+1. Baixe o `Battlegrounds-Rustudio.rbxl` desta pasta.
+2. No Rustudio, toque em **File**, escolha o arquivo e aperte **Play**, com o celular deitado.
+
+O Rustudio não é o Studio oficial: nele o corpo do jogador atravessa o chão que vem do servidor.
+Esta versão contorna isso com cópias invisíveis do cenário e tem um botão para encher a Ultimate.
+**Não publique esse arquivo.** Não é preciso entrar com a conta do Roblox no aplicativo.
+
+## Teste de verdade, no app do Roblox
+
 O GitHub envia o `Battlegrounds.rbxlx` para a sua conta do Roblox, e você joga pelo app. A
 configuração é feita uma vez. Depois, cada atualização do arquivo publica sozinha.
 

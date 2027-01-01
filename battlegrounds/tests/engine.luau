@@ -524,11 +524,8 @@ function Engine.new(options)
 		GetInstanceRemovedSignal = function() return tagSignals.removed end,
 	})
 	engine.actions = {}
-	engine.positions = {} -- botões de toque nativos
 	service("ContextActionService", {
 		BindAction = function(_, name, callback) engine.actions[name] = callback end,
-		SetTitle = function() end,
-		SetPosition = function(_, name, position) engine.positions[name] = position end,
 	})
 	engine.keys = {}
 	service("UserInputService", {

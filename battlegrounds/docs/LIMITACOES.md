@@ -2,9 +2,12 @@
 
 ## Não verificado
 
-- **O jogo nunca foi aberto no Roblox Studio nem em um celular.** Os testes usam um simulador
-  escrito para este projeto, que não reproduz a física real do Roblox. Siga o
+- **O jogo nunca foi aberto no Roblox Studio nem no app do Roblox.** Os testes usam um simulador
+  escrito para este projeto, que não reproduz a física real. Siga o
   [roteiro do Studio](ROTEIRO_STUDIO.md) antes de publicar.
+- **No Rustudio, em um Android, ele abre e roda**, mas o corpo do jogador atravessa o chão que vem
+  do servidor. Uma cópia local do chão resolve, e só a versão para o Rustudio a usa. As medidas
+  apontam para uma limitação do Rustudio, ainda sem confirmação no Roblox.
 - **Os efeitos só foram vistos em desenhos** (`tools/effect-sheet.luau`), que mostram forma,
   tamanho e momento. Brilho, luz, partículas, rastros e o clarão de impacto nunca foram vistos.
 - **Ninguém ouviu os sons.** Eles foram conferidos por gráfico e medida: volume, duração, estalos
@@ -30,8 +33,7 @@
   chão.
 - O corpo da vítima conta sempre como em pé para os acertos, mesmo voando deitado.
 - Lock-on e Descer aparecem por um instante se o servidor recusar a decolagem.
-- Os botões nativos usam o `ContextActionService`, que o Roblox planeja aposentar. A HUD da Fase 5
-  deve trocá-lo.
+- Teclado e controle usam o `ContextActionService`, que o Roblox planeja aposentar.
 - Os números de balanceamento são um ponto de partida e precisam de partidas reais.
 
 ## Ainda não existe

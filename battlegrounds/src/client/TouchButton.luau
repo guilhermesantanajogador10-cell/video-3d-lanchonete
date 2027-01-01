@@ -1,6 +1,8 @@
 --!strict
 -- Botão redondo de toque usado pelos botões provisórios. Visual final: Fase 5.
 
+local UserInputService = game:GetService("UserInputService")
+
 local TouchButton = {}
 
 TouchButton.SIZE = 55
@@ -30,6 +32,25 @@ end
 function TouchButton.isPress(input: InputObject): boolean
 	return input.UserInputState == Enum.UserInputState.Begin
 		and (input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1)
+end
+
+-- Botão que conta enquanto está pressionado. Quem chama desconecta o que volta daqui
+-- ao destruir o botão.
+function TouchButton.hold(button: TextButton, began: () -> (), ended: () -> ()): RBXScriptConnection
+	local held: InputObject? = nil
+	button.InputBegan:Connect(function(input)
+		if TouchButton.isPress(input) and not held then
+			held = input
+			began()
+		end
+	end)
+	-- O dedo pode deslizar para fora antes de levantar, e aí o botão não avisa.
+	return UserInputService.InputEnded:Connect(function(input)
+		if held and (input == held or input.UserInputType == Enum.UserInputType.MouseButton1) then
+			held = nil
+			ended()
+		end
+	end)
 end
 
 return TouchButton

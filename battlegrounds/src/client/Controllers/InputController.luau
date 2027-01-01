@@ -1,12 +1,15 @@
 --!strict
--- Teclado e mouse, controle e toque. Golpe, defesa, dash e voo usam os botões de
--- toque nativos do ContextActionService; os das habilidades ficam no AbilityHud. A
--- HUD própria e personalizável é da Fase 5.
+-- Teclado e mouse, controle e toque. Os botões de golpe, defesa, dash e voo são
+-- criados aqui; os das habilidades ficam no AbilityHud. A HUD personalizável é da
+-- Fase 5.
 
 local ContextActionService = game:GetService("ContextActionService")
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
 local Screen = require(script.Parent.Parent.Screen)
+local TouchButton = require(script.Parent.Parent.TouchButton)
 local AbilityHud = require(script.Parent.AbilityHud)
 local CombatController = require(script.Parent.CombatController)
 local LockOnController = require(script.Parent.LockOnController)
@@ -125,13 +128,37 @@ for slot, inputs in slotInputs do
 	})
 end
 
-local function placeButtons()
-	local small = Screen.isSmall()
+local function addButtons()
+	if not UserInputService.TouchEnabled then
+		return
+	end
+	local screen = Instance.new("ScreenGui")
+	screen.Name = "ActionHud"
+	screen.ResetOnSpawn = false
+	screen.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
+
+	local placed: { [TextButton]: Binding } = {}
 	for _, binding in bindings do
-		local position = if small then binding.small else binding.large
-		if position then
-			ContextActionService:SetPosition(binding.name, position)
+		if binding.small then
+			local button = TouchButton.new(binding.name, binding.title, binding.small, screen)
+			TouchButton.hold(button, binding.began, function()
+				if binding.ended then
+					binding.ended()
+				end
+			end)
+			placed[button] = binding
 		end
+	end
+	local function place()
+		local small = Screen.isSmall()
+		for button, binding in placed do
+			button.Position = (if small then binding.small else binding.large) :: UDim2
+		end
+	end
+	place()
+	local camera = Workspace.CurrentCamera
+	if camera then
+		camera:GetPropertyChangedSignal("ViewportSize"):Connect(place)
 	end
 end
 
@@ -146,17 +173,10 @@ function InputController.start()
 			-- R3 também muda o zoom da câmera padrão: em voo ele é só do Lock-on.
 			local isTaken = binding.name == "LockOn" and LockOnController.isAvailable()
 			return if isTaken then Enum.ContextActionResult.Sink else Enum.ContextActionResult.Pass
-		end, binding.small ~= nil, table.unpack(binding.inputs))
-		if binding.small then
-			ContextActionService:SetTitle(binding.name, binding.title)
-		end
+		end, false, table.unpack(binding.inputs))
 	end
-	placeButtons()
+	addButtons()
 	AbilityHud.start({ ability = CombatController.ability, ultimate = CombatController.ultimate })
-	local camera = Workspace.CurrentCamera
-	if camera then
-		camera:GetPropertyChangedSignal("ViewportSize"):Connect(placeButtons)
-	end
 end
 
 return InputController

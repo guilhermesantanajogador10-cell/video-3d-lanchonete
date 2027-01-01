@@ -19,7 +19,6 @@ local player = Players.LocalPlayer
 local gui: ScreenGui? = nil
 local lockButton: TextButton? = nil
 local marker: BillboardGui? = nil
-local held: InputObject? = nil -- o toque que está segurando Descer
 local released: RBXScriptConnection? = nil
 
 function FlightHud.show(actions: Actions)
@@ -51,18 +50,10 @@ function FlightHud.show(actions: Actions)
 			if small then UDim2.new(1, -85, 1, -155) else UDim2.new(1, -138, 1, -275),
 			screen
 		)
-		descend.InputBegan:Connect(function(input)
-			if TouchButton.isPress(input) and not held then
-				held = input
-				actions.descend(true)
-			end
-		end)
-		-- O dedo pode deslizar para fora antes de levantar, e aí o botão não avisa.
-		released = UserInputService.InputEnded:Connect(function(input)
-			if held and (input == held or input.UserInputType == Enum.UserInputType.MouseButton1) then
-				held = nil
-				actions.descend(false)
-			end
+		released = TouchButton.hold(descend, function()
+			actions.descend(true)
+		end, function()
+			actions.descend(false)
 		end)
 	end
 end
@@ -107,7 +98,6 @@ function FlightHud.hide()
 	if released then
 		released:Disconnect()
 		released = nil
-		held = nil
 	end
 	if gui then
 		gui:Destroy()

@@ -1,5 +1,5 @@
 --!nocheck
--- Botões de toque provisórios das habilidades e da Ultimate.
+-- Botões de toque provisórios: golpe, defesa, dash, voo, habilidades e Ultimate.
 return function(shared, load, t, Engine)
 	local Roster = load(shared.Characters.Roster)
 	local entry = Roster[1]
@@ -19,13 +19,21 @@ return function(shared, load, t, Engine)
 		function s.me() return registry.fromPlayer(engine.player) end
 		function s.client() return combat.fighter() end
 		function s.hud() return engine.player.PlayerGui:FindFirstChild("AbilityHud") end
+		function s.actions() return engine.player.PlayerGui:FindFirstChild("ActionHud") end
+		-- Devolve o dedo, para levantá-lo depois com s.lift.
 		function s.press(name, state)
+			local finger = {
+				UserInputType = Enum.UserInputType.Touch,
+				UserInputState = state or Enum.UserInputState.Begin,
+			}
 			engine.as("client", function()
-				s.hud()[name].InputBegan:Fire({
-					UserInputType = Enum.UserInputType.Touch,
-					UserInputState = state or Enum.UserInputState.Begin,
-				})
+				local button = s.hud():FindFirstChild(name) or s.actions():FindFirstChild(name)
+				button.InputBegan:Fire(finger)
 			end)
+			return finger
+		end
+		function s.lift(finger)
+			engine.as("client", function() engine.touchEnded:Fire(finger) end)
 		end
 		function s.fill()
 			engine.as("server", function() s.service.fillMeter(s.me()) end)
@@ -102,8 +110,44 @@ return function(shared, load, t, Engine)
 		t.truthy(s.client().action, "ainda funciona")
 	end)
 
+	t.test("segurar Golpe emenda a sequência, e soltar para, mesmo com o dedo fora do botão", function()
+		local s = boot()
+		local finger = s.press("Basic")
+		t.truthy(s.client().action, "bateu na hora")
+		s.engine.run(0.6) -- antes do quarto golpe, que zera a contagem
+		t.truthy(s.client().chainStep >= 2, `sequência: {s.client().chainStep}`)
+		s.lift({ UserInputType = Enum.UserInputType.Touch }) -- outro dedo não interfere
+		s.engine.run(2)
+		t.truthy(s.client().action, "ainda segurando")
+		s.lift(finger)
+		s.engine.run(2)
+		t.equal(s.client().action, nil)
+	end)
+
+	t.test("Defesa vale enquanto o botão está pressionado; Dash e Voar respondem ao toque", function()
+		local s = boot()
+		local finger = s.press("Block")
+		s.engine.run(0.2)
+		t.equal(s.client().state, "Blocking")
+		s.lift(finger)
+		s.engine.run(0.2)
+		t.equal(s.client().state, "Free")
+		finger = s.press("Block")
+		s.engine.run(0.2)
+		t.equal(s.client().state, "Blocking", "funciona de novo depois de soltar")
+		s.lift(finger)
+		s.engine.run(0.2)
+		s.press("Dash")
+		t.equal(s.client().state, "Dashing")
+		s.engine.run(1)
+		s.press("Flight")
+		t.equal(s.client().flying, true)
+	end)
+
 	t.test("sem tela de toque os botões não existem", function()
-		t.equal(boot({ touch = false }).hud(), nil)
+		local s = boot({ touch = false })
+		t.equal(s.hud(), nil)
+		t.equal(s.actions(), nil)
 	end)
 
 	t.test("nenhum botão cobre outro, nem o pulo, nem o lado do direcional", function()
@@ -115,15 +159,12 @@ return function(shared, load, t, Engine)
 			s.engine.press("Flight", true)
 			s.engine.run(0.5)
 			local boxes = { { name = "pulo", x = case.jump[1], y = case.jump[2], size = case.jump[3] } }
-			for name, position in s.engine.positions do
-				table.insert(boxes, { name = name, x = position.X.Offset, y = position.Y.Offset, size = 55 })
-			end
-			for _, hud in { s.hud(), s.engine.player.PlayerGui:FindFirstChild("FlightHud") } do
+			for _, hud in { s.hud(), s.actions(), s.engine.player.PlayerGui:FindFirstChild("FlightHud") } do
 				for _, button in hud:GetChildren() do
 					table.insert(boxes, { name = button.Name, x = button.Position.X.Offset, y = button.Position.Y.Offset, size = 55 })
 				end
 			end
-			t.equal(#boxes, 12, "pulo, 4 nativos, 5 de habilidade e 2 de voo")
+			t.equal(#boxes, 12, "pulo, 4 de ação, 5 de habilidade e 2 de voo")
 			for i, a in boxes do
 				t.truthy(a.x + a.size <= 0 and a.y + a.size <= 0 and a.y >= -case.size.Y, `{a.name} sai da tela`)
 				t.truthy(case.size.X + a.x > case.size.X * 0.4, `{a.name} invade o direcional`)

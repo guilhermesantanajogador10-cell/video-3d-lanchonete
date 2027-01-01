@@ -24,6 +24,7 @@
       "StarterCharacterScripts": { "$path": "src/starterCharacter" }
     },
     "StarterGui": {
+      "$properties": { "ScreenOrientation": "LandscapeSensor" },
       "DevOverlay": { "$path": "src/gui/DevOverlay.model.json" }
     },
     "Workspace": {

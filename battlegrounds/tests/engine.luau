@@ -326,7 +326,7 @@ function Engine.new(options)
 		return node
 	end
 	function methods:WaitForChild(name)
-		return methods.FindFirstChild(self, name) or error(`WaitForChild travaria: {raw(self).properties.Name}.{name}`)
+		return rawget(self, name) or methods.FindFirstChild(self, name) or error(`WaitForChild travaria: {raw(self).properties.Name}.{name}`)
 	end
 	function methods:IsDescendantOf(ancestor)
 		local node = raw(self).parent
@@ -909,6 +909,9 @@ function Engine.new(options)
 			task.delay(options.mapDelay or 0, function()
 				engine.workspace.PersistentLoaded:Fire(player)
 			end)
+		end
+		if options.clientDelay then -- aparelho lento: o servidor já roda há estes segundos
+			engine.run(options.clientDelay)
 		end
 		engine.clientTree = engine.client.boot("src/client", "init.client.luau")
 		engine.run(0.5)

@@ -11,5 +11,7 @@ local script = roblox.Instance.new("LocalScript")
 script.Name = "AjustesRustudio"
 script.Source = fs.readFile("tools/rustudio/Ajustes.client.luau")
 script.Parent = place:GetService("StarterPlayer"):FindFirstChild("StarterPlayerScripts")
+-- Não se sabe se o Rustudio avisa que o chão chegou: sem aviso, a espera é curta.
+place:GetService("Workspace"):SetAttribute("MapPatience", 4)
 fs.writeFile("Battlegrounds-Rustudio.rbxl", roblox.serializePlace(place))
 print("Battlegrounds-Rustudio.rbxl")

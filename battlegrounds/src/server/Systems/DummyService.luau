@@ -16,12 +16,14 @@ local ReactionService = require(script.Parent.ReactionService)
 
 type Record = FighterRegistry.Record
 type Behavior = "Idle" | "Block" | "Attack" | "Fly"
-type Dummy = { behavior: Behavior, title: string, home: CFrame, record: Record? }
+type Dummy = { behavior: Behavior, title: string, home: CFrame, record: Record?, returningSince: number? }
 
 local DummyService = {}
 
 local THINK_INTERVAL = 0.12
-local CHASE_RADIUS = 45
+local CHASE_RADIUS = 45 -- a partir da casa dele, para a perseguição não sair do treino
+local HOME_RADIUS = 6
+local RETURN_PATIENCE = 6 -- segundos: o caminho de volta é reto, e uma mureta o prende
 local STRIKE_RADIUS = 5.5
 local FLY_SPEED = 16
 
@@ -49,6 +51,7 @@ end
 
 function DummyService.reset(dummy: Dummy)
 	local record = dummy.record
+	dummy.returningSince = nil
 	if record then
 		dummy.record = nil
 		CombatService.unregister(record)
@@ -57,17 +60,33 @@ function DummyService.reset(dummy: Dummy)
 	spawnDummy(dummy)
 end
 
-local function nearestPlayer(origin: Vector3): (Record?, number)
-	local best: Record?, bestDistance = nil, CHASE_RADIUS
+-- O mais perto do boneco, entre os que estão perto da casa dele.
+local function nearestPlayer(origin: Vector3, home: Vector3): (Record?, number)
+	local best: Record?, bestDistance = nil, math.huge
 	for _, record in FighterRegistry.all() do
 		if record.player and record.humanoid.Health > 0 then
 			local distance = (record.root.Position - origin).Magnitude
-			if distance < bestDistance then
+			if distance < bestDistance and (record.root.Position - home).Magnitude < CHASE_RADIUS then
 				best, bestDistance = record, distance
 			end
 		end
 	end
 	return best, bestDistance
+end
+
+local function goHome(dummy: Dummy, record: Record)
+	local home = dummy.home.Position
+	if (record.root.Position - home).Magnitude <= HOME_RADIUS then
+		dummy.returningSince = nil
+		return
+	end
+	local since = dummy.returningSince or os.clock()
+	dummy.returningSince = since
+	if os.clock() - since > RETURN_PATIENCE then
+		DummyService.reset(dummy)
+	else
+		record.humanoid:MoveTo(home)
+	end
 end
 
 -- Paira no lugar; derrubado, decola e volta para lá.
@@ -95,10 +114,13 @@ local function think(dummy: Dummy)
 			CombatService.request(record, { kind = "Block", held = true })
 		end
 	elseif dummy.behavior == "Attack" and (fighter.state == "Free" or fighter.state == "Attacking") then
-		local target, distance = nearestPlayer(record.root.Position)
+		local target, distance = nearestPlayer(record.root.Position, dummy.home.Position)
 		if not target then
-			record.humanoid:MoveTo(dummy.home.Position)
-		elseif distance > STRIKE_RADIUS then
+			goHome(dummy, record)
+			return
+		end
+		dummy.returningSince = nil
+		if distance > STRIKE_RADIUS then
 			record.humanoid:MoveTo(target.root.Position)
 		else
 			record.humanoid:MoveTo(record.root.Position)

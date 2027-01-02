@@ -19,18 +19,22 @@ local CharacterService = {}
 local SPAWN_ATTEMPTS = 5
 local LOAD_PATIENCE = 3 -- segundos: sem resposta do DataStore, nasce com o padrão
 -- O chão é Persistent: chega inteiro, mas só depois de o jogador entrar. Nascer antes
--- seria cair no vazio. Sem o aviso neste prazo, nasce assim mesmo.
-local MAP_PATIENCE = 4
+-- seria cair no vazio. Conta desde a entrada, e o celular ainda está baixando o jogo:
+-- por isso a folga. Sem o aviso neste prazo, nasce assim mesmo.
+-- O atributo encurta a espera na versão para o Rustudio (tools/rustudio-build).
+local MAP_PATIENCE = (Workspace:GetAttribute("MapPatience") :: number?) or 20
 
 local hasMap: { [Player]: boolean } = {}
+local mapDeadline: { [Player]: number } = {}
 
-local function waitForMap(player: Player, deadline: number)
-	while not hasMap[player] and player.Parent == Players and os.clock() < deadline do
+local function waitForMap(player: Player)
+	while not hasMap[player] and player.Parent == Players and os.clock() < (mapDeadline[player] or 0) do
 		task.wait(0.1)
 	end
 end
 
 local function spawnPlayer(player: Player)
+	waitForMap(player) -- também ao renascer
 	-- CharacterAutoLoads está desligado: se esta chamada falhar, ninguém tenta de novo.
 	for attempt = 1, SPAWN_ATTEMPTS do
 		if player.Parent ~= Players then
@@ -79,10 +83,9 @@ local function onPlayer(player: Player)
 		onCharacter(player, character)
 	end)
 	player.CharacterRemoving:Connect(onCharacterRemoving)
-	local deadline = os.clock() + MAP_PATIENCE
+	mapDeadline[player] = os.clock() + MAP_PATIENCE
 	task.spawn(SettingsService.load, player)
 	SettingsService.waitFor(player, LOAD_PATIENCE)
-	waitForMap(player, deadline)
 	spawnPlayer(player)
 end
 
@@ -101,6 +104,7 @@ function CharacterService.start()
 	end)
 	Players.PlayerRemoving:Connect(function(player)
 		hasMap[player] = nil
+		mapDeadline[player] = nil
 	end)
 	Players.PlayerAdded:Connect(onPlayer)
 	for _, player in Players:GetPlayers() do

@@ -68,11 +68,11 @@
       },
       "Brilho": {
         "$className": "BloomEffect",
-        "$properties": { "Intensity": 0.35, "Size": 20, "Threshold": 1.4 }
+        "$properties": { "Enabled": false, "Intensity": 0.35, "Size": 20, "Threshold": 1.4 }
       },
       "Raios": {
         "$className": "SunRaysEffect",
-        "$properties": { "Intensity": 0.05, "Spread": 0.7 }
+        "$properties": { "Enabled": false, "Intensity": 0.05, "Spread": 0.7 }
       }
     }
   }

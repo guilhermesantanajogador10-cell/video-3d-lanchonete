@@ -559,12 +559,20 @@ return function(shared, load, t, Engine)
 	end)
 
 	t.test("a espera da chegada não é passe livre: subir ou atravessar parede volta", function()
-		for name, offset in { subir = Vector3.new(0, 9, 0), longe = Vector3.new(20, 0, 0), parede = Vector3.new(9, 0, 0) } do
+		local CASES = {
+			subir = Vector3.new(0, 9.5, 0),
+			longe = Vector3.new(20, 0, 0),
+			parede = Vector3.new(9, 0, 0),
+			ladeira = Vector3.new(0, 8.2, -13.6), -- um dash morro acima: este é legítimo
+		}
+		for name, offset in CASES do
 			local s = boot({ latency = 0.05, split = true })
 			s.place(CFrame.new(100, 3, 100))
 			s.engine.run(0.4)
 			if name == "parede" then
 				s.engine.wall = 105
+			elseif name == "ladeira" then
+				s.engine.cast = Engine.ramp(Vector3.new(0, 0, 100), Vector3.new(0, 0, -1), 0.6)
 			end
 			s.tap("Ability3")
 			-- O cliente insiste na mentira; vale o que o servidor aceitou ao fim da espera.
@@ -579,7 +587,8 @@ return function(shared, load, t, Engine)
 				end
 			end)
 			t.truthy(accepted, `{name}: a espera acabou`)
-			t.truthy((accepted - arrival).Magnitude < 1, `{name}: aceitou {accepted}`)
+			local expected = if name == "ladeira" then arrival + offset else arrival
+			t.truthy((accepted - expected).Magnitude < 1, `{name}: aceitou {accepted}, chegada {arrival}`)
 		end
 	end)
 
@@ -676,6 +685,38 @@ return function(shared, load, t, Engine)
 		walled.engine.run(0.7)
 		t.truthy(walled.me().root.Position.X < -20, `atravessou: x = {walled.me().root.Position.X}`)
 		t.equal(walled.dummy("Parado").humanoid.Health, 100)
+	end)
+
+	t.test("Phantom Step sem alvo sobe a ladeira, e pedra ou parede o param", function()
+		local north, east = Vector3.new(0, 0, -1), Vector3.new(1, 0, 0)
+		for name, case in {
+			["ladeira"] = { uphill = north, grade = 0.6, advance = 14 },
+			["ladeira de 42°"] = { uphill = north, grade = 0.9, advance = 14 },
+			["pedra de 50°"] = { uphill = north, grade = 1.2, advance = 0.5 },
+			["pedra de 70°"] = { uphill = north, grade = 2.75, advance = 0 },
+			["parede no plano"] = { uphill = east, grade = 0, advance = 5, wall = 107 },
+			["parede no alto da ladeira"] = { uphill = east, grade = 0.6, advance = 5, wall = 107 },
+		} do
+			for _, latency in { 0, 0.05 } do
+				local s = boot({ latency = latency, split = latency > 0 })
+				local start = Vector3.new(100, 3, 100)
+				s.engine.cast = Engine.ramp(Vector3.new(100, 0, 100), case.uphill, case.grade)
+				s.engine.wall = case.wall
+				s.place(CFrame.new(start) * CFrame.Angles(0, if case.uphill == east then math.rad(-90) else 0, 0))
+				s.engine.run(0.2)
+				s.tap("Ability3")
+				local farthest, last = 0, 0
+				s.engine.run(1.2, function()
+					last = (s.serverPosition() - start):Dot(case.uphill)
+					t.truthy(last > farthest - 0.5, `{name}: puxado de {farthest} para {last}`)
+					farthest = math.max(farthest, last)
+					local height = s.serverPosition().Y - math.max(0, last) * case.grade
+					t.truthy(height > 2.9, `{name}: enterrado, centro a {height} do chão`)
+				end)
+				t.near(last, case.advance, 0.6, name)
+				t.near(s.serverPosition().Y, 3 + last * case.grade, 0.1, `{name}: altura`)
+			end
+		end
 	end)
 
 	t.test("parede corta o raio", function()

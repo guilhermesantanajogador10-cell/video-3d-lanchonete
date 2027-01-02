@@ -8,6 +8,9 @@
 - **No Rustudio, em um Android, ele abre e roda**, mas o corpo do jogador atravessa o chão que vem
   do servidor. Uma cópia local do chão resolve, e só a versão para o Rustudio a usa. As medidas
   apontam para uma limitação do Rustudio, ainda sem confirmação no Roblox.
+- **Câmera travada no Rustudio.** Um jogador relatou que arrastar o dedo não gira a câmera. A causa é
+  desconhecida. Só na versão para o Rustudio há uma câmera de reserva, que assume quando a normal não
+  acompanha o dedo. Ela passou no simulador, mas ainda não foi confirmada em um aparelho.
 - **Os efeitos só foram vistos em desenhos** (`tools/effect-sheet.luau`), que mostram forma,
   tamanho e momento. Brilho, luz, partículas, rastros e o clarão de impacto nunca foram vistos.
 - **A interface só foi vista em desenhos** (`tools/ui-sheet.luau`), feitos a partir do código. Falta
@@ -45,10 +48,6 @@
 - O direcional e o botão de pulo no celular são do Roblox: não mudam de lugar nem de tamanho.
 - Com o menu aberto o personagem continua no mundo e pode apanhar. A vida fica visível.
 - Os números de balanceamento são um ponto de partida e precisam de partidas reais.
-
-## Ainda não existe
-
-- Príncipe Orgulhoso e Fúria Incontrolável (Fase 7).
 
 ## Decisões que dependem de você
 

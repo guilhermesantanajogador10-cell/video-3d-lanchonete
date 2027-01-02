@@ -136,7 +136,7 @@ Os testes conferem os nomes das habilidades com `Roster.luau`.
 | 4 | Animações, VFX e áudio | Entregue. Falta passar o roteiro do Studio |
 | 5 | HUD, seleção e controles móveis personalizáveis | Entregue. Falta testar em aparelho |
 | 6 | Mapa profissional | Entregue com StreamingEnabled. Falta medir o FPS no Android |
-| 7 | Príncipe Orgulhoso e Fúria Incontrolável | Os dois kits completos |
+| 7 | Príncipe Orgulhoso e Fúria Incontrolável | Entregue. Falta testar em aparelho |
 | 8 | Testes, balanceamento e otimização | Sessões reais em aparelho Android |
 
 Cada fase começa pela revisão da anterior.

@@ -1,7 +1,8 @@
 # Aurabreak
 
 Battlegrounds para Roblox, com combate inspirado no Jujutsu Shenanigans.
-Esta é a **Fase 5 de 8: interface e controles**, com o Guerreiro Instintivo, voo e Lock-on.
+As **fases 1 a 7 de 8 estão prontas**: três personagens, voo, Lock-on, mapa, interface e controles.
+Falta a fase 8: testes em aparelho, balanceamento e otimização.
 
 "Aurabreak" é um título provisório. Para trocá-lo, edite `name` em `default.project.json`.
 
@@ -56,6 +57,52 @@ Só no Studio: **H** mostra hitboxes e um painel de leitura, **K** enche a barra
 
 O combo completo é: três golpes, 1, 2, 3 e 4. Na Ultimate: três golpes, 3 e 1.
 
+## Príncipe Orgulhoso
+
+95 de vida. Luta a distância e pune quem foge.
+
+| Tecla | Golpe | O que faz | Dano | Recarga |
+|---|---|---|---|---|
+| 1 | Royal Assault | Três golpes avançando e um chute que afasta | 11,5 | 9 s |
+| 2 | Bullet Storm | Oito tiros que prendem, até 39 studs | 11,2 | 12 s |
+| 3 | Crushing Drop | Salta e crava o alvo no chão; pega quem está no ar | 14 | 11 s |
+| 4 | Purple Cannon | Projétil que derruba, até 56 studs | 16 | 14 s |
+
+Na Ultimate, **Orgulho Absoluto** (30 s):
+
+| Tecla | Golpe | O que faz | Dano | Recarga |
+|---|---|---|---|---|
+| 1 | Final Judgment | Coluna que cai 15 studs à frente e lança para o alto | 13 | 13 s |
+| 2 | Royal Explosion | Explosão em volta, com 14 studs de raio | 16 | 13 s |
+| 3 | Destruction Sphere | Esfera lenta que explode no caminho todo, até 63 studs | 18 ou mais | 16 s |
+| 4 | Ultimate Flash | Raio largo que derruba no fim, até 75 studs | 32,4 | 20 s |
+
+Combos: três golpes, 1, 2 e 4, ou três golpes, 2 e 3. Na Ultimate: três golpes, 1 e qualquer outra.
+
+## Fúria Incontrolável
+
+110 de vida. Corpo a corpo pesado, com golpes básicos que alcançam meio stud a mais.
+
+| Tecla | Golpe | O que faz | Dano | Recarga |
+|---|---|---|---|---|
+| 1 | Savage Grip | Agarra, aperta duas vezes e joga para o alto | 13 | 11 s |
+| 2 | Wild Rush | Atropela em linha reta e bate de novo | 10 | 10 s |
+| 3 | Ground Breaker | Soco no chão, com 10 studs de raio, que derruba | 15 | 13 s |
+| 4 | Emerald Burst | Rajada larga que derruba no fim, até 31 studs | 17,5 | 14 s |
+
+Na Ultimate, **Fúria Lendária** (30 s):
+
+| Tecla | Golpe | O que faz | Dano | Recarga |
+|---|---|---|---|---|
+| 1 | Primal Rampage | Seis golpes avançando e um último que prende | 18,8 | 14 s |
+| 2 | Giant Crusher | Salta e esmaga o alvo no chão | 18 | 13 s |
+| 3 | Omega Roar | Rugido em volta que prende, com 14 studs de raio | 5 | 14 s |
+| 4 | Emerald Catastrophe | Erupção em volta, que termina com 22 studs de raio | 32 | 20 s |
+
+Combos: três golpes, 2, 1 e 4 (ou 3 no fim). Na Ultimate: três golpes, 1 ou 3, e depois 2 ou 4.
+
+O dano é a soma de todos os acertos, sem a redução que ele sofre dentro de um combo.
+
 ## Voo e Lock-on
 
 - O direcional leva para onde a câmera olha, inclusive para cima e para baixo.
@@ -87,15 +134,14 @@ O céu é livre até a altura 180. Montanhas e uma parede invisível fecham o ma
 A vida e a Ultimate ficam no alto no celular e embaixo no computador e no console. Cada uma das
 quatro habilidades mostra nome e recarga: no celular, dentro do próprio botão.
 
-- **Personagem:** os três do elenco. A troca vale quando você renasce. Príncipe Orgulhoso e Fúria
-  Incontrolável aparecem como "Em breve" até a Fase 7.
+- **Personagem:** os três do elenco. A troca vale quando você renasce.
 - **Ajustes:** mudam na hora.
 - **Controles:** no celular, mover e redimensionar cada botão. Nos outros, a lista de teclas.
 
 | Ajuste | Opções | Efeito |
 |---|---|---|
 | Efeitos | Baixa, Média, Alta | Quantidade de efeitos. Na Baixa não há luz, cópias do corpo nem grama alta. Brilho e raios de sol, só na Alta. No toque começa na Média |
-| Sombras | Não, Sim | Sombras do mapa, só na sua tela |
+| Sombras | Não, Sim | Sombras do mapa, só na sua tela. No toque começa em Não |
 | Tremor da câmera | Sem, Metade, Total | Vale também para o zoom de impacto e velocidade |
 | Clarões de impacto | Não, Sim | Clarão da tela e do corpo atingido. No máximo três por segundo |
 | FPS e ping | Não, Sim | Indicadores ao lado do botão Menu |

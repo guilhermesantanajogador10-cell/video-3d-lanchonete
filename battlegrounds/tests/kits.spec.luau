@@ -953,8 +953,10 @@ return function(shared, load, t, Engine)
 			end
 		end)
 		t.truthy(most >= 66, `as faixas nem encheram ({most})`)
+		-- Quadros em que cada um aparece; sem a reserva de faixas, o Volley falta em muitos.
+		local LEAST = { [0] = 32, [1] = 40, [2] = 22 }
 		for index, caster in casters do
-			t.truthy(caster.seen >= 15, `{caster.attack.clip} do lutador {index}: visto em {caster.seen} quadros`)
+			t.truthy(caster.seen >= LEAST[caster.kind], `{caster.attack.clip} do lutador {index}: visto em {caster.seen} quadros`)
 		end
 		for _, caster in casters do
 			s.engine.services.CollectionService:RemoveTag(caster.model, "Fighter")

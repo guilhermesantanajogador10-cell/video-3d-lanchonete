@@ -36,8 +36,11 @@ local function copySolid(item: Instance)
 	copy.Transparency = 1
 	copy.CastShadow = false
 	copy.Parent = Workspace
-	item.AncestryChanged:Connect(function()
+	-- A mesma peça pode sair e voltar: ao voltar ela ganha outra cópia e outra conexão.
+	local connection: RBXScriptConnection
+	connection = item.AncestryChanged:Connect(function()
 		if not item:IsDescendantOf(Workspace) then
+			connection:Disconnect()
 			copy:Destroy()
 		end
 	end)

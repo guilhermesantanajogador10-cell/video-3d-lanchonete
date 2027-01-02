@@ -97,7 +97,14 @@ return function(shared, load, t, Engine)
 		Core.reportAirborne(s.core, 1, false, s.now + 0.1)
 		t.equal(s.a.flying, true, "ainda decolando")
 		Core.reportAirborne(s.core, 1, true, s.now + 0.2)
-		Core.reportAirborne(s.core, 1, false, s.now + 0.3)
+		for _, start in { 0.3, 0.45 } do -- dois raspões seguidos não se somam
+			Core.reportAirborne(s.core, 1, false, s.now + start)
+			Core.reportAirborne(s.core, 1, false, s.now + start + Config.Flight.LandTime - 0.01)
+			t.equal(s.a.flying, true, "raspão")
+			Core.reportAirborne(s.core, 1, true, s.now + start + Config.Flight.LandTime)
+		end
+		Core.reportAirborne(s.core, 1, false, s.now + 0.6)
+		Core.reportAirborne(s.core, 1, false, s.now + 0.6 + Config.Flight.LandTime + 0.001)
 		t.equal(s.a.flying, false, "pousou")
 		s.fly(1, true)
 		Core.reportAirborne(s.core, 1, false, s.now + Config.Flight.LiftTimeout + 0.01)
@@ -112,6 +119,7 @@ return function(shared, load, t, Engine)
 		local asked = s.now
 		s.fly(1, true) -- pousou e decolou de novo antes de o servidor ver o pouso
 		Core.reportAirborne(s.core, 1, false, s.now + 0.1)
+		Core.reportAirborne(s.core, 1, false, s.now + 0.1 + Config.Flight.LandTime + 0.01)
 		t.equal(s.a.flying, true, "não perde a decolagem")
 		s.now += 0.6
 		s.fly(1, true) -- parado no chão, insistindo
@@ -626,14 +634,47 @@ return function(shared, load, t, Engine)
 		end
 	end)
 
+	t.test("raspar numa beira não desliga o voo; ficar nela desliga, dos dois lados", function()
+		for _, latency in { 0, 0.05 } do
+			local s = boot({ latency = latency })
+			s.takeOff(CFrame.new(60, 30, 60))
+			s.engine.run(0.5)
+			local height = s.me().root.Position.Y
+			local ledge = Engine.ramp(Vector3.new(0, height - 3.5, 1000), Vector3.new(0, 0, -1), 0)
+			local function touch(seconds)
+				s.engine.cast = ledge
+				s.engine.run(seconds)
+				s.engine.cast = nil
+			end
+			for _, seconds in { 1 / 60, 0.1 } do
+				touch(seconds)
+				s.engine.run(0.5)
+				t.equal(s.client().flying, true, `cliente, {seconds} s`)
+				t.equal(s.server().flying, true, `servidor, {seconds} s`)
+			end
+			touch(0.2)
+			t.equal(s.client().flying, false, "cliente pousou")
+			t.equal(s.server().flying, false, "servidor pousou")
+		end
+	end)
+
 	t.test("o servidor decide: recusa e encerramento chegam ao cliente", function()
 		local s = boot({ latency = 0.05 })
 		s.engine.as("server", function()
 			s.service.request(s.me(), { kind = "Block", held = true })
 		end)
 		s.tap("Flight")
-		s.engine.run(0.3)
+		local refusedAt
+		s.engine.run(0.3, function()
+			local height = s.me().root.Position.Y
+			if s.client().flying then
+				return
+			end
+			refusedAt = refusedAt or height
+			t.truthy(height < refusedAt + 0.6, `subiu no embalo de {refusedAt} para {height}`)
+		end)
 		t.equal(s.client().flying, false, "recusado")
+		t.truthy(refusedAt > 4, `recusado ainda no chão, a {refusedAt}`)
 		t.equal(s.lockButton(), nil)
 		s.engine.as("server", function()
 			s.service.request(s.me(), { kind = "Block", held = false })
@@ -726,6 +767,20 @@ return function(shared, load, t, Engine)
 		s.tap("Ability3")
 		s.engine.run(0.3)
 		t.near(s.me().root.Position.Y, 46, 2)
+	end)
+
+	t.test("Phantom Step em voo sem alvo avança reto, e a parede o para antes dela", function()
+		for _, case in { { advance = 14 }, { advance = 5, wall = 107 } } do
+			local s = boot()
+			s.takeOff(CFrame.new(100, 30, 100) * CFrame.Angles(0, math.rad(-90), 0))
+			s.look(0, math.rad(-90))
+			local start = s.me().root.Position
+			s.engine.wall = case.wall
+			s.tap("Ability3")
+			s.engine.run(0.7)
+			t.near(s.me().root.Position.X - start.X, case.advance, 0.6, `parede em {case.wall}`)
+			t.near(s.me().root.Position.Y, start.Y, 2, "altura")
+		end
 	end)
 
 	t.test("com alvo travado, o golpe já começado não persegue; o seguinte mira de novo", function()

@@ -86,6 +86,7 @@ local Combat = {
 		TakeoffSpeed = 30, -- impulso para cima ao decolar
 		TakeoffTime = 0.22,
 		LiftTimeout = 1, -- sem sair do chão neste tempo (teto baixo), desliga
+		LandTime = 0.12, -- contato com o chão que conta como pouso; menos é raspão
 		Ceiling = 180, -- altura máxima, em coordenada Y do mapa
 		MaxPitch = 60, -- graus: inclinação máxima de um golpe
 	},

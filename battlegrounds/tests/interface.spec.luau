@@ -92,6 +92,7 @@ return function(shared, load, t, Engine)
 		end
 		t.equal(Preferences.sanitize(nil).quality, 3)
 		t.equal(Preferences.sanitize(nil).touchQuality, 2, "no toque o padrão é mais leve")
+		t.equal(Preferences.sanitize(nil).touchShadows, false, "e sem sombras")
 	end)
 
 	t.test("uma mudança leva só os campos conhecidos que vieram, e não mexe na base", function()

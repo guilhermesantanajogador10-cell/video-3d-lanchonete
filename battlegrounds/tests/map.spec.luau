@@ -127,15 +127,17 @@ return function(shared, load, t, Engine, serverConfig, world)
 		return if point then point.Y else nil, solid
 	end
 
-	-- Peças que tocam um cilindro em pé: medido por retas verticais no centro e na borda.
-	local function column(x, z, radius, bottom, top, ignore)
-		for step = 0, 8 do
-			local angle = step / 8 * math.pi * 2
-			local spread = if step == 8 then 0 else radius
-			local origin = Vector3.new(x + math.cos(angle) * spread, top, z + math.sin(angle) * spread)
-			local solid = cast(origin, Vector3.new(0, bottom - top, 0))
-			if solid and not (ignore and ignore(solid)) then
-				return solid
+	-- Peças que tocam um cilindro em pé: medido por retas verticais a cada meio stud, para
+	-- nem um poste fino passar entre elas.
+	local function column(x, z, radius, bottom, top)
+		for east = -radius, radius, 0.5 do
+			for south = -radius, radius, 0.5 do
+				if east * east + south * south <= radius * radius then
+					local solid = cast(Vector3.new(x + east, top, z + south), Vector3.new(0, bottom - top, 0))
+					if solid then
+						return solid
+					end
+				end
 			end
 		end
 		return nil
@@ -199,7 +201,7 @@ return function(shared, load, t, Engine, serverConfig, world)
 	end)
 
 	t.test("o que segura o corpo nunca sai da memória", function()
-		for _, name in { "Terreno", "Arena", "Treino", "Limite", "Montanhas" } do
+		for _, name in { "Terreno", "Arena", "Treino", "Limite", "Montanhas", "Ilhas" } do
 			local group = map:FindFirstChild(name)
 			t.equal(group.ClassName, "Model", name)
 			t.equal(group.ModelStreamingMode, Enum.ModelStreamingMode.Persistent, name)
@@ -275,6 +277,98 @@ return function(shared, load, t, Engine, serverConfig, world)
 		end
 	end)
 
+	print("Mapa: ladeiras")
+
+	local NORTH = Vector3.new(0, 0, -1)
+	local STONE = math.tan(math.rad(70))
+
+	-- Um jogador parado, com uma face que sobe "grade" por stud a "gap" studs dele.
+	local function facing(options)
+		local engine = Engine.new(options)
+		engine.spawn = Vector3.new(100, 3, 100)
+		engine.start()
+		engine.run(1)
+		local body = engine.client.require(engine.clientTree.LocalFighter).get()
+		local Mover = engine.client.require(engine.client.shared.Movement.Mover)
+		local s = { engine = engine, root = body.root }
+		function s.face(grade, gap)
+			engine.cast = Engine.ramp(body.root.Position + Vector3.new(0, -3, -gap), NORTH, grade)
+		end
+		-- Velocidade horizontal que o Mover impõe contra a face.
+		function s.drive(grade, speed, lift, hovering)
+			s.face(grade, 1)
+			Mover.hover(body.mover, hovering)
+			Mover.play(body.mover, { direction = NORTH, speed = speed, exitSpeed = speed, duration = 0.2, lift = lift })
+			local velocity = body.mover.constraint.VectorVelocity
+			Mover.hover(body.mover, nil)
+			Mover.stop(body.mover)
+			return -velocity.Z
+		end
+		return s
+	end
+
+	t.test("pedra inclinada para o avanço no chão; ladeira só freia; parede, subida e voo não mudam", function()
+		local s = facing()
+		for _, case in {
+			{ "ladeira do mapa", 0.6, 82, 82 },
+			{ "ladeira do mapa, investida mais rápida", 0.6, 98, 55 / 0.6 },
+			{ "pedra de 70°", STONE, 82, 0 },
+			{ "pedra de 70°, devagar", STONE, 15, 15 },
+			{ "pedra quase reta", 50, 82, 0 },
+			{ "parede reta", 1e4, 82, 82 },
+			{ "golpe que já sobe", STONE, 82, 82, 20 },
+			{ "em voo", STONE, 82, 82, nil, Vector3.zero },
+		} do
+			local name, grade, speed, expected, lift, hovering = table.unpack(case, 1, 6)
+			t.near(s.drive(grade, speed, lift, hovering), expected, 0.01, name)
+		end
+	end)
+
+	t.test("nenhuma face sólida do mapa vira rampa de lançamento, e nenhuma ladeira prende", function()
+		local s = facing()
+		local fastest, checked = 98, {}
+		for _, solid in solids do
+			if solid.group ~= "Limite" then
+				local _, _, _, _, _, _, x, y, z = solid.part.CFrame:GetComponents()
+				local heights = { math.abs(x), math.abs(y), math.abs(z) }
+				if solid.shape == "Wedge" then
+					local slant = Vector3.new(0, 1 / solid.half.Y, -1 / solid.half.Z).Unit
+					table.insert(heights, math.abs(y * slant.Y + z * slant.Z))
+				end
+				for _, height in heights do
+					local key = math.floor(height * 1000)
+					if height >= 0.003 and height < 0.999 and not checked[key] then
+						checked[key] = true
+						local grade = math.sqrt(1 - height * height) / height
+						local speed = s.drive(grade, fastest)
+						t.truthy(speed * grade <= 55.01, `{solid.group}: sobe {speed * grade} studs/s, normal {height}`)
+						t.truthy(height < 0.7 or speed > 50, `{solid.group}: preso em ladeira, normal {height}`)
+					end
+				end
+			end
+		end
+	end)
+
+	t.test("dash: para na pedra, sobe a ladeira, e o servidor não o desfaz", function()
+		for name, case in {
+			["plano"] = { grade = 0, low = 15, high = 18 },
+			["ladeira"] = { grade = 0.6, low = 15, high = 18 },
+			["pedra de 70°"] = { grade = STONE, low = 1, high = 4 },
+		} do
+			local s = facing({ latency = 0.05, split = true })
+			local start, farthest = s.root.Position, 0
+			s.face(case.grade, 5)
+			s.engine.press("Dash", true)
+			s.engine.run(1, function()
+				local advance = start.Z - s.root.Position.Z
+				t.truthy(advance > farthest - 0.01, `{name}: voltou de {farthest} para {advance}`)
+				farthest = advance
+			end)
+			t.truthy(farthest > case.low and farthest < case.high, `{name}: avançou {farthest}`)
+			t.near(s.root.Position.Y, 3 + math.max(0, farthest - 5) * case.grade, 0.1, name)
+		end
+	end)
+
 	print("Mapa: lugares")
 
 	t.test("há de onde nascer, com chão firme e nada em cima", function()
@@ -296,19 +390,81 @@ return function(shared, load, t, Engine, serverConfig, world)
 		end
 	end)
 
-	t.test("ninguém nasce antes de o chão chegar; sem o aviso, nasce do mesmo jeito", function()
-		for delay, expected in { [0] = 0.1, [2] = 2, [false] = 4 } do
-			local engine = Engine.new({ mapDelay = delay })
-			local began, born = engine.now, nil
-			engine.start()
-			engine.run(6, function()
-				born = born or (engine.player.Character and engine.now)
-			end)
-			t.truthy(born, `atraso {delay}: não nasceu`)
-			if expected > 0.5 then -- antes disso o próprio start já andou meio segundo
-				t.near(born - began, expected, 0.2, `atraso {delay}`)
-			end
+	-- Segundos até o corpo existir; "patience" é o atributo da versão para o Rustudio.
+	local function birth(options, patience)
+		local engine = Engine.new(options)
+		engine.workspace:SetAttribute("MapPatience", patience)
+		local began, born = engine.now, nil
+		engine.start()
+		engine.run(24, function()
+			born = born or (engine.player.Character and engine.now)
+		end)
+		return (born or math.huge) - began
+	end
+
+	t.test("ninguém nasce antes de o chão chegar; sem o aviso, nasce no fim do prazo", function()
+		t.truthy(birth({ mapDelay = 0 }) < 0.6, "com o chão pronto nasce na hora")
+		t.near(birth({ mapDelay = 2 }), 2, 0.2)
+		t.near(birth({ mapDelay = 15 }), 15, 0.2, "celular lento")
+		t.near(birth({ mapDelay = false }), 20, 0.2, "sem o aviso")
+		t.near(birth({ mapDelay = false }, 4), 4, 0.2, "MapPatience encurta")
+		t.near(birth({ mapDelay = 2 }, 4), 2, 0.2, "MapPatience não atrasa")
+	end)
+
+	t.test("renascer antes de o chão chegar também espera", function()
+		local engine = Engine.new({ mapDelay = 8 })
+		local began = engine.now
+		engine.start()
+		-- Um corpo que nasceu sem esperar, para haver quem morra antes do mapa.
+		engine.as("server", function() engine.player:LoadCharacterAsync() end)
+		local first, reborn = engine.player.Character, nil
+		engine.run(0.5)
+		engine.as("server", function() first.Humanoid.Health = 0 end)
+		engine.run(10, function()
+			reborn = reborn or (engine.player.Character ~= first and engine.now)
+		end)
+		t.near((reborn or math.huge) - began, 8, 0.2)
+	end)
+
+	t.test("a tela de carregamento dura até haver corpo, e nunca fica presa", function()
+		local function screen(engine)
+			return engine.player.PlayerGui:FindFirstChild("Carregando")
 		end
+		local engine = Engine.new({ mapDelay = 2 })
+		engine.start()
+		t.truthy(screen(engine), "aparece")
+		t.equal(screen(engine).Fundo.Texto.Text, "CARREGANDO O MAPA")
+		engine.run(1)
+		t.truthy(screen(engine), "fica enquanto não há corpo")
+		engine.run(1)
+		t.truthy(engine.player.Character)
+		t.equal(screen(engine), nil, "some com o corpo")
+		engine.as("server", function() engine.player.Character.Humanoid.Health = 0 end)
+		engine.run(4, function()
+			t.equal(screen(engine), nil, "não volta ao renascer")
+		end)
+
+		local late = Engine.new({ clientDelay = 1 })
+		late.start()
+		t.truthy(late.player.Character)
+		t.equal(screen(late), nil, "quem já tem corpo não a vê")
+
+		-- O corpo chega no meio da montagem da tela, antes de ela escutar.
+		local race = Engine.new({ mapDelay = false })
+		race.start()
+		local player = race.player
+		local find = player.WaitForChild
+		rawset(player, "WaitForChild", function(self, name)
+			rawset(player, "WaitForChild", nil)
+			player:LoadCharacterAsync()
+			return find(self, name)
+		end)
+		race.as("client", function()
+			race.client.require(race.clientTree.Controllers.MapController).start()
+		end)
+		race.run(0.2)
+		t.truthy(player.Character)
+		t.equal(screen(race), nil, "corpo no meio da montagem")
 	end)
 
 	t.test("quem sai antes de o chão chegar não nasce nem fica guardado", function()
@@ -319,6 +475,32 @@ return function(shared, load, t, Engine, serverConfig, world)
 		engine.players.PlayerRemoving:Fire(player)
 		engine.run(6)
 		t.equal(player.Character, nil)
+	end)
+
+	t.test("as esperas pelo que foi salvo e pelo chão correm juntas", function()
+		t.near(birth({ mapDelay = false, loadDelay = 30 }), 20, 0.2)
+	end)
+
+	t.test("o aviso do chão vale só para quem está na partida", function()
+		-- No Roblox quem volta é outro Player. Aqui volta o mesmo, porque é o único jeito de
+		-- ver de fora se ele ficou guardado: guardado, nasceria sem esperar.
+		for when, mapDelay in { ["antes de sair"] = 0, ["depois de sair"] = 2 } do
+			local engine = Engine.new({ mapDelay = mapDelay })
+			engine.workspace:SetAttribute("MapPatience", 4)
+			engine.start()
+			local player = engine.player
+			player.Parent = nil
+			engine.players.PlayerRemoving:Fire(player)
+			engine.run(6)
+			player.Character = nil
+			player.Parent = engine.players
+			local began, born = engine.now, nil
+			engine.players.PlayerAdded:Fire(player)
+			engine.run(6, function()
+				born = born or (player.Character and engine.now)
+			end)
+			t.near((born or math.huge) - began, 4, 0.2, `aviso {when}`)
+		end
 	end)
 
 	t.test("da chegada até o centro da arena dá para ir andando", function()
@@ -362,6 +544,14 @@ return function(shared, load, t, Engine, serverConfig, world)
 				t.equal(solid.group, "Treino", `em {x}, {z}, altura {point.Y}`)
 			end
 		end
+		-- Entre uma reta e outra cabe um tronco, e copa e capim não têm colisão.
+		for _, group in { "Arvores", "Rochas", "Detalhes" } do
+			for _, part in groupParts(group) do
+				local spot = part.CFrame.Position
+				local isInside = spot.X > -67 and spot.X < 51 and spot.Z > -61 and spot.Z < 5
+				t.truthy(not isInside, `{group}.{part.Name} no treino, em {spot.X}, {spot.Z}`)
+			end
+		end
 	end)
 
 	t.test("a arena é aberta: nada em pé no piso e céu livre acima dela", function()
@@ -390,6 +580,9 @@ return function(shared, load, t, Engine, serverConfig, world)
 			table.insert(list, island)
 		end
 		t.equal(#list, 8)
+		for _, part in groupParts("Ilhas") do
+			t.equal(part.CanCollide, true, "ilha maciça até embaixo")
+		end
 		for index, island in list do
 			local height, floor = floorAt(island.spot.X, island.spot.Z, CEILING)
 			t.equal(floor.group, "Ilhas", "topo livre")
@@ -454,6 +647,13 @@ return function(shared, load, t, Engine, serverConfig, world)
 		t.equal(s.detail().LocalTransparencyModifier, 0)
 	end)
 
+	t.test("o lugar começa sem brilho nem raios: a qualidade os liga", function()
+		local lighting = world.project().Lighting
+		for _, name in { "Brilho", "Raios" } do
+			t.equal(lighting[name]["$properties"].Enabled, false, name)
+		end
+	end)
+
 	t.test("brilho e raios de sol só na qualidade alta; a cor do mapa fica sempre", function()
 		local s = bootWithMap()
 		for quality, expected in { false, false, true } do
@@ -461,6 +661,34 @@ return function(shared, load, t, Engine, serverConfig, world)
 			t.equal(s.BloomEffect.Enabled, expected, `brilho na {quality}`)
 			t.equal(s.SunRaysEffect.Enabled, expected, `raios na {quality}`)
 			t.equal(s.ColorCorrectionEffect.Enabled, true)
+		end
+	end)
+
+	print("Mapa: versão para o Rustudio")
+
+	t.test("a peça que sai e volta tem sempre uma cópia só", function()
+		local engine = Engine.new()
+		local added = engine.make("RemoteEvent").OnClientEvent -- um sinal qualquer
+		rawset(engine.workspace, "DescendantAdded", added)
+		local part = engine.make("Part")
+		part.Anchored = true
+		part.Parent = engine.workspace
+		local function copies()
+			local total = 0
+			for _, item in engine.workspace:GetChildren() do
+				total += if item.Name == "CopiaLocal" then 1 else 0
+			end
+			return total
+		end
+		engine.client.boot("tools/rustudio", "Ajustes.client.luau")
+		t.equal(copies(), 1)
+		for _ = 1, 3 do
+			part.Parent = nil
+			t.equal(copies(), 0)
+			t.equal(#part.AncestryChanged.listeners, 0, "nada fica escutando")
+			part.Parent = engine.workspace
+			added:Fire(part)
+			t.equal(copies(), 1)
 		end
 	end)
 end

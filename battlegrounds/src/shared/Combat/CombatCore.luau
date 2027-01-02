@@ -49,6 +49,7 @@ export type Fighter = {
 	flying: boolean, -- vale junto com qualquer estado
 	liftedOff: boolean, -- já saiu do chão desde que ativou o voo
 	flightStart: number,
+	touchedAt: number?, -- em voo: desde quando encosta no chão
 	buffered: Intent?,
 	bufferedAt: number,
 }
@@ -112,6 +113,7 @@ function CombatCore.add(core: Core, id: number, kit: Types.Kit, now: number): Fi
 		flying = false,
 		liftedOff = false,
 		flightStart = 0,
+		touchedAt = nil,
 		buffered = nil,
 		bufferedAt = 0,
 	}
@@ -171,6 +173,7 @@ local function setFlying(core: Core, f: Fighter, active: boolean, now: number)
 	f.flying = active
 	f.liftedOff = false
 	f.flightStart = now
+	f.touchedAt = nil
 	core.emit({ kind = "Flight", id = f.id, active = active })
 end
 
@@ -327,6 +330,7 @@ local function tryFlight(core: Core, f: Fighter, on: boolean, now: number): bool
 			if f.liftedOff then
 				f.liftedOff = false
 				f.flightStart = now
+				f.touchedAt = nil
 			end
 			return true
 		elseif f.state ~= "Free" then
@@ -712,14 +716,21 @@ function CombatCore.setUltimate(core: Core, id: number, ends: number)
 end
 
 -- Quem mede o mundo conta se o lutador está no ar. Tocar o chão depois de ter
--- decolado encerra o voo.
+-- decolado encerra o voo; raspar numa pedra ou na beira de uma ilha, não.
 function CombatCore.reportAirborne(core: Core, id: number, airborne: boolean, now: number)
 	local f = core.fighters[id]
 	if not f or not f.flying then
 		return
 	elseif airborne then
 		f.liftedOff = true
-	elseif f.liftedOff or now >= f.flightStart + Config.Flight.LiftTimeout then
+		f.touchedAt = nil
+	elseif f.liftedOff then
+		local touchedAt = f.touchedAt or now
+		f.touchedAt = touchedAt
+		if now - touchedAt >= Config.Flight.LandTime then
+			setFlying(core, f, false, now)
+		end
+	elseif now >= f.flightStart + Config.Flight.LiftTimeout then
 		setFlying(core, f, false, now)
 	end
 end

@@ -78,7 +78,7 @@ function Preferences.sanitize(value: unknown): Preferences
 		quality = math.round(number(raw.quality, 1, 3, 3)),
 		shadows = boolean(raw.shadows, true),
 		touchQuality = math.round(number(raw.touchQuality, 1, 3, 2)),
-		touchShadows = boolean(raw.touchShadows, true),
+		touchShadows = boolean(raw.touchShadows, false), -- centenas de peças do mapa têm sombra
 		shake = number(raw.shake, 0, 1, 1),
 		flashes = boolean(raw.flashes, true),
 		stats = boolean(raw.stats, true),

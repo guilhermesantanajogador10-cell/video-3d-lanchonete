@@ -18,6 +18,8 @@ local BlinkService = {}
 local BEHIND = 3.4 -- distância do alvo na chegada
 local EMPTY_DISTANCE = 14 -- sem alvo: avança isto
 local WALL_MARGIN = 2
+local STRIDE = 2 -- passo de medida desse avanço no chão
+local WALKABLE = 0.7 -- altura da normal: abaixo disto é parede, não ladeira
 local STAND_HEIGHT = 3 -- centro do HumanoidRootPart acima do chão, em pé
 local MIN_AIM = 0.35 -- cosseno: ~70 graus para cada lado
 local ANCHOR_TIME = 0.15 -- somado ao ping do jogador
@@ -84,10 +86,27 @@ local function arrivalAt(record: Record, target: Record): CFrame
 	return CFrame.lookAlong(aboveGround(center + offset), -offset.Unit)
 end
 
+-- No chão, sem alvo: avança aos poucos acompanhando a ladeira. Uma reta só tomaria a
+-- própria subida por parede e quase não sairia do lugar.
+local function walkAhead(origin: Vector3, look: Vector3): Vector3
+	local spot = origin
+	for _ = 1, EMPTY_DISTANCE / STRIDE do
+		local wall = Workspace:Raycast(spot, look * (STRIDE + WALL_MARGIN), params)
+		if wall and wall.Normal.Y < WALKABLE then
+			return aboveGround(spot + look * math.clamp((wall.Position - spot).Magnitude - WALL_MARGIN, 0, STRIDE))
+		end
+		spot = aboveGround(spot + look * STRIDE)
+	end
+	return spot
+end
+
 local function arrivalAhead(record: Record): CFrame
 	local frame = FighterRegistry.frame(record)
 	local origin = frame.Position
 	local look = Aim.direction(frame, record.flying)
+	if not record.flying then
+		return CFrame.lookAlong(walkAhead(origin, look), look)
+	end
 	local distance = EMPTY_DISTANCE
 	local wall = Workspace:Raycast(origin, look * (EMPTY_DISTANCE + WALL_MARGIN), params)
 	if wall then

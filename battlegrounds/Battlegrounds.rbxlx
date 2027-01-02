@@ -43,6 +43,7 @@
     <Item class="BloomEffect" referent="2">
       <Properties>
         <string name="Name">Brilho</string>
+        <bool name="Enabled">false</bool>
         <float name="Intensity">0.35</float>
         <float name="Size">20</float>
         <float name="Threshold">1.4</float>
@@ -51,6 +52,7 @@
     <Item class="SunRaysEffect" referent="3">
       <Properties>
         <string name="Name">Raios</string>
+        <bool name="Enabled">false</bool>
         <float name="Intensity">0.05</float>
         <float name="Spread">0.7</float>
       </Properties>
@@ -1717,6 +1719,7 @@ export type Fighter = {
 	flying: boolean, -- vale junto com qualquer estado
 	liftedOff: boolean, -- já saiu do chão desde que ativou o voo
 	flightStart: number,
+	touchedAt: number?, -- em voo: desde quando encosta no chão
 	buffered: Intent?,
 	bufferedAt: number,
 }
@@ -1780,6 +1783,7 @@ function CombatCore.add(core: Core, id: number, kit: Types.Kit, now: number): Fi
 		flying = false,
 		liftedOff = false,
 		flightStart = 0,
+		touchedAt = nil,
 		buffered = nil,
 		bufferedAt = 0,
 	}
@@ -1839,6 +1843,7 @@ local function setFlying(core: Core, f: Fighter, active: boolean, now: number)
 	f.flying = active
 	f.liftedOff = false
 	f.flightStart = now
+	f.touchedAt = nil
 	core.emit({ kind = "Flight", id = f.id, active = active })
 end
 
@@ -1995,6 +2000,7 @@ local function tryFlight(core: Core, f: Fighter, on: boolean, now: number): bool
 			if f.liftedOff then
 				f.liftedOff = false
 				f.flightStart = now
+				f.touchedAt = nil
 			end
 			return true
 		elseif f.state ~= "Free" then
@@ -2380,14 +2386,21 @@ function CombatCore.setUltimate(core: Core, id: number, ends: number)
 end
 
 -- Quem mede o mundo conta se o lutador está no ar. Tocar o chão depois de ter
--- decolado encerra o voo.
+-- decolado encerra o voo; raspar numa pedra ou na beira de uma ilha, não.
 function CombatCore.reportAirborne(core: Core, id: number, airborne: boolean, now: number)
 	local f = core.fighters[id]
 	if not f or not f.flying then
 		return
 	elseif airborne then
 		f.liftedOff = true
-	elseif f.liftedOff or now >= f.flightStart + Config.Flight.LiftTimeout then
+		f.touchedAt = nil
+	elseif f.liftedOff then
+		local touchedAt = f.touchedAt or now
+		f.touchedAt = touchedAt
+		if now - touchedAt >= Config.Flight.LandTime then
+			setFlying(core, f, false, now)
+		end
+	elseif now >= f.flightStart + Config.Flight.LiftTimeout then
 		setFlying(core, f, false, now)
 	end
 end
@@ -2977,6 +2990,7 @@ local Combat = {
 		TakeoffSpeed = 30, -- impulso para cima ao decolar
 		TakeoffTime = 0.22,
 		LiftTimeout = 1, -- sem sair do chão neste tempo (teto baixo), desliga
+		LandTime = 0.12, -- contato com o chão que conta como pouso; menos é raspão
 		Ceiling = 180, -- altura máxima, em coordenada Y do mapa
 		MaxPitch = 60, -- graus: inclinação máxima de um golpe
 	},
@@ -3076,7 +3090,7 @@ function Preferences.sanitize(value: unknown): Preferences
 		quality = math.round(number(raw.quality, 1, 3, 3)),
 		shadows = boolean(raw.shadows, true),
 		touchQuality = math.round(number(raw.touchQuality, 1, 3, 2)),
-		touchShadows = boolean(raw.touchShadows, true),
+		touchShadows = boolean(raw.touchShadows, false), -- centenas de peças do mapa têm sombra
 		shake = number(raw.shake, 0, 1, 1),
 		flashes = boolean(raw.flashes, true),
 		stats = boolean(raw.stats, true),
@@ -3151,6 +3165,7 @@ return Ground
 -- substitui, e quando ele acaba o corpo volta a pairar, se estiver voando.
 
 local RunService = game:GetService("RunService")
+local Workspace = game:GetService("Workspace")
 
 export type Drive = {
 	direction: Vector3, -- unitário; horizontal no chão
@@ -3173,8 +3188,32 @@ export type Mover = {
 }
 
 local FORCE = 1e6
+-- No chão a velocidade horizontal é imposta. Contra uma pedra inclinada ela viraria
+-- subida, e o servidor desfaz subidas acima de ServerConfig.Movement.MaxRiseSpeed.
+local MAX_CLIMB = 55 -- studs/s
+local RAMP_REACH = 4
+local KNEE = Vector3.new(0, -1.5, 0)
+local WALKABLE = 0.7 -- altura da normal: acima disto é ladeira, abaixo é pedra
+local STRAIGHT = 0.003 -- abaixo disto é parede reta, que já para o corpo sozinha
+
+local rampParams = RaycastParams.new()
+rampParams.CollisionGroup = "Fighters"
 
 local Mover = {}
+
+-- A velocidade que a subida à frente permite: pedra para o corpo, ladeira só o freia.
+-- Parar também na ladeira prenderia a investida mais rápida no próprio terreno.
+local function limitClimb(root: BasePart, direction: Vector3, speed: number): number
+	local hit = Workspace:Raycast(root.Position + KNEE, direction * RAMP_REACH, rampParams)
+	if not hit or hit.Normal.Y < STRAIGHT then
+		return speed
+	end
+	local climb = -speed * direction:Dot(hit.Normal) / hit.Normal.Y
+	if climb <= MAX_CLIMB then
+		return speed
+	end
+	return if hit.Normal.Y < WALKABLE then 0 else speed * MAX_CLIMB / climb
+end
 
 function Mover.new(root: BasePart, attachment: Attachment, name: string): Mover
 	local constraint = Instance.new("LinearVelocity")
@@ -3261,6 +3300,8 @@ function Mover.play(mover: Mover, drive: Drive)
 		local speed = drive.speed + (drive.exitSpeed - drive.speed) * alpha
 		if drive.shouldStop and drive.shouldStop() then
 			speed = 0
+		elseif not lift and not mover.hovering then
+			speed = limitClimb(mover.root, drive.direction, speed)
 		end
 		local velocity = drive.direction * speed + Vector3.new(0, lift or 0, 0)
 		if drive.maxHeight and velocity.Y > 0 and mover.root.Position.Y >= drive.maxHeight then
@@ -4121,6 +4162,8 @@ local BlinkService = {}
 local BEHIND = 3.4 -- distância do alvo na chegada
 local EMPTY_DISTANCE = 14 -- sem alvo: avança isto
 local WALL_MARGIN = 2
+local STRIDE = 2 -- passo de medida desse avanço no chão
+local WALKABLE = 0.7 -- altura da normal: abaixo disto é parede, não ladeira
 local STAND_HEIGHT = 3 -- centro do HumanoidRootPart acima do chão, em pé
 local MIN_AIM = 0.35 -- cosseno: ~70 graus para cada lado
 local ANCHOR_TIME = 0.15 -- somado ao ping do jogador
@@ -4187,10 +4230,27 @@ local function arrivalAt(record: Record, target: Record): CFrame
 	return CFrame.lookAlong(aboveGround(center + offset), -offset.Unit)
 end
 
+-- No chão, sem alvo: avança aos poucos acompanhando a ladeira. Uma reta só tomaria a
+-- própria subida por parede e quase não sairia do lugar.
+local function walkAhead(origin: Vector3, look: Vector3): Vector3
+	local spot = origin
+	for _ = 1, EMPTY_DISTANCE / STRIDE do
+		local wall = Workspace:Raycast(spot, look * (STRIDE + WALL_MARGIN), params)
+		if wall and wall.Normal.Y < WALKABLE then
+			return aboveGround(spot + look * math.clamp((wall.Position - spot).Magnitude - WALL_MARGIN, 0, STRIDE))
+		end
+		spot = aboveGround(spot + look * STRIDE)
+	end
+	return spot
+end
+
 local function arrivalAhead(record: Record): CFrame
 	local frame = FighterRegistry.frame(record)
 	local origin = frame.Position
 	local look = Aim.direction(frame, record.flying)
+	if not record.flying then
+		return CFrame.lookAlong(walkAhead(origin, look), look)
+	end
 	local distance = EMPTY_DISTANCE
 	local wall = Workspace:Raycast(origin, look * (EMPTY_DISTANCE + WALL_MARGIN), params)
 	if wall then
@@ -4256,18 +4316,22 @@ local CharacterService = {}
 local SPAWN_ATTEMPTS = 5
 local LOAD_PATIENCE = 3 -- segundos: sem resposta do DataStore, nasce com o padrão
 -- O chão é Persistent: chega inteiro, mas só depois de o jogador entrar. Nascer antes
--- seria cair no vazio. Sem o aviso neste prazo, nasce assim mesmo.
-local MAP_PATIENCE = 4
+-- seria cair no vazio. Conta desde a entrada, e o celular ainda está baixando o jogo:
+-- por isso a folga. Sem o aviso neste prazo, nasce assim mesmo.
+-- O atributo encurta a espera na versão para o Rustudio (tools/rustudio-build).
+local MAP_PATIENCE = (Workspace:GetAttribute("MapPatience") :: number?) or 20
 
 local hasMap: { [Player]: boolean } = {}
+local mapDeadline: { [Player]: number } = {}
 
-local function waitForMap(player: Player, deadline: number)
-	while not hasMap[player] and player.Parent == Players and os.clock() < deadline do
+local function waitForMap(player: Player)
+	while not hasMap[player] and player.Parent == Players and os.clock() < (mapDeadline[player] or 0) do
 		task.wait(0.1)
 	end
 end
 
 local function spawnPlayer(player: Player)
+	waitForMap(player) -- também ao renascer
 	-- CharacterAutoLoads está desligado: se esta chamada falhar, ninguém tenta de novo.
 	for attempt = 1, SPAWN_ATTEMPTS do
 		if player.Parent ~= Players then
@@ -4316,10 +4380,9 @@ local function onPlayer(player: Player)
 		onCharacter(player, character)
 	end)
 	player.CharacterRemoving:Connect(onCharacterRemoving)
-	local deadline = os.clock() + MAP_PATIENCE
+	mapDeadline[player] = os.clock() + MAP_PATIENCE
 	task.spawn(SettingsService.load, player)
 	SettingsService.waitFor(player, LOAD_PATIENCE)
-	waitForMap(player, deadline)
 	spawnPlayer(player)
 end
 
@@ -4338,6 +4401,7 @@ function CharacterService.start()
 	end)
 	Players.PlayerRemoving:Connect(function(player)
 		hasMap[player] = nil
+		mapDeadline[player] = nil
 	end)
 	Players.PlayerAdded:Connect(onPlayer)
 	for _, player in Players:GetPlayers() do
@@ -4749,12 +4813,14 @@ local ReactionService = require(script.Parent.ReactionService)
 
 type Record = FighterRegistry.Record
 type Behavior = "Idle" | "Block" | "Attack" | "Fly"
-type Dummy = { behavior: Behavior, title: string, home: CFrame, record: Record? }
+type Dummy = { behavior: Behavior, title: string, home: CFrame, record: Record?, returningSince: number? }
 
 local DummyService = {}
 
 local THINK_INTERVAL = 0.12
-local CHASE_RADIUS = 45
+local CHASE_RADIUS = 45 -- a partir da casa dele, para a perseguição não sair do treino
+local HOME_RADIUS = 6
+local RETURN_PATIENCE = 6 -- segundos: o caminho de volta é reto, e uma mureta o prende
 local STRIKE_RADIUS = 5.5
 local FLY_SPEED = 16
 
@@ -4782,6 +4848,7 @@ end
 
 function DummyService.reset(dummy: Dummy)
 	local record = dummy.record
+	dummy.returningSince = nil
 	if record then
 		dummy.record = nil
 		CombatService.unregister(record)
@@ -4790,17 +4857,33 @@ function DummyService.reset(dummy: Dummy)
 	spawnDummy(dummy)
 end
 
-local function nearestPlayer(origin: Vector3): (Record?, number)
-	local best: Record?, bestDistance = nil, CHASE_RADIUS
+-- O mais perto do boneco, entre os que estão perto da casa dele.
+local function nearestPlayer(origin: Vector3, home: Vector3): (Record?, number)
+	local best: Record?, bestDistance = nil, math.huge
 	for _, record in FighterRegistry.all() do
 		if record.player and record.humanoid.Health > 0 then
 			local distance = (record.root.Position - origin).Magnitude
-			if distance < bestDistance then
+			if distance < bestDistance and (record.root.Position - home).Magnitude < CHASE_RADIUS then
 				best, bestDistance = record, distance
 			end
 		end
 	end
 	return best, bestDistance
+end
+
+local function goHome(dummy: Dummy, record: Record)
+	local home = dummy.home.Position
+	if (record.root.Position - home).Magnitude <= HOME_RADIUS then
+		dummy.returningSince = nil
+		return
+	end
+	local since = dummy.returningSince or os.clock()
+	dummy.returningSince = since
+	if os.clock() - since > RETURN_PATIENCE then
+		DummyService.reset(dummy)
+	else
+		record.humanoid:MoveTo(home)
+	end
 end
 
 -- Paira no lugar; derrubado, decola e volta para lá.
@@ -4828,10 +4911,13 @@ local function think(dummy: Dummy)
 			CombatService.request(record, { kind = "Block", held = true })
 		end
 	elseif dummy.behavior == "Attack" and (fighter.state == "Free" or fighter.state == "Attacking") then
-		local target, distance = nearestPlayer(record.root.Position)
+		local target, distance = nearestPlayer(record.root.Position, dummy.home.Position)
 		if not target then
-			record.humanoid:MoveTo(dummy.home.Position)
-		elseif distance > STRIKE_RADIUS then
+			goHome(dummy, record)
+			return
+		end
+		dummy.returningSince = nil
+		if distance > STRIKE_RADIUS then
 			record.humanoid:MoveTo(target.root.Position)
 		else
 			record.humanoid:MoveTo(record.root.Position)
@@ -4892,7 +4978,7 @@ local MovementGuard = {}
 local GRANT_TOLERANCE = 1.35
 -- Quanto dá para sair do ponto de chegada enquanto o dono o confirma.
 local ANCHOR_RADIUS = 14 -- cabe um dash
-local ANCHOR_RISE = 4
+local ANCHOR_RISE = 9 -- o mesmo dash, morro acima
 local ANCHOR_FALL = 30 -- chegar ao lado de quem foi lançado e cair é normal
 
 local wallParams = RaycastParams.new()
@@ -9146,15 +9232,17 @@ return LockOnController
             <Properties>
               <string name="Name">MapController</string>
               <string name="Source"><![CDATA[--!strict
--- O que o mapa deixa de mostrar conforme a qualidade. Nada aqui tem colisão, então
+-- O aviso de carregamento e o que o mapa deixa de mostrar conforme a qualidade. Nada aqui tem colisão, então
 -- esconder não muda nada na luta.
 --   Baixa: sem os enfeites de etiqueta "MapDetail" (posta pelo gerador, em tools/map).
 --   Baixa e média: sem brilho e sem raios de sol, que custam um passe de tela cada.
 
 local CollectionService = game:GetService("CollectionService")
 local Lighting = game:GetService("Lighting")
+local Players = game:GetService("Players")
 
 local Settings = require(script.Parent.Parent.Settings)
+local Theme = require(script.Parent.Parent.Theme)
 
 local MapController = {}
 
@@ -9168,7 +9256,33 @@ local function update(detail: Instance)
 	(detail :: BasePart).LocalTransparencyModifier = if isHidden then 1 else 0
 end
 
+-- O servidor espera o chão chegar antes de criar o corpo. Até lá a tela diz por quê.
+local function showLoading()
+	local player = Players.LocalPlayer
+	if player.Character then
+		return
+	end
+	local screen = Theme.screen("Carregando", 50)
+	screen.IgnoreGuiInset = true
+	local cover = Theme.block("Fundo", Theme.INK, 0, screen)
+	cover.Size = UDim2.fromScale(1, 1)
+	local label = Theme.label("Texto", "CARREGANDO O MAPA", 24, cover)
+	label.Size = UDim2.fromScale(1, 1)
+	label.TextXAlignment = Enum.TextXAlignment.Center
+	screen.Parent = player:WaitForChild("PlayerGui")
+	local connection: RBXScriptConnection
+	local function finish()
+		connection:Disconnect()
+		screen:Destroy()
+	end
+	connection = player.CharacterAdded:Connect(finish)
+	if player.Character then -- nasceu enquanto a tela era montada
+		finish()
+	end
+end
+
 function MapController.start()
+	task.spawn(showLoading)
 	-- Com StreamingEnabled as peças chegam durante a partida inteira.
 	CollectionService:GetInstanceAddedSignal(TAG):Connect(update)
 	Settings.onChange(function(preferences)
@@ -72449,9 +72563,11 @@ return TouchLayout
           </Properties>
         </Item>
       </Item>
-      <Item class="Folder" referent="1853">
+      <Item class="Model" referent="1853">
         <Properties>
           <string name="Name">Ilhas</string>
+          <token name="ModelStreamingMode">2</token>
+          <bool name="NeedsPivotMigration">false</bool>
         </Properties>
         <Item class="Part" referent="1854">
           <Properties>

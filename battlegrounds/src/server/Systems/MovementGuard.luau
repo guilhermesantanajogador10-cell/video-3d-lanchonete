@@ -21,7 +21,7 @@ local MovementGuard = {}
 local GRANT_TOLERANCE = 1.35
 -- Quanto dá para sair do ponto de chegada enquanto o dono o confirma.
 local ANCHOR_RADIUS = 14 -- cabe um dash
-local ANCHOR_RISE = 4
+local ANCHOR_RISE = 9 -- o mesmo dash, morro acima
 local ANCHOR_FALL = 30 -- chegar ao lado de quem foi lançado e cair é normal
 
 local wallParams = RaycastParams.new()

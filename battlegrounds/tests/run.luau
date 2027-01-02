@@ -3,6 +3,7 @@
 local fs = require("@lune/fs")
 local process = require("@lune/process")
 local roblox = require("@lune/roblox")
+local serde = require("@lune/serde")
 local harness = require("./harness")
 local Engine = require("./engine")
 local layout = require("../tools/map/layout")
@@ -20,6 +21,9 @@ local world = {
 	layout = layout,
 	map = function()
 		return roblox.deserializeModel(fs.readFile("src/world/Map.rbxm"))[1]
+	end,
+	project = function()
+		return serde.decode("json", fs.readFile("default.project.json")).tree
 	end,
 }
 for _, name in specs do

@@ -12,8 +12,9 @@ local layout = require("./layout")
 local Instance, Enum, UDim2, Vector2 = roblox.Instance, roblox.Enum, roblox.UDim2, roblox.Vector2
 
 -- Chão, limite, arena e treino ficam sempre carregados: sem eles o corpo cairia. As
--- montanhas são o horizonte. O resto pode sair da memória quando está longe.
-local PERSISTENT = { Terreno = true, Montanhas = true, Limite = true, Arena = true, Treino = true }
+-- montanhas são o horizonte, e quem decola logo ao nascer chega às ilhas em segundos. O
+-- resto pode sair da memória quando está longe.
+local PERSISTENT = { Terreno = true, Montanhas = true, Limite = true, Arena = true, Treino = true, Ilhas = true }
 
 local function sign(part, text)
 	local gui = Instance.new("SurfaceGui")

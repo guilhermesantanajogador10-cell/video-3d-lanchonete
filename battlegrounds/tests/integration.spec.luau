@@ -278,6 +278,83 @@ return function(_, _, t, Engine)
 		t.equal(s.state(new), "Free")
 	end)
 
+	-- O boneco que ataca, com o jogador fora ou dentro da área dele.
+	local function chase()
+		local s = boot()
+		local home = s.dummy("Atacando").root.Position
+		function s.stand(offset)
+			s.place(CFrame.new(home.X, 3, home.Z + offset))
+		end
+		function s.away()
+			return (s.dummy("Atacando").root.Position - home).Magnitude
+		end
+		-- Roda com o boneco preso longe de casa, como atrás de uma mureta.
+		function s.stuck(seconds)
+			local record = s.dummy("Atacando")
+			s.engine.run(seconds, function()
+				if s.dummy("Atacando") == record then
+					record.root.CFrame = CFrame.new(home.X, 3, home.Z + 25)
+				end
+			end)
+			return record
+		end
+		function s.count()
+			local models, records = 0, 0
+			for _, model in s.engine.workspace:GetChildren() do
+				models += if model.Name == "Boneco (Atacando)" then 1 else 0
+			end
+			for _ in s.registry.all() do
+				records += 1
+			end
+			return models, records
+		end
+		return s
+	end
+
+	t.test("o boneco que ataca persegue só perto da casa dele, e volta", function()
+		local s = chase()
+		local record = s.dummy("Atacando")
+		s.stand(44)
+		s.engine.run(1)
+		t.truthy(s.away() > 12, `não perseguiu: {s.away()}`)
+		s.stand(50) -- ainda perto do boneco, mas longe da casa
+		s.engine.run(0.3)
+		local farthest = s.away()
+		s.engine.run(4, function()
+			t.truthy(s.away() <= farthest + 0.5, `foi atrás até {s.away()}`)
+		end)
+		t.truthy(s.away() < 6, `parou a {s.away()} de casa`)
+		s.engine.run(7)
+		t.equal(s.dummy("Atacando"), record, "em casa ninguém o recria")
+	end)
+
+	t.test("boneco preso no caminho de volta é recriado em casa, sem sobrar o antigo", function()
+		local s = chase()
+		s.stand(150)
+		local models, records = s.count()
+		local old = s.stuck(5.8)
+		t.equal(s.dummy("Atacando"), old, "ainda no prazo")
+		s.stuck(0.6)
+		t.truthy(s.dummy("Atacando") ~= old, "recriado")
+		t.truthy(s.away() < 1.5, "em casa")
+		t.equal(s.registry.get(old.id), nil)
+		s.engine.run(4) -- mais que o prazo de quem morre para voltar
+		local modelsAfter, recordsAfter = s.count()
+		t.equal(modelsAfter, models, "bonecos")
+		t.equal(recordsAfter, records, "registros")
+	end)
+
+	t.test("voltar a perseguir recomeça o prazo da volta", function()
+		local s = chase()
+		s.stand(150)
+		local record = s.stuck(4)
+		s.stand(40)
+		s.stuck(0.3)
+		s.stand(150)
+		s.stuck(4)
+		t.equal(s.dummy("Atacando"), record)
+	end)
+
 	t.test("teleporte do cliente é desfeito; morte no vazio é tratada", function()
 		local s = boot()
 		local me = s.me()

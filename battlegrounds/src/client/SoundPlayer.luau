@@ -5,6 +5,7 @@
 -- pacote não tem ID (Config/Audio), entram no lugar os sons embutidos do Roblox.
 
 local ContentProvider = game:GetService("ContentProvider")
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
@@ -23,7 +24,7 @@ local SoundPlayer = {}
 local JUMP = "rbxasset://sounds/action_jump.mp3"
 local LAND = "rbxasset://sounds/action_jump_land.mp3"
 local SHORT_VOICES = 12
-local SUSTAINED_VOICES = 5
+local SUSTAINED_VOICES = 8
 
 local DEFINITIONS: { [string]: Definition } = {
 	Swing = { mix = 0.35, spare = { file = JUMP, pitch = 1.7, volume = 0.25 } },
@@ -98,6 +99,24 @@ function SoundPlayer.stop(owner: Model)
 	end
 end
 
+-- Uma voz parada; se todas tocam, a de outro lutador, para o próprio jogador não perder
+-- o som do golpe dele.
+local function pickSustained(): number
+	local start = nextVoice[sustained]
+	local mine = Players.LocalPlayer.Character
+	local other: number? = nil
+	for step = 0, #sustained - 1 do
+		local index = (start + step - 1) % #sustained + 1
+		local voice = sustained[index]
+		if not voice.sound.IsPlaying then
+			return index
+		elseif voice.owner ~= mine then
+			other = other or index
+		end
+	end
+	return other or start
+end
+
 function SoundPlayer.play(name: string, position: Vector3, owner: Model?)
 	local definition = DEFINITIONS[name]
 	if not definition then
@@ -113,7 +132,7 @@ function SoundPlayer.play(name: string, position: Vector3, owner: Model?)
 		return
 	end
 
-	local index = nextVoice[pool]
+	local index = if pool == sustained then pickSustained() else nextVoice[pool]
 	nextVoice[pool] = index % #pool + 1
 	local voice = pool[index]
 	local sound = voice.sound

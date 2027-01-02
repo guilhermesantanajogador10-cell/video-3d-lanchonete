@@ -140,10 +140,15 @@ function ScreenEffects.impactFrame(color: Color3)
 	end
 end
 
+-- O jogador aceita clarões?
+function ScreenEffects.flashesOn(): boolean
+	return player:GetAttribute("ImpactFrames") ~= false
+end
+
 -- O clarão no corpo atingido pode acender agora? Se puder, conta como aceso.
 function ScreenEffects.allowsFlash(): boolean
 	local now = os.clock()
-	if player:GetAttribute("ImpactFrames") == false or now - bodyFlashAt < FRAME_GAP or frameAge < FRAME_GAP then
+	if not ScreenEffects.flashesOn() or now - bodyFlashAt < FRAME_GAP or frameAge < FRAME_GAP then
 		return false
 	end
 	bodyFlashAt = now

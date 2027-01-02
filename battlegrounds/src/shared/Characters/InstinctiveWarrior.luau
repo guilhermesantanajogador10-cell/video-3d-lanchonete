@@ -33,13 +33,19 @@ local function flurry(times: { number }, damage: number, stun: number): { Types.
 end
 
 -- Raio contínuo: pulsos curtos ao longo do feixe e um estouro no fim.
-local function wave(from: number, interval: number, pulses: number, length: number, width: number, damage: number): { Types.HitSpec }
+local function wave(
+	from: number,
+	interval: number,
+	pulses: number,
+	size: Vector3,
+	damage: number
+): { Types.HitSpec }
 	local hits = {}
 	for pulse = 0, pulses - 1 do
 		table.insert(hits, hit({
 			at = from + pulse * interval,
-			size = Vector3.new(width, width + 1, length),
-			offset = Vector3.new(0, 0, -(length / 2 + 1)),
+			size = size,
+			offset = Vector3.new(0, 0, -(size.Z / 2 + 1)),
 			damage = damage,
 			stun = 0.45,
 			push = 5,
@@ -158,11 +164,12 @@ local phantomStep = AttackBuilder.attack({
 	},
 })
 
-local burstHits = wave(0.45, 0.10, 4, 44, 5, 2.5)
+-- Mais alto que o desenho: numa ladeira, o alvo fica acima ou abaixo da linha do raio.
+local burstHits = wave(0.45, 0.10, 4, Vector3.new(5, 12, 44), 2.5)
 table.insert(burstHits, hit({
 	at = 0.87,
 	active = 0.08,
-	size = Vector3.new(6, 7, 44),
+	size = Vector3.new(6, 12, 44),
 	offset = Vector3.new(0, 0, -23),
 	damage = 6,
 	reaction = "Knockdown",
@@ -325,7 +332,7 @@ local limitlessRush = AttackBuilder.attack({
 	},
 })
 
-local supremeHits = wave(0.70, 0.11, 8, 72, 10, 2.2)
+local supremeHits = wave(0.70, 0.11, 8, Vector3.new(10, 11, 72), 2.2)
 table.insert(supremeHits, hit({
 	at = 1.62,
 	active = 0.10,

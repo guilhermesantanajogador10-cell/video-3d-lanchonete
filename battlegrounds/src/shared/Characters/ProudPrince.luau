@@ -91,8 +91,8 @@ local STORM_LENGTH = 38
 local stormHits: { Types.HitSpec } = {}
 for index = 0, 7 do
 	table.insert(stormHits, hit({
-		at = 0.24 + index * 0.09,
-		size = Vector3.new(5, 6, STORM_LENGTH),
+		at = 0.38 + index * 0.09,
+		size = Vector3.new(5, 12, STORM_LENGTH), -- alta, para valer em ladeira
 		offset = Vector3.new(0, 0, -(STORM_LENGTH / 2 + 1)),
 		damage = 1.4,
 		stun = if index == 7 then 1.5 else 0.42, -- o último segura até a próxima habilidade
@@ -105,18 +105,18 @@ local bulletStorm = AttackBuilder.attack({
 	category = "Ability",
 	role = "Extender",
 	clip = "BulletStorm",
-	duration = 1.30,
+	duration = 1.44,
 	cooldown = 12,
 	canTurn = true,
 	hits = stormHits,
 	motion = {},
 	cues = {
 		{ at = 0.02, cue = "Gather" },
-		{ at = 0.22, cue = "Volley" },
+		{ at = 0.36, cue = "Volley" },
 	},
 	cancels = {
-		Ability = { at = 0.98, requires = "Hit" },
-		Dash = { at = 1.00, requires = "Hit" },
+		Ability = { at = 1.12, requires = "Hit" },
+		Dash = { at = 1.14, requires = "Hit" },
 	},
 })
 
@@ -166,7 +166,7 @@ local purpleCannon = AttackBuilder.attack({
 		steps = 3,
 		start = 10,
 		stride = 18,
-		size = Vector3.new(7, 8, 20),
+		size = Vector3.new(7, 16, 20), -- alta, para valer em ladeira
 		damage = 16,
 		reaction = "Knockdown",
 		push = 78,
@@ -195,17 +195,27 @@ local finalJudgment = AttackBuilder.attack({
 	cooldown = 13,
 	canTurn = true,
 	hits = {
-		hit({ at = 0.40, active = 0.08, size = Vector3.new(13, 30, 24), offset = PILLAR, damage = 4, stun = 0.8, push = 0 }),
+		hit({
+			at = 0.40,
+			active = 0.08,
+			size = Vector3.new(13, 30, 24),
+			offset = PILLAR,
+			damage = 4,
+			stun = 0.8,
+			push = 0,
+			upright = true,
+		}),
 		hit({
 			at = 0.78,
 			active = 0.12,
 			size = Vector3.new(13, 30, 26),
 			offset = PILLAR,
-			damage = 14,
+			damage = 9,
 			stun = 2.0, -- cobre a queda e a carga da próxima
 			reaction = "Launch",
 			push = 4,
 			lift = 62,
+			upright = true,
 		}),
 	},
 	motion = {},
@@ -235,10 +245,11 @@ local royalExplosion = AttackBuilder.attack({
 			active = 0.12,
 			size = Vector3.new(28, 20, 28),
 			offset = Vector3.zero,
-			damage = 21,
+			damage = 16,
 			reaction = "Knockdown",
 			push = 84,
 			lift = 40,
+			round = true,
 		}),
 	},
 	motion = {},
@@ -263,9 +274,9 @@ local sphereHits = shot({
 table.insert(sphereHits, hit({
 	at = 1.48,
 	active = 0.10,
-	size = Vector3.new(24, 22, 62),
+	size = Vector3.new(18, 22, 62),
 	offset = Vector3.new(0, 0, -32),
-	damage = 15,
+	damage = 14,
 	reaction = "Knockdown",
 	push = 70,
 	lift = 46,
@@ -276,7 +287,7 @@ local destructionSphere = AttackBuilder.attack({
 	category = "Ability",
 	role = "Finisher",
 	clip = "DestructionSphere",
-	duration = 1.75,
+	duration = 1.95,
 	cooldown = 16,
 	canTurn = false,
 	hits = sphereHits,

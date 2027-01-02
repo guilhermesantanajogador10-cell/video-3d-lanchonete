@@ -47,25 +47,25 @@ return function(add: AddClip)
 		Root = { -6, -18, 0 }, Position = { 0, -0.2, -0.1 }, Neck = { -2, 0, 0 }, RightArm = { 62, 0, -16 }, LeftArm = { 92, 0, 4 },
 		RightLeg = { -32, 0, 10 }, LeftLeg = { 28, 0, -10 },
 	}
-	add("BulletStorm", 1.30, false, {
+	add("BulletStorm", 1.44, false, {
 		{ 0, "Linear", "GUARD" },
-		{ 0.14, "Out", {
+		{ 0.28, "Out", {
 			Root = { 6, 0, 0 }, Position = { 0, -0.15, 0.1 }, Neck = { -8, 0, 0 }, RightArm = { 50, 0, 60 }, LeftArm = { 50, 0, -60 },
 			RightLeg = { -28, 0, 10 }, LeftLeg = { 26, 0, -10 },
 		} },
-		{ 0.24, "Snap", RIGHT_SHOT },
-		{ 0.33, "Snap", LEFT_SHOT },
-		{ 0.42, "Snap", RIGHT_SHOT },
-		{ 0.51, "Snap", LEFT_SHOT },
-		{ 0.60, "Snap", RIGHT_SHOT },
-		{ 0.69, "Snap", LEFT_SHOT },
-		{ 0.78, "Snap", RIGHT_SHOT },
-		{ 0.87, "Snap", {
+		{ 0.38, "Snap", RIGHT_SHOT },
+		{ 0.47, "Snap", LEFT_SHOT },
+		{ 0.56, "Snap", RIGHT_SHOT },
+		{ 0.65, "Snap", LEFT_SHOT },
+		{ 0.74, "Snap", RIGHT_SHOT },
+		{ 0.83, "Snap", LEFT_SHOT },
+		{ 0.92, "Snap", RIGHT_SHOT },
+		{ 1.01, "Snap", {
 			Root = { -12, 0, 0 }, Position = { 0, -0.3, -0.35 }, Neck = { -2, 0, 0 }, RightArm = { 92, 0, -12 }, LeftArm = { 92, 0, 12 },
 			RightLeg = { -42, 0, 10 }, LeftLeg = { 34, 0, -10 },
 		} },
-		{ 1.02, "Linear", { Root = { -10, 0, 0 } } },
-		{ 1.30, "InOut", "GUARD" },
+		{ 1.16, "Linear", { Root = { -10, 0, 0 } } },
+		{ 1.44, "InOut", "GUARD" },
 	})
 
 	-- Crushing Drop: sobe de braços cruzados e desce com o calcanhar.
@@ -141,7 +141,7 @@ return function(add: AddClip)
 	})
 
 	-- Destruction Sphere: junta a energia acima da cabeça e arremessa com o corpo todo.
-	add("DestructionSphere", 1.75, false, {
+	add("DestructionSphere", 1.95, false, {
 		{ 0, "Linear", "GUARD" },
 		{ 0.24, "Out", {
 			Root = { 10, 0, 0 }, Position = { 0, -0.1, 0.1 }, Neck = { 14, 0, 0 }, RightArm = { 168, 0, 16 }, LeftArm = { 168, 0, -16 },
@@ -155,7 +155,7 @@ return function(add: AddClip)
 		{ 1.20, "Out", { Root = { -14, -20, 0 }, Position = { 0, -0.3, -0.2 }, RightArm = { 30, 0, 10 }, LeftArm = { 90, 0, 2 }, RightLeg = { -34, 0, 8 }, LeftLeg = { 30, 0, -8 } } },
 		-- Fecha a mão: a esfera explode.
 		{ 1.48, "Snap", { Root = { -6, -30, 0 }, Position = { 0, -0.2, 0 }, LeftArm = { 96, 0, 30 } } },
-		{ 1.75, "InOut", "GUARD" },
+		{ 1.95, "InOut", "GUARD" },
 	})
 
 	-- Ultimate Flash: cruza os braços, abre em cruz e fecha as mãos à frente, uma sobre a outra.

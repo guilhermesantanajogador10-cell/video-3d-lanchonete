@@ -56,7 +56,7 @@ local function onAction(code: number, model: Model?, attackNumber: number, start
 			local root = model:FindFirstChild("HumanoidRootPart") :: BasePart?
 			if root then
 				local flying = model:GetAttribute("Flying") == true
-				EffectsController.showBox(Hitbox.boxCFrame(root.CFrame, hit.offset, flying), hit.size, hit.active + 0.1)
+				EffectsController.showHit(Hitbox.frameOf(root.CFrame, hit, flying), hit, hit.active + 0.1)
 			end
 		end)
 	end

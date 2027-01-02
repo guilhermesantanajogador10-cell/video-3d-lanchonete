@@ -112,6 +112,7 @@ local nextBurst = 1
 local highlight: Highlight
 local highlightToken = 0
 local cueTokens: { [Model]: number } = setmetatable({}, { __mode = "k" }) :: any
+local lastToken = 0 -- nunca se repete, nem para quem sai e volta
 
 -- 1 = baixa, 2 = média, 3 = alta. Ajuste em LocalPlayer:SetAttribute("EffectsQuality").
 local function quality(): number
@@ -432,7 +433,7 @@ end
 -- volta a ver o lutador pelo streaming, também enxerga.
 local watchers: { [Model]: { RBXScriptConnection } } = {}
 
-local function unwatch(model: Model)
+local function disconnect(model: Model)
 	for _, connection in watchers[model] or {} do
 		connection:Disconnect()
 	end
@@ -440,8 +441,15 @@ local function unwatch(model: Model)
 	AbilityEffects.forget(model)
 end
 
+-- Saiu do jogo ou do alcance do streaming: o golpe e o som dele acabam junto.
+local function unwatch(model: Model)
+	disconnect(model)
+	EffectsController.cancelCues(model)
+	cueTokens[model] = nil
+end
+
 local function watch(model: Model)
-	unwatch(model)
+	disconnect(model)
 	local function refresh()
 		local root = rootOf(model)
 		if root then
@@ -498,7 +506,8 @@ function EffectsController.scheduleCues(model: Model, attack: Types.AttackSpec, 
 end
 
 function EffectsController.cancelCues(model: Model)
-	cueTokens[model] = (cueTokens[model] or 0) + 1
+	lastToken += 1
+	cueTokens[model] = lastToken
 	SoundPlayer.stop(model)
 	for _, limb in { "Right Arm", "Left Arm", "Right Leg", "Left Leg" } do
 		local part = model:FindFirstChild(limb)
@@ -609,18 +618,27 @@ end
 -- Depuração de hitbox (tecla H no Studio)
 -------------------------------------------------------------------------------
 
-function EffectsController.showBox(frame: CFrame, size: Vector3, seconds: number)
-	local part = Instance.new("Part")
-	part.Size = size
-	part.CFrame = frame
-	part.Anchored = true
-	part.CanCollide = false
-	part.CanQuery = false
-	part.CanTouch = false
-	part.Material = Enum.Material.ForceField
-	part.Color = Color3.fromRGB(255, 70, 70)
-	part.Parent = Workspace.CurrentCamera
-	Debris:AddItem(part, seconds)
+-- A caixa e, no golpe em volta, também o cilindro: ele acerta onde os dois se cruzam.
+function EffectsController.showHit(frame: CFrame, hit: Types.HitSpec, seconds: number)
+	local function show(shape: Enum.PartType, size: Vector3, where: CFrame)
+		local part = Instance.new("Part")
+		part.Shape = shape
+		part.Size = size
+		part.CFrame = where
+		part.Anchored = true
+		part.CanCollide = false
+		part.CanQuery = false
+		part.CanTouch = false
+		part.Material = Enum.Material.ForceField
+		part.Color = Color3.fromRGB(255, 70, 70)
+		part.Parent = Workspace.CurrentCamera
+		Debris:AddItem(part, seconds)
+	end
+	show(Enum.PartType.Block, hit.size, frame)
+	if hit.round then
+		local size = Vector3.new(hit.size.Y, hit.size.X, hit.size.X)
+		show(Enum.PartType.Cylinder, size, CFrame.new(frame.Position) * CFrame.Angles(0, 0, math.pi / 2))
+	end
 end
 
 function EffectsController.start()

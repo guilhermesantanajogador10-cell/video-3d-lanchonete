@@ -17,6 +17,8 @@ export type HitInput = {
 	lift: number?,
 	blockable: boolean?,
 	hitsRagdolled: boolean?,
+	round: boolean?,
+	upright: boolean?,
 }
 
 function AttackBuilder.hit(input: HitInput): Types.HitSpec
@@ -33,6 +35,8 @@ function AttackBuilder.hit(input: HitInput): Types.HitSpec
 		lift = input.lift or 0,
 		blockable = input.blockable ~= false,
 		hitsRagdolled = input.hitsRagdolled == true,
+		round = input.round,
+		upright = input.upright,
 	}
 	table.freeze(spec :: any)
 	return spec

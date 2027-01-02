@@ -11,6 +11,7 @@ local Workspace = game:GetService("Workspace")
 
 local Aim = require(ReplicatedStorage.Shared.Combat.Aim)
 local KitEffects = require(script.Parent.KitEffects)
+local ScreenEffects = require(script.Parent.ScreenEffects)
 local SoundPlayer = require(script.Parent.Parent.SoundPlayer)
 
 export type Context = KitEffects.Context
@@ -32,11 +33,15 @@ local UP = Vector3.yAxis
 local ARC = 4 / 3 -- alça de Bézier que faz um semicírculo
 local LIMBS = { "Torso", "Head", "Right Arm", "Left Arm", "Right Leg", "Left Leg" }
 local MAX_RIBBONS = 90
+local RESERVED_RIBBONS = 24 -- só para o que mostra o golpe: enfeite usa o resto
 local MAX_PARTS = 70
 local RESERVED_PARTS = 16 -- só para raio, carga e dragão: um golpe nunca fica invisível
 local MAX_GLOWS = 4 -- luz é cara no celular
+local GLOW_GAP = 0.34 -- no máximo três luzes novas por segundo, somando todos os lutadores
 local AURA_DISTANCE = 130
 local FALL = 90 -- gravidade dos pedaços de chão
+local WALKABLE = 0.7 -- Normal.Y de piso; abaixo disto é parede
+local HOVER = 1.5 -- altura mínima de feixe e projétil sobre o piso, em studs
 
 -- Transparências prontas em 33 degraus: criar uma por faixa e por quadro geraria
 -- lixo sem parar.
@@ -63,6 +68,7 @@ local ribbonPool: { Ribbon } = {}
 local partPool: { Part } = {}
 local glowPool: { Glow } = {}
 local ribbonCount, partCount, glowCount = 0, 0, 0
+local lastGlowAt = -math.huge
 local effects: { Effect } = {}
 local connection: RBXScriptConnection? = nil
 local auras: { [Model]: { Instance } } = {}
@@ -75,7 +81,10 @@ wallParams.CollisionGroup = "Fighters"
 -------------------------------------------------------------------------------
 
 -- Acima do teto devolve nil: numa briga cheia some enfeite, não FPS.
-local function takeRibbon(color: Color3, width0: number, width1: number): Ribbon?
+local function takeRibbon(color: Color3, width0: number, width1: number, isExtra: boolean?): Ribbon?
+	if isExtra and ribbonCount - #ribbonPool >= MAX_RIBBONS - RESERVED_RIBBONS then
+		return nil
+	end
 	local ribbon = table.remove(ribbonPool)
 	if not ribbon then
 		if ribbonCount >= MAX_RIBBONS then
@@ -178,7 +187,8 @@ local function run(
 	end
 end
 
--- Luz passageira que segue um ponto. Sem sombra, e nenhuma na qualidade baixa.
+-- Luz passageira que segue um ponto. Sem sombra, e nenhuma na qualidade baixa nem para
+-- quem desligou os clarões.
 local function glow(
 	context: Context,
 	range: number,
@@ -187,7 +197,8 @@ local function glow(
 	where: () -> Vector3,
 	alive: (() -> boolean)?
 )
-	if context.quality < 2 then
+	local now = os.clock()
+	if context.quality < 2 or not ScreenEffects.flashesOn() or now - lastGlowAt < GLOW_GAP then
 		return
 	end
 	local taken = table.remove(glowPool)
@@ -202,6 +213,7 @@ local function glow(
 		light.Parent = attachment
 		taken = { attachment = attachment, light = light }
 	end
+	lastGlowAt = now
 	local result = taken :: Glow
 	result.light.Color = context.color
 	result.light.Range = range
@@ -245,9 +257,19 @@ local function easeOut(x: number): number
 end
 
 -- Onda que se expande (ou recolhe) girando no plano perpendicular a "normal". São duas
--- pinceladas que afinam, e não um círculo fechado de espessura igual.
-local function ring(center: Vector3, normal: Vector3, from: number, to: number, width: number, color: Color3, duration: number)
-	local first, second = takeRibbon(color, width, width), takeRibbon(color, width, width)
+-- pinceladas que afinam, e não um círculo fechado de espessura igual. "isMain": é o que
+-- mostra o golpe, e pode usar a parte reservada das faixas.
+local function ring(
+	center: Vector3,
+	normal: Vector3,
+	from: number,
+	to: number,
+	width: number,
+	color: Color3,
+	duration: number,
+	isMain: boolean?
+)
+	local first, second = takeRibbon(color, width, width, not isMain), takeRibbon(color, width, width, not isMain)
 	if not first or not second then
 		giveRibbon(first)
 		giveRibbon(second)
@@ -278,11 +300,12 @@ local function streaks(
 	color: Color3,
 	duration: number,
 	path: (index: number) -> (Vector3, Vector3),
-	thickness: number?
+	thickness: number?,
+	isMain: boolean?
 )
 	local width = thickness or 0.36
 	for index = 1, count do
-		local streak = takeRibbon(if index % 3 == 0 then WHITE else color, 0, width)
+		local streak = takeRibbon(if index % 3 == 0 then WHITE else color, 0, width, not isMain)
 		if not streak then
 			return
 		end
@@ -330,10 +353,14 @@ local function afterimage(context: Context, duration: number, opacity: number)
 	end)
 end
 
+local function isFlying(root: BasePart): boolean
+	local model = root.Parent
+	return model ~= nil and model:GetAttribute("Flying") == true
+end
+
 -- A mesma mira da hitbox: o raio desenhado é o raio que acerta.
 local function aimOf(root: BasePart): Vector3
-	local model = root.Parent
-	return Aim.direction(root.CFrame, model ~= nil and model:GetAttribute("Flying") == true)
+	return Aim.direction(root.CFrame, isFlying(root))
 end
 
 -- Ponto entre as mãos estendidas.
@@ -343,6 +370,36 @@ end
 
 local function feetOf(root: BasePart): Vector3
 	return root.Position - UP * 2.8
+end
+
+-- Onde termina o que sai de "from" e anda até "reach" studs: a parede corta. No chão, o
+-- piso que sobe não corta: o fim do caminho fica a HOVER dele, e o caminho só acaba onde
+-- a caixa do acerto, "tall" acima do corpo, já não alcança. No máximo dois raycasts.
+local function pathTo(root: BasePart, from: Vector3, reach: number, tall: number): Vector3
+	local direction = aimOf(root)
+	local hit = Workspace:Raycast(from, direction * reach, wallParams)
+	local isFloor = hit ~= nil and hit.Normal.Y > WALKABLE
+	local far = if hit and not isFloor then hit.Position else from + direction * reach
+	if isFlying(root) then
+		return if hit then hit.Position else far
+	end
+	local floor = if isFloor then hit else Workspace:Raycast(from - UP * HOVER, far - from, wallParams)
+	if not floor or floor.Normal.Y <= WALKABLE then
+		return far
+	end
+	local normal, point = floor.Normal, floor.Position
+	local function floorAt(where: Vector3): number
+		local away = where - point
+		return point.Y - (away.X * normal.X + away.Z * normal.Z) / normal.Y
+	end
+	local climb = -direction:Dot(normal) / normal.Y -- studs que o piso sobe por stud andado
+	if climb > 0 then
+		local highest = (root.Position.Y + tall - floorAt(from)) / climb
+		far = from + direction * math.clamp(highest, 0, (far - from).Magnitude)
+	end
+	far = Vector3.new(far.X, math.max(far.Y, floorAt(far) + HOVER), far.Z)
+	local wall = if isFloor then Workspace:Raycast(from, far - from, wallParams) else nil
+	return if wall and wall.Normal.Y <= WALKABLE then wall.Position else far
 end
 
 -------------------------------------------------------------------------------
@@ -362,7 +419,7 @@ local function charge(context: Context, scale: number)
 	local husk = takePart(Enum.PartType.Block, context.color)
 	local arcs: { Ribbon } = {}
 	for _ = 1, context.quality + 1 do
-		local arc = takeRibbon(context.color, 0.14 * scale, 0.5 * scale)
+		local arc = takeRibbon(context.color, 0.14 * scale, 0.5 * scale, true)
 		if arc then
 			table.insert(arcs, arc)
 		end
@@ -435,11 +492,10 @@ local function wave(context: Context)
 	end
 	local nextRing = 0
 	run(duration, function(_, elapsed)
-		local direction = aimOf(root)
 		local origin = handsOf(root)
-		local hit = Workspace:Raycast(origin, direction * reach, wallParams)
-		local limit = if hit then (hit.Position - origin).Magnitude else reach
-		local length = math.max(1, math.min(limit, elapsed * 340))
+		local path = pathTo(root, origin, reach, first.size.Y / 2) - origin
+		local direction = if path.Magnitude > 0.5 then path.Unit else aimOf(root)
+		local length = math.max(1, math.min(path.Magnitude, elapsed * 340))
 		-- Engrossa no estouro final e afina ao sumir.
 		local swell = if elapsed >= burstAt then 1.45 else 1
 		local fade = math.clamp((duration - elapsed) / 0.14, 0, 1)
@@ -496,16 +552,18 @@ local function waveBurst(context: Context)
 		return
 	end
 	local first = attack.hits[1]
-	local direction = aimOf(context.root)
 	local origin = handsOf(context.root)
+	local path = pathTo(context.root, origin, first.size.Z, first.size.Y / 2) - origin
+	local length = math.max(1, path.Magnitude)
+	local direction = if path.Magnitude > 0.5 then path.Unit else aimOf(context.root)
 	local across = direction:Cross(UP).Unit
 	local width = first.size.X
 	for step = 1, 3 do
-		ring(origin + direction * first.size.Z * step / 3.4, direction, width * 0.5, width * (1.1 + step * 0.35), 0.9, WHITE, 0.3)
+		ring(origin + direction * length * step / 3.4, direction, width * 0.5, width * (1.1 + step * 0.35), 0.9, WHITE, 0.3)
 	end
 	streaks(4 * context.quality, context.color, 0.34, function()
 		local side = CFrame.fromAxisAngle(direction, math.random() * math.pi * 2) * across
-		return origin + side * width * 0.4, direction * (first.size.Z * 0.6) + side * width * 0.9
+		return origin + side * width * 0.4, direction * (length * 0.6) + side * width * 0.9
 	end)
 end
 
@@ -541,7 +599,7 @@ local function dragon(context: Context)
 	local snout = takePart(Enum.PartType.Wedge, context.color)
 	local jaw = takePart(Enum.PartType.Wedge, context.color)
 	local hornL, hornR = takePart(Enum.PartType.Wedge, WHITE), takePart(Enum.PartType.Wedge, WHITE)
-	local whiskerL, whiskerR = takeRibbon(WHITE, 0.22, 0.02), takeRibbon(WHITE, 0.22, 0.02)
+	local whiskerL, whiskerR = takeRibbon(WHITE, 0.22, 0.02, true), takeRibbon(WHITE, 0.22, 0.02, true)
 
 	local start = root.Position - aimOf(root) * 3
 	local trail: { Vector3 } = { start } -- do mais novo para o mais antigo
@@ -831,6 +889,9 @@ KitEffects(CUES, {
 	handsOf = handsOf,
 	feetOf = feetOf,
 	randomAround = randomAround,
+	pathTo = pathTo,
+	isFlying = isFlying,
+	flashesOn = ScreenEffects.flashesOn,
 	wallParams = wallParams,
 })
 
@@ -902,7 +963,7 @@ local function swirl(context: Context, light: PointLight, alive: () -> boolean)
 	local root = context.root
 	local arcs: { Ribbon } = {}
 	for _ = 1, context.quality - 1 do
-		local arc = takeRibbon(context.color, 0.05, 0.34)
+		local arc = takeRibbon(context.color, 0.05, 0.34, true)
 		if arc then
 			table.insert(arcs, arc)
 		end

@@ -99,7 +99,7 @@ local function findTargets(attackerId: number, hit: Types.HitSpec): { Types.Targ
 	end
 	local origin = FighterRegistry.frame(attacker)
 	local reach = hit.offset.Magnitude + hit.size.Magnitude / 2 + BROADPHASE_MARGIN
-	local box = Hitbox.boxCFrame(origin, hit.offset, attacker.flying)
+	local box = Hitbox.frameOf(origin, hit, attacker.flying)
 	local seenAt = Workspace:GetServerTimeNow() - rewindFor(attacker)
 	for id, victim in FighterRegistry.all() do
 		local current = FighterRegistry.frame(victim)
@@ -108,7 +108,7 @@ local function findTargets(attackerId: number, hit: Types.HitSpec): { Types.Targ
 			local frame = if victim.inCustody then nil else PositionHistory.at(victim.history, seenAt)
 			local seen = frame or current
 			if
-				Hitbox.capsuleOverlaps(box, hit.size, seen.Position)
+				Hitbox.touches(box, hit, seen.Position)
 				and hasClearPath(origin.Position, seen.Position, attacker, victim)
 			then
 				table.insert(targets, {

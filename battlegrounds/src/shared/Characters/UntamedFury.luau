@@ -1,8 +1,8 @@
 --!strict
 -- Fúria Incontrolável — configuração individual (nomes em Roster).
 --
--- Corpo a corpo pesado: bate mais forte, alcança um pouco mais e demora mais a sair do
--- golpe. Como o kit se conecta:
+-- Corpo a corpo pesado: alcança um pouco mais, aguenta mais e demora mais a sair do golpe.
+-- Como o kit se conecta:
 --   M1 x3 -> Wild Rush              atropela e continua perto
 --   Wild Rush -> Savage Grip        agarra, castiga e joga para cima
 --   Savage Grip -> Emerald Burst    finaliza quem está no ar
@@ -73,11 +73,11 @@ local wildRush = AttackBuilder.attack({
 			active = 0.36,
 			size = Vector3.new(7, 7, 7.5),
 			offset = Vector3.new(0, 0, -3),
-			damage = 5,
+			damage = 4,
 			stun = 1.0,
 			push = 12,
 		}),
-		hit({ at = 0.72, size = Vector3.new(7, 7, 8), offset = Vector3.new(0, 0, -4), damage = 7, stun = 1.15, push = 12 }),
+		hit({ at = 0.72, size = Vector3.new(7, 7, 8), offset = Vector3.new(0, 0, -4), damage = 6, stun = 1.15, push = 12 }),
 	},
 	motion = {
 		{ at = 0.16, duration = 0.38, speed = 76, lift = 0, stopAtTarget = true },
@@ -112,6 +112,7 @@ local groundBreaker = AttackBuilder.attack({
 			reaction = "Knockdown",
 			push = 46,
 			lift = 46,
+			round = true,
 		}),
 	},
 	motion = {},
@@ -178,7 +179,7 @@ for index, at in RAMPAGE do
 		at = at,
 		size = Vector3.new(7, 7.5, 8),
 		offset = Vector3.new(0, 0, -4),
-		damage = 2.8,
+		damage = 2.3,
 		stun = 0.6,
 		push = 9,
 	}))
@@ -192,7 +193,7 @@ table.insert(rampageHits, hit({
 	active = 0.10,
 	size = Vector3.new(8, 9, 9),
 	offset = Vector3.new(0, 0, -4.5),
-	damage = 7,
+	damage = 5,
 	stun = 1.9,
 	push = 14,
 }))
@@ -231,7 +232,7 @@ local giantCrusher = AttackBuilder.attack({
 			active = 0.14,
 			size = Vector3.new(16, 15, 18),
 			offset = Vector3.new(0, -2, -3),
-			damage = 24,
+			damage = 13.8,
 			reaction = "Slam",
 			push = 12,
 			lift = -90,
@@ -259,8 +260,17 @@ local omegaRoar = AttackBuilder.attack({
 	cooldown = 14,
 	canTurn = false,
 	hits = {
-		hit({ at = 0.38, size = Vector3.new(20, 16, 20), offset = Vector3.zero, damage = 4, stun = 0.7, push = 0 }),
-		hit({ at = 0.58, active = 0.10, size = Vector3.new(28, 18, 28), offset = Vector3.zero, damage = 6, stun = 1.5, push = 10 }),
+		hit({ at = 0.38, size = Vector3.new(20, 16, 20), offset = Vector3.zero, damage = 3, stun = 0.7, push = 0, round = true }),
+		hit({
+			at = 0.58,
+			active = 0.10,
+			size = Vector3.new(28, 18, 28),
+			offset = Vector3.zero,
+			damage = 4,
+			stun = 1.5,
+			push = 10,
+			round = true,
+		}),
 	},
 	motion = {},
 	cues = {
@@ -282,6 +292,7 @@ for index = 0, 4 do
 		damage = 3,
 		stun = 0.7,
 		push = 0,
+		round = true,
 	}))
 end
 table.insert(catastropheHits, hit({
@@ -289,10 +300,11 @@ table.insert(catastropheHits, hit({
 	active = 0.12,
 	size = Vector3.new(44, 28, 44),
 	offset = Vector3.zero,
-	damage = 18,
+	damage = 13,
 	reaction = "Knockdown",
 	push = 90,
 	lift = 50,
+	round = true,
 }))
 
 local emeraldCatastrophe = AttackBuilder.attack({
@@ -318,7 +330,7 @@ local kit: Types.Kit = {
 	maxHealth = 110,
 	basics = Basics.build({
 		prefix = PREFIX,
-		damageScale = 1.1,
+		damageScale = 1,
 		reachBonus = 0.5,
 	}),
 	abilities = { savageGrip, wildRush, groundBreaker, emeraldBurst },

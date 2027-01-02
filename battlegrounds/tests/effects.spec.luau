@@ -341,15 +341,30 @@ return function(shared, load, t, Engine)
 		t.equal(running + ribbons + left + lights, 0)
 	end)
 
-	t.test("luzes: no máximo quatro, e nenhuma na qualidade baixa", function()
+	t.test("luzes: três novas por segundo; nenhuma na qualidade baixa nem com os clarões desligados", function()
 		local s = boot()
-		for _ = 1, 9 do
-			s.hit("Knockdown")
+		local lit, before = {}, 0
+		for step = 1, 90 do
+			if step % 3 == 0 then
+				s.hit("Knockdown", false, s.dummy(if step % 2 == 0 then "Atacando" else "Bloqueando").model)
+			end
+			local now = select(4, s.usage())
+			for _ = before + 1, now do
+				table.insert(lit, s.engine.now)
+			end
+			before = now
+			s.engine.run(1 / 60)
+			before = math.min(before, select(4, s.usage()))
 		end
-		t.equal(select(4, s.usage()), 4)
-		s = boot({ attributes = { EffectsQuality = 1 } })
-		s.hit("Knockdown")
-		t.equal(select(4, s.usage()), 0)
+		t.truthy(#lit >= 3, `{#lit} luzes`)
+		for index = 4, #lit do
+			t.truthy(lit[index] - lit[index - 3] > 1, "quatro luzes em um segundo")
+		end
+		for _, attributes in { { EffectsQuality = 1 }, { ImpactFrames = false } } do
+			s = boot({ attributes = attributes })
+			s.hit("Knockdown")
+			t.equal(select(4, s.usage()), 0)
+		end
 	end)
 
 	local function fly(s)

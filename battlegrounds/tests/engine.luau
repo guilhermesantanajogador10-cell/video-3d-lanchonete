@@ -466,15 +466,23 @@ function Engine.new(options)
 		PersistentLoaded = newSignal(),
 		GetServerTimeNow = function() return engine.now end,
 		Raycast = function(_, origin, direction)
-			-- Só o chão em y = 0 (e a parede opcional em x = engine.wall).
+			-- O chão em y = 0, a parede opcional em x = engine.wall e o que engine.cast, se
+			-- houver, devolver (ver Engine.ramp). Vale o mais perto.
+			local hits = { engine.cast and engine.cast(origin, direction) or nil }
 			if direction.Y < 0 and origin.Y >= 0 and origin.Y + direction.Y <= 0 then
-				return { Position = Vector3.new(origin.X, 0, origin.Z) }
+				table.insert(hits, { Position = Vector3.new(origin.X, 0, origin.Z), Normal = Vector3.new(0, 1, 0) })
 			end
 			local wall = engine.wall
 			if wall and (origin.X - wall) * (origin.X + direction.X - wall) < 0 then
-				return { Position = Vector3.new(wall, origin.Y, origin.Z) }
+				table.insert(hits, {
+					Position = Vector3.new(wall, origin.Y, origin.Z),
+					Normal = Vector3.new(math.sign(origin.X - wall), 0, 0),
+				})
 			end
-			return nil
+			table.sort(hits, function(a, b)
+				return (a.Position - origin).Magnitude < (b.Position - origin).Magnitude
+			end)
+			return hits[1]
 		end,
 	})
 	rawset(engine.workspace, "Blockcast", function(self, frame, size, direction)
@@ -712,6 +720,11 @@ function Engine.new(options)
 
 	---------------------------------------------------------------- física
 	local GRAVITY = 196.2
+	local function standingHeight(position)
+		local top = position + Vector3.new(0, 6, 0)
+		local hit = engine.cast and engine.cast(top, Vector3.new(0, -top.Y, 0))
+		return 3 + (if hit then math.max(0, hit.Position.Y) else 0)
+	end
 	local function simulate(dt)
 		for model in tagged.Fighter or {} do
 			local root = model:FindFirstChild("HumanoidRootPart")
@@ -719,7 +732,7 @@ function Engine.new(options)
 			if root and humanoid and inWorkspace(root) then
 				local velocity = root.AssemblyLinearVelocity
 				local position = root.CFrame.Position
-				local grounded = position.Y <= 3.001 and position.Y > 0
+				local grounded = position.Y <= standingHeight(position) + 0.001 and position.Y > 0
 				local vx, vy, vz = velocity.X, velocity.Y - GRAVITY * dt, velocity.Z
 				-- Em Physics o Humanoid não anda, não pula e não sai sozinho do estado.
 				local passive = humanoid:GetState() == Enum.HumanoidStateType.Physics
@@ -750,12 +763,13 @@ function Engine.new(options)
 					end
 				end
 				local y = position.Y + vy * dt
-				if y <= 3 and position.Y > 0 then -- abaixo do chão é queda no vazio
-					y, vy = 3, math.max(vy, 0)
+				local stand = standingHeight(Vector3.new(position.X + vx * dt, math.max(y, position.Y), position.Z + vz * dt))
+				if y <= stand and position.Y > 0 then -- abaixo do chão é queda no vazio
+					y, vy = stand, math.max(vy, 0)
 				end
 				root.AssemblyLinearVelocity = Vector3.new(vx, vy, vz)
 				root.CFrame = RealCFrame.new(position.X + vx * dt, y, position.Z + vz * dt) * rotation
-				humanoid.FloorMaterial = if y <= 3.001 then Enum.Material.Grass else Enum.Material.Air
+				humanoid.FloorMaterial = if y <= stand + 0.001 then Enum.Material.Grass else Enum.Material.Air
 			end
 		end
 	end
@@ -841,6 +855,21 @@ function Engine.new(options)
 		engine.run(0.5)
 	end
 	return engine
+end
+
+-- Para engine.cast: plano que começa em "foot" e sobe "grade" studs por stud na direção
+-- "uphill" (unitária, horizontal). Com grade 0 é um piso na altura de foot.
+function Engine.ramp(foot, uphill, grade)
+	local normal = (Vector3.new(0, 1, 0) - uphill * grade).Unit
+	return function(origin, direction)
+		local height = (origin - foot):Dot(normal)
+		local slope = direction:Dot(normal)
+		if height < 0 or height + slope > 0 or slope == 0 then
+			return nil
+		end
+		local point = origin - direction * (height / slope)
+		return if (point - foot):Dot(uphill) >= 0 then { Position = point, Normal = normal } else nil
+	end
 end
 
 return Engine

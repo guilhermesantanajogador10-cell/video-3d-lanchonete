@@ -4,6 +4,7 @@
 -- máquina, custo desprezível para dezenas de lutadores e possível de voltar no
 -- tempo (rewind), já que só precisa de posições.
 
+local Types = require(script.Parent.Parent.Types)
 local Aim = require(script.Parent.Aim)
 
 local Hitbox = {}
@@ -16,6 +17,12 @@ function Hitbox.boxCFrame(root: CFrame, offset: Vector3, flying: boolean?): CFra
 	local back = -Aim.direction(root, flying == true)
 	local right = Vector3.new(back.Z, 0, -back.X).Unit
 	return CFrame.fromMatrix(root.Position, right, back:Cross(right), back) * CFrame.new(offset)
+end
+
+-- Onde a caixa de um acerto fica no mundo.
+function Hitbox.frameOf(root: CFrame, hit: Types.HitSpec, flying: boolean?): CFrame
+	local box = Hitbox.boxCFrame(root, hit.offset, flying)
+	return if hit.upright then CFrame.fromMatrix(box.Position, box.RightVector, Vector3.yAxis) else box
 end
 
 local function squaredDistance(p: Vector3, half: Vector3): number
@@ -56,6 +63,17 @@ function Hitbox.capsuleOverlaps(box: CFrame, size: Vector3, center: Vector3): bo
 	local dz = math.max(math.abs(p.Z) - half.Z, 0)
 	local dy = math.max(math.abs(p.Y) - half.Y - Hitbox.BODY_HALF_HEIGHT, 0)
 	return dx * dx + dy * dy + dz * dz <= Hitbox.BODY_RADIUS * Hitbox.BODY_RADIUS
+end
+
+-- O acerto pega quem está em "center"? "frame" vem de frameOf.
+function Hitbox.touches(frame: CFrame, hit: Types.HitSpec, center: Vector3): boolean
+	if hit.round then
+		local away = (center - frame.Position) * Vector3.new(1, 0, 1)
+		if away.Magnitude > hit.size.X / 2 + Hitbox.BODY_RADIUS then
+			return false
+		end
+	end
+	return Hitbox.capsuleOverlaps(frame, hit.size, center)
 end
 
 function Hitbox.isFacing(victim: CFrame, attackerPosition: Vector3, minDot: number): boolean

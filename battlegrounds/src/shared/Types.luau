@@ -42,6 +42,8 @@ export type HitSpec = {
 	lift: number, -- velocidade vertical (negativa em Slam)
 	blockable: boolean,
 	hitsRagdolled: boolean,
+	round: boolean?, -- em volta: além da caixa, vale o círculo de diâmetro size.X
+	upright: boolean?, -- o centro segue a mira, mas a caixa fica sempre em pé
 }
 
 export type MotionSpec = {

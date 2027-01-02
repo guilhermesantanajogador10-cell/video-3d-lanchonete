@@ -181,6 +181,48 @@ return function(shared, load, t, Engine)
 			end
 		end)
 
+		t.test(`{kitId}: cada habilidade tem clipe do mesmo tamanho, com pose no primeiro e no último acerto`, function()
+			for _, set in { kit.abilities, kit.ultimate } do
+				for _, attack in set do
+					local clip = Clips.clips[attack.clip]
+					t.near(clip.length, attack.duration, 1e-6, attack.clip)
+					for _, hit in { attack.hits[1], attack.hits[#attack.hits] } do
+						local best = math.huge
+						for _, key in clip.keys do
+							best = math.min(best, math.abs(key.time - hit.at))
+						end
+						t.truthy(best <= STEP, `{attack.clip}: {best * 1000} ms fora do acerto`)
+					end
+				end
+			end
+		end)
+
+		-- Quem chega pelo streaming ganha o corpo antes do atributo Kit, e troca de postura.
+		t.test(`{kitId}: a transformação e a postura que se veem são as dele`, function()
+			local s = boot(kitId)
+			local PoseMath = s.engine.client.require(s.engine.client.shared.Animation.PoseMath)
+			local clips = s.engine.client.require(s.engine.client.shared.Animation.Clips).clips
+			local used, sample = {}, PoseMath.sample
+			PoseMath.sample = function(clip, ...)
+				used[clip] = true
+				return sample(clip, ...)
+			end
+			s.awaken()
+			s.engine.run(1.5)
+			for _, name in { "Awaken", "UltimateIdle" } do
+				t.truthy(used[clips[kitId .. name]], `{name} próprio`)
+				t.truthy(not used[clips[name]], `{name} do primeiro personagem`)
+			end
+			for other in CASES do
+				if other ~= kitId then
+					s.engine.as("client", function() s.me().model:SetAttribute("Kit", other) end)
+					table.clear(used)
+					s.engine.run(0.2)
+					t.truthy(used[clips[`{other}UltimateIdle`]] and not used[clips[`{kitId}UltimateIdle`]], "postura trocada")
+				end
+			end
+		end)
+
 		for _, latency in { 0, 0.1 } do
 			for _, list in { "abilities", "ultimate" } do
 				for slot, case in CASES[kitId][list] do
@@ -928,6 +970,13 @@ return function(shared, load, t, Engine)
 		s.place(CFrame.new(100, 3, 200))
 		local hits = Kits.get("ProudPrince").abilities[2].hits
 		t.near(hits[1].at, 0.38, 1e-6)
+		for index, hit in hits do
+			local isShot = false
+			for _, key in Clips.clips.BulletStorm.keys do
+				isShot = isShot or math.abs(key.time - hit.at) < 1e-6
+			end
+			t.truthy(isShot, `o braço não solta o tiro {index} na hora`)
+		end
 		s.tap("Ability2")
 		local start, early, late = s.engine.now, 0, 0
 		s.engine.run(1.4, function()

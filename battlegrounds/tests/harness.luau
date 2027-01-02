@@ -28,6 +28,7 @@ function harness.load(root)
 	local globals = {
 		Vector3 = roblox.Vector3,
 		Vector2 = roblox.Vector2,
+		UDim2 = roblox.UDim2,
 		CFrame = roblox.CFrame,
 		Color3 = roblox.Color3,
 		Enum = roblox.Enum,

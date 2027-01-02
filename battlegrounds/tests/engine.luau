@@ -126,6 +126,7 @@ function Engine.new(options)
 	---------------------------------------------------------------- instâncias
 	local PARENT_CLASS = {
 		Part = "BasePart", BasePart = "PVInstance", Model = "PVInstance", SpawnLocation = "Part",
+		TextButton = "GuiButton", GuiButton = "GuiObject", ScreenGui = "LayerCollector",
 		LinearVelocity = "Constraint", AlignOrientation = "Constraint", BallSocketConstraint = "Constraint", Motor6D = "JointInstance",
 	}
 	local EVENTS = {
@@ -154,6 +155,7 @@ function Engine.new(options)
 			p.Enabled = true
 		end,
 		Frame = function(p) p.Visible = true end,
+		TextButton = function(p) p.Visible, p.Active, p.BackgroundTransparency = true, true, 0 end,
 	}
 
 	local Instance = {}
@@ -228,6 +230,13 @@ function Engine.new(options)
 				table.insert(raw(value).children, self)
 			end
 			state.events.AncestryChanged:Fire(self, value)
+			local added = engine.workspace and engine.workspace.DescendantAdded
+			if added and #added.listeners > 0 and inWorkspace(self) then
+				added:Fire(self)
+				for _, item in methods.GetDescendants(self) do
+					added:Fire(item)
+				end
+			end
 			return
 		elseif key == "Position" and isA(state.class, "BasePart") then
 			state.properties.CFrame = RealCFrame.new(value) * state.properties.CFrame.Rotation
@@ -308,6 +317,13 @@ function Engine.new(options)
 			end
 		end
 		return nil
+	end
+	function methods:FindFirstAncestorWhichIsA(class)
+		local node = raw(self).parent
+		while node and not isA(raw(node).class, class) do
+			node = raw(node).parent
+		end
+		return node
 	end
 	function methods:WaitForChild(name)
 		return methods.FindFirstChild(self, name) or error(`WaitForChild travaria: {raw(self).properties.Name}.{name}`)
@@ -464,6 +480,7 @@ function Engine.new(options)
 
 	engine.workspace = service("Workspace", {
 		PersistentLoaded = newSignal(),
+		DescendantAdded = newSignal(),
 		GetServerTimeNow = function() return engine.now end,
 		Raycast = function(_, origin, direction)
 			-- O chão em y = 0, a parede opcional em x = engine.wall e o que engine.cast, se
@@ -496,6 +513,14 @@ function Engine.new(options)
 	camera.FieldOfView = 70
 	-- A câmera padrão: segue o personagem e parte da direção em que já estava.
 	local renderSteps = {}
+	local function stepOf(name)
+		for index, step in renderSteps do
+			if step.name == name then
+				return index
+			end
+		end
+		return nil
+	end
 	local function updateCamera(dt)
 		local character = engine.player.Character
 		local root = character and character:FindFirstChild("HumanoidRootPart")
@@ -504,8 +529,8 @@ function Engine.new(options)
 			camera.Focus = RealCFrame.new(focus)
 			camera.CFrame = RealCFrame.new(focus) * camera.CFrame.Rotation * RealCFrame.new(0, 0, 12.5)
 		end
-		for _, callback in table.clone(renderSteps) do
-			callback(dt)
+		for _, step in table.clone(renderSteps) do -- em ordem de prioridade
+			step.callback(dt)
 		end
 	end
 	camera.Parent = engine.workspace
@@ -602,6 +627,39 @@ function Engine.new(options)
 	rawset(player, "GetNetworkPing", function() return latency * 2 end)
 	local playerGui = Instance.new("PlayerGui")
 	playerGui.Parent = player
+	-- Retângulo de cada objeto, sem UIListLayout. Devolve também os de telas desligadas: a
+	-- documentação não diz que ficam de fora.
+	local function rectOf(object)
+		local parent = raw(object).parent
+		if object.ClassName == "ScreenGui" then
+			return roblox.Vector2.zero, object.AbsoluteSize
+		elseif not parent or not object.Size then
+			return nil, nil
+		end
+		local corner, area = rectOf(parent)
+		if not corner then
+			return nil, nil
+		end
+		local function inside(udim)
+			return roblox.Vector2.new(udim.X.Scale * area.X + udim.X.Offset, udim.Y.Scale * area.Y + udim.Y.Offset)
+		end
+		local size = inside(object.Size)
+		local place = if object.Position then inside(object.Position) else roblox.Vector2.zero
+		return corner + place - size * (object.AnchorPoint or roblox.Vector2.zero), size
+	end
+	rawset(playerGui, "GetGuiObjectsAtPosition", function(_, x, y)
+		local found = {}
+		for _, object in playerGui:GetDescendants() do
+			local corner, size = rectOf(object)
+			if corner and object.ClassName ~= "ScreenGui" then
+				local from = roblox.Vector2.new(x, y) - corner
+				if from.X >= 0 and from.Y >= 0 and from.X <= size.X and from.Y <= size.Y then
+					table.insert(found, object)
+				end
+			end
+		end
+		return found
+	end)
 	local overlay = Instance.new("ScreenGui")
 	overlay.Name = "DevOverlay"
 	overlay.Parent = playerGui
@@ -659,7 +717,7 @@ function Engine.new(options)
 		local localServices = table.clone(services)
 		-- Mesmos filhos nos dois lados, mas cada lado carrega seus próprios módulos.
 		localServices.ReplicatedStorage =
-			setmetatable({ Shared = sharedTree, __state = raw(services.ReplicatedStorage) }, meta)
+			setmetatable({ Shared = sharedTree, WaitForChild = function(self, name) return self[name] end, __state = raw(services.ReplicatedStorage) }, meta)
 		if isServer then
 			localServices.ServerStorage = { ServerConfig = buildTree("src/serverStorage/ServerConfig.luau", "ServerConfig", nil) }
 		end
@@ -667,12 +725,12 @@ function Engine.new(options)
 			Heartbeat = heartbeat, PreSimulation = preSimulation, PreRender = preRender,
 			BindToRenderStep = function(_, name, priority, callback)
 				assert(priority > 200, "tem de rodar depois da câmera padrão")
-				assert(renderSteps[name] == nil, `{name} ligado duas vezes`)
-				renderSteps[name] = callback
+				assert(not stepOf(name), `{name} ligado duas vezes`)
+				table.insert(renderSteps, { name = name, priority = priority, callback = callback })
+				table.sort(renderSteps, function(a, b) return a.priority < b.priority end)
 			end,
 			UnbindFromRenderStep = function(_, name)
-				assert(renderSteps[name], `{name} não estava ligado`)
-				renderSteps[name] = nil
+				table.remove(renderSteps, stepOf(name) or error(`{name} não estava ligado`))
 			end,
 			IsServer = function() return isServer end,
 			IsStudio = function() return options.studio ~= false end,
@@ -706,6 +764,7 @@ function Engine.new(options)
 		end
 		return {
 			require = requireNode,
+			run = run, -- um script de fora da árvore, com a instância "script" que ele verá
 			shared = sharedTree,
 			boot = function(directory, entry)
 				local tree = buildTree(directory, "root", nil)
